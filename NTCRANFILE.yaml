@@ -1,32 +1,36 @@
 vars:
-  adb: ntc-v2.4.9-aarch64-linux-android.tar.gz
+  adb: ntc-v2.5.0-aarch64-linux-android.tar.gz
   adb_w: target/aarch64-linux-android/release
-  deb: ntc_2.4.9-1_amd64.deb
-  deb_w: target/debian/ntc_2.4.9-1_amd64.deb
-  lux: ntc-v2.4.9-linux-x86_64.tar.gz
-  lux_arm: ntc-v2.4.9-linux-aarch64.tar.gz
+  apimg: ntc.AppImage
+  apimg_w: target/AppImage/ntc.AppImage
+  deb: ntc_2.5.0-1_amd64.deb
+  deb_w: target/debian/ntc_2.5.0-1_amd64.deb
+  docv: 1
+  lux: ntc-v2.5.0-linux-x86_64.tar.gz
+  lux_arm: ntc-v2.5.0-linux-aarch64.tar.gz
   lux_arm_w: target/aarch64-unknown-linux-gnu/release
   lux_w: target/release
-  ver: 2.4.9
-  win: ntc-v2.4.9-windows-x86_64.zip
-  win7amd: ntc-v2.4.9-windows7-x86_64.zip
+  rpm: ntc-2.5.0-1.x86_64.rpm
+  rpm_w: target/generate-rpm/ntc-2.5.0-1.x86_64.rpm
+  ver: 2.5.0
+  win: ntc-v2.5.0-windows-x86_64.zip
+  win7amd: ntc-v2.5.0-windows7-x86_64.zip
   win7amd_dir: target/win7-amd64
   win7amd_w: target/win7-amd64/x86_64-win7-windows-msvc/release/ntc.exe
-  win7arm: ntc-v2.4.9-windows7-arm64.zip
+  win7arm: ntc-v2.5.0-windows7-arm64.zip
   win7arm_dir: target/win7-arm64
   win7arm_w: target/win7-arm64/aarch64-win7-windows-msvc/release/ntc.exe
-  win_arm: ntc-v2.4.9-windows-arm64.zip
+  win_arm: ntc-v2.5.0-windows-arm64.zip
   win_arm_w: target/aarch64-pc-windows-msvc/release/ntc.exe
   win_w: target/release/ntc.exe
-  wini: ntc-installer-2.4.9.exe
-  wini7: ntc-installer-2.4.9-win7-x64.exe
-  wini7_w: installer/ntc-installer-2.4.9-win7-x64.exe
-  wini7u: ntc-installer-2.4.9-win7-x64-user.exe
-  wini_w: installer/ntc-installer-2.4.9.exe
-  winiu: ntc-installer-2.4.9-user.exe
-  winiz: ntc-installer-2.4.9.zip
-  winiz7: ntc-installer-2.4.9-win7-x64.zip
-  docv: 2
+  wini: ntc-installer-2.5.0.exe
+  wini7: ntc-installer-2.5.0-win7-x64.exe
+  wini7_w: installer/ntc-installer-2.5.0-win7-x64.exe
+  wini7u: ntc-installer-2.5.0-win7-x64-user.exe
+  wini_w: installer/ntc-installer-2.5.0.exe
+  winiu: ntc-installer-2.5.0-user.exe
+  winiz: ntc-installer-2.5.0.zip
+  winiz7: ntc-installer-2.5.0-win7-x64.zip
 targets:
   aarch64_linux:
     deps: []
@@ -42,10 +46,14 @@ targets:
     deps:
     - debian
     - aarch64_linux
-    cmd: cargo build --release
+    - appimg
+    cmd: cargo build --release && strip target/release/ntc && cargo generate-rpm
   android:
     deps: []
     cmd: cargo ndk --target aarch64-linux-android --platform 26 build --release
+  appimg:
+    deps: []
+    cmd: cargo appimage
   build:
     deps: []
     cmd: cargo build --release && start installer.iss
@@ -63,9 +71,15 @@ targets:
   clean:
     deps: []
     cmd: cargo clean ; cleantmp ; cleancrash
+  cpapimg:
+    deps: []
+    cmd: cp $(apimg_w) .
   cpdeb:
     deps: []
     cmd: cp $(deb_w) .
+  cprpm:
+    deps: []
+    cmd: cp $(rpm_w) .
   cpwin:
     deps: []
     cmd: cp $(wini_w) . && arc create $(winiz) $(wini) && rmf $(wini)
@@ -89,7 +103,7 @@ targets:
     cmd: git add . && git commit -m $(ver) && git tag v$(ver) && git push origin main --tags
   push_noCI:
     deps: []
-    cmd: git add . && git commit -m "$(ver)_$(docv)" -m "" -m "skip-checks:true" && git push
+    cmd: git add . && git commit -m "$(ver)_$(docv) [skip ci]" && git push
   repush:
     deps: []
     cmd: git push origin --delete v$(ver) && git push origin main --tags
@@ -98,7 +112,7 @@ targets:
     cmd: cargo clean && cargo build --release
   rmpack:
     deps: []
-    cmd: rmf $(lux) ,  $(adb) , $(lux_arm) ,  $(win) ,  $(deb) ,  $(win_arm) ,  $(win7amd) , $(win7arm) , $(winiz) ,$(winiz7) 
+    cmd: rmf $(lux) ,  $(adb) , $(lux_arm) ,  $(win) , $(apimg) ,  $(deb) , $(rpm) ,  $(win_arm) ,  $(win7amd) , $(win7arm) , $(winiz) ,$(winiz7) 
   rmtag:
     deps: []
     cmd: git tag -d v$(ver) && git push origin --delete v$(ver)
@@ -109,7 +123,9 @@ targets:
     - zip_arm
     - zip_win7amd
     - zip_win7arm
+    - cpapimg
     - cpdeb
+    - cprpm
     - cpwin
     - cpwin7
     cmd: echo pack setup completed!

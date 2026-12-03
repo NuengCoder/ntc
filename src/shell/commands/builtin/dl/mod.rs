@@ -431,7 +431,10 @@ fn cmd_dl_stop() -> Result<bool> {
         );
     }
     println!();
-    let labels: Vec<String> = active.iter().map(|idx| records[*idx].file.clone()).collect();
+    let labels: Vec<String> = active
+        .iter()
+        .map(|idx| records[*idx].file.clone())
+        .collect();
     let Some(choice) = prompt_choice(&labels, "dl.select_stop") else {
         print_info(&t!("dl.cancelled"));
         return Ok(false);
@@ -486,7 +489,10 @@ fn cmd_dl_resume() -> Result<bool> {
         );
     }
     println!();
-    let labels: Vec<String> = pending.iter().map(|idx| records[*idx].file.clone()).collect();
+    let labels: Vec<String> = pending
+        .iter()
+        .map(|idx| records[*idx].file.clone())
+        .collect();
     let Some(choice) = prompt_choice(&labels, "dl.select_resume") else {
         print_info(&t!("dl.cancelled"));
         return Ok(false);
@@ -574,7 +580,7 @@ fn print_dl_help() {
 
 pub(crate) static SPEC: CommandSpec = CommandSpec {
     name: "dl",
-    aliases: &[],
+    aliases: &["download"],
     help_topic: None,
     flags: FlagPolicy::CommandOwnsHelp,
     contextual: true,

@@ -76,20 +76,14 @@ pub(crate) fn cmd_godrive(args: &str, nav: &mut Navigator) -> Result<bool> {
                     t!("cmd.nav.invalid_selection")
                 });
             }
-        } else if let Some(root) = roots
-            .iter()
-            .find(|r| r.label.eq_ignore_ascii_case(&choice))
-        {
+        } else if let Some(root) = roots.iter().find(|r| r.label.eq_ignore_ascii_case(&choice)) {
             go_to_root(nav, root)?;
         } else {
             print_error(&t!("cmd.nav.invalid_input"));
         }
     } else {
         let wanted = wanted_label(args);
-        match roots
-            .iter()
-            .find(|r| r.label.eq_ignore_ascii_case(&wanted))
-        {
+        match roots.iter().find(|r| r.label.eq_ignore_ascii_case(&wanted)) {
             Some(root) => go_to_root(nav, root)?,
             None => print_error(&t!("cmd.godrive.unknown", args)),
         }

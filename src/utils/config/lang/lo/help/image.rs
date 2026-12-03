@@ -2,6 +2,16 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "help.image.add".into(),
+        "image add <ຮູບພາບ|@tp/ຮູບພາບ> [...] ## ສຳເນົາຮູບພາບໄປຍັງໄດເຣັກທໍຣີປັດຈຸບັນ; ແຍກດ້ວຍຊ່ອງຫວ່າງ ຈຸລະພາກ ຫຼື glob (ບໍ່ເຮັດຫຍັງຖ້າຢູ່ນີ້ແລ້ວ)".into(),
+    );
+
+    m.insert(
+        "help.image.pipe".into(),
+        "cat list.txt | image add ## ເພີ່ມເສັ້ນທາງຮູບພາບຈາກ piped input (ແຍກດ້ວຍຊ່ອງຫວ່າງ ຈຸລະພາກ ຫຼື ຂຶ້ນແຖວໃໝ່)".into(),
+    );
+
+    m.insert(
         "help.image.display".into(),
         "image display <path> ## ສະແດງຮູບໃນ terminal ໂດຍກົງ".into(),
     );

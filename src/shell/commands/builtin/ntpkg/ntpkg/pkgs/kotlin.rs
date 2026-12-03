@@ -168,6 +168,7 @@ fn find_file_recursive(dir: &Path, name: &str) -> Option<std::path::PathBuf> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "kotlin",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("kotlin"),
     description_key: "ntpkg.src_kotlin",
     versions: fetch_kotlin_versions,

@@ -424,8 +424,8 @@ mod tests {
 
     use crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
-    use crate::shell::commands::builtin::ne::editor::Mode;
     use crate::shell::commands::builtin::ne::editor::complete::Kind;
+    use crate::shell::commands::builtin::ne::editor::Mode;
 
     fn press(code: KeyCode) -> Event {
         Event::Key(KeyEvent {
@@ -1719,12 +1719,7 @@ mod tests {
 
     #[test]
     fn ntc_completion_accepts_and_opens_signature_help() {
-        let mut editor = ntc_editor(&[
-            "func greet(who, other)",
-            "  say $who",
-            "end",
-            "gre",
-        ]);
+        let mut editor = ntc_editor(&["func greet(who, other)", "  say $who", "end", "gre"]);
         editor.cursor.y = 3;
         editor.cursor.byte = 3;
         editor.maybe_trigger_completion();
@@ -1842,13 +1837,19 @@ mod tests {
         assert!(editor.completion.is_some(), "popup should start visible");
 
         editor
-            .handle_insert_event(press_mod(KeyCode::Char('n'), KeyModifiers::CONTROL), &mut out)
+            .handle_insert_event(
+                press_mod(KeyCode::Char('n'), KeyModifiers::CONTROL),
+                &mut out,
+            )
             .unwrap();
         assert!(!editor.lsp_enabled);
         assert!(editor.completion.is_none(), "popup must be dismissed");
 
         editor
-            .handle_insert_event(press_mod(KeyCode::Char('n'), KeyModifiers::CONTROL), &mut out)
+            .handle_insert_event(
+                press_mod(KeyCode::Char('n'), KeyModifiers::CONTROL),
+                &mut out,
+            )
             .unwrap();
         assert!(editor.lsp_enabled);
         editor.maybe_trigger_completion();
@@ -1860,7 +1861,10 @@ mod tests {
         let mut editor = ntc_editor(&["say hi"]);
         let mut out = stdout_sink();
         editor
-            .handle_insert_event(press_mod(KeyCode::Char('b'), KeyModifiers::CONTROL), &mut out)
+            .handle_insert_event(
+                press_mod(KeyCode::Char('b'), KeyModifiers::CONTROL),
+                &mut out,
+            )
             .unwrap();
         assert_eq!(editor.mode, Mode::FileFinder);
     }

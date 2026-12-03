@@ -2,6 +2,16 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "help.image.add".into(),
+        "image add <图像|@tp/图像> [...] ## 将图像复制到当前目录；空格、逗号或通配符分隔（已在此处则不操作）".into(),
+    );
+
+    m.insert(
+        "help.image.pipe".into(),
+        "cat list.txt | image add ## 从管道输入添加图像路径（空格、逗号或换行分隔）".into(),
+    );
+
+    m.insert(
         "help.image.display".into(),
         "image display <路径> ## 在终端内直接渲染图像".into(),
     );

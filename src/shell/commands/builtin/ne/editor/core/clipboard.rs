@@ -132,6 +132,46 @@ impl Editor {
         self.save_if_auto();
     }
 
+    /// Screenshot paste: save the clipboard image beside the current file and
+    /// report it. Returns false when the clipboard has no image so the normal
+    /// text paste can run.
+    #[cfg(not(target_os = "android"))]
+    fn paste_clipboard_image(&mut self) -> bool {
+        let dir = if self.is_scratch_path(&self.path) {
+            std::env::current_dir().ok()
+        } else {
+            self.path
+                .parent()
+                .map(std::path::Path::to_path_buf)
+                .or_else(|| std::env::current_dir().ok())
+        };
+        let Some(dir) = dir else {
+            return false;
+        };
+        match crate::utils::clipboard_image::save_clipboard_image(&dir) {
+            Ok(Some(path)) => {
+                let text = crate::utils::clipboard_image::display_path(&path);
+                self.status_msg = Some(t!("editor.image_saved", text));
+                true
+            }
+            Ok(None) => false,
+            Err(error) => {
+                self.status_msg = Some(t!("editor.image_paste_failed", error));
+                true
+            }
+        }
+    }
+
+    /// Screenshot paste for Ctrl+P / Alt+V. Falls back to a normal text paste
+    /// when the clipboard holds no image.
+    pub(crate) fn paste_image(&mut self) {
+        #[cfg(not(target_os = "android"))]
+        if self.paste_clipboard_image() {
+            return;
+        }
+        self.paste();
+    }
+
     pub(crate) fn paste(&mut self) {
         let text = Self::pull_from_system_clipboard().unwrap_or_else(|| self.clipboard.clone());
 

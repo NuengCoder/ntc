@@ -83,6 +83,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.http.help_json_out".into(),
+        "  --json-out                     Print status, headers and body as JSON".into(),
+    );
+
+    m.insert(
         "cmd.http.help_methods".into(),
         "  GET, POST, PUT, DELETE, PATCH, HEAD, QUERY".into(),
     );

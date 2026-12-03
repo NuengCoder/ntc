@@ -97,6 +97,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.nssh.help_json".into(),
+        "  --json                Print the scan result as one JSON object".into(),
+    );
+
+    m.insert(
         "cmd.nssh.help_yes".into(),
         "  --yes, -y             Skip the delete confirmation".into(),
     );

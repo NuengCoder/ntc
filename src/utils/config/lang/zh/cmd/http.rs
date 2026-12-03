@@ -74,6 +74,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.http.help_json_out".into(),
+        "  --json-out                     以 JSON 输出状态、响应头和正文".into(),
+    );
+
+    m.insert(
         "cmd.http.help_methods".into(),
         "  GET, POST, PUT, DELETE, PATCH, HEAD, QUERY".into(),
     );

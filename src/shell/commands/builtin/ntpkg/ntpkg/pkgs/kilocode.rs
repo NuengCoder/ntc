@@ -26,6 +26,7 @@ pub(crate) fn install_kilocode(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "kilocode",
+    kind: super::PackageKind::AiHarness,
     termux: None,
     description_key: "ntpkg.src_kilocode",
     versions: latest_versions,

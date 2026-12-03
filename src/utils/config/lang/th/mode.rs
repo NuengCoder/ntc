@@ -11,13 +11,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "  mode admin                (UAC prompt จะปรากฏ)".into(),
     );
 
+    m.insert("mode.help_example_hp".into(), "  mode hp".into());
+
     m.insert("mode.help_example_normal".into(), "  mode normal".into());
 
     m.insert("mode.help_examples".into(), "ตัวอย่าง:".into());
 
     m.insert(
+        "mode.help_hp".into(),
+        "  mode hp                  เปิดโหมดประสิทธิภาพสูง".into(),
+    );
+
+    m.insert(
         "mode.help_normal".into(),
-        "  mode normal              ออกและเปิดใหม่ในโหมดปกติ".into(),
+        "  mode normal              ปิดโหมดประสิทธิภาพสูง".into(),
     );
 
     m.insert("mode.help_usage".into(), "การใช้งาน:".into());

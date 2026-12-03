@@ -106,6 +106,31 @@ pub fn init_ctrlc_handler() {
     });
 }
 
+/// Build the platform shell for one command line.
+///
+/// Windows uses `raw_arg` so cmd gets the line exactly as the user typed it.
+/// Passing the same line through normal `args` makes Rust quote the whole
+/// string and escape its quotes again, so `git commit -m "a b"` reaches git
+/// as `-m a b` (and fails). The `/S /C "<line>"` form also keeps a quoted
+/// executable path intact; plain `/C` drops its first quote. `sh -c` already
+/// takes the line verbatim.
+#[cfg(windows)]
+fn system_command(args: &str) -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    let mut cmd = std::process::Command::new("cmd");
+    cmd.raw_arg("/S");
+    cmd.raw_arg("/C");
+    cmd.raw_arg(format!("\"{}\"", args));
+    cmd
+}
+
+#[cfg(not(windows))]
+fn system_command(args: &str) -> std::process::Command {
+    let mut cmd = std::process::Command::new("sh");
+    cmd.args(["-c", args]);
+    cmd
+}
+
 pub(crate) fn run_system_command(args: &str, cwd: &Path) -> Result<std::process::ExitStatus> {
     init_ctrlc_handler();
 
@@ -121,18 +146,7 @@ pub(crate) fn run_system_command(args: &str, cwd: &Path) -> Result<std::process:
         std::process::Stdio::inherit()
     };
 
-    #[cfg(windows)]
-    let mut child = std::process::Command::new("cmd")
-        .args(["/C", args])
-        .current_dir(cwd)
-        .stdin(stdin_cfg)
-        .stdout(std::process::Stdio::inherit())
-        .stderr(std::process::Stdio::inherit())
-        .spawn()?;
-
-    #[cfg(not(windows))]
-    let mut child = std::process::Command::new("sh")
-        .args(["-c", args])
+    let mut child = system_command(args)
         .current_dir(cwd)
         .stdin(stdin_cfg)
         .stdout(std::process::Stdio::inherit())
@@ -154,17 +168,26 @@ pub(crate) fn run_system_command(args: &str, cwd: &Path) -> Result<std::process:
 }
 
 pub(crate) fn capture_system_command(args: &str, cwd: &Path) -> Result<std::process::Output> {
-    #[cfg(windows)]
-    let output = std::process::Command::new("cmd")
-        .args(["/C", args])
-        .current_dir(cwd)
-        .output()?;
-
-    #[cfg(not(windows))]
-    let output = std::process::Command::new("sh")
-        .args(["-c", args])
-        .current_dir(cwd)
-        .output()?;
-
+    let output = system_command(args).current_dir(cwd).output()?;
     Ok(output)
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cmd_keeps_quoted_args_and_quoted_exe_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let script_dir = dir.path().join("space dir");
+        std::fs::create_dir(&script_dir).unwrap();
+        let script = script_dir.join("args.bat");
+        std::fs::write(&script, "@echo off\r\necho [%~1]\r\n").unwrap();
+
+        let line = format!("\"{}\" \"nice [skip ci]\"", script.display());
+        let output = capture_system_command(&line, dir.path()).unwrap();
+        assert!(output.status.success(), "status: {:?}", output.status);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("[nice [skip ci]]"), "stdout: {stdout:?}");
+    }
 }

@@ -175,6 +175,7 @@ pub(crate) fn install_kustomize(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "kustomize",
+    kind: super::PackageKind::DevOps,
     termux: Some("kustomize"),
     description_key: "ntpkg.src_kustomize",
     versions: fetch_kustomize_versions,

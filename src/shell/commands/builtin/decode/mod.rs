@@ -161,8 +161,8 @@ fn decode_text_format(
     }
     let (target, out) = parse_out_flag(args);
     let raw = resolve_target(target, cwd);
-    let input_str = String::from_utf8(raw)
-        .map_err(|_| anyhow!("{}", t!("encode.input_not_text", name)))?;
+    let input_str =
+        String::from_utf8(raw).map_err(|_| anyhow!("{}", t!("encode.input_not_text", name)))?;
     let decoded = decode(&input_str)?;
     handle_output(decoded, out, cwd)?;
     Ok(false)

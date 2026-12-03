@@ -42,5 +42,28 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "size -t, --time ## Show elapsed time".into(),
     );
 
+    m.insert(
+        "help.size.ignore_file".into(),
+        "size -if, --ignore-file <name|glob,...> ## Hide files by name or glob (*.log, Makefile)"
+            .into(),
+    );
+
+    m.insert(
+        "help.size.ignore_ext".into(),
+        "size -ie, --ignore-ext <ext,...> ## Hide files by extension (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_dir".into(),
+        "size -id, --ignore-dir <name|glob,...> ## Hide directories by name or glob (node_*, build/)"
+            .into(),
+    );
+
+    m.insert(
+        "help.size.ignore".into(),
+        "size -i, --ignore <file|dir/> ## Hide files by name/glob; a trailing / marks a directory"
+            .into(),
+    );
+
     m.insert("help.size.title".into(), "SIZE COMMAND:".into());
 }

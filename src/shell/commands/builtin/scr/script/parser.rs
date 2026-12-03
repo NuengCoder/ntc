@@ -57,16 +57,25 @@ pub(crate) struct Branch {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Kind {
     /// `set NAME = value` — a plain value or an expression.
-    Set { name: String, expr: String },
+    Set {
+        name: String,
+        expr: String,
+    },
     /// A command line (ntc builtin, alias, or system fallback).
-    Cmd { text: String, force: bool },
+    Cmd {
+        text: String,
+        force: bool,
+    },
     /// `if` / `else if` / `else`.
     If {
         branches: Vec<Branch>,
         otherwise: Option<Vec<Stmt>>,
     },
     /// `while <cond>` … `end`
-    While { cond: String, body: Vec<Stmt> },
+    While {
+        cond: String,
+        body: Vec<Stmt>,
+    },
     /// `for <var> in <list>` … `end`
     For {
         var: String,
@@ -85,11 +94,17 @@ pub(crate) enum Kind {
         body: Vec<Stmt>,
     },
     /// `call name args…`
-    Call { name: String, args: Vec<String> },
+    Call {
+        name: String,
+        args: Vec<String>,
+    },
     /// `return [value]`
     Return(Option<String>),
     /// `input NAME [prompt]`
-    Input { name: String, prompt: Option<String> },
+    Input {
+        name: String,
+        prompt: Option<String>,
+    },
     /// `break` / `continue` / `exit`
     Break,
     Continue,
@@ -687,7 +702,8 @@ mod tests {
 
     #[test]
     fn nested_blocks_close_in_order() {
-        let stmts = parse_ok("while $i < 3\n  if $i == 1\n    say one\n  end\n  set i = $i + 1\nend");
+        let stmts =
+            parse_ok("while $i < 3\n  if $i == 1\n    say one\n  end\n  set i = $i + 1\nend");
         match &stmts[0].kind {
             Kind::While { body, .. } => {
                 assert_eq!(body.len(), 2);
@@ -833,13 +849,7 @@ mod tests {
     fn test_order_preserved() {
         let stmts = parse_ok("set a = 1\n@ ls\nsay ok");
         assert!(matches!(stmts[0].kind, Kind::Set { .. }));
-        assert!(matches!(
-            stmts[1].kind,
-            Kind::Cmd { force: true, .. }
-        ));
-        assert!(matches!(
-            stmts[2].kind,
-            Kind::Cmd { force: false, .. }
-        ));
+        assert!(matches!(stmts[1].kind, Kind::Cmd { force: true, .. }));
+        assert!(matches!(stmts[2].kind, Kind::Cmd { force: false, .. }));
     }
 }

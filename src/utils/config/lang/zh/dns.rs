@@ -15,6 +15,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " 非 A 记录使用内置 DNS 客户端（dig/nslookup 仅作后备）".into(),
     );
 
+    m.insert(
+        "dns.help.opt_json".into(),
+        "  --json                输出一个 JSON 对象而不是文本".into(),
+    );
+
     m.insert("dns.help.options".into(), "选项：".into());
 
     m.insert("dns.help.title".into(), "DNS 查询".into());

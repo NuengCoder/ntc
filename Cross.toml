@@ -2,5 +2,17 @@
 image = "ghcr.io/cross-rs/aarch64-unknown-linux-gnu:main"
 pre-build = [
     "dpkg --add-architecture arm64",
-    "apt-get update && apt-get install -y libasound2-dev:arm64 libbz2-dev:arm64 liblzma-dev:arm64"
+    # libpam0g-dev: pam-sys (the `os-login` feature) bindgens
+    # security/pam_appl.h and links -lpam -lpam_misc. Without the arm64
+    # headers the build dies with "'security/pam_appl.h' file not found"
+    # in pam-sys' wrapper.h.
+    "apt-get update && apt-get install -y libbz2-dev:arm64 liblzma-dev:arm64 libpam0g-dev:arm64"
 ]
+
+[target.aarch64-unknown-linux-gnu.env]
+# libpam0g-dev:arm64 puts the headers in /usr/include (reachable through the
+# -idirafter/usr/include that cross passes to bindgen) but the .so symlinks
+# in /usr/lib/aarch64-linux-gnu, which is outside gcc's cross sysroot
+# (/usr/aarch64-linux-gnu) - so -lpam would not resolve. Point the linker
+# at the multiarch dir explicitly.
+LIBRARY_PATH = "/usr/lib/aarch64-linux-gnu"

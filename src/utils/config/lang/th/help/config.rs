@@ -52,6 +52,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.debug".into(),
+        "config debug ON|OFF ## แสดงเวลาของแต่ละขั้นตอนการสร้าง tree ทาง stderr (หรือใช้ NTC_TREE_TIMING=1)".into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## แสดง/ซ่อนแผนผังไดเรกทอรีใน shell".into(),
     );
@@ -69,6 +74,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.todo".into(),
         "config todo format <txt|md|json|toml|yaml|html> ## ตั้งรูปแบบไฟล์ todo".into(),
+    );
+
+    m.insert(
+        "help.config.snip_name".into(),
+        "config snip_name [คำนำหน้า] ## คำนำหน้าชื่อภาพที่วาง (ค่าเริ่มต้น: image; เช่น ntcpng -> ntcpng_1.png)".into(),
     );
 
     m.insert(

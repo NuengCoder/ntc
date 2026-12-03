@@ -27,6 +27,45 @@ use anyhow::{bail, Result};
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
+thread_local! {
+    /// Ignore rules for the report being generated on this thread. Every
+    /// generator builds its own tree, so the filters travel with the report
+    /// call instead of through seven generator signatures.
+    static ACTIVE_IGNORES: std::cell::RefCell<crate::explorer::IgnoreRules> =
+        std::cell::RefCell::new(crate::explorer::IgnoreRules::default());
+}
+
+struct ActiveIgnores(crate::explorer::IgnoreRules);
+
+impl Drop for ActiveIgnores {
+    fn drop(&mut self) {
+        ACTIVE_IGNORES.with(|slot| *slot.borrow_mut() = std::mem::take(&mut self.0));
+    }
+}
+
+fn enter_ignores(rules: &crate::explorer::IgnoreRules) -> ActiveIgnores {
+    ACTIVE_IGNORES
+        .with(|slot| ActiveIgnores(std::mem::replace(&mut *slot.borrow_mut(), rules.clone())))
+}
+
+/// Hide entries matched by the active `report project` ignore flags.
+pub(crate) fn prune_report_ignores(tree: &mut crate::explorer::TreeNode) {
+    ACTIVE_IGNORES.with(|rules| {
+        let rules = rules.borrow();
+        crate::explorer::prune_tree_by_ignores(tree, &rules);
+    });
+}
+
+pub(crate) fn report_entry_ignored(name: &str, is_dir: bool) -> bool {
+    ACTIVE_IGNORES.with(|rules| rules.borrow().matches(name, is_dir))
+}
+
+/// Size of `dir` with the active report ignore rules applied.
+pub(crate) fn report_target_size(dir: &Path) -> u64 {
+    ACTIVE_IGNORES
+        .with(|rules| crate::explorer::calculate_target_size_filtered(dir, true, &rules.borrow()))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ReportFormat {
     Txt,
@@ -100,6 +139,9 @@ pub(crate) fn collect_report_files(
             }
             if e.file_type().is_dir() {
                 let name = e.file_name().to_string_lossy().to_lowercase();
+                if report_entry_ignored(&name, true) {
+                    return false;
+                }
                 return !ignored_dirs.contains(&name);
             }
             true
@@ -110,6 +152,9 @@ pub(crate) fn collect_report_files(
 
     for entry in walker.filter_map(|e| e.ok()) {
         if entry.file_type().is_file() {
+            if report_entry_ignored(&entry.file_name().to_string_lossy(), false) {
+                continue;
+            }
             let path = entry.path().to_path_buf();
             if is_supported_format_with_config(&path, &fmt_cfg) {
                 supported.push(path);
@@ -134,6 +179,18 @@ pub fn generate_report(dir_path: &Path, format: ReportFormat) -> Result<String> 
     let output_path = crate::output::build_output_path(&output_filename);
 
     generate_report_to(dir_path, format, &output_path.to_string_lossy())
+}
+
+/// [`generate_report_to`] with the `report project` ignore flags applied to
+/// both the rendered tree and the collected file list.
+pub fn generate_report_to_filtered(
+    dir_path: &Path,
+    format: ReportFormat,
+    output_file: &str,
+    ignore: &crate::explorer::IgnoreRules,
+) -> Result<String> {
+    let _guard = enter_ignores(ignore);
+    generate_report_to(dir_path, format, output_file)
 }
 
 pub fn generate_report_to(

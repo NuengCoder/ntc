@@ -110,7 +110,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.time".into(),
-        "ລອງ: time bench --runs 3 <ຄຳສັ່ງ>   (ວັດເວລາສະເລ່ຍຂອງຄຳສັ່ງ)".into(),
+        "ລອງ: time --bench 3 <ຄຳສັ່ງ>   (ວັດເວລາສະເລ່ຍຂອງຄຳສັ່ງ)".into(),
     );
 
     m.insert(
@@ -210,7 +210,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.local".into(),
-        "ລອງ: config local init   (ຕັ້ງຄ່າສະເພາະໂຟນເດີນີ້)".into(),
+        "ລອງ: local init   (ຕັ້ງຄ່າສະເພາະໂຟນເດີນີ້)".into(),
     );
 
     m.insert(
@@ -376,5 +376,45 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "idle.ui".into(),
         "ລອງ: ui   (ເບິ່ງໂໝດ UI) · version ເບິ່ງເວີຊັນ".into(),
+    );
+
+    m.insert(
+        "idle.skip".into(),
+        "ລອງ: skip 2 task.txt   (ຂ້າມສອງແຖວທຳອິດ; -x 2,5 ເລືອກແຖວທີ່ຈະຂ້າມ)".into(),
+    );
+
+    m.insert(
+        "idle.line".into(),
+        "ລອງ: line task.txt   (ໃສ່ເລກແຖວ; -A/-B ປັບຄຳນຳໜ້າ)".into(),
+    );
+
+    m.insert(
+        "idle.qel".into(),
+        "ລອງ: qel '{ print $1 }' task.txt   (ປະມວນຜົນແບບ awk; ຮອງຮັບ --csv, --jsonl)".into(),
+    );
+
+    m.insert(
+        "idle.doctor".into(),
+        "ລອງ: doctor   (ກວດ config, ການຕິດຕັ້ງ, ranfile ແລະ runtime)".into(),
+    );
+
+    m.insert(
+        "idle.plugin".into(),
+        "ລອງ: plugin list   (ເບິ່ງປລັກອິນທີ່ຕິດຕັ້ງ ແລະ ສະຖານະ)".into(),
+    );
+
+    m.insert(
+        "idle.initproject".into(),
+        "ລອງ: init project my-app   (ສ້າງໂຄງສ້າງໂຟນເດີໂຄງການໃໝ່)".into(),
+    );
+
+    m.insert(
+        "idle.imageadd".into(),
+        "ລອງ: image add photo.png   (ສຳເນົາຮູບເຂົ້າໂຟນເດີນີ້)".into(),
+    );
+
+    m.insert(
+        "idle.sysnotui".into(),
+        "ລອງ: sys --no-tui   (ລາຍງານ CPU, ຫນ່ວຍຄວາມຈຳ ແລະ ດິສຄ໌ ຄັ້ງດຽວ)".into(),
     );
 }

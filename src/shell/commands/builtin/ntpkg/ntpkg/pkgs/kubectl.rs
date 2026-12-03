@@ -149,6 +149,7 @@ pub(crate) fn install_kubectl(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "kubectl",
+    kind: super::PackageKind::DevOps,
     termux: Some("kubectl"),
     description_key: "ntpkg.src_kubectl",
     versions: fetch_kubectl_versions,

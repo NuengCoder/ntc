@@ -130,10 +130,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "解码后的 UTF-16 无效（代理项未配对）".into(),
     );
 
-    m.insert(
-        "encode.not_ascii".into(),
-        "字符 '{}' 不是 ASCII".into(),
-    );
+    m.insert("encode.not_ascii".into(), "字符 '{}' 不是 ASCII".into());
 
     m.insert(
         "encode.not_ascii_byte".into(),

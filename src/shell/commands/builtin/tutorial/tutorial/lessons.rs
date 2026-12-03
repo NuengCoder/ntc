@@ -1362,11 +1362,11 @@ pub(crate) const LESSONS: &[Lesson] = &[
     Lesson {
         key: "nms",
         title: "Music & media",
-        summary: "nms scan and play",
+        summary: "scan audio and video",
         steps: &[LessonStep {
             goal: "Scan this folder for playable media.",
             command: "nms scan .",
-            hint: "`nms play <file>` plays with a countdown; Ctrl+C stops, `-sf` starts later.",
+            hint: "`nms scan -l 1mn` lists only media longer than a minute; `-s` adds sizes.",
             also_try: "help nms",
             check: Check::Typed {
                 cmd: "nms",
@@ -1476,6 +1476,90 @@ pub(crate) const LESSONS: &[Lesson] = &[
                 contains: "bench",
             },
         }],
+    },
+    Lesson {
+        key: "tools",
+        title: "Recent tools",
+        summary: "skip, line, qel, doctor, plugin, image add, sys --no-tui, init project",
+        steps: &[
+            LessonStep {
+                goal: "Print the task sheet without its first line.",
+                command: "skip 1 task.txt",
+                hint: "`skip N` drops the first N lines; `-x 2,5` drops chosen lines instead.",
+                also_try: "head 5 task.txt",
+                check: Check::Typed {
+                    cmd: "skip",
+                    contains: "task.txt",
+                },
+            },
+            LessonStep {
+                goal: "Print the task sheet with a line number in front of every line.",
+                command: "line task.txt",
+                hint: "`line` numbers each line; `-A` sets a prefix and `-B` the separator.",
+                also_try: "view task.txt",
+                check: Check::Typed {
+                    cmd: "line",
+                    contains: "task.txt",
+                },
+            },
+            LessonStep {
+                goal: "Use qel to print only the first field of every task-sheet line.",
+                command: "qel '{ print $1 }' task.txt",
+                hint: "`qel` reads one record per line; `$1` is the first whitespace-separated field.",
+                also_try: "help qel",
+                check: Check::Typed {
+                    cmd: "qel",
+                    contains: "task.txt",
+                },
+            },
+            LessonStep {
+                goal: "Run ntc's setup health check.",
+                command: "doctor",
+                hint: "`doctor` checks config, install, the ranfile and installed runtimes.",
+                also_try: "help doctor",
+                check: Check::TypedCmd("doctor"),
+            },
+            LessonStep {
+                goal: "List the installed plugins and their states.",
+                command: "plugin list",
+                hint: "`plugin list` shows the plugin id, version and trust state.",
+                also_try: "help plugin",
+                check: Check::Typed {
+                    cmd: "plugin",
+                    contains: "list",
+                },
+            },
+            LessonStep {
+                goal: "Copy the sample image from `add-src` into this lesson folder.",
+                command: "image add add-src/logo.png",
+                hint: "`image add <path>` copies images here; several paths may be space- or comma-separated.",
+                also_try: "help image",
+                check: Check::Typed {
+                    cmd: "image",
+                    contains: "add-src",
+                },
+            },
+            LessonStep {
+                goal: "Print a one-shot system report without the live TUI.",
+                command: "sys --no-tui",
+                hint: "`sys --no-tui` prints CPU, memory, swap and disk once and exits.",
+                also_try: "sys --json",
+                check: Check::Typed {
+                    cmd: "sys",
+                    contains: "no-tui",
+                },
+            },
+            LessonStep {
+                goal: "Scaffold a project here without git, Docker or AI files.",
+                command: "init project . --lang other --no docker,git,ai,doc,ntc,oc,lc",
+                hint: "`init project <name>` makes a new folder; `.` scaffolds the current one, and `--no` skips groups.",
+                also_try: "help init",
+                check: Check::Typed {
+                    cmd: "init",
+                    contains: "project",
+                },
+            },
+        ],
     },
 ];
 
@@ -1595,6 +1679,11 @@ pub(crate) fn ensure_workspace_at(root: &Path) -> Result<()> {
     write(&root.join("tui").join("data.csv"), SHEET)?;
     write(&root.join("fmt").join("data.toml"), DATA_TOML)?;
     write(&root.join("todo").join("future_todo.md"), TODO_FILE)?;
+    fs::create_dir_all(root.join("tools").join("add-src"))?;
+    write(
+        &root.join("tools").join("add-src").join("logo.png"),
+        "tutorial image fixture\n",
+    )?;
 
     // One generated task sheet per lesson: each goal plus the command to type.
     for lesson in LESSONS {
@@ -1672,6 +1761,11 @@ pub(crate) fn reset_lesson(root: &Path, index: usize) -> Result<()> {
         }
         "todo" => {
             write(&root.join("todo").join("future_todo.md"), TODO_FILE)?;
+        }
+        "tools" => {
+            remove_path(&root.join("tools").join("logo.png"));
+            remove_path(&root.join("tools").join("assets"));
+            remove_path(&root.join("tools").join("tests"));
         }
         _ => {}
     }

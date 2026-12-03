@@ -116,6 +116,7 @@ fn platform_vscode_url() -> Result<(String, String)> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "vscode",
+    kind: super::PackageKind::DevOps,
     termux: None,
     description_key: "ntpkg.src_vscode",
     versions: latest_versions,

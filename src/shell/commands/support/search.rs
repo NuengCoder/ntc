@@ -1,6 +1,7 @@
 //! Shared argument parsers for filesystem and content search commands.
 
 use crate::config::Config;
+use crate::explorer::IgnoreRules;
 use crate::search::{ContextSpec, MatchMode, MatchOptions};
 
 /// Shared arg parser for fs / ds / locate.
@@ -8,6 +9,17 @@ use crate::search::{ContextSpec, MatchMode, MatchOptions};
 /// at the end). Returns `(pattern, max_depth, fuzzy)`.
 /// Handles double-quoted patterns: fs "my file.rs" -d 3
 pub(crate) fn parse_search_args(args: &str) -> (String, usize, bool) {
+    let (pattern, depth, fuzzy, _care) = parse_search_args_inner(args, false);
+    (pattern, depth, fuzzy)
+}
+
+/// [`parse_search_args`] plus `-c`/`--care`, which includes ignored entries
+/// for this search only. Used by `fsc` and `fgo`.
+pub(crate) fn parse_search_args_care(args: &str) -> (String, usize, bool, bool) {
+    parse_search_args_inner(args, true)
+}
+
+fn parse_search_args_inner(args: &str, allow_care: bool) -> (String, usize, bool, bool) {
     let default_depth = Config::global_get_max_depth();
 
     // Tokenize respecting double quotes
@@ -29,12 +41,18 @@ pub(crate) fn parse_search_args(args: &str) -> (String, usize, bool) {
         parts.push(current);
     }
 
-    // `--no-fuzzy` / `-no-fz` disables the Jaro-Winkler fallback.
+    // `--no-fuzzy` / `-no-fz` disables the Jaro-Winkler fallback;
+    // `-c` / `--care` includes ignored entries for this invocation.
     let mut fuzzy = true;
+    let mut care = false;
     let mut kept: Vec<String> = Vec::with_capacity(parts.len());
     for part in parts {
         if part.eq_ignore_ascii_case("--no-fuzzy") || part.eq_ignore_ascii_case("-no-fz") {
             fuzzy = false;
+        } else if allow_care
+            && (part.eq_ignore_ascii_case("-c") || part.eq_ignore_ascii_case("--care"))
+        {
+            care = true;
         } else {
             kept.push(part);
         }
@@ -46,11 +64,11 @@ pub(crate) fn parse_search_args(args: &str) -> (String, usize, bool) {
     if n >= 3 && parts[n - 2] == "-d" {
         if let Ok(depth) = parts[n - 1].parse::<usize>() {
             let pattern = parts[..n - 2].join(" ");
-            return (pattern, depth, fuzzy);
+            return (pattern, depth, fuzzy, care);
         }
     }
 
-    (parts.join(" "), default_depth, fuzzy)
+    (parts.join(" "), default_depth, fuzzy, care)
 }
 
 /// Parsed arguments for `gs`.
@@ -73,6 +91,12 @@ pub(crate) struct GsArgs {
     pub mode_conflict: bool,
     /// Lowercase `-i`: the pager flag is `-I` now.
     pub legacy_interactive: bool,
+    /// `-c` / `--care`: also search normally ignored directories and files.
+    pub care: bool,
+    /// `-if` / `-ie` / `-id` / `--ignore` filters.
+    pub ignore: IgnoreRules,
+    /// Flag whose ignore value was missing; `cmd_gs` reports usage.
+    pub ignore_error: Option<String>,
 }
 
 /// Sort key for `gs -s|--sort`.
@@ -114,8 +138,21 @@ fn tokenize_gs_args(args: &str) -> Vec<String> {
 /// Positional path-like tokens (`*.*`, `dir/`, existing file/dir) after the
 /// first pattern token act as `-p` filters; everything else joins the pattern.
 pub(crate) fn parse_gs_args(args: &str) -> GsArgs {
+    use crate::shell::commands::support::report_view::{extract_ignore_filters_with, ViewMode};
+
     let default_depth = Config::global_get_max_depth();
-    let parts = tokenize_gs_args(args);
+    // Ignore flags take a name value, so they are removed before the pattern
+    // and the other value-taking flags are read. `-i` stays the legacy pager
+    // alias here; `--ignore` is the long form of the auto flag.
+    let mut ignore_error: Option<String> = None;
+    let (ignore, cleaned) = match extract_ignore_filters_with(args, ViewMode::All, false) {
+        Ok(v) => v,
+        Err((_, arg)) => {
+            ignore_error = Some(arg);
+            (IgnoreRules::default(), args.to_string())
+        }
+    };
+    let parts = tokenize_gs_args(&cleaned);
     let mut pattern_parts: Vec<String> = Vec::new();
     let mut max_depth = default_depth;
     let mut limit: Option<usize> = None;
@@ -127,6 +164,7 @@ pub(crate) fn parse_gs_args(args: &str) -> GsArgs {
     let mut opts = MatchOptions::default();
     let mut mode_conflict = false;
     let mut legacy_interactive = false;
+    let mut care = false;
 
     let mut i = 0;
     while i < parts.len() {
@@ -135,6 +173,7 @@ pub(crate) fn parse_gs_args(args: &str) -> GsArgs {
                 interactive = true;
             }
             "-i" => legacy_interactive = true,
+            "-c" | "--care" => care = true,
             "-x" => opts.literal = true,
             "-z" => opts.case_sensitive = true,
             "-h" | "-g" | "-w" => {
@@ -276,6 +315,9 @@ pub(crate) fn parse_gs_args(args: &str) -> GsArgs {
         opts,
         mode_conflict,
         legacy_interactive,
+        care,
+        ignore,
+        ignore_error,
     }
 }
 
@@ -324,6 +366,48 @@ fn gs_looks_like_path(tok: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn search_care_flag_is_only_consumed_by_care_aware_commands() {
+        let (pattern, _, fuzzy, care) = parse_search_args_care("-c main -d 2");
+        assert_eq!(pattern, "main");
+        assert!(fuzzy);
+        assert!(care);
+
+        let (pattern, _, fuzzy, care) = parse_search_args_care("main --care");
+        assert_eq!(pattern, "main");
+        assert!(fuzzy);
+        assert!(care);
+
+        let (pattern, depth, fuzzy, care) = parse_search_args_care("main -d 2 --care");
+        assert_eq!((pattern.as_str(), depth), ("main", 2));
+        assert!(fuzzy);
+        assert!(care);
+
+        // Other search commands keep treating `-c` as pattern text.
+        let (pattern, _, _) = parse_search_args("main -c");
+        assert_eq!(pattern, "main -c");
+    }
+
+    #[test]
+    fn gs_parses_ignore_flags_and_care() {
+        let a = parse_gs_args("main -c -if \"*.log\" -id target/");
+        assert_eq!(a.pattern, "main");
+        assert!(a.care);
+        assert!(a.ignore.matches("x.log", false));
+        assert!(a.ignore.matches("target", true));
+        assert!(a.ignore_error.is_none());
+
+        // `-i` remains the legacy pager alias; `--ignore` is the auto flag.
+        let b = parse_gs_args("main -i");
+        assert!(b.legacy_interactive);
+        assert!(!b.ignore.matches("a", false));
+        let c = parse_gs_args("main --ignore \"scratch dir/\"");
+        assert!(c.ignore.matches("scratch dir", true));
+
+        let d = parse_gs_args("main -if");
+        assert_eq!(d.ignore_error.as_deref(), Some("-if"));
+    }
 
     #[test]
     fn gs_parses_path_and_sort_flags() {

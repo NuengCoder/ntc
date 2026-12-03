@@ -49,6 +49,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.debug".into(),
+        "config debug ON|OFF ## Print tree-render phase timings to stderr (also NTC_TREE_TIMING=1)"
+            .into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## Show/hide directory tree in shell".into(),
     );
@@ -66,6 +72,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.todo".into(),
         "config todo format <txt|md|json|toml|yaml|html> ## Set the todo file format".into(),
+    );
+
+    m.insert(
+        "help.config.snip_name".into(),
+        "config snip_name [prefix] ## Prefix for pasted screenshots (default: image; e.g. ntcpng -> ntcpng_1.png)".into(),
     );
 
     m.insert(

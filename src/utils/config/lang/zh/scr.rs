@@ -135,10 +135,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " func 名称(参数) / end 定义函数".into(),
     );
 
-    m.insert(
-        "scr.desc_call".into(),
-        " call 名称(参数) 调用函数".into(),
-    );
+    m.insert("scr.desc_call".into(), " call 名称(参数) 调用函数".into());
 
     m.insert(
         "scr.desc_return".into(),
@@ -166,10 +163,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("scr.desc_fn_math".into(), " int / abs 数值函数".into());
 
-    m.insert(
-        "scr.desc_fn_env".into(),
-        " env(名称) 读取环境变量".into(),
-    );
+    m.insert("scr.desc_fn_env".into(), " env(名称) 读取环境变量".into());
 
     m.insert("scr.input_prompt".into(), "> ".into());
 
@@ -222,5 +216,4 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off 是否显示 [n] Executing: 提示".into(),
     );
-
 }

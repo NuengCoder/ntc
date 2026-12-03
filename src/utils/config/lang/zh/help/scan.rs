@@ -43,7 +43,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.scan.example5".into(),
-        "scan ip 192.168.1.0/24 ## 扫描存活主机".into(),
+        "scan pid --sort memory --limit 10 ## 显示占用内存最多的 10 个进程".into(),
     );
 
     m.insert(
@@ -77,13 +77,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.scan.ip".into(),
-        "scan ip [网段] [--top N | --ports <范围>] ## 存活主机扫描（含 ARP）".into(),
-    );
-
-    m.insert(
         "help.scan.port".into(),
-        "scan port [主机] [--top N | --ports <范围> | --all] ## TCP 端口扫描".into(),
+        "scan port [主机] [--top N | --ports <范围> | --all] [--json] ## TCP 端口扫描".into(),
     );
 
     m.insert(

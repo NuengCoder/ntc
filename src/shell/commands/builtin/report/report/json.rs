@@ -21,7 +21,8 @@ impl JsonReportGenerator {
         eprintln!("{}", t!("report.generating_json", dir_name));
 
         // Generate tree
-        let tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        super::prune_report_ignores(&mut tree);
 
         // Build complete data structure
         let data = build_complete_json(&tree, dir_path, start.elapsed().as_secs_f64())?;
@@ -48,7 +49,8 @@ impl JsonReportGenerator {
         depth: Option<usize>,
     ) -> Result<String> {
         let start = Instant::now();
-        let tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        super::prune_report_ignores(&mut tree);
 
         let data = build_complete_json(&tree, dir_path, start.elapsed().as_secs_f64())?;
 
@@ -80,8 +82,8 @@ fn build_complete_json(
         "statistics": {
             "total_files": count_files(tree),
             "total_directories": count_dirs(tree),
-            "total_size_bytes": crate::explorer::calculate_total_size(dir_path),
-            "total_size_human": crate::explorer::human_readable_size(crate::explorer::calculate_total_size(dir_path)),
+            "total_size_bytes": super::report_target_size(dir_path),
+            "total_size_human": crate::explorer::human_readable_size(super::report_target_size(dir_path)),
             "supported_files": supported_files.len(),
             "unsupported_files": unsupported_files.len()
         },
@@ -150,8 +152,10 @@ fn collect_files_with_metadata(
                 return true;
             }
             if e.file_type().is_dir() {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                if ignored_dirs.contains(&name) {
+                let name = e.file_name().to_string_lossy();
+                if ignored_dirs.contains(&name.to_lowercase())
+                    || super::report_entry_ignored(&name, true)
+                {
                     return false;
                 }
             }
@@ -160,6 +164,9 @@ fn collect_files_with_metadata(
 
     for entry in walker.filter_map(|e| e.ok()) {
         if entry.file_type().is_file() {
+            if super::report_entry_ignored(&entry.file_name().to_string_lossy(), false) {
+                continue;
+            }
             let path = entry.path();
             let metadata = std::fs::metadata(path)?;
 

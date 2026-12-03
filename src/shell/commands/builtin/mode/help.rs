@@ -7,8 +7,10 @@ use crate::utils::theme::style::ThemeColorize;
 
 pub(crate) fn print_mode_help_section() {
     section_header("help.mode.title");
+    usage("help.mode.hp");
     usage("help.mode.admin");
     usage("help.mode.normal");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.mode.example1");
+    example_row("help.mode.example2");
 }

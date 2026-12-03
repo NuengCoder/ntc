@@ -225,6 +225,7 @@ pub(crate) fn install_prebuilt_gh(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "gh",
+    kind: super::PackageKind::DevOps,
     termux: Some("gh"),
     description_key: "ntpkg.src_gh",
     versions: fetch_gh_versions,

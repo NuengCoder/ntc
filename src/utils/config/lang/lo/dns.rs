@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " ບັນທຶກທີ່ບໍ່ແມ່ນ A ໃຊ້ DNS client ໃນຕົວ (dig/nslookup ເປັນສຳຮອງ)".into(),
     );
 
+    m.insert(
+        "dns.help.opt_json".into(),
+        "  --json                ສະແດງເປັນ JSON ໜຶ່ງອັອບເຈັກແທນຂໍ້ຄວາມ".into(),
+    );
+
     m.insert("dns.help.options".into(), "ຕົວເລືອກ:".into());
 
     m.insert("dns.help.title".into(), "DNS Lookup".into());

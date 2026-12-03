@@ -23,6 +23,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.clipboard_empty".into(), "剪贴板为空".into());
 
+    m.insert("editor.image_saved".into(), "已成功粘贴 {}".into());
+
+    m.insert(
+        "editor.image_paste_failed".into(),
+        "无法保存剪贴板图片：{}".into(),
+    );
+
+    m.insert("editor.nfe_image_empty".into(), "剪贴板中没有图片".into());
+
     m.insert("editor.close_btn".into(), "x".into());
 
     m.insert("editor.cmd_already_at_root".into(), "已在根目录".into());
@@ -294,7 +303,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.gs_loading".into(), " 正在查找... {} 请稍候".into());
 
-    m.insert("editor.help_screen".into(), " 普通模式（vim 风格）\n i=插入 v=可视 q=查询 x=保存 n=文件 m=目录 c=复制 e=导航 f=查找 b=文件 t=终端 u=编码 g=命令 :=命令 ?=帮助 0=退出（未保存会提示）\n hjkl/awsd/方向键移动 \u{B7} Home/End 行首尾 \u{B7} PgUp/PgDn 翻页 \u{B7} ^J=跳转\n\n GMODE（按 g，输入，Enter）\n t/T=上下标签 qt=关闭标签 aqt=关闭全部 数字=跳转 q=退出 u=撤销 r=重做 n=文件 m=目录 i=插入 v=可视 e=导航 Esc=取消\n\n NFE 侧栏（按 e）\n hjkl/方向键/wasd 移动 \u{B7} Enter=目录进入/文件打开（停留） \u{B7} i=插入 v=可视 \u{B7} Esc=返回\n\n 插入模式（编辑）\n 输入即插入 \u{B7} 方向键移动 \u{B7} Esc=普通 ^S=保存 ^Z=撤销 ^R=重做 ^D=多光标 ^F=查找 ^N=文件 ^P=粘贴 ^T=终端 ^G=命令 ^E=导航 ^W=可视 ^:=命令 \u{B7} Home/End 行首尾 \u{B7} PgUp/PgDn 翻页 \u{B7} F3/Sh+F3 查找上下\n\n 可视模式（选择）\n hjkl/方向键移动（Shift 选择） \u{B7} Alt+hjkl/方向键移动所选（j/k）或缩进（h/l） \u{B7} a=全选切换 c=复制 x=剪切 y=复制行 p=粘贴 :=命令 e=导航 f=查找 g=命令 \u{B7} Esc=退出\n\n 命令模式\n :<number> 跳转到行号\n :l N 或 :line N 跳转到第 N 行\n :q 或 :quit 退出编辑器（带保存提示）\n :wq 保存并退出\n :w 或 :write 保存文件\n :auto on 启用自动保存\n :auto off 禁用自动保存\n :syntax on 启用语法高亮\n :syntax off 禁用语法高亮\n :color on|off 切换彩色输出\n :cd <路径> 更改目录（导航器）\n :back [N] 返回父目录（N 级）\n :gos <N> 导航到第 N 个子目录\n :gosc 列出编号的子目录\n :mkdir <目录> 创建目录\n :mkd <目录> 创建目录（:mkdir 别名）\n :touch <文件> 创建新文件\n :mkf <文件> 创建新文件（:touch 别名）\n :rmd <目标> 递归删除目录\n :rmf <目标> 强制删除文件或目录\n :rnmf <源> <目标> 重命名文件\n :rnmd <源> <目标> 重命名目录\n :ne <文件> 导航并编辑（不存在则创建）\n :ne . 在侧边栏显示当前目录\n :e 打开文件浏览器（nfe）\n :theme <名称> 按名称切换主题\n :theme list 列出可用主题\n :theme 显示当前主题\n :git diff 或 :gd 显示当前文件的 git 差异\n :git blame 或 :blame 显示当前行的 blame 信息\n :tp <名称> 跳转到传送点\n :tp-add <名称> 将当前目录保存为传送点\n :gs <模式> 在项目中搜索文件内容\n :run <命令> 在持久运行面板中执行命令\n Esc 取消\n\n 查询模式（普通模式 q，插入模式 Ctrl+Alt+Q，命令模式 :x — 开头 / 可省略）\n /s '文本' 选中光标后下一个匹配（循环）；空 /s 选中光标处单词\n /l N 跳转到第 N 行（光标到行首）\n /sa '文本' 选中全文所有匹配\n /sal 全选所有行\n /sl N 选中第 N 行；/sl A B 选中 A..B 行（顺序不限）；/sl A , B , … 选中离散行\n /rp <查找> <替换> 在选区内替换（需选择；多词加引号：/rp 'a b' 'c'）\n /add <文本> to #end|#start|#hm 在选中行追加/前插（需选择）\n /rm <文本> from #end|#start|#hm 在选中行移除前后缀（需选择）\n /set <模式> to #end|#start|#hm 对齐首处匹配（需选择）\n /c | /cs 清除选择\n /z [#hm|#end|#start] 在选中行添加光标（默认 #hm）\n /up 选择转大写（/upper 别名，需选择）\n /low 选择转小写（/lower 别名，需选择）\n /qal add <n> <q> 添加查询别名（如 /qal sw /rp ${1} ${2}；s/l/sa/sal/sl/rp/c 等为保留名）\n /qal rm <n> 删除别名\n /qal info <n> 显示别名\n /qal edit <n> <q> 更新别名\n /qal rnm <a> to <b> 重命名别名\n /qal list 列出别名\n <名称> [参数] 直接运行别名（无需 /）\n /undo 撤销\n /redo 重做\n /exit /quit /Esc 退出查询模式\n ; 链式执行多个命令\n ${1} ${2} 别名位置参数\n ${1:-默认值} 带默认值的别名参数\n ${1[]} 别名数组参数（所有剩余参数）\n\n 终端 / 运行面板\n Ctrl+T 切换终端面板\n :run <命令> 执行命令，打开持久运行面板\n mouse 单击面板聚焦，单击编辑器返回\n Esc（面板内） 运行：关闭 | 终端：返回编辑器\n drag \u{2500}\u{2500}\u{2500} row 调整面板高度".into());
+    m.insert("editor.help_screen".into(), " 普通模式（vim 风格）\n i=插入 v=可视 q=查询 x=保存 n=文件 m=目录 c=复制 e=导航 f=查找 b=文件 t=终端 u=编码 g=命令 :=命令 ?=帮助 0=退出（未保存会提示）\n hjkl/awsd/方向键移动 \u{B7} Home/End 行首尾 \u{B7} PgUp/PgDn 翻页 \u{B7} ^J=跳转\n\n GMODE（按 g，输入，Enter）\n t/T=上下标签 qt=关闭标签 aqt=关闭全部 数字=跳转 q=退出 u=撤销 r=重做 n=文件 m=目录 i=插入 v=可视 e=导航 Esc=取消\n\n NFE 侧栏（按 e）\n hjkl/方向键/wasd 移动 \u{B7} Enter=目录进入/文件打开（停留） \u{B7} i=插入 v=可视 \u{B7} ^P/Alt+V=粘贴图片 · Esc=返回\n\n 插入模式（编辑）\n 输入即插入 \u{B7} 方向键移动 \u{B7} Esc=普通 ^S=保存 ^Z=撤销 ^R=重做 ^D=多光标 ^F=查找 ^N=文件 ^V=粘贴文本 ^P/Alt+V=粘贴图片 ^T=终端 ^G=命令 ^E=导航 ^W=可视 ^:=命令 \u{B7} Home/End 行首尾 \u{B7} PgUp/PgDn 翻页 \u{B7} F3/Sh+F3 查找上下\n\n 可视模式（选择）\n hjkl/方向键移动（Shift 选择） \u{B7} Alt+hjkl/方向键移动所选（j/k）或缩进（h/l） \u{B7} a=全选切换 c=复制 x=剪切 y=复制行 p=粘贴 :=命令 e=导航 f=查找 g=命令 \u{B7} Esc=退出\n\n 命令模式\n :<number> 跳转到行号\n :l N 或 :line N 跳转到第 N 行\n :q 或 :quit 退出编辑器（带保存提示）\n :wq 保存并退出\n :w 或 :write 保存文件\n :auto on 启用自动保存\n :auto off 禁用自动保存\n :syntax on 启用语法高亮\n :syntax off 禁用语法高亮\n :color on|off 切换彩色输出\n :cd <路径> 更改目录（导航器）\n :back [N] 返回父目录（N 级）\n :gos <N> 导航到第 N 个子目录\n :gosc 列出编号的子目录\n :mkdir <目录> 创建目录\n :mkd <目录> 创建目录（:mkdir 别名）\n :touch <文件> 创建新文件\n :mkf <文件> 创建新文件（:touch 别名）\n :rmd <目标> 递归删除目录\n :rmf <目标> 强制删除文件或目录\n :rnmf <源> <目标> 重命名文件\n :rnmd <源> <目标> 重命名目录\n :ne <文件> 导航并编辑（不存在则创建）\n :ne . 在侧边栏显示当前目录\n :e 打开文件浏览器（nfe）\n :theme <名称> 按名称切换主题\n :theme list 列出可用主题\n :theme 显示当前主题\n :git diff 或 :gd 显示当前文件的 git 差异\n :git blame 或 :blame 显示当前行的 blame 信息\n :tp <名称> 跳转到传送点\n :tp-add <名称> 将当前目录保存为传送点\n :gs <模式> 在项目中搜索文件内容\n :run <命令> 在持久运行面板中执行命令\n Esc 取消\n\n 查询模式（普通模式 q，插入模式 Ctrl+Alt+Q，命令模式 :x — 开头 / 可省略）\n /s '文本' 选中光标后下一个匹配（循环）；空 /s 选中光标处单词\n /l N 跳转到第 N 行（光标到行首）\n /sa '文本' 选中全文所有匹配\n /sal 全选所有行\n /sl N 选中第 N 行；/sl A B 选中 A..B 行（顺序不限）；/sl A , B , … 选中离散行\n /rp <查找> <替换> 在选区内替换（需选择；多词加引号：/rp 'a b' 'c'）\n /add <文本> to #end|#start|#hm 在选中行追加/前插（需选择）\n /rm <文本> from #end|#start|#hm 在选中行移除前后缀（需选择）\n /set <模式> to #end|#start|#hm 对齐首处匹配（需选择）\n /c | /cs 清除选择\n /z [#hm|#end|#start] 在选中行添加光标（默认 #hm）\n /up 选择转大写（/upper 别名，需选择）\n /low 选择转小写（/lower 别名，需选择）\n /qal add <n> <q> 添加查询别名（如 /qal sw /rp ${1} ${2}；s/l/sa/sal/sl/rp/c 等为保留名）\n /qal rm <n> 删除别名\n /qal info <n> 显示别名\n /qal edit <n> <q> 更新别名\n /qal rnm <a> to <b> 重命名别名\n /qal list 列出别名\n <名称> [参数] 直接运行别名（无需 /）\n /undo 撤销\n /redo 重做\n /exit /quit /Esc 退出查询模式\n ; 链式执行多个命令\n ${1} ${2} 别名位置参数\n ${1:-默认值} 带默认值的别名参数\n ${1[]} 别名数组参数（所有剩余参数）\n\n 终端 / 运行面板\n Ctrl+T 切换终端面板\n :run <命令> 执行命令，打开持久运行面板\n mouse 单击面板聚焦，单击编辑器返回\n Esc（面板内） 运行：关闭 | 终端：返回编辑器\n drag \u{2500}\u{2500}\u{2500} row 调整面板高度".into());
 
     m.insert(
         "editor.hex_cannot_read".into(),
@@ -371,7 +380,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Hex 编辑 - 输入十六进制字节".into(),
     );
 
-    m.insert("editor.hint_insert".into(), " 插入模式 — Esc=普通 ^S=保存 ^Z=撤销 ^R=重做 ^D=多光标 ^F=查找 ^N=文件 ^P=粘贴 ^T=终端 ^G=命令 ^E=导航 ^W=可视 ^:=命令".into());
+    m.insert("editor.hint_insert".into(), " 插入模式 — Esc=普通 ^S=保存 ^Z=撤销 ^R=重做 ^D=多光标 ^F=查找 ^N=文件 ^V=粘贴文本 ^P/Alt+V=粘贴图片 ^T=终端 ^G=命令 ^E=导航 ^W=可视 ^:=命令".into());
 
     m.insert("editor.hint_insert_msg".into(), " Esc=普通".into());
 
@@ -605,7 +614,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "editor.hint_nfe".into(),
-        " hjkl/wasd/方向键移动 · Enter 打开 · g/: file|dir|line · i/v 编辑 · Esc 返回".into(),
+        " hjkl/wasd/方向键移动 · Enter 打开 · g/: file|dir|line · i/v 编辑 · ^P/Alt+V=粘贴图片 · Esc 返回".into(),
     );
 
     m.insert(
@@ -1118,5 +1127,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert("editor.lsp_on".into(), "语言服务：开".into());
     m.insert("editor.lsp_off".into(), "语言服务：关".into());
-    m.insert("editor.lsp_usage".into(), "lsp [on|off] —— 切换补全、签名提示和悬浮信息".into());
+    m.insert(
+        "editor.lsp_usage".into(),
+        "lsp [on|off] —— 切换补全、签名提示和悬浮信息".into(),
+    );
 }

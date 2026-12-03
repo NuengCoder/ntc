@@ -18,12 +18,21 @@ use env::{config_env, config_rmenv};
 use runtime::{config_history, config_lang, config_qsc, config_threads, config_watch};
 use serve::config_serve;
 use settings::{
-    config_autosuggest, config_code_tools, config_color, config_depth, config_dir_view,
-    config_file_view, config_git, config_idle_hint, config_integration_shell, config_intro_view,
-    config_linenumbers, config_output, config_size, config_todo, config_update_check,
+    config_autosuggest, config_code_tools, config_color, config_debug, config_depth,
+    config_dir_view, config_file_view, config_git, config_idle_hint, config_integration_shell,
+    config_intro_view, config_linenumbers, config_output, config_size, config_snip_name,
+    config_todo, config_update_check,
 };
 
 pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
+    let args = args.trim();
+    // Accept `cfg snip_name=name` as well as the space-separated form. Only
+    // this key opts into `=` because `config env NAME=value` owns its own syntax.
+    if let Some((key, value)) = args.split_once('=') {
+        if key.trim().eq_ignore_ascii_case("snip_name") {
+            return config_snip_name(value.trim());
+        }
+    }
     let parts: Vec<&str> = args.splitn(2, ' ').collect();
     let subcmd = parts.first().copied().unwrap_or("");
     let subargs = parts.get(1).unwrap_or(&"").trim();
@@ -39,10 +48,12 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
         "history" | "h" => config_history(subargs),
         "watch" | "w" => config_watch(subargs),
         "git" => config_git(subargs),
+        "debug" | "dbg" => config_debug(subargs),
         "dir_view" | "dv" => config_dir_view(subargs),
         "file_view" | "fv" => config_file_view(subargs),
         "todo" | "td" => config_todo(subargs),
         "size" | "s" => config_size(subargs),
+        "snip_name" => config_snip_name(subargs),
         "update_check" | "uc" => config_update_check(subargs),
         "intro_view" | "iv" => config_intro_view(subargs),
         "integration_shell" | "int_shell" | "is" => config_integration_shell(subargs),
@@ -63,10 +74,12 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
             println!("  {}", t!("help.config.autosuggest"));
             println!("  {}", t!("help.config.idle"));
             println!("  {}", t!("help.config.git"));
+            println!("  {}", t!("help.config.debug"));
             println!("  {}", t!("help.config.dir_view"));
             println!("  {}", t!("help.config.file_view"));
             println!("  {}", t!("help.config.todo"));
             println!("  {}", t!("help.config.size"));
+            println!("  {}", t!("help.config.snip_name"));
             println!("  {}", t!("help.config.update_check"));
             println!("  {}", t!("help.config.intro_view"));
             println!("  {}", t!("help.config.integration_shell"));
@@ -268,6 +281,20 @@ mod tests {
         assert_eq!(parse_size_action("bogus"), None);
         assert_eq!(parse_size_action("file maybe"), None);
         assert_eq!(parse_size_action("all on extra"), None);
+    }
+
+    #[test]
+    fn snip_name_accepts_space_and_equals_forms() {
+        let mut nav = Navigator::new().unwrap();
+        Config::with_test_config(Config::new(), || {
+            cmd_config("snip_name ntcpng", &mut nav).unwrap();
+            assert_eq!(Config::global_get_snip_name(), "ntcpng");
+            cmd_config("snip_name=team-shot_2", &mut nav).unwrap();
+            assert_eq!(Config::global_get_snip_name(), "team-shot_2");
+            // Invalid values leave the previous prefix in place.
+            assert!(cmd_config("snip_name ../evil", &mut nav).is_ok());
+            assert_eq!(Config::global_get_snip_name(), "team-shot_2");
+        });
     }
 
     /// `config gt` / `config ghost_typing` are second names for the idle ghost

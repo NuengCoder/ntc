@@ -514,6 +514,7 @@ pub(crate) fn install_python(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "python",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("python"),
     description_key: "ntpkg.src_python",
     versions: fetch_python_versions,

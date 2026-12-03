@@ -28,6 +28,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.nav.cd.navigated".into(), "ນຳທາງໄປທີ່: {}".into());
 
     m.insert(
+        "cmd.nav.cd.file_parent".into(),
+        "'{}' ແມ່ນໄຟລ໌; ກຳລັງນຳທາງໄປໄດເຣັກທໍຣີ: {}".into(),
+    );
+
+    m.insert(
         "cmd.nav.cd.home_unavailable".into(),
         "ບໍ່ສາມາດກຳນົດໂຮມໄດເຣັກທໍລີໄດ້ (ບໍ່ໄດ້ຕັ້ງ HOME / USERPROFILE)".into(),
     );
@@ -44,7 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.cd.usage1".into(),
-        "ວິທີໃຊ້: cd <directory_path>".into(),
+        "ວິທີໃຊ້: cd <directory_path|file_path>".into(),
     );
 
     m.insert(
@@ -68,7 +73,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo.example2".into(),
-        " fgo main.rs -d 5 # ຄົ້ນຫາລົງເລິກສູງສຸດ 5 ລະດັບ".into(),
+        " fgo main.rs -c # ຄົ້ນຫາ path ທີ່ຖືກ ignore ນຳ".into(),
     );
 
     m.insert("cmd.nav.fgo.found".into(), "ພົບ {} ໄຟລ໌ສຳລັບ \"{}\":".into());
@@ -80,7 +85,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo_usage".into(),
-        "ວິທີໃຊ້: fgo <pattern> [-d <depth>]".into(),
+        "ວິທີໃຊ້: fgo <pattern> [-d <depth>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert("cmd.nav.gos.empty".into(), "(ບໍ່ມີ subdirectories)".into());

@@ -152,7 +152,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.mode".into(),
-        "退出并以管理员身份重新启动ntc".into(),
+        "管理员 / 普通 / 高性能模式".into(),
     );
 
     m.insert(
@@ -211,6 +211,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.compact.py_deactivate".into(),
         "停用当前虚拟环境".into(),
+    );
+    m.insert(
+        "help.compact.qel".into(),
+        "Query Eco Line：类似 awk 的记录与字段处理器".into(),
     );
 
     m.insert(
@@ -299,10 +303,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.sys".into(), "实时系统监视器".into());
 
-    m.insert(
-        "help.compact.syspath".into(),
-        "显示系统级PATH条目".into(),
-    );
+    m.insert("help.compact.syspath".into(), "显示系统级PATH条目".into());
 
     m.insert("help.compact.tail".into(), "打印后 N 行（默认 10）".into());
 
@@ -361,10 +362,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.up".into(), "上传文件".into());
 
-    m.insert(
-        "help.compact.usrpath".into(),
-        "显示用户级PATH条目".into(),
-    );
+    m.insert("help.compact.uptimi".into(), "显示系统运行时间".into());
+
+    m.insert("help.compact.user".into(), "管理本地用户".into());
+
+    m.insert("help.compact.usrpath".into(), "显示用户级PATH条目".into());
 
     m.insert("help.compact.version".into(), "显示版本".into());
 
@@ -386,8 +388,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.wi".into(), "实时文件更改流（q=退出）".into());
 
-    m.insert(
-        "help.compact.line".into(),
-        "为每行编号".into(),
-    );
+    m.insert("help.compact.line".into(), "为每行编号".into());
 }

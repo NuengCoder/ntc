@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.note".into(),
-        "ตัวเลือก: -H \"Key: Value\" header, -d ข้อความ body, --json body แบบ JSON (ตั้ง Content-Type ให้), -q key=value query, -a user:pass Basic auth, --bearer token, -o ไฟล์ บันทึก body, -s แสดงเฉพาะ body, -v แสดงคำขอ, -t วินาที timeout (ค่าเริ่มต้น 30) ผลลัพธ์ JSON จะจัดรูปแบบให้อัตโนมัติ เว้นแต่ใช้ --no-pretty".into(),
+        "ตัวเลือก: -H \"Key: Value\" header, -d ข้อความ body, --json body แบบ JSON (ตั้ง Content-Type ให้), --json-out แสดงผลแบบเครื่องอ่าน, -q key=value query, -a user:pass Basic auth, --bearer token, -o ไฟล์ บันทึก body, -s แสดงเฉพาะ body, -v แสดงคำขอ, -t วินาที timeout (ค่าเริ่มต้น 30) ผลลัพธ์ JSON จะจัดรูปแบบให้อัตโนมัติ เว้นแต่ใช้ --no-pretty".into(),
     );
 
     m.insert(
@@ -25,7 +25,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.example2".into(),
-        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## ส่ง body แบบ JSON".into(),
+        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## ส่ง body แบบ JSON"
+            .into(),
     );
 
     m.insert(

@@ -79,7 +79,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.help_available".into(),
-        "    ntpkg available [language]             ລາຍຊື່ພາສາ ຫຼື ເວີຊັນທີ່ດາວໂຫຼດໄດ້".into(),
+        "    ntpkg available [language]             ລາຍຊື່ packages ຕາມປະເພດ ຫຼື ເວີຊັນທີ່ດາວໂຫຼດໄດ້".into(),
     );
 
     m.insert(
@@ -115,6 +115,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("ntpkg.available_title".into(), "packages ທີ່ມີ".into());
+
+    m.insert(
+        "ntpkg.available_types".into(),
+        " packages ທີ່ມີຕາມປະເພດ:".into(),
+    );
+
+    m.insert("ntpkg.type_label".into(), "ປະເພດ".into());
 
     m.insert("ntpkg.package_info_title".into(), "ຂໍ້ມູນ package: {}".into());
 
@@ -454,6 +461,60 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ntpkg.src_rust".into(),
         "Rust - ພາສາການຂຽນໂປຣແກຣມລະບົບ".into(),
     );
+
+    m.insert(
+        "ntpkg.src_rockyou".into(),
+        "rockyou - ລາຍຊື່ລະຫັດຜ່ານທີ່ຮົ່ວໄຫຼຈາກ SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_hashcat".into(),
+        "hashcat - ໂປຣແກຣມແຕະລະຫັດຜ່ານດ້ວຍ GPU".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_sqlmap".into(),
+        "sqlmap - ກວດຫາ ແລະ ໂຈມຕີ SQL injection ອັດຕະໂນມັດ".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_aircrack_ng".into(),
+        "aircrack-ng - ຊຸດກວດສອບຄວາມປອດໄພ Wi-Fi".into(),
+    );
+
+    m.insert("ntpkg.src_nmap".into(), "nmap - ສະແກນເຄືອຂ່າຍ ແລະ ພອດ".into());
+
+    m.insert(
+        "ntpkg.src_wireshark".into(),
+        "wireshark - ວິເຄາະໂປຣໂຕຄອນເຄືອຂ່າຍ".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_john_the_ripper".into(),
+        "john-the-ripper - ແຕະລະຫັດຜ່ານແບບອອບລາຍ".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_passwords".into(),
+        "ລະຫັດຜ່ານຍອດນິຍົມ 100k - NCSC".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_dirs".into(),
+        "ເສັ້ນທາງເວັບທີ່ພົບເລື້ອຍ - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_subdomains".into(),
+        "ຊັບໂດເມນຍອດນິຍົມ 5,000 - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_usernames".into(),
+        "ລາຍຊື່ຜູ້ໃຊ້ຍອດນິຍົມ - SecLists".into(),
+    );
+
+    m.insert("ntpkg.data_file_loc".into(), "ໄຟລ໌ wordlist: {}".into());
 
     m.insert("ntpkg.src_scala".into(), "Scala - ພາສາການຂຽນໂປຣແກຣມ".into());
 

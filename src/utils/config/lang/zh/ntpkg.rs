@@ -79,7 +79,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.help_available".into(),
-        "    ntpkg available [语言]            列出语言或可下载的版本".into(),
+        "    ntpkg available [语言]            按类型列出软件包或可下载版本".into(),
     );
 
     m.insert(
@@ -115,6 +115,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("ntpkg.available_title".into(), "可用软件包".into());
+
+    m.insert(
+        "ntpkg.available_types".into(),
+        " 按类型列出的可用软件包：".into(),
+    );
+
+    m.insert("ntpkg.type_label".into(), "类型".into());
 
     m.insert("ntpkg.package_info_title".into(), "软件包信息：{}".into());
 
@@ -433,6 +440,63 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ntpkg.src_ruby".into(), "Ruby - 编程语言".into());
 
     m.insert("ntpkg.src_rust".into(), "Rust - 系统编程语言".into());
+
+    m.insert(
+        "ntpkg.src_rockyou".into(),
+        "rockyou - SecLists 泄露密码字典".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_hashcat".into(),
+        "hashcat - GPU 密码破解工具".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_sqlmap".into(),
+        "sqlmap - SQL 注入检测与数据库接管".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_aircrack_ng".into(),
+        "aircrack-ng - Wi-Fi 安全审计套件".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_nmap".into(),
+        "nmap - 网络发现与端口扫描器".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_wireshark".into(),
+        "wireshark - 网络协议分析器".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_john_the_ripper".into(),
+        "john-the-ripper - 离线密码破解工具".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_passwords".into(),
+        "10 万常用密码 - NCSC 字典".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_dirs".into(),
+        "常见 Web 路径 - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_subdomains".into(),
+        "前 5,000 个子域名 - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_usernames".into(),
+        "常用用户名短名单 - SecLists".into(),
+    );
+
+    m.insert("ntpkg.data_file_loc".into(), "字典文件：{}".into());
 
     m.insert("ntpkg.src_scala".into(), "Scala - 编程语言".into());
 

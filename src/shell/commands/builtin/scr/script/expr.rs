@@ -651,9 +651,7 @@ fn call_builtin(name: &str, args: Vec<Value>) -> Result<Value, String> {
                 .ok_or_else(|| format!("abs('{}') is not a number", arg(0)))?
                 .abs(),
         )),
-        "env" => Ok(Value::Text(
-            std::env::var(arg(0)).unwrap_or_default(),
-        )),
+        "env" => Ok(Value::Text(std::env::var(arg(0)).unwrap_or_default())),
         other => Err(format!("unknown function '{other}'")),
     }
 }
@@ -745,10 +743,7 @@ mod tests {
 
     #[test]
     fn nprintf_formats_a_value() {
-        assert_eq!(
-            ev("nprintf(\"%02d\", $n)"),
-            Value::Text("07".into())
-        );
+        assert_eq!(ev("nprintf(\"%02d\", $n)"), Value::Text("07".into()));
         assert_eq!(
             ev("nprintf(\"%s-%s\", \"a\", \"b\")"),
             Value::Text("a-b".into())

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.4.9-blue.svg" alt="Version 2.4.9"/>
+  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
 </p>
 
-<h1 align="center">ntc 2.4.9</h1>
+<h1 align="center">ntc 2.5.0</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -139,7 +139,7 @@ GitHub Release 二进制文件。
 | ---- | :-: | :-: | :------------: | ---- |
 | Windows 10/11 x64 | yes | yes | yes | `win_amd64` wheel |
 | Windows 10/11 ARM64 | yes | no | yes | 尚未发布 pip wheel |
-| Windows 7 x64 | yes | no | yes | 使用安装程序 / npm |
+| Windows 7 x64 | yes | no | yes | 使用安装程序 / npm；签名需要 SHA-2 更新 KB4474419 + KB4490628 |
 | Windows 7 ARM64 | yes | no | yes | 仅安装程序 / npm |
 | Linux x64 (glibc) | yes | yes | yes | `manylinux_2_28` wheel |
 | Linux ARM64 (glibc) | yes | no | yes | 尚未发布 pip wheel |
@@ -148,6 +148,28 @@ GitHub Release 二进制文件。
 | Android / Termux arm64 | yes | no | yes | 通过 npm 回退使用 Termux arm64 asset |
 
 图例：yes = 支持 · no = 不可用
+
+---
+
+## 验证下载
+
+GitHub Release 的每个文件都附带 `SHA256SUMS` 和由 `.github/workflows/sign-release.yml` 生成的 sigstore 无密钥签名（`.bundle`）。这可以证明文件来自本仓库的 GitHub Actions 工作流，但不能替代杀毒软件检查。请在所有手动构建的资产上传完成后，为该 tag 运行此工作流（发布 release 时它也会运行）。
+
+```bash
+# 1. 校验和
+sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
+
+# 2. 验证来源
+cosign verify-blob \
+  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  ntc-v2.5.0-linux-x86_64.tar.gz
+```
+
+**macOS：** Mach-O 未签名，因为没有免费的 Apple Developer ID 或公证服务。通过 npm/curl 下载不会设置 quarantine 属性，大多数用户不会遇到 Gatekeeper。浏览器下载请使用 **系统设置 → 隐私与安全性 → 仍要打开**（macOS 15+ 已移除右键打开绕过方式）。
+
+**Windows：** 除非 release notes 明确说明带有 SignPath Foundation 签名，否则可执行文件未签名。可用 `signtool verify /pa /v ntc.exe` 检查。Authenticode 会消除“未知发布者”提示，但不会阻止杀毒软件启发式检测；需要确认来源时请使用校验和与 cosign。
 
 ---
 

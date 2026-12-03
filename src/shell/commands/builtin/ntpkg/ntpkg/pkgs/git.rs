@@ -265,6 +265,7 @@ pub(crate) fn install_mingit(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "git",
+    kind: super::PackageKind::DevOps,
     termux: Some("git"),
     description_key: "ntpkg.src_git",
     versions: fetch_git_versions,

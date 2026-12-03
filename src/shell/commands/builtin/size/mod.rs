@@ -3,18 +3,32 @@
 pub(crate) mod completion;
 pub(crate) mod help;
 
-use crate::explorer::{calculate_target_size, format_duration, human_readable_size};
+use crate::explorer::{
+    calculate_target_size, calculate_target_size_filtered, format_duration, human_readable_size,
+};
 use crate::filetype::strip_unc_prefix;
 use crate::navigator::Navigator;
+use crate::output::print_error;
 use crate::shell::helpers::{parse_target_arg_allow_file, run_with_spinner};
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
+use super::super::support::report_view::{extract_ignore_filters, ViewMode};
 
 pub(crate) fn cmd_size(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let parsed = match parse_target_arg_allow_file(args, nav) {
+    // Ignore flags take a name value, so they are removed before the target
+    // parser can mistake that value for a path.
+    let (ignore, cleaned) = match extract_ignore_filters(args, ViewMode::All) {
+        Ok(v) => v,
+        Err((key, arg)) => {
+            print_error(&t!(key.as_str(), arg));
+            println!("{}", t!("help.size.size"));
+            return Ok(false);
+        }
+    };
+    let parsed = match parse_target_arg_allow_file(&cleaned, nav) {
         Ok(p) => p,
         Err(_) => return Ok(false),
     };
@@ -46,15 +60,9 @@ pub(crate) fn cmd_size(args: &str, nav: &mut Navigator) -> Result<bool> {
         }
         return Ok(false);
     }
-    let total = if care {
-        run_with_spinner(&t!("misc.size.calculating"), || {
-            calculate_target_size(&target, true)
-        })
-    } else {
-        run_with_spinner(&t!("misc.size.calculating"), || {
-            calculate_target_size(&target, false)
-        })
-    };
+    let total = run_with_spinner(&t!("misc.size.calculating"), || {
+        calculate_target_size_filtered(&target, care, &ignore)
+    });
     let elapsed = start.elapsed();
     let bytes_str = format!("{}", total);
     let human_str = human_readable_size(total);

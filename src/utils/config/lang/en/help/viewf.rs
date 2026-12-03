@@ -32,6 +32,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.viewf.ignore_file".into(),
+        "viewf -if, --ignore-file <name|glob,...> ## Hide files by name or glob (*.log, Makefile)"
+            .into(),
+    );
+
+    m.insert(
+        "help.viewf.ignore_ext".into(),
+        "viewf -ie, --ignore-ext <ext,...> ## Hide files by extension (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
         "help.viewf.care".into(),
         "viewf -c, --care ## Count everything when sizing".into(),
     );

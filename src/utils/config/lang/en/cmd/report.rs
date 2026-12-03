@@ -102,7 +102,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.report.project_usage".into(),
-        "Usage: report project <txt|md|html|json|pdf|docx|xlsx> [path] [--name <output>]".into(),
+        "Usage: report project <txt|md|html|json|pdf|docx|xlsx> [path] [--name <output>] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>]".into(),
     );
 
     m.insert(
@@ -128,6 +128,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.report.skipped_unsupported".into(),
         "Skipped (not support format): {}".into(),
+    );
+
+    m.insert(
+        "cmd.report.missing_value".into(),
+        "Option {} needs a value".into(),
     );
 
     m.insert(

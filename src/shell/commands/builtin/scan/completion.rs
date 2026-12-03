@@ -3,14 +3,27 @@
 use crate::shell::commands::core::completion::{CompletionNode, CompletionSpec};
 
 pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
-    root: &[
-        "ext", "files", "dir", "port", "ip", "pid", "waep", "web", "help",
-    ],
+    root: &["ext", "files", "dir", "port", "pid", "waep", "web", "help"],
     flat: false,
     nodes: &[
+        CompletionNode::at(&[&["ext"]], &["-d", "--depth", "-s", "--size", "--care"]),
         CompletionNode::at(
-            &[&["ext", "files", "dir"]],
-            &["-d", "--depth", "-s", "--size", "--care"],
+            &[&["files", "dir"]],
+            &[
+                "-d",
+                "--depth",
+                "-s",
+                "--size",
+                "--care",
+                "-if",
+                "--ignore-file",
+                "-ie",
+                "--ignore-ext",
+                "-id",
+                "--ignore-dir",
+                "-i",
+                "--ignore",
+            ],
         ),
         CompletionNode::at(
             &[&["waep", "web"]],
@@ -41,19 +54,13 @@ pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
                 "--quiet",
             ],
         ),
-        CompletionNode::at(&[&["port"]], &["--top", "--ports", "--all", "--timeout"]),
-        CompletionNode::at(&[&["ip"]], &["--top", "--ports", "--timeout"]),
+        CompletionNode::at(
+            &[&["port"]],
+            &["--top", "--ports", "--all", "--timeout", "--json"],
+        ),
         CompletionNode::at(
             &[&["pid"]],
             &[
-                "--user",
-                "-u",
-                "--port",
-                "-p",
-                "--key",
-                "--pass-env",
-                "--trust",
-                "--timeout",
                 "--sort",
                 "--desc",
                 "--filter",

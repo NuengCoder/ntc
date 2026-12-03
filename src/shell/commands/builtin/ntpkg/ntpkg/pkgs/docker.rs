@@ -181,6 +181,7 @@ pub(crate) fn install_docker(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "docker",
+    kind: super::PackageKind::DevOps,
     termux: Some("docker-cli"),
     description_key: "ntpkg.src_docker",
     versions: fetch_docker_versions,

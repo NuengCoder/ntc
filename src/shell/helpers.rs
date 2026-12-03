@@ -1,6 +1,7 @@
 use crate::config::{Config, ConfigScope};
 use crate::explorer::{
     calculate_total_size, format_tree, format_tree_with_sizes, generate_tree, human_readable_size,
+    tree_line_kind, TreeLineKind,
 };
 use crate::filetype::strip_unc_prefix;
 use crate::navigator::Navigator;
@@ -16,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 // ============================================================================
 // Target path resolution for size / view (paths and teleport savepoints)
@@ -291,6 +292,127 @@ pub(crate) fn nav_view_snapshot_all(target: &Path) -> Option<NavViewSnapshot> {
     nav_view_snapshot_inner(target, true)
 }
 
+/// Add git status letters and git-ignore flags to a rendered tree.
+///
+/// The ignored query is a separate cached git process, so it is only run when
+/// git integration is on and the directory is actually inside a work tree.
+fn annotate_git_entries(tree: &mut crate::explorer::TreeNode, target: &Path) {
+    let timing = crate::explorer::tree_timing_enabled();
+    let t_call = Instant::now();
+    let integration = Config::global_get_git_integration_enabled();
+    let t_repo = Instant::now();
+    let in_repo = integration && crate::utils::git::is_repo(target);
+    let repo_elapsed = t_repo.elapsed();
+    if !in_repo {
+        if timing {
+            eprintln!(
+                "[tree-timing] git annotate skipped integration={} repo_check={:?} total={:?}",
+                integration,
+                repo_elapsed,
+                t_call.elapsed()
+            );
+        }
+        return;
+    }
+    // `git status` (dirty letters) and `git ls-files` (ignore markers) are
+    // separate subprocesses and dominate the first tree render in a large
+    // work tree; run them together instead of one after the other.
+    let (status, status_elapsed, ignored, ignored_elapsed) = std::thread::scope(|scope| {
+        let ignored = scope.spawn(|| {
+            let t = Instant::now();
+            let paths = crate::utils::git::ignored_paths(target);
+            (paths, t.elapsed())
+        });
+        let t = Instant::now();
+        let status = crate::utils::git::status_map(target);
+        let status_elapsed = t.elapsed();
+        let (ignored, ignored_elapsed) = ignored.join().unwrap_or_default();
+        (status, status_elapsed, ignored, ignored_elapsed)
+    });
+    let t_apply = Instant::now();
+    if !status.is_empty() {
+        crate::explorer::annotate_git_status(tree, &status);
+    }
+    if !ignored.is_empty() {
+        crate::explorer::annotate_git_ignored(tree, &ignored);
+    }
+    if timing {
+        eprintln!(
+            "[tree-timing] git annotate repo_check={:?} status={:?} ignored={:?} apply={:?} total={:?} status_entries={} ignored_entries={}",
+            repo_elapsed,
+            status_elapsed,
+            ignored_elapsed,
+            t_apply.elapsed(),
+            t_call.elapsed(),
+            status.len(),
+            ignored.len()
+        );
+    }
+}
+
+/// Warm the tree and git caches in the background while the user is at the
+/// prompt, so the first `v`/`view` finds a cached tree instead of walking the
+/// directory and running both git queries.
+///
+/// Matches `v` (`view -d 1` with files): depth 1, files included. At most one
+/// warm thread runs at a time, and the same directory is skipped if it was
+/// warmed within the git cache TTL. Best effort: all failures are ignored.
+pub(crate) fn warm_prompt_caches(target: &Path) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant as StdInstant};
+
+    const MIN_INTERVAL: Duration = Duration::from_secs(2);
+    static IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+    static LAST: Mutex<Option<(PathBuf, StdInstant)>> = Mutex::new(None);
+
+    if IN_FLIGHT.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    if let Ok(last) = LAST.lock() {
+        if let Some((path, at)) = last.as_ref() {
+            if path == target && at.elapsed() < MIN_INTERVAL {
+                IN_FLIGHT.store(false, Ordering::Release);
+                return;
+            }
+        }
+    }
+
+    let target = target.to_path_buf();
+    let spawned = std::thread::Builder::new()
+        .name("ntc-warm-cache".to_string())
+        .spawn(move || {
+            let timing = crate::explorer::tree_timing_enabled();
+            let start = StdInstant::now();
+            // Both git queries are TTL-cached; this only seeds them.
+            if Config::global_get_git_integration_enabled() && crate::utils::git::is_repo(&target) {
+                crate::utils::git::status_map(&target);
+                crate::utils::git::ignored_paths(&target);
+            }
+            let root = target.to_string_lossy().to_string();
+            let tree_fresh = crate::explorer::tree_cache_is_fresh(&root, 1, true);
+            if !tree_fresh {
+                let _ = generate_tree(&root, Some(1), true, None);
+            }
+            if timing {
+                eprintln!(
+                    "[tree-timing] warm target={} tree={} total={:?}",
+                    target.display(),
+                    if tree_fresh { "hit" } else { "miss" },
+                    start.elapsed()
+                );
+            }
+            if let Ok(mut last) = LAST.lock() {
+                *last = Some((target, StdInstant::now()));
+            }
+            IN_FLIGHT.store(false, Ordering::Release);
+        })
+        .is_ok();
+    if !spawned {
+        IN_FLIGHT.store(false, Ordering::Release);
+    }
+}
+
 fn nav_view_snapshot_inner(target: &Path, force_files: bool) -> Option<NavViewSnapshot> {
     let (dir_view, file_view, show_filesize, show_dirsize) = {
         let cfg = Config::read_global();
@@ -321,12 +443,7 @@ fn nav_view_snapshot_inner(target: &Path, force_files: bool) -> Option<NavViewSn
     };
 
     let mut tree = generate_tree(&target.to_string_lossy(), Some(1), file_view, None);
-    if Config::global_get_git_integration_enabled() && crate::utils::git::is_repo(target) {
-        let status = crate::utils::git::status_map(target);
-        if !status.is_empty() {
-            crate::explorer::annotate_git_status(&mut tree, &status);
-        }
-    }
+    annotate_git_entries(&mut tree, target);
     let need_sizes = show_filesize || show_dirsize;
     if need_sizes {
         crate::explorer::compute_tree_sizes(&mut tree, None, true);
@@ -353,6 +470,18 @@ fn nav_view_snapshot_inner(target: &Path, force_files: bool) -> Option<NavViewSn
     })
 }
 
+/// Whether the startup welcome box and version banner should be printed.
+/// HP suppresses it; disabling both views already hid it before HP existed.
+pub(crate) fn show_startup_header() -> bool {
+    startup_header_enabled(crate::utils::performance::high_performance())
+}
+
+fn startup_header_enabled(high_performance: bool) -> bool {
+    let views_enabled =
+        Config::global_get_dir_view_enabled() || Config::global_get_file_view_enabled();
+    views_enabled && !high_performance
+}
+
 /// Render the automatic navigation tree for the current directory.
 pub(crate) fn show_nav_view(nav: &Navigator) {
     let Some(view) = nav_view_snapshot(nav.current_path()) else {
@@ -374,14 +503,11 @@ pub(crate) fn show_nav_view(nav: &Navigator) {
     let c_branch = theme.shell.tree_branch.clone();
     drop(theme);
     for line in view.tree.lines() {
-        if line.contains("[ignored]") {
-            println!("{}", c_ignored.paint_ansi(line));
-        } else if line.contains("[Directory]") {
-            println!("{}", c_dir.paint_ansi_bold(line));
-        } else if line.trim().starts_with("├──") || line.trim().starts_with("└──") {
-            println!("{}", c_branch.paint_ansi(line));
-        } else {
-            println!("{}", line);
+        match tree_line_kind(line) {
+            TreeLineKind::Ignored => println!("{}", c_ignored.paint_ansi(line)),
+            TreeLineKind::Directory => println!("{}", c_dir.paint_ansi_bold(line)),
+            TreeLineKind::Branch => println!("{}", c_branch.paint_ansi(line)),
+            TreeLineKind::Normal => println!("{}", line),
         }
     }
 }
@@ -462,6 +588,9 @@ pub(crate) struct TreeViewOpts {
     /// Re-sort files within their display group by size, largest first.
     /// Used by the automatic navigation tree when `config size file` is ON.
     pub sort_files_by_size: bool,
+    /// Hide entries matching the view ignore flags before sizing and
+    /// filtering, so ignored files never count toward a directory's size.
+    pub ignore: crate::explorer::IgnoreRules,
 }
 
 /// Extended tree render honoring [`TreeViewOpts`]: size thresholds prune
@@ -480,6 +609,8 @@ pub(crate) fn show_tree_at_ex(
     ext_filter: Option<&[String]>,
     opts: &TreeViewOpts,
 ) -> usize {
+    let timing = crate::explorer::tree_timing_enabled();
+    let t_call = Instant::now();
     println!();
     print_separator("Current Directory");
     {
@@ -509,6 +640,10 @@ pub(crate) fn show_tree_at_ex(
         )
     };
 
+    // Ignored entries are gone before extension filtering and sizing, so
+    // neither can count (or size) a file the user asked to hide.
+    crate::explorer::prune_tree_by_ignores(&mut tree, &opts.ignore);
+
     let matched = match ext_filter {
         Some(exts) if !exts.is_empty() => crate::explorer::prune_tree_by_exts(&mut tree, exts),
         _ => 0,
@@ -521,15 +656,8 @@ pub(crate) fn show_tree_at_ex(
         || thresholds
         || opts.sort == Some(crate::explorer::TreeSortKey::Size);
     let show_any_size = show_filesize || show_dirsize;
-    // Annotate file entries with git status symbols when in a repo
-    if crate::config::Config::global_get_git_integration_enabled()
-        && crate::utils::git::is_repo(target)
-    {
-        let status = crate::utils::git::status_map(target);
-        if !status.is_empty() {
-            crate::explorer::annotate_git_status(&mut tree, &status);
-        }
-    }
+    // Annotate entries with git status symbols and git-ignored markers.
+    annotate_git_entries(&mut tree, target);
     if need_sizes {
         if filtered {
             // Filtered view: directory sizes are the sum of kept files,
@@ -611,16 +739,21 @@ pub(crate) fn show_tree_at_ex(
         let c_branch = theme.shell.tree_branch.clone();
         drop(theme);
         for line in tree_str.lines() {
-            if line.contains("[ignored]") {
-                println!("{}", c_ignored.paint_ansi(line));
-            } else if line.contains("[Directory]") {
-                println!("{}", c_dir.paint_ansi(line));
-            } else if line.trim().starts_with("├──") || line.trim().starts_with("└──") {
-                println!("{}", c_branch.paint_ansi(line));
-            } else {
-                println!("{}", line);
+            match tree_line_kind(line) {
+                TreeLineKind::Ignored => println!("{}", c_ignored.paint_ansi(line)),
+                TreeLineKind::Directory => println!("{}", c_dir.paint_ansi(line)),
+                TreeLineKind::Branch => println!("{}", c_branch.paint_ansi(line)),
+                TreeLineKind::Normal => println!("{}", line),
             }
         }
+    }
+
+    if timing {
+        eprintln!(
+            "[tree-timing] show_tree_at_ex lines={} total={:?}",
+            tree_str.lines().count(),
+            t_call.elapsed()
+        );
     }
 
     matched
@@ -1378,6 +1511,18 @@ mod tests {
     }
 
     #[test]
+    fn hp_suppresses_startup_header_without_disabling_views() {
+        let _g = tsupport::lock_globals();
+        let mut cfg = Config::default();
+        cfg.dir_view_enabled = true;
+        cfg.file_view_enabled = true;
+        Config::with_test_config(cfg, || {
+            assert!(startup_header_enabled(false));
+            assert!(!startup_header_enabled(true));
+        });
+    }
+
+    #[test]
     fn nav_view_snapshot_all_includes_files_regardless_of_config() {
         let _g = tsupport::lock_globals();
         let dir = tempfile::tempdir().unwrap();
@@ -1392,6 +1537,80 @@ mod tests {
             assert!(all.tree.contains("hello.txt"), "tree:\n{}", all.tree);
             assert!(all.tree.contains("sub"), "tree:\n{}", all.tree);
         });
+    }
+
+    #[test]
+    fn nav_view_marks_git_ignored_files_and_dirs() {
+        let _g = tsupport::lock_globals();
+        if !crate::utils::git::git_available() {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let initialized = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(dir.path())
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false);
+        if !initialized {
+            return;
+        }
+        std::fs::write(
+            dir.path().join(".gitignore"),
+            "ignored/\nnode_modules/\n*.log\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(dir.path().join("ignored")).unwrap();
+        std::fs::create_dir_all(dir.path().join("node_modules")).unwrap();
+        std::fs::write(dir.path().join("ignored/a.txt"), "").unwrap();
+        std::fs::write(dir.path().join("secret.log"), "").unwrap();
+        std::fs::write(dir.path().join("keep.txt"), "").unwrap();
+
+        let mut cfg = Config::default();
+        cfg.dir_view_enabled = true;
+        cfg.file_view_enabled = true;
+        cfg.git_integration_enabled = true;
+        Config::with_test_config(cfg, || {
+            let view = nav_view_snapshot(dir.path()).expect("directory view");
+            // Git-only markers sit after the directory tag.
+            assert!(
+                view.tree.contains("ignored [Dir] i"),
+                "tree:\n{}",
+                view.tree
+            );
+            assert!(view.tree.contains("secret.log i"), "tree:\n{}", view.tree);
+            // Ignored by both git and ntc: one `[ii]` marker.
+            assert!(
+                view.tree.contains("node_modules [Dir] [ii]"),
+                "tree:\n{}",
+                view.tree
+            );
+            assert!(view.tree.contains("keep.txt"), "tree:\n{}", view.tree);
+            assert!(!view.tree.contains("keep.txt i"), "tree:\n{}", view.tree);
+        });
+    }
+
+    #[test]
+    fn warm_prompt_caches_fills_tree_cache() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("file.txt"), "x").unwrap();
+        std::fs::create_dir_all(dir.path().join("sub")).unwrap();
+        std::fs::write(dir.path().join("sub/nested.txt"), "x").unwrap();
+        let root = dir.path().to_string_lossy().to_string();
+
+        warm_prompt_caches(dir.path());
+
+        // The warm thread runs in the background; wait for it to store the
+        // depth-1, files-included tree that `v` (`view -d 1`) will ask for.
+        let mut warmed = false;
+        for _ in 0..100 {
+            if crate::explorer::tree_cache_is_fresh(&root, 1, true) {
+                warmed = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(warmed, "warm thread did not populate the tree cache");
     }
 
     #[test]

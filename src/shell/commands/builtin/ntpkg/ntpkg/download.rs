@@ -16,44 +16,98 @@ pub fn download_with_progress(url: &str, dest_path: &Path) -> Result<()> {
     );
     pb.set_message(format!("Downloading {}", url));
 
-    let response = ureq::get(url).call().with_context(|| {
-        // Check if status indicates 404 for better error message
-        let hint = if let Some(name) = extract_package_name(url) {
-            format!("Package '{}' may not exist for this platform/version", name)
-        } else {
-            "Download URL may be unreachable".to_string()
-        };
-        format!("Failed to send download request: {hint}")
-    })?;
+    let agent = ureq::Agent::config_builder()
+        .timeout_global(Some(std::time::Duration::from_secs(900)))
+        .build()
+        .new_agent();
 
-    let total = response
-        .headers()
-        .get("content-length")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.parse::<u64>().ok())
-        .unwrap_or(0);
-
-    pb.set_length(total);
-
-    let mut downloaded: u64 = 0;
     let mut buf = Vec::new();
+    let mut total = 0u64;
+    let mut last_error: Option<String> = None;
+    let mut completed = false;
 
-    let mut body = response.into_body();
-    let mut reader = body.as_reader();
-    let mut chunk = vec![0u8; 8192];
-    loop {
-        let n = reader
-            .read(&mut chunk)
-            .context("Failed to read download stream")?;
-        if n == 0 {
+    for attempt in 0..4 {
+        let mut req = agent.get(url);
+        if !buf.is_empty() {
+            req = req.header("Range", format!("bytes={}-", buf.len()));
+        }
+        let response = match req.call() {
+            Ok(response) => response,
+            Err(e) => {
+                last_error = Some(e.to_string());
+                if attempt < 3 {
+                    std::thread::sleep(std::time::Duration::from_secs(1));
+                }
+                continue;
+            }
+        };
+
+        // A server that ignores Range replies 200; restart instead of
+        // appending a second copy of the file.
+        if response.status().as_u16() == 200 && !buf.is_empty() {
+            buf.clear();
+            total = 0;
+        }
+
+        if buf.is_empty() {
+            total = response
+                .headers()
+                .get("content-length")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(0);
+            pb.set_length(total);
+        }
+        pb.set_position(buf.len() as u64);
+
+        let mut body = response.into_body();
+        let mut reader = body.as_reader();
+        let mut chunk = vec![0u8; 64 * 1024];
+        let mut read_failed = false;
+        loop {
+            match reader.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(n) => {
+                    buf.extend_from_slice(&chunk[..n]);
+                    pb.set_position(buf.len() as u64);
+                }
+                Err(e) => {
+                    // Some CDNs close the TLS stream without close_notify after
+                    // the full body; accept that only when every byte arrived.
+                    if total == 0 || buf.len() as u64 != total {
+                        read_failed = true;
+                        last_error = Some(e.to_string());
+                    }
+                    break;
+                }
+            }
+        }
+
+        if total > 0 && buf.len() as u64 >= total {
+            completed = true;
             break;
         }
-        buf.extend_from_slice(&chunk[..n]);
-        downloaded += n as u64;
-        pb.set_position(downloaded);
+        if total == 0 && !read_failed {
+            completed = true;
+            break;
+        }
+        if attempt < 3 {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
     }
 
     pb.finish_and_clear();
+
+    if !completed {
+        let detail = last_error.unwrap_or_else(|| "connection closed early".to_string());
+        if total > 0 {
+            let got = buf.len();
+            anyhow::bail!(
+                "Incomplete download from {url}: received {got} of {total} bytes ({detail})"
+            );
+        }
+        anyhow::bail!("Failed to download {url}: {detail}");
+    }
 
     // The caller may point at a not-yet-created directory (e.g. a fresh
     // package version dir). Ensure parents exist so a missing dir can't
@@ -102,6 +156,7 @@ pub fn extract_archive(archive_path: &Path, dest_dir: &Path, kind: ArchiveType) 
         ArchiveType::Tar => extract_tar(archive_path, dest_dir),
         ArchiveType::TarGz => extract_tar_gz(archive_path, dest_dir),
         ArchiveType::TarXz => extract_tar_xz(archive_path, dest_dir),
+        ArchiveType::SevenZ => extract_7z(archive_path, dest_dir),
         ArchiveType::Zip => extract_zip(archive_path, dest_dir),
         ArchiveType::Msi | ArchiveType::Pkg => {
             // MSI/PKG installers are copied as-is for manual install
@@ -154,6 +209,12 @@ fn extract_tar_xz(archive_path: &Path, dest_dir: &Path) -> Result<()> {
     Ok(())
 }
 
+fn extract_7z(archive_path: &Path, dest_dir: &Path) -> Result<()> {
+    sevenz_rust::decompress_file(archive_path, dest_dir)
+        .with_context(|| format!("Failed to extract 7z to {}", dest_dir.display()))?;
+    Ok(())
+}
+
 fn extract_zip(archive_path: &Path, dest_dir: &Path) -> Result<()> {
     let file = fs::File::open(archive_path)
         .with_context(|| format!("Failed to open {}", archive_path.display()))?;
@@ -174,20 +235,6 @@ pub fn find_binary(extract_dir: &Path, binary_name: &str) -> Option<PathBuf> {
     };
 
     find_file_recursive(extract_dir, &target_name)
-}
-
-fn extract_package_name(url: &str) -> Option<String> {
-    // Longest match wins so `sqlitestudio` is not reported as `sqlite`
-    // and `docker-compose` is not reported as `docker`.
-    if let Some(pkg) = super::pkgs::PACKAGES
-        .iter()
-        .copied()
-        .filter(|pkg| url.contains(pkg.name))
-        .max_by_key(|pkg| pkg.name.len())
-    {
-        return Some(pkg.name.to_string());
-    }
-    url.split('/').nth(3).map(|s| s.to_string())
 }
 
 fn find_file_recursive(dir: &Path, name: &str) -> Option<PathBuf> {

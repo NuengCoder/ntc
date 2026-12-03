@@ -27,6 +27,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.mode.hp_enabled".into(),
+        "High-performance mode enabled. Startup welcome suppressed; idle hints off.".into(),
+    );
+
+    m.insert(
+        "cmd.mode.hp_already".into(),
+        "High-performance mode is already enabled.".into(),
+    );
+
+    m.insert(
+        "cmd.mode.hp_disabled".into(),
+        "High-performance mode disabled.".into(),
+    );
+
+    m.insert(
+        "cmd.mode.hp_already_disabled".into(),
+        "High-performance mode is already disabled.".into(),
+    );
+
+    m.insert(
         "cmd.mode.windows_only".into(),
         "mode is a Windows-only feature.".into(),
     );

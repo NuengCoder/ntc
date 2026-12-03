@@ -21,7 +21,9 @@ pub(crate) fn cmd_help(args: &str, _nav: &mut Navigator) -> Result<bool> {
         print_compact_help();
     } else if matches!(topic.to_lowercase().as_str(), "-a" | "--all" | "all") {
         print_interactive_help();
-    } else if !crate::shell::help::print_topic_help(topic) {
+    } else if !crate::shell::help::print_topic_help(topic)
+        && !crate::shell::commands::plugin::print_command_help(topic)
+    {
         print_error(&t!("help.unknown_topic", topic));
     }
     Ok(false)

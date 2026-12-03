@@ -1,28 +1,21 @@
-# Plugin architecture (2.5.0 contract)
+# Plugin architecture (2.5.0)
 
-Status: **seam shipped in 2.5.0, loading arrives in 2.5.0.**
+Status: **implemented in 2.5.0.** The `plugin` command, the on-disk store, the
+trust/enable gate, direct exported commands and the stdio JSON-RPC runtime all
+ship in this release. For user-facing usage, installation and a plugin-author
+walkthrough, see [plugins-guide.md](../plugins-guide.md).
 
-2.5.0 ships the manifest types, the registry type and an **empty** process-wide
-plugin registry. Nothing in this release reads a plugin directory, spawns a
-subprocess or loads a native library. There is no user-facing `plugin` command
-yet; the namespace is reserved so an alias can never shadow it.
-
-This document is the contract 2.5.0 implements. Sections marked **(2.5.0)** are
-design commitments, not code that runs today. Sections marked **(2.5.0)** describe
-what is actually in the tree.
-
-- Seam code: `src/shell/commands/plugin/{mod,manifest,registry}.rs`
-- Built-in registry (single source of truth): `src/shell/commands/registry_data.rs`
-- Command spec + origin: `src/shell/commands/core/spec.rs`
-- Dispatch + fallback: `src/shell/commands/mod.rs`
-- Refactor rationale: `big_refactor_plan.md` §7
+- Command: `src/shell/commands/builtin/plugin/{mod,help,completion}.rs`
+- Host: `src/shell/commands/plugin/{mod,manifest,registry,execute,store,runtime,complete}.rs`
+- Built-in registry: `src/shell/commands/registry_data.rs`
+- Dispatch: `src/shell/commands/mod.rs`
 
 ---
 
-## 1. Why out-of-process plugins **(2.5.0)**
+## 1. Why out-of-process
 
-Plugins are **out-of-process executables speaking JSON-RPC 2.0 over stdio**, not
-native Rust dynamic libraries.
+Plugins are executables speaking **JSON-RPC 2.0 over stdio**, not native Rust
+dynamic libraries.
 
 - Rust has no stable ABI; a `cdylib` plugin would break on compiler upgrades.
 - A subprocess boundary works for Rust, Python, Go, Node and shell wrappers.
@@ -31,41 +24,77 @@ native Rust dynamic libraries.
   pipe boundary.
 
 A WASM tier may be added later for sandboxed plugins. It must reuse the same
-manifest and command contract so the host integration does not fork.
+manifest and command contract.
 
----
+## 2. Direct commands and resolution
 
-## 2. Namespace and resolution **(2.5.0)**
-
-Plugin commands are exposed only as:
+Every plugin command keeps its namespaced form:
 
 ```text
 ntc plugin <plugin-id> <command> [args...]
 ```
 
-- `plugin` becomes a normal built-in command module in 2.5.0 with subcommands
-  `list`, `info`, `install`, `remove`, `enable`, `disable`, `run`, `trust`.
-- There are **no automatic top-level command names**. This guarantees zero
-  collisions with the built-ins and their aliases.
-- A future opt-in `plugin-short-names` config may expose `ntc <name>` only when
-  the name is not reserved. That is **not** part of 2.5.0's first cut.
-
-Resolution order for a typed line (unchanged by the seam):
+A trusted, enabled and unchanged plugin also exports commands with
+`export = true` (the default) under their bare name:
 
 ```text
-alias expansion → tutorial guard → built-in registry → plugin registry → cmd_fallback
+ntc fetch <args...>
 ```
 
-In 2.5.0 the plugin registry is empty and is **not consulted** by dispatch, so
-`plugin …` and every other unknown token fall through to `cmd_fallback`
-(`@teleport`, math, system command) exactly as before.
+Both spellings use the same execution path and trust checks, so they produce
+the same output and exit status. `export = false` keeps a command namespaced
+only. `plugin` is a normal built-in command name, so it stays reserved.
 
----
+Resolution order for a typed line is:
 
-## 3. Manifest **(2.5.0 types, 2.5.0 loading)**
+`alias` → tutorial guard → built-in registry → trusted plugin direct name →
+`*.ntc` script → `cmd_fallback`.
 
-One TOML manifest per plugin directory. Parsed by
-`PluginManifest::parse` in `src/shell/commands/plugin/manifest.rs`.
+Built-ins always win. A direct name that collides with a built-in or a user
+alias is rejected before trust is recorded, and two enabled plugins may not
+export the same name: the later registration is rejected atomically, so none of
+its commands enter the registry. Only enabled plugins contribute direct names,
+so untrusting, modifying or disabling a plugin removes those names immediately
+on the next registry reload.
+
+## 3. Store layout
+
+```text
+<config>/ntc/plugins/               (NTC_CONFIG_HOME overrides <config>)
+  <id>/
+    plugin.toml                     manifest
+    plugin.state.toml               trust + enabled state (host-written)
+    <entry>                         plugin executable
+  project-trust.toml                host-side approval for project plugins
+
+<project>/.ntc/plugins/             (discovered upwards from the shell cwd)
+  <id>/
+    plugin.toml                     manifest
+    <entry>                         plugin executable
+```
+
+`plugin.state.toml`:
+
+```toml
+enabled = true
+trusted_hash = "9f…"   # SHA-256 of the manifest text (CRLF normalized) at trust time
+```
+
+`plugin install <dir|git-url> [--sha256 <hash>]` copies a directory into the
+store (excluding any state file) and leaves it **untrusted**. Git URLs
+(`https://`, `git@`, `ssh://`, `file://`, `*.git`) are cloned shallowly first.
+With `--sha256`, the manifest bytes are hashed before anything is copied and a
+mismatch aborts the install. `plugin remove <id>` deletes the user-store
+directory; project plugin files must be removed from the repository.
+
+Project plugins are discovered from `.ntc/plugins` in the current directory or
+its nearest ancestor. They are never auto-loaded: `plugin trust <id>` records
+the manifest hash in `project-trust.toml` under the host config, keyed by the
+canonical project path, so a repository cannot ship its own approval.
+
+## 4. Manifest
+
+One TOML manifest per plugin directory, parsed by `PluginManifest::parse`.
 
 ```toml
 id = "com.example.hello"
@@ -76,94 +105,67 @@ entry = "hello-plugin.exe"
 description = "Example plugin"
 
 [commands.greet]
-summary = { en = "Greet someone", th = "ทักทาย", zh = "...", lo = "..." }
-usage = "plugin com.example.hello greet <name>"
+summary = { en = "Greet someone", th = "ทักทาย", zh = "…", lo = "…" }
+usage = "greet <name>"
 subcommands = []
 flags = ["--loud"]
+export = true
+completion = "auto"
 ```
 
-Fields:
-
 | Field | Required | Rule |
 | --- | --- | --- |
-| `id` | yes | Reverse-DNS, immutable. ≥2 dot-separated labels, each non-empty and made of lowercase ASCII letters, digits, `-` or `_`. |
-| `name` | yes | Non-empty display name. |
-| `version` | yes | Non-empty plugin version. |
-| `abi` | yes | Host API major version. Must equal `HOST_ABI` (currently `1`). |
-| `entry` | yes | Non-empty entry-point executable, relative to the plugin directory. |
-| `description` | no | Defaults to empty. |
-| `commands` | no | Map of bare command name → command. Defaults to empty. |
+| `id` | yes | Reverse-DNS: ≥2 dot-separated labels, lowercase ASCII letters/digits/`-`/`_` |
+| `name` | yes | Non-empty display name |
+| `version` | yes | Non-empty plugin version |
+| `abi` | yes | Must equal `HOST_ABI` (currently `1`) |
+| `entry` | yes | Non-empty relative path; may not escape the plugin directory |
+| `description` | no | Defaults to empty |
+| `commands` | no | Bare command name → command |
 
-Each `[commands.<name>]`:
+Each command needs a non-empty `summary` map and `usage`. Optional fields:
 
-| Field | Required | Rule |
+| Field | Default | Rule |
 | --- | --- | --- |
-| `summary` | yes | Locale-keyed map, at least one entry. |
-| `usage` | yes | Non-empty usage line. |
-| `subcommands` | no | Static subcommand names for completion. Defaults to `[]`. |
-| `flags` | no | Static flag names for completion. Defaults to `[]`. |
+| `subcommands` | `[]` | Static completion hints |
+| `flags` | `[]` | Static completion hints |
+| `export` | `true` | Expose the bare name as a top-level command; exported names must match `[a-z][a-z0-9_-]*` |
+| `completion` | `"auto"` | `auto` (manifest hints plus filesystem fallback), `none` (manifest hints only), `dynamic` (manifest hints plus the live `command/complete` callback, no filesystem fallback) |
 
-Validation notes:
+Both the manifest and each command use `deny_unknown_fields`, so typos are
+hard errors.
 
-- Both the manifest and each command use `#[serde(deny_unknown_fields)]`: an
-  unrecognized key is a hard error, so typos never silently disable a field.
-- A command name must be non-empty, contain no whitespace and not start with `-`.
-- `summary` is a `LocalizedText` map. Lookup prefers the requested locale, then
-  `en`, then any available entry. Plugin strings come from this map; plugins
-  never write into the compiled language packs (`src/utils/config/lang/`).
-- `abi` is the host API major version. The 2.5.0 handshake returns the host's
-  supported range; a manifest whose `abi` does not match is rejected at parse
-  time today (`abi != HOST_ABI`).
-- Static subcommands and flags are declared in the manifest so completion needs
-  no round-trip. Dynamic completion over a `complete` request is a later
-  milestone; the first 2.5.0 cut may ship static-only completion.
+`entry` is resolved against the plugin directory at trust/run time and is
+rejected when absolute or when it contains `..`.
 
----
+## 5. Trust, enable and the registry
 
-## 4. Registry and collision rules **(2.5.0)**
+`plugin::reload()` scans the store, keeps manifests whose status is
+`enabled`, and registers them in the process-wide `PluginRegistry`.
 
-`PluginRegistry` (`src/shell/commands/plugin/registry.rs`) is an in-memory map of
-manifests keyed by `id`. Registration is the only mutation; there is no loader.
+| Status | Meaning |
+| --- | --- |
+| `untrusted` | No hash recorded (fresh install or after `untrust`) |
+| `modified` | Recorded hash differs from the manifest on disk |
+| `disabled` | Trusted and unchanged, but not enabled |
+| `enabled` | Trusted, unchanged, enabled — commands can run |
 
-`register(manifest)` rejects, in order:
+`plugin trust <id>` records the current hash and enables the plugin.
+`plugin untrust <id>` clears both. `plugin enable|disable <id>` only work on a
+trusted, unchanged user plugin; project plugins are on when trusted and off
+when untrusted. Before writing trust state, `plugin trust` rejects an exported
+name that collides with a built-in, an existing run alias or another enabled
+plugin's direct name; the trust fails without changing any state. Registration
+repeats those checks as defense in depth. A user-store plugin wins over a
+project plugin with the same id.
 
-1. `RegisterError::Invalid(msg)` — the manifest failed structural validation
-   (§3).
-2. `RegisterError::DuplicateId(id)` — a plugin with this `id` is already
-   registered.
-3. `RegisterError::ReservedName(name)` — the `id`, or any command name, resolves
-   to a built-in name or alias via `registry_data::registry().is_reserved(name)`
-   (case-insensitive, matching dispatch).
+The registry is rebuilt on every `plugin …` invocation, so trust changes take
+effect immediately.
 
-Because plugins are exposed as `plugin <id> <command>`, top-level collisions are
-impossible by construction; these checks are defense in depth and also guard the
-future opt-in short-name tier.
+## 6. Runtime contract
 
-**Deferred to 2.5.0 install time (intentionally not in `register`):**
-
-- Trust verification and the recorded manifest hash (§7).
-- Run-alias collision checks (an installed plugin command must not shadow a
-  user's `ral` alias). `register` only knows the built-in registry.
-
-The process-wide accessor is `plugin::registry()` in
-`src/shell/commands/plugin/mod.rs`. In 2.5.0 it returns an empty registry and is
-never populated.
-
----
-
-## 5. Command origin **(2.5.0)**
-
-Every `CommandSpec` carries `source: CommandSource`. In 2.5.0 the only variant is
-`CommandSource::Builtin`, and `Registry::new` asserts every spec is built-in.
-2.5.0 adds a `Plugin` variant so help, completion and diagnostics can distinguish
-origin without touching the 110 built-in modules.
-
----
-
-## 6. Runtime contract **(2.5.0)**
-
-Transport: JSON-RPC 2.0 over the child's stdin/stdout. stderr is reserved for the
-plugin's own diagnostics and is never parsed as protocol.
+Transport: one JSON-RPC 2.0 request and one response line over the child's
+stdio. Plugin stderr is inherited and never parsed as protocol.
 
 Request:
 
@@ -178,7 +180,7 @@ Request:
     "cwd": "C:/work",
     "locale": "en",
     "interactive": true,
-    "caps": ["fs.read:cwd"]
+    "caps": []
   }
 }
 ```
@@ -199,83 +201,115 @@ Response:
 
 Rules:
 
-- **Allowed effects are explicit:** `chdir`, `set_env`, `unset_env`. A plugin
-  cannot mutate `Navigator`, theme or config directly; the host applies the
-  effect list after the command returns.
-- **Streaming output** uses `output/chunk` notifications. The host enforces a
-  timeout and a maximum buffered size.
-- **Ctrl-C** sends `command/cancel`, then kills the child if it does not exit.
-- **Exit code** maps to the existing `pipeline::mark_failed()` semantics, so a
-  failing plugin command behaves like a failing built-in in `&&` / `||` chains.
-- A handshake method (e.g. `hello`) returns the host's supported `abi` range;
-  the manifest `abi` must fall inside it.
+- **Allowed effects are explicit:** `chdir`, `set_env` (`{ "name": …, "value":
+  … }`), `unset_env` (`"NAME"`). The host applies them after the command
+  returns; a plugin cannot mutate the shell's `Navigator`, config or theme
+  directly.
+- **Timeout:** 60 s, after which the host kills the child. The response is
+  capped at 4 MiB.
+- **Exit code** feeds `pipeline::mark_failed()`, so plugin failures behave like
+  built-in failures in `&&` / `||` chains.
+- **Output** is untrusted text: ANSI is stripped when stdout is not a terminal.
+  Streaming `output/chunk` notifications and Ctrl-C `command/cancel` are not
+  part of this first cut.
+- The host reads one response line and terminates a plugin that lingers.
 
----
+### Dynamic completion
 
-## 7. Security and trust **(2.5.0)**
+A command with `completion = "dynamic"` may also receive a second method. It
+is only sent for an enabled direct command, never for an untrusted, modified or
+disabled plugin.
 
-- Plugins run with the **user's OS permissions**. This must be documented plainly
-  to users; there is no privilege drop in the first cut.
-- Per-project plugin directories are **not** auto-loaded. Loading requires an
-  explicit `plugin trust <id>` and a recorded manifest hash.
-- User-level plugins live under the ntc config directory, one directory per `id`,
-  containing the manifest and entry point.
-- Capabilities are declared and checked at install time. In the first 2.5.0 cut
-  they scope the effect list and warn on escalation; a real sandbox is a later
-  milestone (WASM tier).
-- Plugin output is **untrusted text**: strip ANSI when not a TTY, and never
-  evaluate it as an alias or command line.
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "command/complete",
+  "params": {
+    "command": "fetch",
+    "line": "fetch https://exa",
+    "args": "https://exa",
+    "cursor": 17,
+    "cwd": "C:/work",
+    "locale": "en"
+  }
+}
+```
 
----
+`line` is the text before the cursor, `cursor` is its byte length, and `args`
+is the raw argument string after the command name. The response carries data
+only:
 
-## 8. Host integration: why 2.5.0 had to come first **(2.5.0)**
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": { "candidates": ["https://example.com", "https://example.org"] }
+}
+```
 
-The refactor removed every place that hard-coded "this is the complete list of
-commands". Dispatch, help, completion, alias validation and external completion
-all read `registry_data::registry()`. Because the built-in registry is the single
-source of truth, 2.5.0's plugin registry is **additive**: it adds a resolution
-step and a `CommandSource::Plugin` variant without editing any built-in module.
+Completion runs from the hint path, so it is **cache-first**: the host never
+waits for a plugin while drawing a prompt. A fresh cache hit is returned
+immediately; a stale hit is returned while a worker refreshes it; a miss
+returns only the manifest's static hints and starts a worker, so live values
+appear on the next keystroke. The cache is keyed by plugin id, manifest hash,
+command, the line prefix before the active word, cwd and locale, holds at most
+128 entries, and keeps an answer fresh for 3 seconds. At most 8 completion
+workers run at once.
 
-Concretely, 2.5.0 will:
+The worker uses a 200 ms timeout (below the 250 ms hard cap), discards stderr,
+ignores any `effects`, and silently falls back to the static hints on protocol
+errors, crashes, timeouts or a stale trust state. Candidate strings have ANSI
+stripped, control characters and newlines rejected, a 512-byte per-candidate
+limit and a 100-candidate total limit.
 
-1. Add the `plugin` built-in command module (one new module + one line in
-   `BUILTIN_SPECS`).
-2. Add a loader that fills `plugin::registry()` from trusted, installed
-   manifests.
-3. Insert the plugin-registry lookup between the built-in registry and
-   `cmd_fallback` in `execute_single_command`.
-4. Extend help/completion to read plugin manifests (static subcommands/flags
-   first).
+## 7. Security
 
-None of those steps require touching the existing command modules.
+- Plugins run with the **user's OS permissions**; there is no privilege drop.
+- Loading requires explicit `plugin trust <id>` and a matching manifest hash.
+- User plugins live under the ntc config directory, one directory per id.
+- Project plugins live in the repository's `.ntc/plugins`; trust is stored in
+  the host config, never in the project.
+- The effect list is the whole mutation surface; there is no sandbox yet.
+- Installing copies only regular files and directories (symlinks are
+  refused), so a plugin directory cannot pull in outside files.
 
----
+## 8. Commands
 
-## 9. What 2.5.0 guarantees (exit check)
+| Command | Action |
+| --- | --- |
+| `plugin list` | Installed plugins with version, status and command names |
+| `plugin info <id>` | Manifest details, path, hash, commands |
+| `plugin install <dir\|git-url> [--sha256 <hash>]` | Copy/clone into the store (untrusted), optionally verifying the manifest |
+| `plugin remove <id>` | Delete the plugin directory |
+| `plugin trust <id>` | Record the hash and enable |
+| `plugin untrust <id>` | Clear trust and disable |
+| `plugin enable\|disable <id>` | Toggle a trusted, unchanged plugin |
+| `plugin run <id> <command> [args...]` | Run a command |
+| `plugin <id> <command> [args...]` | Shorthand for `run` |
 
-**The registry can describe plugin commands but never loads one.**
+`plugin <TAB>` offers installed ids alongside the static verbs;
+`plugin run <id> <TAB>` and `plugin <id> <TAB>` offer that plugin's commands
+from the user store or the current project. Once a command is named, its
+manifest's static `subcommands` and `flags` complete for the next argument;
+a `-` fragment offers flags only (a subcommand is never completed after one
+has been given, since the hint list is flat). Completion reads manifests only —
+it never runs or registers a plugin.
 
-Tests enforcing this:
+Direct commands reuse the same static hints at the root: an enabled plugin's
+exported names appear in root completion and command highlighting, and
+`fetch <TAB>` completes that command's declared `subcommands` and `flags`.
+`completion = "none"` suppresses the generic filesystem fallback so only the
+manifest hints are offered; `auto` still appends filesystem candidates;
+`dynamic` adds live values from the background `command/complete` cache and
+also suppresses files. `help <direct-name>` and `<direct-name> --help` print
+the same plugin command help as the namespaced form.
 
-- `plugin::manifest::tests::*` — manifest parsing, validation, locale fallback,
-  rejection of bad ids / unsupported abi / empty fields / unknown keys / invalid
-  command names.
-- `plugin::registry::tests::cannot_shadow_a_builtin_name_or_alias` — registration
-  rejects any command named like a built-in or alias (`view`, `cfg`, `god`, `r`,
-  `move`).
-- `plugin::registry::tests::{new_registry_is_empty, rejects_duplicate_id,
-  rejects_invalid_manifest, registers_and_looks_up_a_plugin}`.
-- `plugin::tests::shipped_plugin_registry_is_empty` — the process-wide registry
-  is empty.
-- `commands::registry_data::tests::every_spec_is_builtin` — every spec is
-  `CommandSource::Builtin`; `plugin` is not a registered command.
-- `commands::tests::plugin_namespace_is_reserved_but_never_loaded` — the
-  namespace is reserved against alias shadowing in any case.
-- `commands::tests::unknown_and_plugin_commands_reach_fallback` — neither
-  `plugin` nor an unknown token resolves to a built-in, and `cmd_fallback`
-  handles them.
-- `commands::tests::empty_plugin_registry_leaves_help_and_completion_unchanged`
-  — no help topic, no contextual root and no completions are added for the
-  reserved namespace.
-- `utils::config::tests::test_validate_alias_name_matches_dispatch` — alias
-  validation rejects `plugin` / `PLUGIN` / `Plugin`.
+## 9. Limitations of this cut
+
+- Git install requires the `git` executable and installs the repository root;
+  a manifest in a subdirectory is not supported.
+- Dynamic completion is cache-first: a cache miss shows only static hints for
+  that keystroke, and live values arrive on a later keystroke. There is no
+  persistent completion worker.
+- No capability enforcement beyond the fixed effect list.

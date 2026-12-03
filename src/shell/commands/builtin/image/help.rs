@@ -8,6 +8,8 @@ use crate::utils::theme::style::ThemeColorize;
 pub(crate) fn print_image_help_section() {
     section_header("help.image.title");
     usage("help.image.interactive");
+    usage("help.image.add");
+    usage("help.image.pipe");
     usage("help.image.open");
     usage("help.image.display");
     usage("help.image.show");

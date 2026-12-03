@@ -9,13 +9,155 @@
 - **`deinit all` and `deinit --force` removed**: `deinit` accepts only `ran`, `local` or `opencode` (bare `deinit` still means `ran local`). A removal cannot be rolled back, so every file asks `[y|n]` before it is deleted
 - **`serve config` is now the configuration web GUI**: the CLI per-service editor (and its `config serve …` alias) is unchanged at `config serve`
 - **`help` group topics removed**: `help nav`, `help network`, `help fileops`, `help search`, `help other` and the other group names no longer resolve (`Unknown help topic`); use the command's own topic or `help` / `help --all`
+- **`nms play` removed**: playback required an OS audio backend that links `ActivateAudioInterfaceAsync` (missing on Windows 7) and ALSA headers on Linux; `nms scan` and `nms scan -l <dur>` remain
+- **`user` now manages real OS accounts**: `user ls` no longer prints passwords and shows `UID`/`HOME` instead of the created date; existing `users.toml` entries must be turned into OS accounts with `user migrate`
+- **`scan pid` is local-only**: `[user@]host[:port]` targets and saved `nssh` profiles were removed, along with the SSH flags (`--user`, `--port`, `--key`, `--pass-env`, `--trust`, `--timeout`); the command always reads this machine's process table
+- **`scan ip` removed**: the host sweep was unreliable and is covered by `nssh scan`; `scan port` and `scan waep` remain
+
+### Changes
+
+- `scan port` prints only the final open-port table and total, not a hit row while the sweep is still running
+- `scan port` now sweeps all 65535 TCP ports by default (`--all` is kept as a synonym) and lists each listening port once instead of the curated top 20 repeated per resolved address
+- `scan port` verifies hits against the OS listening-socket table when the target is this machine (`/proc/net/tcp` on Linux/Android, `Get-NetTCPConnection`/`netstat` on Windows, `netstat` on macOS/BSD), so a handshake answered by a firewall or port proxy is no longer reported as an open port
+- `scan waep` follows links on the target page, so directory listings and index pages reveal real children such as `nice/` and `Linux_Qizhong/` instead of only the built-in word list; responses identical to a missing-path probe (soft 404 fallbacks) are suppressed
+- `scan waep` prints the full navigable path for every hit, so scanning `.../api` reports `/api/files` instead of the base-relative `/files` that could not be opened in a browser
+- Startup no longer parses every theme file three times: only the saved theme is loaded up front, the rest of the theme directory is read on first use, `ensure_default_themes` reloads only when it actually changed a file, and the first tree render runs its two git queries concurrently
+- Tree and navigation listings print the compact `[Dir]` and `[i]` labels in normal mode too; high-performance mode drops the tag entirely and marks directories with a trailing slash (`src/`), while report exports keep their long `[Directory]`/`[ignored]` labels
+- Git-ignored entries now carry a separate `i` marker, ntc-ignored entries `[i]`, and entries ignored by both a single `[ii]`; the markers follow the directory marker instead of being glued to the name (`node_modules/ [ii]`, `vendor/ i`, `vendor [Dir] [ii]`)
+- The interactive prompt now warms the depth-1 tree and both git caches in a background thread while you type, so the first `v`/`view` finds them cached; it runs at most one warm thread, re-checks a directory at most every 2 seconds, and is skipped for scripted input
+- `config debug ON|OFF` (alias `dbg`) prints a per-phase tree render breakdown to stderr (tree cache lookup, walk, assemble, sort, cache store, git repo check, `git status`, `git ls-files`, marker apply, and the `view` total); `NTC_TREE_TIMING=1` still forces it on for a single run, and normal output is unchanged while it is off
+- `scan files` and `scan dir` accept `-if/-ie/-id/-i` to skip matching names during the walk
+- `gs` accepts `-if/-ie/-id/--ignore` (`-i` stays its legacy pager alias) plus `-c/--care`; `qur` accepts `-c/--care` too, so both can include normally ignored entries on demand
+- `qur` accepts the same `-if/-ie/-id/-i` ignore flags, skipping matching files and directory subtrees while it resolves candidates; `serve`'s directory listings accept them as query parameters (`?if=*.log&id=node_modules`)
+- `size` and `report project` accept the same `-if/-ie/-id/-i` ignore flags as the view commands, applied to the measured total, the report tree and the collected file list
+- `view`, `viewf`, `viewd` and `views` gain ignore flags: `-if/--ignore-file`, `-ie/--ignore-ext`, `-id/--ignore-dir` and `-i/--ignore` (file patterns accept globs such as `*.log`; a trailing `/` marks a directory, and values may be quoted when they contain spaces); each variant accepts only the kinds it can show, so `viewf` takes `-if`/`-ie` and `viewd` takes `-id`
+- `run <command>` now executes through the OS shell when the program exists on PATH (`run git status`, `run npm test`), falling back to ntc builtins/aliases when it does not, and leaving an unknown name to the OS shell's own "command not found"; lines with operators keep using the ntc engine so ntc commands still work beside OS programs
+- `scan pid` examples no longer suggest a `prod` profile
+- `rnmf` and `rnmd` accept `*` patterns in both operands: `rnmf *.ntc.ral *.ntc_ral` renames every match and keeps the text the `*` captured, and when `<old>` is a pattern `<new>` must be one too
+- An existing target now cancels the whole rename batch before anything moves and names the conflicting path; append `-f`/`--force` to overwrite
+- `ral import` and `igcare import` accept `.ntc_ral` and `.ntc_igcare` as interchangeable aliases for `.ntc.ral` and `.ntc.igcare`; completion, syntax highlighting, filetype detection and `check` recognise both, while `export` keeps writing the dotted name
 
 ### New Features
+
+#### Clipboard images — screenshot paste
+- Pasting a screenshot now saves it as the next `image_<n>.png` instead of failing as non-text clipboard content on Windows, macOS and Linux
+- `config snip_name <prefix>` (or `config snip_name=<prefix>`) changes that prefix, so `config snip_name ntcpng` writes `ntcpng_1.png`; the prefix is 1-32 letters, digits, `-` or `_`, defaults to `image`, and completion offers the saved value plus common choices such as `ntcpng` and `screenshot`
+- The same setting is editable in the `serve config` browser GUI and through its `/api/config` and `/api/set` endpoints, using the same validation as the CLI
+- On Windows, clipboard capture reads the native `PNG`, `CF_DIBV5` and `CF_DIB` formats (with clipboard-lock retries and an arboard fallback), so Snip & Sketch, Snipping Tool and Print Screen all work
+- macOS reads `NSPasteboard` and Linux reads `image/png` through arboard; Linux builds enable arboard's `wayland-data-control` backend for native Wayland compositors
+- `ntc` shell: `Ctrl+P` or `Alt+V` writes `image_1.png`, `image_2.png`, … in the current directory and prints `i successfully pasted image_1.png`; `Ctrl+V` stays plain text paste
+- Editor: `Ctrl+P` / `Alt+V` writes the image beside the current file (or in the working directory for a scratch buffer) and reports it in the status line without inserting a path
+- nfe: `Ctrl+P` or `Alt+V` writes the image into the selected directory and reveals the new file in the sidebar
+- `Ctrl+P` / `Alt+V` matter inside Windows Terminal and other terminals that consume plain `Ctrl+V` for their own paste action
+
+#### image — `image add` formats, globs and pipes
+- `image add <images|@tp/images> [images...]` copies image files into the current directory and leaves each source in place; operands may be space- or comma-separated (`a.png b.jpg`, `a.png,b.jpg`), and quoted paths keep spaces
+- `*.png`-style wildcards and `@tp` savepoints resolve like `cp`/`mv` sources (`sub/*.jpg`, `@tp1/*.png`); globs cover the direct contents of one directory rather than recursing
+- Piped text is an operand list too: `cat list.txt | image add` accepts spaces, commas or newlines, and explicit operands combine with piped ones
+- Repeated sources — including `a.png`, `./a.png`, piped duplicates and overlapping globs — are collapsed by canonical path, so each image is copied once
+- A source already directly inside the current directory is a no-op and prints `the image is already in cwd!`; unmatched globs report `No images match`, and an existing destination is never overwritten
+- Completion keeps offering image files for later `image add` operands, and help plus all four language packs document the glob, pipe and dedupe forms
+
+#### user — real operating-system accounts (admin/root only)
+- `user create <username> [password]` now creates a real local OS account (`useradd` + `chpasswd` on Linux, `NetUserAdd` on Windows, `sysadminctl` on macOS); without a password it asks `password:` then `retypepw:`, a blank answer asks `[y/N]` before creating the account with no password (it stays locked until a password is set), and it fails when the account already exists
+- `user ls` / `user list [--all]` lists the OS accounts with `UID`, `LAST LOGIN`, `SUDO`, `LOCKED` and `HOME`; `--all` also shows system accounts, and passwords are no longer stored or printed
+- `user delete|rm|remove <username>` asks `[y/N]` before deleting the account and keeps the home directory unless `--purge` is given
+- `user supow <username> on|off` adds or removes administrator-group membership (`sudo`/`wheel`, `Administrators`, `admin`), and `user lock <username> on|off` disables or enables OS logon
+- `user login <username>` verifies the password with the OS (`LogonUserW`, or PAM when built with the default `os-login` feature) without starting a session; on Linux another account's password can only be checked as root, which is reported before the password prompt
+- `user migrate [--dry-run]` turns legacy `users.toml` entries into OS accounts and moves the file to `users.toml.migrated`
+- Android (and `NTC_USER_BACKEND=local`) keeps the old TOML list, which now serves as compatibility data for `migrate`; managing accounts still requires root/Administrator while `login` and `help` stay available
+
+#### idle and tutorial — recent commands
+- Idle prompt hints now also rotate through `skip`, `line`, `qel`, `doctor`, `plugin list`, `init project`, `image add` and `sys --no-tui`, translated into all four language packs
+- A new `tutorial tools` lesson walks through all eight commands: line filtering, numbering, qel records, the health check, plugin listing, image copying, the no-TUI system report and project scaffolding
+- The tutorial menu recommends `tutorial tools` as the starting lesson, translated into all four language packs
+- The tutorial lab allows the new commands, and restarting the lesson removes the copied image plus the scaffold it creates
+
+#### ntpkg — security tools and package types
+- Added `hashcat`, `sqlmap`, `aircrack-ng`, `nmap`, `wireshark` and `john-the-ripper` to `ntpkg install`, `search`, `available` and shell completion, with descriptions in all four language packs
+- Windows installs unpack the official hashcat 8.0.0 and John the Ripper 1.9.1-ce 7z builds, aircrack-ng 1.7, sqlmap 1.10 and the portable Nmap 7.92 zip; Wireshark 4.6.10 is laid out from its official MSI without a system install or Npcap
+- `ntpkg avail` and `ntpkg list` now group packages by type: `program_lang`, `Engine`, `AI_Harness`, `DevOps`, `Cyber_Security` and `Media`; `ntpkg avail <name>` also shows that package's type, with the type names and descriptions in all four language packs
+- Each new package is pinned to one release, so `ntpkg install` skips the version menu; `--force` on Linux, macOS or Termux stops with the system-package name to install instead (`john` is recognised as `john-the-ripper`)
+- Added a shared `.7z` archive type and extraction path for hashcat and John the Ripper
+- Package downloads now resume from the bytes already on disk, retry up to four times within a 900 s budget, and reject an incomplete file; a failed install removes its partial version directory so the next attempt starts clean
+- Wireshark is extracted and copied into the package directory, so live capture still needs Npcap installed separately; on Windows Defender may quarantine `aircrack-ng.exe`, in which case the install fails with the copy error and cleans up instead of leaving a broken package
+
+#### ntpkg — SecLists wordlists
+- `ntpkg install rockyou`, `common-passwords`, `common-dirs`, `subdomains` and `usernames` download SecLists snapshots pinned to a specific SecLists commit and verify every archive and installed file against a SHA-256
+- `rockyou` installs the 139,921,497-byte leaked-password list; `common-passwords` adds NCSC's 99,840-line most-used-password list, `common-dirs` the common web-path list, `subdomains` the top 5,000 subdomains and `usernames` the 17-name shortlist
+- All five install on every platform without a version prompt or system-package-manager redirect; `ntpkg which <name>` prints the installed file path and `ntpkg rm <name>` removes it
+- The wordlists appear in `ntpkg search`, `ntpkg available` and shell completion, with descriptions in all four language packs
+
+#### release signing — free provenance and checksums
+- `.github/workflows/sign-release.yml` runs after a release is published (or manually for a tag), downloads every published `*.zip`, `*.tar.gz` and `*.exe`, writes `SHA256SUMS`, and signs each asset plus the checksum file with keyless sigstore/cosign using GitHub OIDC; re-runs replace old bundles
+- npm publishes with `--provenance` and PyPI publishes with PEP 740 `attestations: true`, so both package pages can show a verified build origin
+- All four READMEs explain checksum and cosign verification, the unsigned macOS Mach-O and Gatekeeper path, the current unsigned Windows executables, and the Windows 7 SHA-2 updates required when a signature is present
+- No paid certificate or private signing key is used; Windows Authenticode remains pending a free SignPath Foundation approval and falls back to cosign plus checksums
+
+#### network commands — `--json` output
+- `scan port`, `scan ip`, `dns` and `nssh scan` accept `--json`; `http` uses `--json-out` because `--json` already sends a JSON request body
+- stdout is exactly one pretty-printed envelope (`schema_version`, `command`, `ok`, `error`, `data`); progress and warnings move to stderr, and failures still emit JSON and exit non-zero
+- Schemas cover resolved IPs, requested ports and timeouts, sorted open hits with service labels, probe/ARP source, typed DNS records with TTL, and HTTP status, headers and body (capped at 1 MiB with `truncated`)
+- Text output is unchanged without the flag; help, completion, integration tests and all four language packs document the new modes
+
+#### navigation and search — file-path `cd`, care-aware `fsc`/`fgo`, and `fsc` highlighting
+- `cd dir/file.ext` now navigates to `dir` when the exact target is an existing file, printing a notice first; a real directory with that exact name still wins, and `cd file.ext` in the current directory keeps the normal not-a-directory error
+- `fsc` and `fgo` accept `-c` / `--care` to include ignored directories, files and extensions for that search only, without changing the saved ignore config; `fsc` also displays ignored text files that the care search finds
+- Fuzzy suggestions score each filename once and keep a wider candidate pool in care mode, so duplicate ignored names from `.git` refs or build trees cannot crowd out the real match
+- `fsc` now renders selected files with the same syntax-highlighting path as `txtf`, while clipboard copies remain plain line-numbered text
+- `fgo` documents `--no-fuzzy` / `-no-fz` in its usage, and hinter completion for both `fsc` and `fgo` offers `-d`/`--depth`, `-c`/`--care`, `--no-fuzzy` and `-no-fz`
+- Help text and goldens for `cd`, `fsc` and `fgo` were updated in all four language packs
+
+#### ran — target inspection
+- `ran info <target>` shows the ranfile it came from, direct dependencies, full execution order, expanded command and `[env]` entries without running anything
+- `info` is now reserved, like `list`/`check`/`fmt`, so a target can no longer shadow the subcommand
+- `ran info` appears in help, the completion hints and the generated ranfile templates
+
+#### qel — Query Eco Line record processor
+- `qel 'PATTERN { ACTION }' [file...]` runs an awk-inspired program over text records, with `BEGIN`/`END`, patterns and ranges, `$0`/`$n`/`NF`/`NR`/`FNR`/`FILENAME`, `FS`/`OFS`/`ORS`/`RS`, `next`, `nextfile`, `exit`, functions and arrays
+- The explicit `..` operator joins strings, while `--awk` adds awk's invisible concatenation and numeric-prefix coercion for existing scripts
+- `--awk` also honors `CONVFMT`/`OFMT` number formatting and keeps string-literal versus input-field comparison rules, so numeric output and `"10" < "9"` match gawk
+- Control flow covers `if`/`else`, `while`, `do while`, `for`, `for (k in a)`, `break`, `continue`, `delete` and membership with `in`
+- Input modes include whitespace/FS text, quoted `--csv` and `--tsv`, `--json-lines`, `--json`, and `--header` named columns via `$name` / `col("name")`; `-F`, `-v`, `-e` and `-f` match awk's command line
+- Built-ins cover the awk core (`length`, `substr`, `index`, `split`, `match`, `sub`, `gsub`, `sprintf`, math, `rand`/`srand`) plus `join`, `keys`, `values`, `trim`, `starts`, `ends`, `contains`, `replace`, `sum`/`min`/`max` and path helpers
+- Data output is plain, so `gs TODO | qel '/urgent/ { n++ } END { print n }'` composes; diagnostics carry source spans. `system()` requires `--allow-system`, and arrays iterate in insertion order unless `--hash-order` is set
+- `help qel`, compact help, contextual help, completion and all four language packs document it. Known differences: `getline`, output pipes and `cmd | getline` are not implemented yet
+
+#### mode — high-performance mode
+- `mode hp` (also `mode highperformence` / `mode highperformance`) enables a persistent, cross-platform high-performance display mode; `mode normal` turns it off on every OS and keeps the existing Windows relaunch behaviour
+- HP suppresses the startup welcome box, version line, startup hint and the automatic daily update check; explicit `version` / `--version` still prints the version
+- Tree labels become compact (`[Directory]` → `[Dir]`, `[ignored]` → `[i]`) in the navigation tree and `tree`/`views`; normal output is unchanged
+- The idle teaching ghost never starts in HP, while the user's `config idle` setting and normal autosuggest remain untouched; entering HP stops a hint already animating
+- The flag is stored as global `high_performance_mode = true` in `config.toml` (never project-local), and is read through a cached runtime flag so prompt/tree rendering does not lock the config
+- `mode admin` stays Windows-only and does not change HP; the mode help, completion and all four language packs list the new spellings
+
+#### cli — `-c` / `--command` exact line mode
+- `ntc -c <line>` / `ntc --command <line>` (also `--command=<line>`) executes one command line exactly as given, bypassing the one-shot argv re-quoting that `ntc <command> [args...]` performs
+- This keeps nested quotes, JSON bodies and commands containing `"` or `\\` intact when invoked from cmd/bash; the flag accepts exactly one quoted line and reports missing or extra arguments
 
 #### skip — drop the first lines or chosen lines
 - `skip [N] [file]` prints everything after the first N lines (default 10) from a file or piped input, and `skip -x <lines> [file]` drops explicit 1-based line numbers, so `skip -x 2,5,8` and `skip -x 2 5 8` both keep every line except 2, 5 and 8
 - The list accepts commas, spaces or both, duplicates are collapsed, and a repeated `-x`, a zero line number, a second bare count or an unknown flag is reported with the usage line instead of being silently ignored
 - `help skip`, compact help, the `help pipe` filter list and all four language packs document it
+- `| skip` joins the pipe-filter completion list, and `-x` / `--exclude` complete after the command
+
+#### plugin — out-of-process plugins (2.5.0)
+- `plugin list|info|install|remove|trust|untrust|enable|disable|run` manages plugins stored under `<config>/ntc/plugins/<id>/`, and `plugin <id> <command> [args...]` is shorthand for `plugin run`
+- `plugin install` accepts a local directory or a git URL (`https://`, `git@`, `ssh://`, `file://`, `*.git`) and `--sha256 <hash>` verifies the manifest before anything is copied
+- A project's `.ntc/plugins` is discovered from the current directory upwards, but its plugins load only after `plugin trust <id>` records the manifest hash in the host config (never in the repository)
+- `plugin <TAB>` completes installed ids alongside the verbs, and `plugin run <id> <TAB>` / `plugin <id> <TAB>` complete that plugin's commands
+- After a command, completion offers its manifest's static `subcommands` and `flags`; a `-` fragment switches to flags only, and both user-store and project plugins are read
+- A plugin is loaded only when its recorded SHA-256 manifest hash matches and it is enabled; editing `plugin.toml` after trust marks it `modified` until `plugin trust` records the new hash
+- Plugin commands run as separate executables speaking JSON-RPC 2.0 over stdio with a 60 s timeout; the host prints their stdout and applies only the declared `chdir` / `set_env` / `unset_env` effects
+- Trusted plugins export commands with `export = true` (the default) as short top-level names (`fetch ...`), while `plugin <id> <command>` always remains available; untrusted, modified or disabled plugins contribute neither spelling
+- Exported names cannot shadow a built-in, an existing alias or another enabled plugin's command: `plugin trust` checks collisions before recording state and fails without changing anything
+- Root completion includes exported names, and a direct command uses its manifest's static `subcommands` / `flags`; `completion = "auto"` keeps the filesystem fallback, `"none"` suppresses it, and `"dynamic"` adds live candidates from the plugin's `command/complete` callback
+- Dynamic plugin completion is cache-first and never blocks the prompt: a fresh answer is immediate, a stale answer is shown while it refreshes, and a miss shows static hints and fills the cache in the background; workers get 200 ms, discard stderr and effects, and sanitize and cap every candidate
+- `help <direct-name>` and `<direct-name> --help` print the same plugin command help as the namespaced form
+- `plugin` is a normal built-in command, so it stays reserved along with every other built-in name and alias
+
+#### git — ignored entries are marked in trees
+- Tree views append ` i` to files and directories that git ignores when git integration is enabled, including wholly ignored directories collapsed by `--directory`; one cached `ls-files --ignored` query per displayed directory keeps the prompt's `git status` fast
 
 #### nprintf — bash-style printf
 - `print` is no longer an alias of `say`; that name is gone and `nprintf <format> [arguments...]` is its own command
@@ -44,13 +186,31 @@
 - `gs -i` is now `gs -I`; the old spelling prints a rename hint instead of searching for the literal text `-i`
 - New match filters: `-x` searches the pattern literally (`a\|b` is the text `a|b`, so the OR shortcut is off), `-h` matches lines starting with a term, `-g` matches lines ending with one, `-w` matches a whole line, and `-z` stops ignoring case
 - `-h` / `-g` / `-w` are exclusive and matching is done on the trimmed line, so indentation and trailing blanks don't break an anchor; combining two of them errors with a hint
-- Everything downstream follows the filters: highlighting marks exactly what matched, sorting/limiting/context still apply, piped text honours the same rules, and `qur -s` keeps its old behaviour
+- Everything downstream follows the filters: highlighting marks exactly what matched, sorting/limiting/context still apply, piped text honours the same rules, and `qur` uses the same match options
 - `gs -I` toggles the same switches live with `x`, `h`, `g`, `w` and `z` (the active state shows in the header and each toggle re-runs the search), and `?` opens a key overlay that `Esc` / `q` closes back into the pager
 - Help, completion and hint text document the new flags; the pager hint bar now advertises the toggles
+
+#### qur — optional glob and `gs`-style match flags
+- The file glob is optional and defaults to `*.*`, so bare `qur` lists the current tree and `qur -s "TODO"` searches it without repeating the glob
+- `-s a|b` means `a` OR `b`; `-x` treats the pattern literally (`-sx a|b` matches the text `a|b`), `-z` keeps case, and `-h` / `-g` / `-w` anchor to the start, end or whole trimmed line
+- `-h`, `-g` and `-w` are exclusive, and combined select flags work in any order: `-sxzg pat` is the same as `-x -z -g -s pat`
+- The same rules drive summary counts, detailed `-dp` highlighting, piped-input filtering and `-rp` replacements, so a replacement changes exactly what the search matched
+- `-h` is no longer the help flag; use `--help` (or `help qur`)
+
+#### betw — single lines, aliases and percentages
+- `betw A` prints only line A; `betw A:B` prints the inclusive 1-based range
+- Endpoints accept `f|s|h` (first), `l|g|e` (last), `m` (middle), `fm|mf` (25%), `ml|lm` (75%), `ffm` (12.5%), `llm` (87.5%), `fml` (62.5%), `lmf` (37.5%) and whole percentages such as `10p`
+- Ranges resolve against the file's line count, so `betw f:10p`, `betw 10p:30p` and `betw 5:l` work on any file; a reversed range is reported as invalid
+- Help and all four language packs document the forms
 
 #### shell — `a ; b` runs `b` even when `a` fails
 - `;` is a command separator with bash semantics: `a ; b` runs `b` whatever `a` did, while `&&` / `||` keep their conditional runs and `a ; b` is the only accepted spelling — `a;b`, `a; b` and `a ;b` stay one command's text, and a quoted `;` is data, exactly like `|`, `&&`, `>` and the rest
 - Alias expansion, `time` and the hinter treat `;` as a separator too, so aliases in the later segment expand and completion starts a fresh command after it
+
+#### sys — `--no-tui` and `--json` one-shot reports
+- `sys --no-tui` (also `top --no-tui`) prints CPU, memory, swap and each disk as percentages once, then exits before the alternate screen or raw mode starts
+- `sys --no-tui --json` (or just `sys --json`, which implies no TUI) prints one JSON object instead: `cpu.percent`, `memory`/`swap` with `percent`, `used_bytes` and `total_bytes`, and a `disks` array with mount, label, percentage and byte counts
+- Help and completion list `--no-tui` and `--json`, and the JSON percentages use one decimal like the plain report
 
 #### sys — `--log` is a switch, `--delay` carries the seconds
 - `sys --log <seconds>` is gone: `-l`/`--log` turns logging on and the write interval comes from `-d`/`--delay [seconds:-1]`, where the missing value (-1, also `-d -1`) means the built-in 15s — `sys -l -d 5` and `sys --log --delay 5` both write every 5 seconds
@@ -250,6 +410,12 @@
 - Idle hints wait 30 s on an untouched empty prompt, type the suggestion one character at a time, hold it for 15 s, wipe it and start the next one until a key is pressed
 - The `search` suggestion was replaced with `gs` (ntc has no `search` command)
 
+### Bug Fixes
+
+#### shell — quoted arguments survive inside ntc
+- External commands run from the ntc shell (and one-shot `ntc <command>`) now pass the line to Windows `cmd` without Rust re-quoting it, so `git commit -m "nice [skip ci]"` reaches git as one commit message instead of split pathspecs; the same fix covers pipes, redirects and quoted executable paths
+- `todo add` and `todo edit` accept unquoted names, so `ntc todo add "tasks"` works after cmd/bash strip the quotes; quoted multi-word names and `-> N` positions still work as before
+
 ### Internal
 
 #### command architecture refactor — no user-facing command changes
@@ -257,7 +423,7 @@
 - Completion is data-driven: each command owns a `CompletionSpec` tree instead of a giant `subcommands_for` match; the shell hinter was split into an orchestrator plus `tree`, `providers` and `files` modules
 - `commands/mod.rs` is trimmed to pipeline glue, the tutorial guard, the nested-shell guard and the system/math/teleport fallback; help-topic and contextual-root lookups go straight to the registry
 - The `serve` service table is shared by the dispatcher, `serve` help, `showcg` and `config serve`, and a test guards the completion root against drifting from it
-- A plugin seam is staged for 2.4.9 (out-of-process JSON-RPC contract, manifest parsing/validation, an empty process-wide registry and the reserved `plugin` namespace). No plugin command loads in this release and dispatch is unchanged; see `docs/architecture/plugins.md`
+- A plugin seam is staged for 2.5.0 (out-of-process JSON-RPC contract, manifest parsing/validation, an empty process-wide registry and the reserved `plugin` namespace). No plugin command loads in this release and dispatch is unchanged; see `docs/architecture/plugins.md`
 - Behaviour is preserved throughout: command dispatch, help output and completion are unchanged, and the help golden snapshots stay byte-identical
 
 #### src/ directory flatten — no user-facing command changes
@@ -267,7 +433,7 @@
 - No new `builtin/<cmd>/` directories were created; engines nest only inside wrappers that already exist
 - Behaviour is preserved throughout: dispatch, help output and completion are unchanged, the help golden snapshots stay byte-identical, and the full test suite passes with all features and with no default features
 
-## [2.4.9] - 2026-10-30
+## [2.5.0] - 2026-10-30
 
 ### New Features
 
@@ -348,7 +514,7 @@
 
 #### ral — Environment References and Braced Parameters
 - In ral templates a bare `$NAME` is now an **environment** reference resolved at run time, while `${x}`, `${x:-default}`, `${x[]}`, `${x[,]}` and `$*{x}` are the parameter forms
-- `$x[]` stays accepted as a legacy array parameter for backwards compatibility, and `dbal` keeps bare `$a` as parameters, so existing `ndb` aliases are unchanged
+- `${x[]}` stays accepted as a legacy array parameter for backwards compatibility, and `dbal` keeps bare `$a` as parameters, so existing `ndb` aliases are unchanged
 - `ral add` / `ral edit` warn when a bare `$x` looks like an intended parameter and suggest the braced `${x}` form
 - Help, the no-arg `ral` output, `ral make` templates and hints document the new reference modes (English, Chinese, Thai and Lao)
 
@@ -550,7 +716,7 @@
 #### ral — `$*{x}` One-Arg Capture (Spaces & Quotes)
 - New rest-capture placeholder `$*{x}` (also `$*{x:-default}`): binds a single argument while keeping spaces, so a quoted `hi "wow nice"` expands to `echo wow nice`; when it is the **last** placeholder in the template it also acts as a catch-all, joining every remaining argument (`hi wow nice` → `echo wow nice`)
 - Multiple `$*{}` placeholders split positionally — earlier ones bind exactly one argument, only the last consumes the rest (e.g. `-s "$*{title}" -b "$*{body}"` with `"Good Evening" "How are you"` → `-s "Good Evening" -b "How are you"`)
-- Positional args are now tokenized quote-aware (a `"…"` span is one argument with the quotes stripped, `\"` is a literal quote); existing `${x}` / `$x` / `$x[]` / `$x[sep]` behaviour is unchanged
+- Positional args are now tokenized quote-aware (a `"…"` span is one argument with the quotes stripped, `\"` is a literal quote); existing `${x}` / `$x` / `${x[]}` / `$x[sep]` behaviour is unchanged
 - Works with `ral add` defaults (`ral add hi(x=there) "echo $*{x}"` → `echo $*{x:-there}`), completion hints/selects, and is honoured everywhere aliases expand (interactive shell, `ntc <cmd>`, `run`, `ran`, `scr`); the `ral` usage/example strings are localized in all four languages
 
 #### init — OpenCode Scaffold (`init -oc|--opencode`)

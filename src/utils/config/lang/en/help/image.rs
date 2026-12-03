@@ -2,6 +2,17 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "help.image.add".into(),
+        "image add <images|@tp/images> [...] ## Copy images into the current dir; spaces, commas or globs (no-op when already here)".into(),
+    );
+
+    m.insert(
+        "help.image.pipe".into(),
+        "cat list.txt | image add ## Add image paths from piped input (spaces, commas or newlines)"
+            .into(),
+    );
+
+    m.insert(
         "help.image.display".into(),
         "image display <path> ## Render image inline in the terminal".into(),
     );

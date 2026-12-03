@@ -15,6 +15,9 @@ use super::{Theme, ThemeColor, THEME_CHANGED};
 pub struct ThemeManager {
     current_theme: RwLock<Theme>,
     available_themes: RwLock<HashMap<String, Theme>>,
+    /// Whether `available_themes` holds the whole theme directory. Startup
+    /// needs only the saved theme, so the rest is read on first use.
+    themes_loaded: std::sync::atomic::AtomicBool,
 }
 
 impl ThemeManager {
@@ -44,14 +47,8 @@ impl ThemeManager {
                     let path = entry.path();
                     if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
                         if ext == "ntc_theme" || ext == "toml" {
-                            if let Ok(content) = fs::read_to_string(&path) {
-                                if let Ok(mut theme) = toml::from_str::<Theme>(&content) {
-                                    apply_missing_editor_defaults(&content, &mut theme);
-                                    // Light themes are retired; ignore files left by older installs.
-                                    if theme.name != "light" {
-                                        themes.insert(theme.name.clone(), theme);
-                                    }
-                                }
+                            if let Some(theme) = Self::load_theme_file(&path) {
+                                themes.insert(theme.name.clone(), theme);
                             }
                         }
                     }
@@ -61,20 +58,48 @@ impl ThemeManager {
         themes
     }
 
-    fn load_current() -> Theme {
-        if let Some(path) = Self::config_path() {
-            if path.exists() {
-                if let Ok(content) = fs::read_to_string(&path) {
-                    if let Ok(cfg) = toml::from_str::<ThemeConfig>(&content) {
-                        let themes = Self::load_themes();
-                        if let Some(theme) = themes.get(&cfg.current_theme) {
-                            return theme.clone();
-                        }
-                    }
-                }
-            }
+    /// Parse one theme file. Returns `None` when the file is unreadable or
+    /// invalid, and for the retired `light` theme.
+    fn load_theme_file(path: &std::path::Path) -> Option<Theme> {
+        let content = fs::read_to_string(path).ok()?;
+        let doc = content.parse::<toml::Value>().ok()?;
+        let defines_text_field = doc
+            .get("editor")
+            .and_then(|editor| editor.get("text_field_bg"))
+            .is_some();
+        let mut theme: Theme = Theme::deserialize(doc).ok()?;
+        if !defines_text_field {
+            theme.editor.text_field_bg = ThemeColor::input_bg_from(&theme.editor.editor_bg);
         }
-        Theme::default_theme()
+        if theme.name == "light" {
+            return None;
+        }
+        Some(theme)
+    }
+
+    /// Load the saved theme without scanning the whole theme directory.
+    fn load_current() -> Theme {
+        let Some(path) = Self::config_path() else {
+            return Theme::default_theme();
+        };
+        let Ok(content) = fs::read_to_string(&path) else {
+            return Theme::default_theme();
+        };
+        let Ok(cfg) = toml::from_str::<ThemeConfig>(&content) else {
+            return Theme::default_theme();
+        };
+        if cfg.current_theme == "default" {
+            return Theme::default_theme();
+        }
+        let Some(dir) = Self::themes_dir() else {
+            return Theme::default_theme();
+        };
+        let theme = Self::load_theme_file(&dir.join(format!("{}.ntc_theme", cfg.current_theme)))
+            .or_else(|| Self::load_theme_file(&dir.join(format!("{}.toml", cfg.current_theme))));
+        match theme {
+            Some(theme) if theme.name == cfg.current_theme => theme,
+            _ => Theme::default_theme(),
+        }
     }
 
     fn save_current(theme_name: &str) {
@@ -92,11 +117,22 @@ impl ThemeManager {
     }
 
     pub fn global() -> &'static ThemeManager {
-        static INSTANCE: std::sync::LazyLock<ThemeManager> =
-            std::sync::LazyLock::new(|| ThemeManager {
-                current_theme: RwLock::new(ThemeManager::load_current()),
-                available_themes: RwLock::new(ThemeManager::load_themes()),
-            });
+        static INSTANCE: std::sync::LazyLock<ThemeManager> = std::sync::LazyLock::new(|| {
+            // Startup parses only the saved theme. The full directory is
+            // read on demand: with 50+ theme files, opening all of them
+            // on a slow disk is a visible delay before the first prompt.
+            let current = ThemeManager::load_current();
+            let mut available = HashMap::new();
+            available.insert("default".to_string(), Theme::default_theme());
+            if current.name != "default" {
+                available.insert(current.name.clone(), current.clone());
+            }
+            ThemeManager {
+                current_theme: RwLock::new(current),
+                available_themes: RwLock::new(available),
+                themes_loaded: std::sync::atomic::AtomicBool::new(false),
+            }
+        });
         &INSTANCE
     }
 
@@ -108,6 +144,7 @@ impl ThemeManager {
         let available = tm.available_themes.into_inner().unwrap();
         *g.current_theme.write().unwrap() = current;
         *g.available_themes.write().unwrap() = available;
+        g.themes_loaded.store(true, Ordering::Release);
     }
 
     /// Temporarily inject a custom ThemeManager, run `f`, then restore the
@@ -118,13 +155,33 @@ impl ThemeManager {
         let mut av = g.available_themes.write().unwrap();
         let old_cur = std::mem::replace(&mut *cur, tm.current_theme.into_inner().unwrap());
         let old_av = std::mem::replace(&mut *av, tm.available_themes.into_inner().unwrap());
+        let old_loaded = g
+            .themes_loaded
+            .swap(tm.themes_loaded.into_inner(), Ordering::AcqRel);
         drop((cur, av));
         let result = f();
         let mut cur = g.current_theme.write().unwrap();
         let mut av = g.available_themes.write().unwrap();
         *cur = old_cur;
         *av = old_av;
+        g.themes_loaded.store(old_loaded, Ordering::Release);
         result
+    }
+
+    /// Read the whole theme directory on first use.
+    fn ensure_themes_loaded(&self) {
+        if self.themes_loaded.load(Ordering::Acquire) {
+            return;
+        }
+        let mut themes = self
+            .available_themes
+            .write()
+            .unwrap_or_else(|e| e.into_inner());
+        if self.themes_loaded.load(Ordering::Acquire) {
+            return;
+        }
+        *themes = Self::load_themes();
+        self.themes_loaded.store(true, Ordering::Release);
     }
 
     pub fn current() -> std::sync::RwLockReadGuard<'static, Theme> {
@@ -135,6 +192,7 @@ impl ThemeManager {
     }
 
     pub fn set_theme(name: &str) -> bool {
+        Self::global().ensure_themes_loaded();
         let themes = Self::global()
             .available_themes
             .read()
@@ -164,6 +222,7 @@ impl ThemeManager {
     }
 
     pub fn list_themes() -> Vec<String> {
+        Self::global().ensure_themes_loaded();
         let themes = Self::global()
             .available_themes
             .read()
@@ -183,23 +242,29 @@ impl ThemeManager {
             let _ = fs::create_dir_all(&themes_dir);
         }
 
+        let mut changed = false;
         // Light themes are no longer bundled; remove the file older releases wrote.
-        let _ = fs::remove_file(themes_dir.join("light.ntc_theme"));
+        changed |= fs::remove_file(themes_dir.join("light.ntc_theme")).is_ok();
 
         // Only write files that don't already exist on disk.
         // Previously this checked list_themes() which always returned
         // ["default", "light"] from the hardcoded map — causing writes every startup.
         let default_path = themes_dir.join("default.ntc_theme");
         if !default_path.exists() {
-            let _ = fs::write(&default_path, Self::get_default_theme_content());
+            changed |= fs::write(&default_path, Self::get_default_theme_content()).is_ok();
         }
 
         let example_path = themes_dir.join("example.ntc_theme");
         if !example_path.exists() {
-            let _ = fs::write(&example_path, Self::get_example_theme_template());
+            changed |= fs::write(&example_path, Self::get_example_theme_template()).is_ok();
         }
 
-        Self::reload_themes();
+        // Parsing every theme file dominated startup, and the common case is
+        // that nothing changed. The manager is lazy, so an unchanged directory
+        // is simply parsed on first use instead of being parsed here as well.
+        if changed {
+            Self::reload_themes();
+        }
     }
 
     fn get_default_theme_content() -> String {
@@ -615,11 +680,13 @@ run_output_fg = { r = 180, g = 200, b = 210 }
     }
 
     pub fn get_theme_info(name: &str) -> Option<Theme> {
+        Self::global().ensure_themes_loaded();
         let themes = Self::global().available_themes.read().ok()?;
         themes.get(name).cloned()
     }
 
     pub fn theme_exists(name: &str) -> bool {
+        Self::global().ensure_themes_loaded();
         let themes = Self::global().available_themes.read().ok();
         themes.is_some_and(|t| t.contains_key(name))
     }
@@ -649,6 +716,7 @@ run_output_fg = { r = 180, g = 200, b = 210 }
             .write()
             .unwrap_or_else(|e| e.into_inner());
         *themes = Self::load_themes();
+        Self::global().themes_loaded.store(true, Ordering::Release);
         // Re-read the active theme too, so edits to the theme file currently
         // in use take effect on the next frame instead of only after restart.
         if let Some(theme) = themes.get(&current_name).cloned() {
@@ -680,6 +748,9 @@ run_output_fg = { r = 180, g = 200, b = 210 }
 /// Fill editor fields added after a theme file was written. A missing
 /// `text_field_bg` follows the theme's editor background instead of the
 /// serde default, so older and custom themes don't keep a dark input box.
+/// Fill the editor fields a theme file written by an older release leaves
+/// out. Test-only: loading paths go through [`ThemeManager::load_theme_file`].
+#[cfg(test)]
 fn apply_missing_editor_defaults(content: &str, theme: &mut Theme) {
     let defines_text_field = toml::from_str::<toml::Value>(content)
         .ok()

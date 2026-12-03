@@ -4,6 +4,7 @@
 #   ran <name>              → runs a specific target
 #   ran --dry-run [target]  → shows what would run, executes nothing
 #   ran list                → lists all targets
+#   ran info <name>         → shows one target's deps, command and run order
 #   ran init                → creates this file
 #   ran check               → validates this file and points at problems
 #   ran fmt <fmt>           → converts this file to toml / json / yaml
@@ -25,7 +26,7 @@
 [vars]
 # CC = "gcc"
 # FLAGS = "-O2"
-ver = "2.4.9"
+ver = "2.5.0"
 lux = "ntc-v$(ver)-linux-x86_64.tar.gz"
 lux_arm = "ntc-v$(ver)-linux-aarch64.tar.gz"
 adb = "ntc-v$(ver)-aarch64-linux-android.tar.gz"

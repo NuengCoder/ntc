@@ -101,6 +101,7 @@ mod golden_tests {
         "pipe",
         "py_activate",
         "py_deactivate",
+        "qel",
         "qr",
         "qsc",
         "qur",
@@ -143,6 +144,7 @@ mod golden_tests {
         "txtf",
         "ui",
         "up",
+        "uptimi",
         "usrpath",
         "version",
         "view",
@@ -189,6 +191,14 @@ mod golden_tests {
         crate::shell::pipeline::strip_ansi_text(&out).replace("\r\n", "\n")
     }
 
+    /// Git can check the goldens out with CRLF line endings, and a golden is
+    /// about text rather than bytes: normalize before comparing. Comparing raw
+    /// bytes made a CRLF checkout fail with "changed at line N", where both
+    /// sides looked identical.
+    fn normalized_expected(text: &str) -> String {
+        text.replace("\r\n", "\n")
+    }
+
     fn assert_golden(name: &str, actual: &str) {
         let path = golden_path(name);
         if std::env::var_os("NTC_UPDATE_HELP_GOLDEN").is_some() {
@@ -199,12 +209,12 @@ mod golden_tests {
             return;
         }
 
-        let expected = std::fs::read_to_string(&path).unwrap_or_else(|_| {
+        let expected = normalized_expected(&std::fs::read_to_string(&path).unwrap_or_else(|_| {
             panic!(
                 "missing help golden '{}'; run `NTC_UPDATE_HELP_GOLDEN=1 cargo test help_golden`",
                 path.display()
             )
-        });
+        }));
         if expected != actual {
             let expected_lines: Vec<&str> = expected.lines().collect();
             let actual_lines: Vec<&str> = actual.lines().collect();
@@ -275,6 +285,8 @@ mod golden_tests {
             ("reset-config", "resetcg"),
             ("restore-config", "restorecg"),
             ("r", "run"),
+            ("download", "dl"),
+            ("upload", "up"),
             ("script", "scr"),
             ("top", "sys"),
             ("td", "todo"),
@@ -322,6 +334,29 @@ mod golden_tests {
             let (handled, _) = capture_help(|| print_topic_help(group));
             assert!(!handled, "old group topic '{group}' must not resolve");
         }
+    }
+
+    #[test]
+    fn golden_comparison_ignores_crlf_checkouts() {
+        let lf = "line one\nline two\n";
+        let crlf = lf.replace('\n', "\r\n");
+        assert_eq!(normalized_expected(&crlf), lf);
+        assert_eq!(normalized_expected(lf), lf);
+    }
+
+    #[test]
+    fn captured_help_pins_english_under_a_switched_pack() {
+        // A `config lang` run rewrites the process-wide pack. Hold the capture
+        // lock while installing a translated pack (so no other capture can see
+        // it), then prove a capture still renders the English golden text.
+        let lock = super::lock_help_captures();
+        let previous = crate::utils::config::lang::snapshot();
+        crate::utils::config::lang::set_map(crate::utils::config::lang::th::build_map());
+        let (_, translated) = capture_help_pinned(print_compact_help);
+        let (_, english) = capture_help_pinned(print_compact_help);
+        crate::utils::config::lang::set_map(previous);
+        drop(lock);
+        assert_eq!(normalized(translated), normalized(english));
     }
 }
 

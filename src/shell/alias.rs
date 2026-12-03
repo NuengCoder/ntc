@@ -134,7 +134,7 @@ struct VarRef {
 /// How a template interprets `$name` references.
 ///
 /// - `Ral`: bare `$NAME` is an environment variable; `${x}`, `${x:-def}`,
-///   `${x[]}`, `${x[,]}`, `$*{x}` and legacy `$x[]` are parameters.
+///   `${x[]}`, `${x[,]}`, `$*{x}` and legacy `${x[]}` are parameters.
 /// - `Dbal`: every reference is a positional parameter (legacy `dbal`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RefMode {
@@ -552,7 +552,7 @@ fn substitute_params_mode(template: &str, args: &[&str], mode: RefMode) -> Strin
     result
 }
 
-/// Extract parameter names from a command template (e.g. `${x}`, `$x[]`).
+/// Extract parameter names from a command template (e.g. `${x}`, `${x[]}`).
 /// Returns names in order of first appearance.
 /// Shared with the `ndb` shell (`dbal` usage hints); this legacy form treats
 /// every reference as a parameter.
@@ -560,7 +560,7 @@ pub(crate) fn extract_param_names(template: &str) -> Vec<String> {
     extract_param_names_mode(template, RefMode::Dbal)
 }
 
-/// Ral-mode parameter names: braced `${x}` forms and `$x[]` arrays only.
+/// Ral-mode parameter names: braced `${x}` forms and `${x[]}` arrays only.
 pub(crate) fn extract_param_names_ral(template: &str) -> Vec<String> {
     extract_param_names_mode(template, RefMode::Ral)
 }
@@ -2131,7 +2131,7 @@ mod tests {
         assert_eq!(hints[0].kinds, vec![ParamHintKind::Ext(vec![])]);
         // Array placeholder form.
         let (_, hints) =
-            split_hint_annotations("gcc -o ${o:-a}.exe $x[] #x[] --hint-ext c").unwrap();
+            split_hint_annotations("gcc -o ${o:-a}.exe ${x[]} #x[] --hint-ext c").unwrap();
         assert!(hints[0].is_array);
     }
 
@@ -2379,7 +2379,7 @@ mod tests {
 
     #[test]
     fn placeholder_defaults_captured() {
-        let order = placeholder_defaults("cp ${x} ${y:-def} $x[]");
+        let order = placeholder_defaults("cp ${x} ${y:-def} ${x[]}");
         assert_eq!(order.len(), 2);
         assert_eq!(order[0].0, "x");
         assert!(order[0].2.is_none());
@@ -2519,7 +2519,7 @@ mod tests {
         );
         // Legacy [] still space-joins.
         assert_eq!(
-            substitute_params("run $x[]", &["[math.c,cat.c]"]),
+            substitute_params("run ${x[]}", &["[math.c,cat.c]"]),
             "run math.c cat.c"
         );
     }
@@ -2554,7 +2554,7 @@ mod tests {
             ("${o}[abc]".to_string(), "abc".to_string())
         );
         assert!(find_invalid_array_sep("run $x[,] $y[] ${z}").is_none());
-        assert!(find_invalid_array_sep("run $x[] plain").is_none());
+        assert!(find_invalid_array_sep("run ${x[]} plain").is_none());
         assert!(find_invalid_array_sep("no placeholders").is_none());
     }
 
@@ -2566,7 +2566,7 @@ mod tests {
         // inject preserves the array tail through default rewriting.
         let out = inject_template_defaults("run $x[,]", &[("x".into(), "a,b".into())]);
         assert_eq!(out, "run ${x:-a,b}[,]");
-        let out = inject_template_defaults("run $x[].c", &[("x".into(), "a".into())]);
+        let out = inject_template_defaults("run ${x[]}.c", &[("x".into(), "a".into())]);
         assert_eq!(out, "run ${x:-a}[].c");
     }
 

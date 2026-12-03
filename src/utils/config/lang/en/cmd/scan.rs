@@ -15,27 +15,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.scan.help_ext".into(), "  scan ext <ext...> [-d|--depth <n>] [-s|--size] [--care]  List files by extension (no line counts)".into());
 
-    m.insert("cmd.scan.help_files".into(), "  scan files [pattern] [-d|--depth <n>] [-s|--size] [--care]  List files by name pattern (* matches all)".into());
+    m.insert("cmd.scan.help_files".into(), "  scan files [pattern] [-d|--depth <n>] [-s|--size] [--care] [-if <files>] [-ie <exts>] [-id <dirs>] [-i <files|dir/>]  List files by name pattern (* matches all)".into());
 
-    m.insert("cmd.scan.help_dir".into(), "  scan dir [pattern] [-d|--depth <n>] [-s|--size] [--care]  List directories by name pattern (* matches all)".into());
+    m.insert("cmd.scan.help_dir".into(), "  scan dir [pattern] [-d|--depth <n>] [-s|--size] [--care] [-if <files>] [-ie <exts>] [-id <dirs>] [-i <files|dir/>]  List directories by name pattern (* matches all)".into());
 
-    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  TCP port scan (default host 127.0.0.1, top 20)".into());
-
-    m.insert("cmd.scan.help_ip".into(), "  scan ip [cidr] [--top N | --ports <spec>] [--timeout MS]  Live-host sweep (default auto local /24)".into());
+    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  TCP port scan (default host 127.0.0.1, all ports)".into());
 
     m.insert(
         "cmd.scan.help_pid".into(),
-        "  scan pid [[user@]host[:port]|profile] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]  List processes".into(),
+        "  scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]  List this machine's processes".into(),
     );
 
     m.insert(
         "cmd.scan.pid_usage".into(),
-        "Usage: scan pid [[user@]host[:port]|profile] [--user <u>] [--port <p>] [--key <path>] [--pass-env <var>] [--trust] [--timeout <s>] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]".into(),
+        "Usage: scan pid [localhost] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]".into(),
     );
 
     m.insert(
-        "cmd.scan.pid_profile_using".into(),
-        "Using nssh profile '{}'.".into(),
+        "cmd.scan.pid_local_only".into(),
+        "scan pid only lists this machine; '{}' is a remote target (use ps on that host).".into(),
     );
 
     m.insert(
@@ -195,18 +193,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "No processes found on {}.".into(),
     );
 
-    m.insert("cmd.scan.ip_arp_only".into(), "(arp)".into());
-
-    m.insert("cmd.scan.ip_done".into(), "Live: {} of {} swept.".into());
-
-    m.insert("cmd.scan.ip_none".into(), "No live hosts in {}.".into());
-
     m.insert(
-        "cmd.scan.ip_start".into(),
-        "Sweeping {} ({} ports/host)...".into(),
+        "cmd.scan.listen_unavailable".into(),
+        "Cannot read this machine's listening sockets ({}); reporting TCP connect results only."
+            .into(),
     );
-
-    m.insert("cmd.scan.ip_title".into(), "Live hosts in {}:".into());
 
     m.insert(
         "cmd.scan.missing_ports".into(),
@@ -246,12 +237,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.scan.files_usage".into(),
-        "Usage: scan files [pattern] [-d|--depth <n>] [-s|--size] [--care]".into(),
+        "Usage: scan files [pattern] [-d|--depth <n>] [-s|--size] [--care] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>]".into(),
     );
 
     m.insert(
         "cmd.scan.dir_usage".into(),
-        "Usage: scan dir [pattern] [-d|--depth <n>] [-s|--size] [--care]".into(),
+        "Usage: scan dir [pattern] [-d|--depth <n>] [-s|--size] [--care] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>]".into(),
     );
 
     m.insert("cmd.scan.no_dirs".into(), "No {} directories found".into());
@@ -388,7 +379,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.scan.waep_options".into(),
-        "target        host, host:port, url or url/base (default scheme http)\n  paths         shown relative to the base: .../api reports /files, not /api/files\n  status 405    counts as a hit (the path exists, the method is not allowed)\n  recursion     only directory-like hits (no dot) are descended into".into(),
+        "target        host, host:port, url or url/base (default scheme http)\n  paths         full navigable paths: .../api reports /api/files\n  status 405    counts as a hit (the path exists, the method is not allowed)\n  recursion     only directory-like hits (no dot) are descended into".into(),
     );
 
     m.insert(

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc 2.5.0 — System Design &amp; System Architecture</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f7f8fa; --bg-code:#f4f5f7; --fg:#1c1f24; --fg-soft:#5a6270;
+    --line:#e3e6ea; --accent:#2f6f4e; --accent-soft:#e8f2ec;
+    --warn-bg:#fdf6e3; --warn-line:#e8c46a; --warn-fg:#6b4f00;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --maxw:1180px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171b; --bg-soft:#1a1e23; --bg-code:#1d2228; --fg:#e6e9ee; --fg-soft:#9aa4b2;
+      --line:#2b3138; --accent:#6cc08b; --accent-soft:#1d2a23;
+      --warn-bg:#2a2317; --warn-line:#6b5526; --warn-fg:#e0c07a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans);
+    font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,pre,kbd{font-family:var(--mono)}
+
+  .shell{display:grid; grid-template-columns:274px minmax(0,1fr); max-width:var(--maxw); margin:0 auto}
+
+  /* ---------- sidebar ---------- */
+  aside{
+    position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+    border-right:1px solid var(--line); padding:26px 20px 40px;
+    background:var(--bg-soft);
+  }
+  aside .brand{font-weight:700; font-size:1.02rem; letter-spacing:-.01em}
+  aside .brand span{display:block; font-weight:400; font-size:.76rem; color:var(--fg-soft); margin-top:3px}
+  aside nav{margin-top:22px; font-size:.855rem}
+  aside nav .part{
+    text-transform:uppercase; letter-spacing:.09em; font-size:.68rem; color:var(--fg-soft);
+    margin:20px 0 7px; font-weight:600;
+  }
+  aside nav a{display:block; padding:3.5px 9px; border-radius:5px; color:var(--fg-soft); line-height:1.4}
+  aside nav a:hover{background:var(--accent-soft); color:var(--accent); text-decoration:none}
+
+  /* ---------- content ---------- */
+  main{padding:52px 46px 120px; min-width:0}
+  header.doc{border-bottom:1px solid var(--line); padding-bottom:26px; margin-bottom:38px}
+  header.doc h1{font-size:2.05rem; line-height:1.2; margin:0 0 14px; letter-spacing:-.022em; font-weight:750}
+  .meta{display:flex; flex-wrap:wrap; gap:7px}
+  .meta span{
+    font-size:.745rem; font-family:var(--mono); color:var(--fg-soft);
+    border:1px solid var(--line); border-radius:999px; padding:2.5px 10px; background:var(--bg-soft);
+  }
+  .lede{font-size:1.06rem; color:var(--fg-soft); margin:18px 0 0; max-width:70ch}
+
+  h2{
+    font-size:1.42rem; margin:56px 0 16px; padding-top:16px; letter-spacing:-.017em;
+    border-top:1px solid var(--line); font-weight:700;
+  }
+  h2.part-title{
+    border-top:none; margin-top:64px; padding:22px 0 0; font-size:1.72rem;
+  }
+  h2.part-title small{
+    display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.12em;
+    color:var(--accent); font-weight:600; margin-bottom:6px;
+  }
+  h3{font-size:1.11rem; margin:34px 0 11px; letter-spacing:-.012em; font-weight:650}
+  h4{font-size:.95rem; margin:24px 0 8px; color:var(--fg); font-weight:650}
+  p{margin:0 0 14px; max-width:78ch}
+  ul,ol{margin:0 0 15px; padding-left:22px; max-width:78ch}
+  li{margin:5px 0}
+  li>ul,li>ol{margin-top:5px}
+  strong{font-weight:650}
+
+  code{
+    background:var(--bg-code); padding:.13em .38em; border-radius:4px;
+    font-size:.855em; border:1px solid var(--line); white-space:nowrap;
+  }
+  pre{
+    background:var(--bg-code); border:1px solid var(--line); border-radius:9px;
+    padding:16px 18px; overflow-x:auto; font-size:.805rem; line-height:1.6; margin:0 0 18px;
+  }
+  pre code{background:none; border:none; padding:0; white-space:pre; font-size:1em}
+
+  .tablewrap{overflow-x:auto; margin:0 0 20px; border:1px solid var(--line); border-radius:9px}
+  table{border-collapse:collapse; width:100%; font-size:.865rem; background:var(--bg)}
+  th,td{text-align:left; padding:9px 13px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{
+    background:var(--bg-soft); font-weight:640; font-size:.755rem; text-transform:uppercase;
+    letter-spacing:.055em; color:var(--fg-soft); white-space:nowrap;
+  }
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+
+  .note{
+    border-left:3px solid var(--warn-line); background:var(--warn-bg); color:var(--warn-fg);
+    padding:13px 17px; border-radius:0 8px 8px 0; margin:0 0 22px; font-size:.895rem;
+  }
+  .note strong{color:inherit}
+  .note p:last-child{margin-bottom:0}
+  .note a{color:inherit; text-decoration:underline}
+
+  .kv{
+    border-left:3px solid var(--accent); background:var(--accent-soft);
+    padding:13px 17px; border-radius:0 8px 8px 0; margin:0 0 22px; font-size:.9rem;
+  }
+  .kv p:last-child{margin-bottom:0}
+
+  footer{
+    margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+    font-size:.82rem; color:var(--fg-soft);
+  }
+
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr}
+    aside{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-bottom:24px}
+    aside nav{columns:2; column-gap:18px}
+    main{padding:34px 20px 80px}
+    h1{font-size:1.62rem}
+    h2.part-title{font-size:1.4rem}
+  }
+  @media (max-width:560px){ aside nav{columns:1} }
+  @media print{
+    aside{display:none} .shell{grid-template-columns:1fr} main{padding:0}
+    pre,.tablewrap{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside>
+  <div class="brand">ntc 2.5.0<span>System Design &amp; Architecture</span></div>
+  <nav>
+    <div class="part">Orientation</div>
+    <a href="#about">0 · About this document</a>
+    <a href="#glance">1 · System at a glance</a>
+
+    <div class="part">Part I — System Design</div>
+    <a href="#goals">2.1 · Design goals</a>
+    <a href="#constraints">2.2 · Constraints</a>
+    <a href="#layers">2.3 · The three-layer model</a>
+    <a href="#p1">2.4 · One registry</a>
+    <a href="#p2">2.5 · Thin commands, shared engines</a>
+    <a href="#p3">2.6 · String-in, string-out</a>
+    <a href="#p4">2.7 · Capture by redirect</a>
+    <a href="#p5">2.8 · Process-global singletons</a>
+    <a href="#p6">2.9 · One binary, every platform</a>
+    <a href="#decisions">2.10 · Decisions &amp; trade-offs</a>
+
+    <div class="part">Part II — System Architecture</div>
+    <a href="#components">3.1 · Component map</a>
+    <a href="#tree">3.2 · Source tree</a>
+    <a href="#boot">3.3 · Boot sequence</a>
+    <a href="#interactive">3.4 · Interactive runtime</a>
+    <a href="#oneshot">3.5 · One-shot runtime</a>
+    <a href="#pipeline">3.6 · Pipeline engine</a>
+    <a href="#framework">3.7 · Command framework</a>
+    <a href="#config">3.8 · Config &amp; persistence</a>
+    <a href="#editor">3.9 · Editor subsystem</a>
+    <a href="#serve">3.10 · HTTP server</a>
+    <a href="#plugins">3.11 · Plugin architecture</a>
+    <a href="#concurrency">3.12 · Concurrency</a>
+    <a href="#extend">3.13 · Extension points</a>
+    <a href="#build">3.14 · Build &amp; release</a>
+    <a href="#platforms">3.15 · Cross-platform</a>
+    <a href="#debt">3.16 · Architectural debt</a>
+
+    <div class="part">Reference</div>
+    <a href="#quality">4 · Quality attributes</a>
+    <a href="#appendix-a">A · Command surface</a>
+    <a href="#appendix-b">B · Glossary</a>
+  </nav>
+</aside>
+
+<main>
+
+<header class="doc">
+  <h1>ntc 2.5.0 — System Design &amp; System Architecture</h1>
+  <div class="meta">
+    <span>project: ntc</span>
+    <span>version: 2.5.0</span>
+    <span>1,600 Rust files</span>
+    <span>26,347 LOC</span>
+    <span>118 commands</span>
+    <span>5 platforms</span>
+  </div>
+  <p class="lede">Two questions, two halves. Part I explains <em>why</em> ntc is built the way it
+  is. Part II explains <em>how</em> the running system is put together.</p>
+</header>
+
+<h2 id="about">0 · About this document</h2>
+
+<p>This document has two halves and they answer two different questions.</p>
+
+<p><strong>Part I — System Design</strong> answers <em>why ntc is built the way it is</em>: the
+goals, the constraints that were not negotiable, the handful of load-bearing decisions, and what
+each decision cost. Read this if you are deciding whether to change something structural.</p>
+
+<p><strong>Part II — System Architecture</strong> answers <em>how the running system is put
+together</em>: components, call chains, data flow, persistence, concurrency, and where the
+extension points are. Read this if you are about to add a command, a service, or a platform.</p>
+
+<p>Neither half is a user manual. For “what can I type”, see <code>ntc_2_5_0_explain.md</code>.
+For “how do I land a patch”, see <code>CONTRIBUTING.md</code>.</p>
+
+<div class="note">
+  <p><strong>Note on accuracy.</strong> Every claim here was read out of the code, not out of an
+  earlier document. Two previously published documents are now stale and should not be trusted
+  where they disagree with this one: <code>docs/complete_ntc_v_2_4_9_doc.md</code> says
+  “113 built-in commands” (it is 118) and says <code>commands/plugin/</code> is “empty in 2.5.0”
+  (it is 2,413 lines of working out-of-process plugin host).</p>
+</div>
+
+<h2 id="glance">1 · System at a glance</h2>
+
+<p>ntc is a <strong>single-binary shell and toolkit</strong>. Launched with no arguments it is an
+interactive shell with a modal text editor, a file explorer, a plugin host and an embedded HTTP
+server. Launched with arguments it is a one-shot command runner that speaks the same language as
+the shell.</p>
+
+<pre><code>                    ┌──────────────────────────────────────────────┐
+                    │              one process: ntc                │
+                    │                                              │
+  argv ────────────►│  cli      → routing, re-quoting, exit code   │
+                    │                                              │
+  terminal ────────►│  shell    → prompt loop, editor, pipeline    │
+                    │                                              │
+  TCP ─────────────►│  serve    → 11 HTTP services                 │
+                    │                                              │
+                    │  utils    → config, nav, session, search, …  │
+                    └──────────────────────────────────────────────┘</code></pre>
+
+<p>The single most important structural fact: <strong>there is exactly one command table.</strong>
+Dispatch, <code>help</code>, tab completion, ghost hints, contextual help, and user-alias name
+validation all read the same <code>CommandSpec</code> registry. This is the design’s centre of
+gravity, and most of the architecture follows from it.</p>
+
+<h2 class="part-title" id="design"><small>Part I</small>System Design</h2>
+
+<h2 id="goals">2.1 · Design goals</h2>
+
+<p>These are the goals the code actually optimises for, inferred from what it does consistently
+rather than from what a README claims.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>#</th><th>Goal</th><th>How the code pursues it</th></tr></thead>
+<tbody>
+<tr><td>G1</td><td><strong>One binary, zero runtime dependencies</strong></td><td>Everything statically linked except the OS. <code>rusqlite</code> is <code>bundled</code>, TLS is <code>rustls</code>, SSH is pure-Rust <code>russh</code>, archives are pure-Rust <code>zip</code>/<code>tar</code>/<code>xz2</code>/<code>sevenz-rust</code>.</td></tr>
+<tr><td>G2</td><td><strong>The shell is the product</strong></td><td><code>ntc &lt;cmd&gt;</code> takes no shortcut: it runs the <em>same</em> <code>execute_command_with_status</code> the prompt loop runs, including alias expansion, heredocs and plugins.</td></tr>
+<tr><td>G3</td><td><strong>Add a command without touching four tables</strong></td><td><code>CommandSpec</code> + <code>BUILTIN_SPECS</code>. One module, one line.</td></tr>
+<tr><td>G4</td><td><strong>Work on old and unusual terminals</strong></td><td>ASCII fallback, colour-override detection, no true-colour requirement, keyboard handling that accepts both folded and unfolded Shift.</td></tr>
+<tr><td>G5</td><td><strong>Never block the prompt</strong></td><td>Network checks, git status, plugin completion and the update check all run off-thread.</td></tr>
+<tr><td>G6</td><td><strong>Degrade, never crash</strong></td><td>Missing config keys fall back per-field via <code>serde(default)</code>, missing i18n keys return the key, plugin failures become exit codes.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="constraints">2.2 · Constraints that shaped the design</h2>
+
+<p>Four constraints explain most of the “unusual” code in the tree.</p>
+
+<p><strong>C1 — Windows 7 must run.</strong> Windows 7 lacks <code>GetSystemTimePreciseAsFileTime</code>
+(Win8+) and <code>ProcessPrng</code>/<code>bcryptprimitives.dll</code> (Win10+). It also lacks
+<code>ActivateAudioInterfaceAsync</code>/mmdevapi, which is why audio <em>playback</em> was removed
+outright rather than made optional — see the <code>rodio</code> comment in <code>Cargo.toml</code> and
+<code>nms/mod.rs</code>. The build compensates with a vendor-specific target, <code>-Zbuild-std</code>,
+and a post-link PE import-table patch that rewrites <code>combase.dll</code> → <code>ole32.dll</code>.</p>
+
+<p><strong>C2 — Android/Termux has no clipboard, no PAM, no PDF/DOCX/XLSX.</strong> 146
+<code>target_os = "android"</code> gates across 34 files. <code>arboard</code>, <code>printpdf</code>,
+<code>docx-rs</code>, <code>rust_xlsxwriter</code> and <code>pam</code> are simply not in the dependency
+graph on Android. Even the vendored <code>patches/termios</code> crate exists only to add
+<code>target_os = "android"</code> to upstream <code>termios</code>’s <code>cfg</code> list so it
+compiles there.</p>
+
+<p><strong>C3 — The shell is a string interpreter, but the OS gives you <code>argv</code>.</strong>
+<code>ntc cp a b</code> arrives as three strings. The shell wants one string. That mismatch is the
+entire reason <code>quote_argv</code> exists, and the reason <code>-c</code> exists as an escape hatch
+that skips the lossy reconstruction.</p>
+
+<p><strong>C4 — Terminals are hostile.</strong> Ctrl+<code>;</code> may or may not arrive as
+<code>:</code> depending on terminfo; Shift+H may arrive as a bare <code>H</code> with no SHIFT
+modifier flag. The editor’s answer is to accept both spellings everywhere rather than trust modifier
+flags.</p>
+
+<h2 id="layers">2.3 · The three-layer model</h2>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────────┐
+│ cli/         "what did the user ask the executable to do?"          │
+│              argv parsing · re-quoting · --here/-p/-n/-c · exit code │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │ one-directional: cli → shell
+┌───────────────────────────────▼─────────────────────────────────────┐
+│ shell/       "how does a session work?"                             │
+│              prompt loop · pipeline · registry · 118 commands ·      │
+│              editor · serve · plugins · hinter · help                │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │ one-directional: shell → utils
+┌───────────────────────────────▼─────────────────────────────────────┐
+│ utils/       "what shared engines exist?"                           │
+│              config · navigator · session · search · theme ·         │
+│              backup · watcher · paths · terminal                     │
+└─────────────────────────────────────────────────────────────────────┘</code></pre>
+
+<p>The dependency arrow never reverses. <code>utils/</code> knows nothing about the shell, which is
+what makes it testable without a terminal. <code>cli/</code> holds no shell state — it builds a
+<code>Navigator</code> and hands it over.</p>
+
+<p><code>src/lib.rs</code> additionally re-exports 13 <code>utils</code> modules at the crate root “as
+a compatibility layer”, so <code>crate::config::Config</code> and
+<code>crate::utils::config::Config</code> both resolve. That is deliberate debt, documented in the
+file itself, not an accident.</p>
+
+<h2 id="p1">2.4 · Design principle 1 — one registry, many consumers</h2>
+
+<p><strong>The decision.</strong> A command is described once, by a <code>static CommandSpec</code>,
+and collected into <code>BUILTIN_SPECS</code>. Everything that needs to know about commands reads that
+table.</p>
+
+<pre><code>pub(crate) struct CommandSpec {
+    pub name: &amp;'static str,
+    pub aliases: &amp;'static [&amp;'static str],
+    pub help_topic: Option&lt;&amp;'static str&gt;,
+    pub flags: FlagPolicy,              // HelpIsHelp | CommandOwnsHelp
+    pub contextual: bool,
+    pub non_contextual_aliases: &amp;'static [&amp;'static str],
+    pub complete: &amp;'static CompletionSpec,
+    pub subcommand_highlight: bool,
+    pub source: CommandSource,
+    pub run: Handler,
+}</code></pre>
+
+<p><strong>Why.</strong> The file header of <code>builtin/mod.rs</code> states the motivation plainly:
+before this framework, dispatch, help and completion each kept their own name list and drifted apart.
+A single table makes drift impossible — a command either exists everywhere or nowhere.</p>
+
+<p><strong>What it buys.</strong> The registry also answers “is this name taken?”, which is how user
+aliases (<code>ral</code>) and plugin-exported command names are prevented from shadowing a builtin.
+<code>Registry::new()</code> panics on a duplicate name, a non-lowercase name, or a non-<code>Builtin</code>
+source, so the table is validated the first time anything touches it.</p>
+
+<p><strong>What it costs.</strong> The registry is immutable after <code>OnceLock</code>
+initialisation. Anything needing a <em>dynamic</em> command — plugins — cannot live in it. That is why
+plugins get a parallel registry (§3.11) instead of the <code>CommandSource::Plugin</code> variant the
+comments promise.</p>
+
+<h2 id="p2">2.5 · Design principle 2 — thin commands, shared engines</h2>
+
+<p><strong>The decision.</strong> A command module owns its argument parsing and its output, and
+nothing else. Any logic two commands could share moves to <code>commands/support/</code> or
+<code>utils/</code>.</p>
+
+<pre><code>builtin/head/           ~40 lines: parse args, call support::text, print
+builtin/cp/             ~60 lines: parse args, call support::file_ops
+builtin/qel/qel/        ~6,000 lines: a complete awk — because it is genuinely unique
+commands/support/       text · codec · file_ops · igcare · todo · report_* · net · fmt
+utils/                  config · search · theme · backup · explorer · navigator</code></pre>
+
+<p><strong>Why.</strong> 118 commands in one binary is only maintainable if each one is small. The split
+is enforced socially, not mechanically: there is no trait that forces it.</p>
+
+<p><strong>The escape hatch.</strong> Commands with a real engine nest it one level deeper inside their
+own folder rather than polluting <code>support/</code>: <code>ne/editor/</code>,
+<code>nfe/nfe/</code>, <code>serve/</code>, <code>ndb/ndb/</code>, <code>ntpkg/ntpkg/</code>,
+<code>deadlock/deadlock/</code>, <code>skill/skill/</code>. This keeps the command module thin while
+letting the engine be thousands of lines.</p>
+
+<p><strong>What it costs.</strong> The boundary between “support” and “utils” is judgement, and it has
+not always been applied consistently — <code>explorer</code> state lives in
+<code>utils/explorer.rs</code> while <code>serve</code> state lives inside the command folder.</p>
+
+<h2 id="p3">2.6 · Design principle 3 — a string-in, string-out shell</h2>
+
+<p><strong>The decision.</strong> The unit of execution is a <em>line</em>, not a token vector. Every
+handler receives the raw remainder of the line as <code>&amp;str</code> and parses it itself.</p>
+
+<pre><code>fn cmd_head(args: &amp;str, nav: &amp;mut Navigator) -&gt; anyhow::Result&lt;bool&gt;</code></pre>
+
+<p><strong>Why.</strong> Three reasons, in order of importance:</p>
+
+<ol>
+  <li>It lets each command own its quoting rules. <code>qel -F , 'BEGIN {print $1}'</code> and
+  <code>nsheet data.csv --filter age&gt;30</code> cannot both be served by one generic argv splitter —
+  the first needs shell-like quotes, the second needs <code>&gt;</code> to <em>not</em> be a
+  redirect.</li>
+  <li>It keeps the pipeline tokenizer simple: it only has to find <em>operators</em>, not understand
+  command arguments.</li>
+  <li>It makes the fallback to OS commands (<code>cmd.exe /S /C</code>, <code>sh -c</code>) trivial —
+  the remainder is already the string those shells want.</li>
+</ol>
+
+<p><strong>What it costs.</strong> No structured argument type, no generated <code>--help</code> from
+the signature, and each command re-implements flag parsing. The <code>FlagPolicy</code> field exists
+only to paper over one consequence: whether <code>&lt;cmd&gt; -h</code> should print help or be passed
+through as data.</p>
+
+<h2 id="p4">2.7 · Design principle 4 — capture by redirect, not by trait</h2>
+
+<p><strong>The decision.</strong> To capture a pipeline stage’s output, ntc <strong>swaps the
+process’s stdout handle</strong> to a temp file, runs the stage, restores the handle, and reads the
+file.</p>
+
+<pre><code>pub fn with_captured_output_bytes&lt;F: FnOnce()&gt;(f: F) -&gt; Vec&lt;u8&gt; {
+    let tmp = capture_tmp_path();               // temp_dir()/ntc_capture_&lt;pid&gt;_&lt;seq&gt;.txt
+    let guard = StdoutGuard::new();             // save the handle / dup(1)
+    redirect_stdout_to(&amp;file);                  // SetStdHandle / dup2(file, 1)
+    f();
+    std::io::stdout().flush();
+    drop(guard);                                // restore
+    std::fs::read(&amp;tmp).unwrap_or_default()
+}</code></pre>
+
+<p><strong>Why.</strong> It is the only approach that captures <em>everything</em> — <code>println!</code>,
+the <code>colored</code> crate, and child processes that inherited the handle — losslessly and without
+changing 118 function signatures. The alternative (a <code>Write</code> sink threaded through every
+handler) would be cleaner but is a whole-tree refactor.</p>
+
+<p><strong>What it costs.</strong> Four real costs, all visible in the code:</p>
+
+<ul>
+  <li>a temp file per captured stage;</li>
+  <li>a process-global mutation that is <strong>not thread-safe</strong> (a <code>serve</code>
+  connection thread printing concurrently would be captured);</li>
+  <li>stderr is not captured, so errors travel by a different channel;</li>
+  <li>ANSI has to be stripped afterwards by <code>strip_ansi_bytes</code>, a hand-written
+  CSI/OSC/DCS/SOS/PM/APC stripper.</li>
+</ul>
+
+<p>The failure channel is the same style of compromise: <code>pipeline::FAILED</code> is a global
+<code>AtomicBool</code> set as a side effect of <code>print_error</code>. Which means
+<strong>printing is control flow</strong> — and any command that reports failure with
+<code>println!</code> instead of <code>print_error</code> silently reports success to
+<code>&amp;&amp;</code> and <code>||</code>.</p>
+
+<h2 id="p5">2.8 · Design principle 5 — process-global singletons for process state</h2>
+
+<p><strong>The decision.</strong> Config, session state, the plugin registry, the heredoc queue and
+virtual stdin are all process-global (<code>LazyLock&lt;RwLock&lt;…&gt;&gt;</code>,
+<code>OnceLock</code>, <code>thread_local!</code>), not passed down through a context object.</p>
+
+<p><strong>Why.</strong> The handler signature is <code>fn(&amp;str, &amp;mut Navigator) -&gt;
+Result&lt;bool&gt;</code>. There is no context struct to hang state on, and changing the signature means
+touching all 118 commands. Globals are the cheapest way to add shared state without that refactor.</p>
+
+<p><strong>What it costs.</strong> Two documented incidents are baked into the code as warnings:</p>
+
+<ul>
+  <li><code>globals.rs</code> documents a real pthreads deadlock caused by a setter calling
+  <code>save_global()</code> while holding the write lock (it takes a read lock on the same thread).
+  The locking discipline is now <em>documented</em>, not enforced.</li>
+  <li><code>Config::with_test_config</code> serialises the entire test suite through one
+  <code>Mutex&lt;()&gt;</code> because it swaps a process-global singleton, so config-touching tests are
+  effectively single-threaded.</li>
+</ul>
+
+<h2 id="p6">2.9 · Design principle 6 — one binary, every platform</h2>
+
+<p><strong>The decision.</strong> Ship the same feature set everywhere, and where a platform genuinely
+cannot support a feature, make it a compile-time absence with a clear runtime message rather than a
+runtime <code>if</code>.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Capability</th><th>Windows</th><th>Linux</th><th>macOS</th><th>Android</th></tr></thead>
+<tbody>
+<tr><td>Clipboard image paste</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>PDF / DOCX / XLSX export</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>PAM password verification</td><td>n/a</td><td>yes (<code>os-login</code>)</td><td>yes</td><td>no</td></tr>
+<tr><td>SSH / SFTP (<code>nssh</code>)</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Embedded HTTP server</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Image display (<code>image</code>)</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Only two Cargo features exist: <code>image</code> (gates <code>dep:image</code>) and
+<code>os-login</code> (gates <code>dep:pam</code>). Everything else is
+<code>cfg(target_os)</code>.</p>
+
+<p><strong>What it costs.</strong> The <code>cfg</code> surface is wide (146 Android gates, 139 macOS
+gates) and the no-<code>image</code> build path is dead code in practice — CI runs
+<code>--all-features</code> only.</p>
+
+<h2 id="decisions">2.10 · Design decisions and their trade-offs</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>#</th><th>Decision</th><th>Alternative rejected</th><th>Reason</th><th>Accepted cost</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Hand-written HTTP/1.1 over <code>TcpListener</code></td><td>axum / hyper / tiny_http</td><td>No async runtime in the core, no extra tree, full control of range/chunk logic</td><td>10 copies of the same accept loop</td></tr>
+<tr><td>D2</td><td>Thread-per-connection, non-blocking accept + 200 ms poll</td><td>tokio task per connection</td><td>tokio is already a dependency only for SSH; keep it a leaf</td><td>Thread explosion under load; 200 ms shutdown latency</td></tr>
+<tr><td>D3</td><td><code>Vec&lt;String&gt;</code> line buffer in the editor</td><td>rope / gap buffer / piece table</td><td>Trivial correctness, trivial undo, trivial tab sync</td><td>O(lines) clone per snapshot; O(line len) per keystroke on long lines</td></tr>
+<tr><td>D4</td><td>Whole-buffer undo snapshots</td><td>command / delta log</td><td>Undo is always correct, multi-cursor is free</td><td>Bounded depth (200) × full buffer memory</td></tr>
+<tr><td>D5</td><td>Single contiguous dirty row range</td><td>per-row dirty bitset</td><td>Simple, one comparison, no allocation</td><td>Overdraw when two distant rows change</td></tr>
+<tr><td>D6</td><td>Out-of-process plugins over JSON-RPC/stdio</td><td>in-process dylib / WASM</td><td>No stable Rust ABI; language-agnostic; crash isolation; timeout-able</td><td>No streaming, no cancellation, spawn cost per call</td></tr>
+<tr><td>D7</td><td><code>fn</code>-pointer <code>SERVICES</code> table</td><td>a <code>Service</code> trait</td><td>No allocation, no vtable, trivially testable 1:1 against an enum</td><td>No shared base implementation — loop code duplicated</td></tr>
+<tr><td>D8</td><td>Statically linked SQLite (<code>bundled</code>)</td><td>system SQLite</td><td>Works on Win7/Android with no install step</td><td>Longer builds, larger binary</td></tr>
+<tr><td>D9</td><td><code>rustls</code> for TLS, <code>russh</code> for SSH</td><td>OpenSSL, libssh2</td><td>No system TLS/SSH dependency; cross-compiles</td><td>Larger binary; must track pure-Rust crates for CVEs</td></tr>
+<tr><td>D10</td><td>i18n as a flat <code>HashMap&lt;String,String&gt;</code></td><td><code>rust-i18n</code> / <code>gettext</code></td><td>Runtime language switch, user <code>.ntc_lang</code> overrides</td><td>String keys, no compile-time check; a typo shows the key</td></tr>
+<tr><td>D11</td><td>Global singletons instead of a context object</td><td><code>CommandContext</code> passed to every handler</td><td>No 118-signature refactor</td><td>Deadlock risk, test serialisation, thread-safety holes</td></tr>
+<tr><td>D12</td><td>Alias expansion <em>before</em> tokenisation, per segment</td><td>expand inside each command</td><td>Aliases can expand <em>into</em> pipelines</td><td>A 5-iteration fixpoint loop and a second expansion pass for scripts</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="part-title" id="architecture"><small>Part II</small>System Architecture</h2>
+
+<h2 id="components">3.1 · Component map</h2>
+
+<pre><code>                          ┌──────────────┐
+   argv ─────────────────►│  cli/run.rs  │─── (bool start_shell, i32 code) ──┐
+                          └──────┬───────┘                                   │
+                                 │ run_shell_command_line                    │
+                                 ▼                                           ▼
+                    ┌────────────────────────┐              ┌────────────────────────┐
+                    │ execute_command_with_  │◄─────────────│ shell/entry.rs         │
+                    │ status                 │              │  rustyline prompt loop │
+                    └───────────┬────────────┘              │  hinter · highlighter  │
+                                │                           │  watcher · idle hint   │
+              ┌─────────────────┼─────────────────┐         └────────────────────────┘
+              ▼                 ▼                 ▼
+      ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+      │ pipeline.rs  │  │ registry     │  │ cmd_fallback │
+      │ tokenize →   │  │ resolve →    │  │ @tp · math · │
+      │ parse → run  │  │ Handler::run │  │ OS command   │
+      └──────┬───────┘  └──────┬───────┘  └──────────────┘
+             │                 │
+             │                 ├─► builtin/&lt;cmd&gt;/        (118 commands)
+             │                 ├─► plugin::direct()      (parallel registry)
+             │                 └─► scr::run_direct()     (.ntc scripts)
+             ▼
+      ┌──────────────────────────────────────────────────────────┐
+      │ utils/ : config · navigator · session · search · theme ·  │
+      │          backup · watcher · paths · output · terminal     │
+      └──────────────────────────────────────────────────────────┘</code></pre>
+
+<h2 id="tree">3.2 · Source tree map</h2>
+
+<pre><code>src/
+├── main.rs                  process entry, terminal init, rayon sizing
+├── lib.rs                   library surface + flat compat re-exports
+├── cli/                     argv → a shell line
+│   ├── run.rs               routing, quote_argv, explicit_command
+│   ├── helpers.rs           --help screen, spawn a new terminal
+│   └── completions/         static bash/fish/ps1/zsh scripts (STALE — see §3.16)
+├── shell/
+│   ├── entry.rs             the interactive loop (~945 lines)
+│   ├── pipeline.rs          tokenizer, operator parser, executor, capture glue
+│   ├── stdin.rs             thread-local virtual stdin
+│   ├── alias.rs             ral expansion (2,761 lines — a language)
+│   ├── commands/
+│   │   ├── mod.rs           dispatch order, tutorial guard, fallback
+│   │   ├── core/            spec · registry · completion · help types
+│   │   ├── registry_data.rs process-wide OnceLock&lt;Registry&gt;
+│   │   ├── builtin/         118 modules + BUILTIN_SPECS/HELP_TOPICS/…
+│   │   ├── support/         shared engines (text, codec, file_ops, net, fmt, …)
+│   │   └── plugin/          out-of-process plugin host (2,413 lines)
+│   ├── help/                compact · full · contextual · golden tests
+│   ├── hinter/              ghost text: tree.rs, providers.rs, files.rs
+│   ├── ext_complete/        bash/zsh/PowerShell argument completion
+│   ├── prompt_highlight.rs  syntax colouring of the typed line
+│   ├── idle.rs              dimmed teaching hint
+│   └── update_check.rs      background version check
+└── utils/
+    ├── config/              Config, getters/setters, lang/{en,th,lo,zh}
+    ├── navigator.rs         cwd state, @teleport resolution
+    ├── session.rs           session.toml, per-directory snapshots
+    ├── teleport.rs          savepoints + nav stack
+    ├── output/              colour helpers, capture.rs, theme-aware printing
+    ├── search.rs fuzzy.rs   name/content search
+    ├── theme/               .ntc_theme loading and merging
+    ├── explorer.rs          shared tree/size walker
+    ├── watcher.rs           notify-based debounced watcher
+    ├── backup*.rs           snapshots, diff, manifests
+    └── terminal.rs ansi_text.rs frame_log.rs</code></pre>
+
+<h2 id="boot">3.3 · Boot sequence</h2>
+
+<p><code>main()</code> does almost nothing itself; the interesting work is in <code>run()</code>.</p>
+
+<pre><code>main()                                   src/main.rs:81
+├─ [windows] utils::terminal::init()     enable VT sequences / colour detection
+├─ run()                                 src/main.rs:8
+│  ├─ ThemeManager::ensure_default_themes()
+│  ├─ Config::global()                   force-initialise the singleton
+│  ├─ if RAYON_NUM_THREADS unset → set it from the config "threads" key (default 4)
+│  └─ cli::run_cli() → (start_shell: bool, exit_code: i32)
+├─ if start_shell:
+│  ├─ print the rainbow logo (unless config intro_view off)
+│  └─ shell::run_shell()
+└─ else: std::process::exit(exit_code)</code></pre>
+
+<p>Two details worth knowing:</p>
+
+<ul>
+  <li><strong><code>RAYON_NUM_THREADS</code> is set via the environment, not by building a pool.</strong>
+  The comment explains why: rayon’s pool is lazy, so commands that never parallelise pay for no idle
+  workers.</li>
+  <li><strong>The return tuple is the entire routing decision.</strong> <code>run_cli</code> returning
+  <code>(true, 0)</code> means “now become an interactive shell”; anything else means “this process is a
+  command invocation”.</li>
+</ul>
+
+<h2 id="interactive">3.4 · Interactive session runtime</h2>
+
+<p><code>shell::run_shell()</code> → <code>run_shell_with_nav()</code> → <code>run_classic_shell()</code>,
+roughly 945 lines in <code>entry.rs</code>.</p>
+
+<pre><code>run_classic_shell
+├─ ntpkg PATH injection
+├─ plugin::reload()                      build the plugin registry once
+├─ Editor::with_config() + key bindings
+├─ load history
+├─ watcher::start_watcher()              only if config file_watcher_enabled (default off)
+└─ loop
+   ├─ watcher.poll()                    before the prompt: print a change box
+   ├─ rl.readline(prompt)               rustyline, with hinter + highlighter + idle hint
+   ├─ expand_command_line_interactive()  ral aliases, up to 5 fixpoint passes
+   ├─ execute_command()                 → pipeline or single command
+   ├─ watcher.poll()                    after the command: refresh the nav view
+   └─ update_path(cwd)                  re-point the watcher</code></pre>
+
+<p>Three integrated foreign-shell modes (<code>ForeignMode::{Ps, Bash, Zsh}</code>) keep rustyline as the
+line editor but hand each line to a persistent host process — that is what
+<code>shell/ext_complete/</code> completes against.</p>
+
+<p>The loop also writes <code>OSC 1337;ntc-busy</code> / <code>ntc-idle</code> markers around each
+command so that a shell <em>nested inside the editor’s terminal panel</em> can tell the panel whether a
+command is still running. That is how Esc knows to keep the panel visible.</p>
+
+<p>Session restore is skipped in two cases: when <code>--here</code>/<code>-p</code> set an explicit
+start directory, and when <code>NTC_IN_EDITOR</code> is set (a nested shell must not clobber the outer
+session).</p>
+
+<h2 id="oneshot">3.5 · One-shot execution runtime</h2>
+
+<pre><code>ntc &lt;cmd&gt; [args…]
+└─ cli::run_cli                     src/cli/run.rs:29
+   └─ _ arm → quote_argv(args)      re-encode argv boundaries as shell quoting
+      └─ run_shell_command_line     src/cli/run.rs:141
+         ├─ Navigator::new()
+         ├─ plugin::reload()
+         ├─ has_heredoc → read_heredocs_stdin()
+         ├─ alias::expand_command_line_interactive()
+         └─ execute_command_with_status(&amp;expanded, &amp;nav, &amp;None)
+            └─ (bool exit_shell, bool success) → exit code 0/1</code></pre>
+
+<p><strong><code>quote_argv</code> is the interesting part.</strong> The shell is a string interpreter;
+the OS delivers <code>argv</code>. Two rules bridge them:</p>
+
+<ol>
+  <li><strong>A single argv element passes through verbatim.</strong>
+  <code>ntc "cp a b || say failed"</code> must keep <code>||</code> as an operator, so it is not
+  quoted.</li>
+  <li><strong>Multiple elements are each quoted</strong> if they contain whitespace, <code>"</code>,
+  <code>'</code>, <code>[</code>, <code>&lt;</code>, or are exactly an operator token — then joined with
+  spaces. Escaping is minimal (<code>\</code> → <code>\\</code>, <code>"</code> →
+  <code>\"</code>).</li>
+</ol>
+
+<p><code>-c</code> / <code>--command</code> exists precisely to skip this lossy reconstruction and accept
+exactly one argument. That is why it errors on extra arguments rather than joining them.</p>
+
+<p><strong><code>NTC_STAY=1</code></strong> makes <code>run_shell_command_line</code> fall through into
+the real shell with the same <code>Navigator</code> — that is what <code>ntc -n "&lt;cmd&gt;"</code>
+does: run the command, then stay.</p>
+
+<h2 id="pipeline">3.6 · Pipeline engine</h2>
+
+<p><code>src/shell/pipeline.rs</code>, 852 lines, is a hand-written whitespace-sensitive mini-shell.</p>
+
+<h3>3.6.1 · Tokenizer</h3>
+
+<p><code>tokenize_spans(input) -&gt; Vec&lt;(String, usize, usize)&gt;</code> is one pass over
+<code>char_indices</code> with four states:</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>State</th><th>Entered by</th><th>Exit</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>in_double</code></td><td><code>"</code></td><td><code>"</code></td><td><code>\</code> escapes the next char; <strong>escapes preserved</strong> in the token</td></tr>
+<tr><td><code>in_single</code></td><td><code>'</code></td><td><code>'</code></td><td>literal until the closing quote</td></tr>
+<tr><td><code>in_bracket</code></td><td><code>[</code></td><td><code>]</code></td><td>one token regardless of spaces, so <code>say [x, y]</code> survives</td></tr>
+<tr><td>default</td><td>—</td><td>whitespace flushes</td><td><code>' '</code>, <code>\t</code>, <code>\r</code>, <code>\n</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Quotes are kept in the token; <code>unquote()</code> strips one matching pair later, per consumer.
+Byte spans are returned so the hinter can slice the original line without rebuilding it. There is
+<strong>no</strong> variable expansion, glob expansion, or escape processing at this stage —
+<code>$VAR</code> was already resolved by <code>alias::expand_env_in_line</code> before
+tokenisation.</p>
+
+<h3>3.6.2 · Operators</h3>
+
+<pre><code>const OPERATORS: &amp;[&amp;str] = &amp;["&amp;&amp;", "||", ";", "|", "&lt;", "&lt;&lt;", "&lt;&lt;&lt;", "&gt;", "&gt;&gt;"];</code></pre>
+
+<p>An operator counts <strong>only as a standalone token</strong>. This is why <code>age&gt;30</code>,
+<code>a|b</code> and <code>math 3*4</code> are data, not syntax. <code>;</code> is additionally
+space-sensitive on both sides. The one exception is a heredoc: <code>&lt;&lt;</code>/<code>&lt;&lt;&lt;</code>
+may be attached to their delimiter and the tokenizer splits them out specially, so
+<code>say &lt;&lt;EOF</code> → <code>["say", "&lt;&lt;", "EOF"]</code>.</p>
+
+<h3>3.6.3 · Parse and execute</h3>
+
+<pre><code>parse()        split on &amp;&amp; || ;        → Vec&lt;(Option&lt;LogicOp&gt;, Vec&lt;Stage&gt;)&gt;
+parse_stages() split each on |         → Stage { cmd, input: InSpec, output: OutSpec }
+
+InSpec  = File(String) | Heredoc(Vec&lt;u8&gt;)
+OutSpec = Truncate(String) | Append(String)</code></pre>
+
+<p>Execution is <strong>materialised, not streamed</strong>:</p>
+
+<pre><code>run_segment:
+  carry = None
+  for stage in stages:
+      input  = stage.input ? read it : carry
+      capture = not last stage  OR  stage has a redirect
+      if capture:
+          if scr::pipe_refusal(...) → refuse BEFORE running (a script may opt out)
+          bytes = with_captured_output_bytes(execute stage)
+          clean = strip_ansi_bytes(bytes)
+          stage.output ? write to file : carry = clean
+      else:
+          execute stage directly to the terminal</code></pre>
+
+<p>Three consequences that matter to anyone extending this:</p>
+
+<ul>
+  <li><strong>Each stage runs to completion.</strong> No back-pressure, no streaming, no exit-status
+  pipe.</li>
+  <li><strong>ANSI is stripped between stages</strong> by a hand-written CSI/OSC/DCS/SOS/PM/APC stripper
+  (including OSC-8 hyperlinks).</li>
+  <li><strong>A script can refuse to be piped.</strong> <code>scr::pipe_refusal</code> reads the script’s
+  <code>set-pipe</code> directive and refuses <em>before</em> the stage runs — otherwise the script would
+  execute and its output be thrown away.</li>
+</ul>
+
+<p>Input reaches a builtin through a thread-local: <code>stdin::set_input(bytes)</code> before the stage,
+<code>stdin::clear()</code> after. <code>stdin::take_input()</code> prefers that buffer and falls back to
+piped process stdin. <code>SCRIPT_MODE</code> stops an external command from stealing the stdin the
+interactive shell is reading script lines from.</p>
+
+<h3>3.6.4 · Where aliases and scripts expand</h3>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Mechanism</th><th>Expands</th><th>Stage</th><th>Depth cap</th></tr></thead>
+<tbody>
+<tr><td><code>ral</code> aliases</td><td>before tokenisation, <strong>per pipeline segment</strong></td><td><code>alias::expand_command_line_interactive</code></td><td>5 fixpoint passes, 5 recursive levels</td></tr>
+<tr><td><code>.ntc</code> scripts</td><td>inside the <code>scr</code> command, one full line at a time</td><td><code>scr::script::runner</code></td><td><code>MAX_SCRIPT_DEPTH = 8</code></td></tr>
+<tr><td><code>$VAR</code> / <code>%VAR%</code></td><td>before tokenisation</td><td><code>alias::expand_env_in_line</code></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Alias expansion is pipe-aware (<code>split_commands</code> splits on <code>| &amp;&amp; || ;</code> but
+deliberately <strong>not</strong> on redirects, so a filename after <code>&gt;</code> is never mistaken
+for a command) and happens strictly before the pipeline is parsed for execution. That is what allows an
+alias to expand <em>into</em> a pipeline.</p>
+
+<p>Scripts re-enter the shell: each line goes through
+<code>expand_command_line_interactive</code> again and then <code>execute_command</code>. So a script is
+one pipeline stage whose lines are themselves full command lines. Recursion is broken by forbidding
+<code>scr</code> inside <code>scr</code>.</p>
+
+<h3>3.6.5 · Pipe filters are a hint concept, not an executor concept</h3>
+
+<p><code>PIPE_FILTER_COMMANDS</code> in <code>hinter/tree.rs</code> lists the 14 commands that behave as
+filters (<code>head</code>, <code>tail</code>, <code>betw</code>, <code>skip</code>, <code>gs</code>,
+<code>sort</code>, <code>rev</code>, <code>count</code>, <code>trim</code>, <code>line</code>,
+<code>encode</code>, <code>qel</code>, <code>qur</code>, <code>clip</code>). At <strong>execution</strong>
+time they are ordinary commands. The list exists only so completion knows to offer them after a
+<code>|</code> and stop offering them once one is present.</p>
+
+<h2 id="framework">3.7 · Command framework</h2>
+
+<h3>3.7.1 · Registration</h3>
+
+<pre><code>// builtin/mod.rs — the only command table
+pub(crate) static BUILTIN_SPECS: &amp;[&amp;CommandSpec] = &amp;[ &amp;arc::SPEC, &amp;autoup::SPEC, … ];</code></pre>
+
+<p><code>registry_data.rs</code> wraps it in a process-wide <code>OnceLock&lt;Registry&gt;</code>.
+<code>Registry::new()</code> validates the table and <strong>panics</strong> on a duplicate name/alias, a
+non-lowercase name, or a non-<code>Builtin</code> source. Lookup is <code>to_ascii_lowercase()</code> +
+<code>HashMap</code>, so dispatch is case-insensitive.</p>
+
+<p>Four parallel static tables are derived from the same source of truth:</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Table</th><th>Consumer</th></tr></thead>
+<tbody>
+<tr><td><code>HELP_TOPICS</code></td><td><code>help &lt;topic&gt;</code>, <code>&lt;cmd&gt; -h</code></td></tr>
+<tr><td><code>HELP_ORDER</code></td><td><code>help --all</code> ordering</td></tr>
+<tr><td><code>COMPACT_HELP</code></td><td>bare <code>help</code> one-liner list</td></tr>
+<tr><td><code>CONTEXTUAL_HELP</code></td><td><code>&lt;prefix&gt; --help</code> bespoke handlers</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.7.2 · Dispatch order</h3>
+
+<p><code>execute_single_command</code> is the authoritative resolution order:</p>
+
+<pre><code>1. split on first space → cmd (lowercased), args (raw remainder)
+2. tutorial guard                     block everything except lesson commands
+3. "time help|-h" special case
+4. contextual --help / -h at any depth
+5. legacy "&lt;cmd&gt; -h" → print_topic_help, then plugin help
+6. nested-ntc guard when NTC_IN_EDITOR
+7. BUILTIN registry resolve → spec.run.run(args, nav)     ← always wins
+8. plugin::direct(cmd) → JSON-RPC execute
+9. *.ntc script → scr::run_direct
+10. cmd_fallback: @teleport → math expression → OS command (cmd /S /C, sh -c)</code></pre>
+
+<p>Step 7 precedes step 8 by design: <strong>a plugin can never shadow a builtin</strong>, and
+<code>plugin</code> itself is a reserved builtin name.</p>
+
+<h3>3.7.3 · Handler contract</h3>
+
+<pre><code>pub(crate) enum Handler { Legacy(fn(&amp;str, &amp;mut Navigator) -&gt; Result&lt;bool&gt;) }</code></pre>
+
+<p><code>Ok(true)</code> asks the shell to exit. <code>Ok(false)</code> continues. Failure is reported by
+<code>print_error</code> (which also sets <code>pipeline::FAILED</code>) or by returning
+<code>Err</code>. There is no exit-code type and no writer — see §2.7 for why.</p>
+
+<h2 id="config">3.8 · Configuration and persistence architecture</h2>
+
+<h3>3.8.1 · Where things live</h3>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>What</th><th>Path</th><th>Honours <code>NTC_CONFIG_HOME</code>?</th></tr></thead>
+<tbody>
+<tr><td>Global config</td><td><code>&lt;config_home&gt;/ntc/config.toml</code></td><td>yes</td></tr>
+<tr><td>Per-directory config</td><td><code>./ntconfig.toml</code> (cwd only, no upward walk)</td><td>n/a</td></tr>
+<tr><td>Session</td><td><code>&lt;config_home&gt;/ntc/session.toml</code></td><td>yes</td></tr>
+<tr><td>Themes</td><td><code>&lt;config_home&gt;/ntc/themes/*.ntc_theme</code></td><td>yes</td></tr>
+<tr><td>Plugin store</td><td><code>&lt;config_home&gt;/ntc/plugins/&lt;id&gt;/</code></td><td>yes</td></tr>
+<tr><td>Language overrides</td><td><code>&lt;dirs::config_dir()&gt;/ntc/lang/&lt;code&gt;.ntc_lang</code></td><td><strong>no</strong></td></tr>
+<tr><td>Serve SQLite</td><td><code>&lt;dirs::config_dir()&gt;/ntc/serve.db</code></td><td><strong>no</strong></td></tr>
+<tr><td>Backups</td><td><code>~/.ntc/backups/&lt;project_hash&gt;/bkup_N/</code></td><td><strong>no</strong></td></tr>
+<tr><td>Undo tree</td><td><code>~/.ntc/unpd/&lt;project_hash&gt;/</code></td><td><strong>no</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>paths::config_home()</code> exists because on Windows <code>dirs::config_dir()</code> calls the
+Known Folder API and ignores both <code>APPDATA</code> and <code>XDG_CONFIG_HOME</code>, so env-based
+isolation silently failed. The rows marked “no” are an unresolved inconsistency — see §3.16.</p>
+
+<h3>3.8.2 · Precedence — what actually happens</h3>
+
+<p>The intuitive ladder (defaults → global → local → env → flags) is <strong>not</strong> implemented as
+a single merge. The real behaviour:</p>
+
+<pre><code>1. serde defaults            every Config field carries #[serde(default = "…")]
+2. config.toml               Config::load(); on any error → Config::new() + warning
+3. ntconfig.toml             NEVER merged into Config. Merged per query instead:
+       ignore/care  → effective_igcare():  global ∪ local, then locally-cared wins
+       aliases/hints→ get_run_aliases_merged(): global then extend(local) → local wins
+       env          → get_env_by_source(): session → local → global → OS
+4. env vars                  a fixed allow-list, not a generic layer:
+                             NTC_CONFIG_HOME, RAYON_NUM_THREADS, NTC_STAY,
+                             NTC_IN_EDITOR, NTC_NO_UPDATE_CHECK, NTC_USER_BACKEND,
+                             NTC_FRAME_LOG, NO_COLOR, TERM
+5. flags                     do not override values; -g/--global selects the
+                             write target (local by default inside a project)</code></pre>
+
+<p>The consequence: <strong>there is no <code>Config::effective()</code>.</strong> A new setting must pick
+a merge rule and re-implement it. That is why <code>globals.rs</code> is 2,290 lines of
+<code>global_get_*</code>/<code>global_set_*</code> boilerplate.</p>
+
+<h3>3.8.3 · i18n</h3>
+
+<ul>
+  <li>One process-wide <code>LazyLock&lt;RwLock&lt;HashMap&lt;String,String&gt;&gt;&gt;</code>, keyed by
+  dot-notation.</li>
+  <li>Built by flattening nested TOML (<code>a.b.c</code> → <code>String</code>).</li>
+  <li>Four packs: <code>en</code>, <code>th</code>, <code>zh</code>, <code>lo</code>, chosen by
+  <code>config lang</code>.</li>
+  <li>User overrides: <code>&lt;config_dir&gt;/ntc/lang/&lt;code&gt;.ntc_lang</code>, flattened
+  <strong>on top</strong> of the built-in map, so a partial file only overrides the keys it
+  mentions.</li>
+  <li><strong>A missing key returns the key itself.</strong> No panic, no <code>???</code> — so a typo is
+  visible but harmless. A test-only <code>REQUIRED_KEYS</code> list guarantees certain keys exist in all
+  four packs.</li>
+</ul>
+
+<h3>3.8.4 · Persistence formats</h3>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Artifact</th><th>Format</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>config.toml</code></td><td>TOML via <code>toml::to_string_pretty</code></td><td>also stores teleports, aliases, fake groups, env, math functions</td></tr>
+<tr><td><code>session.toml</code></td><td>TOML</td><td>last dir, nav stack, per-directory editor snapshots capped at 24, <strong>including undo stacks</strong></td></tr>
+<tr><td><code>ntconfig.toml</code></td><td>TOML</td><td><code>Option&lt;T&gt;</code> everywhere; ignore/care, aliases, env, fake groups</td></tr>
+<tr><td>themes</td><td><code>.ntc_theme</code> (TOML)</td><td>merged over a built-in base</td></tr>
+<tr><td>plugins</td><td><code>plugin.toml</code> + <code>plugin.state.toml</code></td><td>state = <code>{enabled, trusted_hash}</code></td></tr>
+<tr><td>backups</td><td><code>.manifest.json</code> per snapshot + <code>index.json</code> per project</td><td><code>~/.ntc/backups/&lt;hash&gt;/</code></td></tr>
+<tr><td>deadlock vault</td><td>AES-256-GCM, Argon2id key</td><td>ACL-protected against deletion; master mirrored to the OS credential store</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="editor">3.9 · Editor subsystem architecture</h2>
+
+<p><code>ne</code> (alias <code>ntceditor</code>) is a modal editor; <code>explorer</code> (alias
+<code>nfe</code>) is a separate file manager. The editor subtree is ~29,500 lines.</p>
+
+<h3>3.9.1 · Main loop</h3>
+
+<pre><code>Editor::run
+├─ TerminalGuard::new()                 Drop: raw mode off, cursor show, leave alt screen
+├─ EnterAlternateScreen · Hide · EnableMouseCapture · enable_raw_mode
+├─ start_file_watcher()
+└─ catch_unwind( main_loop )
+   └─ loop:
+      ├─ theme change?  external file change?  sidebar dir change?
+      ├─ sidebar git symbols?  cursor blink?  terminal cursor blink?
+      ├─ session auto-save?
+      ├─ event::poll(poll_ms)          poll_ms = editor_cfg.poll_rate_ms.min(50)
+      └─ dispatch:  focus first (Editor | Run | Terminal), then mode</code></pre>
+
+<p>It is a <strong>poll-and-repaint loop</strong>, not an event reactor. <code>Mode</code> is a plain enum
+with 15 variants (<code>Normal, Insert, InsertMulti, Search, Visual, Command, Help, FileFinder, Gosc,
+Jump, Query, Encoding, GitDiff, Gmode, Nfe</code>). Each <code>modes/*.rs</code> file implements one
+<code>handle_*_event</code>; dispatch is a literal <code>match</code>, so adding a mode touches
+<code>types.rs</code> and <code>run.rs</code>. There is no <code>Mode</code> trait.</p>
+
+<p>Two special mechanisms live in the loop:</p>
+
+<ul>
+  <li><strong>Paste batching</strong> — in Insert mode a <code>Char</code> press drains further
+  <code>Char</code> events with a 500 µs poll into a buffer, then does one bulk insert. Windows terminals
+  deliver a paste as individual key events; without this, pasting a file is quadratic.</li>
+  <li><strong><code>after_mode_change()</code></strong> — drops multi-cursors when leaving Insert and
+  visual marks when leaving Visual.</li>
+</ul>
+
+<h3>3.9.2 · Buffer and undo</h3>
+
+<pre><code>pub(crate) struct Snapshot {
+    lines: Vec&lt;String&gt;,          // one String per line — no rope, no gap buffer
+    cursor_y: usize,
+    cursor_byte: usize,          // byte offset into the line, always char-boundary clamped
+    extra_cursors: Vec&lt;CursorPos&gt;,
+}</code></pre>
+
+<p>Every edit clones the whole buffer into <code>undo_stack</code> (bounded by <code>undo_depth</code>,
+default 200), clears <code>redo_stack</code>, and every 30th edit writes a crash-recovery snapshot. Undo
+restores lines, cursor, extra cursors, then invalidates the syntax cache and marks everything dirty.</p>
+
+<p>Tabs stay in sync with the editor through a <code>define_tab!</code> macro that generates
+<code>Tab::from_editor</code> / <code>Tab::apply_to</code> for a listed set of fields. The macro’s comment
+is an honest warning: adding a field means editing three places.</p>
+
+<h3>3.9.3 · Rendering</h3>
+
+<p><strong>Diff-based, one buffered write per frame.</strong></p>
+
+<pre><code>let mut frame: Vec&lt;u8&gt; = Vec::with_capacity(32 * 1024);
+self.render(&amp;mut frame)?;      // render into a Vec, not Stdout
+stdout.write_all(&amp;frame)?;
+stdout.flush()?;</code></pre>
+
+<p>The reason is in the comment: painting straight into <code>Stdout</code> (1 KiB line-buffered) let
+crossterm flush mid-frame, so a half-painted sidebar could be visible. One write per frame makes the
+frame atomic.</p>
+
+<p>Dirty tracking is a <strong>single contiguous row range</strong> (<code>dirty_start</code>,
+<code>dirty_end</code>), not a bitset. A <code>LayoutSig</code> (terminal size, scroll, sidebar width,
+panel state, active tab, overlay) is compared each frame; if it changed, everything is marked dirty —
+otherwise rows drawn under the previous geometry survive as ghost lines.</p>
+
+<h3>3.9.4 · Embedded terminal panel</h3>
+
+<p><code>portable-pty</code> for the PTY, <code>vte</code> for the escape parser, and a hand-written grid
+(<code>Vec&lt;Vec&lt;TermCell&gt;&gt;</code>) plus a <code>VtePerformer</code> that implements
+<code>vte::Perform</code>.</p>
+
+<p>Notable correctness work: <strong>deferred autowrap</strong> (<code>pending_wrap</code>). Dropping
+overflow instead made the child’s wrapped lines shorter than it believed, so a later <code>CSI K</code>
+erased the wrong rows. The performer also handles the alternate screen (DECSET 1047/1048/1049),
+scrollback, and <code>TermCell</code> colours as <code>Option&lt;(u8,u8,u8)&gt;</code> so “no colour”
+means transparent passthrough — which is why a nested ntc shell looks exactly like a standalone one.</p>
+
+<p>The child is spawned with <code>NTC_IN_EDITOR=1</code>, which makes it skip session restore, refuse to
+nest, and emit the busy/idle OSC markers described in §3.4.</p>
+
+<h3>3.9.5 · Language services</h3>
+
+<p>Two parallel service trees, both plain functions — no LSP server, no trait:</p>
+
+<pre><code>ne/mql/   extract.rs (1,214) · lexicon.rs · hover_simple.rs · hover_detailed.rs · check.rs · dialect.rs
+ne/ntc/   extract.rs · lexicon.rs · hover.rs</code></pre>
+
+<p>Consumed by <code>editor/complete.rs</code> (1,740 lines), which gates on file type and produces
+completion entries, signature help (<code>SigHelpState</code>) and hover. The master switch is
+<code>Editor.lsp_enabled</code>, toggled by <code>Ctrl+N</code> in Insert or <code>:lsp</code>.</p>
+
+<div class="kv">
+  <p><strong>The extension point for a new language</strong> is therefore: add
+  <code>ne/&lt;lang&gt;/{extract,hover,lexicon}.rs</code> exposing the same free functions, then add an
+  <code>is_&lt;lang&gt;_active()</code> branch in <code>complete.rs</code>.</p>
+</div>
+
+<h2 id="serve">3.10 · Embedded HTTP server architecture</h2>
+
+<p><code>serve</code> is the largest architectural surprise in the tree: an HTTP/1.1 server with 11
+pluggable services.</p>
+
+<pre><code>pub(crate) struct ServeServiceSpec {
+    pub id: &amp;'static str,                                    // the token after "serve"
+    pub service: ServeService,                               // config slot
+    pub row_key: &amp;'static str,                               // help row i18n key
+    pub label_key: &amp;'static str,                             // showcg label key
+    pub run: fn(&amp;str, &amp;mut Navigator) -&gt; Result&lt;bool&gt;,
+}
+pub(crate) static SERVICES: &amp;[ServeServiceSpec] = &amp;[ … 11 … ];</code></pre>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Service</th><th>What it serves</th><th>Default bind</th></tr></thead>
+<tbody>
+<tr><td><code>files</code></td><td>File browser + upload/download, SQLite index, React frontend</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>http-server</code></td><td>Static directory server</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>chess</code></td><td>Playable chess, with an engine and an <code>--online</code> lobby</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>git</code></td><td>Repository browser</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>arc</code></td><td>Browse/extract archives</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>theme</code></td><td>Theme preview</td><td><code>0.0.0.0:8080</code></td></tr>
+<tr><td><code>ndb</code></td><td>SQLite browser (<code>--write</code> to enable mutation)</td><td><code>127.0.0.1:8080</code></td></tr>
+<tr><td><code>backup</code></td><td>Backup browser</td><td><code>127.0.0.1:8080</code></td></tr>
+<tr><td><code>fake</code></td><td>Fake-data generator</td><td><code>127.0.0.1:8080</code></td></tr>
+<tr><td><code>config</code></td><td>Config viewer</td><td><code>127.0.0.1:8080</code></td></tr>
+<tr><td><code>mdview</code></td><td>Markdown viewer</td><td><code>127.0.0.1:8080</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The split of defaults is a deliberate safety decision: <strong>content services bind to all
+interfaces; mutating and private ones bind to loopback.</strong></p>
+
+<p>There is <strong>no <code>Service</code> trait</strong> — each row is a <code>fn</code> pointer.
+Consequently every service module repeats the same loop:</p>
+
+<pre><code>TcpListener::bind(addr)
+listener.set_nonblocking(true)
+shutdown = Arc&lt;AtomicBool&gt;
+init_ctrlc_handler() + register_shutdown_flag(shutdown)
+while !shutdown:
+    accept() → thread::spawn(handle_connection)
+    WouldBlock → sleep(200ms)</code></pre>
+
+<p>HTTP primitives are hand-written in <code>commands/support/net/http.rs</code>: <code>respond</code>,
+<code>response_bytes</code>, <code>write_all_retry</code> (needed because the accepted stream inherits
+non-blocking mode), <code>reason_phrase</code>, <code>parse_auth</code> (constant-time XOR compare),
+<code>parse_query</code>/<code>url_decode</code> (percent-decode to bytes so multi-byte UTF-8 survives),
+and <code>sanitize_host</code> (rejects anything that is not a plain authority, so the <code>/info</code>
+page cannot echo injected markup).</p>
+
+<p><strong><code>--auth</code></strong> is HTTP Basic. <code>/api/*</code> is protected; <code>/</code>
+stays public so the login page can load. Because <code>&lt;a href&gt;</code> downloads cannot attach
+headers, <code>serve files</code> mints short-lived (300 s) single-file download tokens.</p>
+
+<p><strong><code>--tunnel</code></strong> shells out to <code>cloudflared</code> — ntc does not implement
+the tunnel protocol. <strong><code>--share</code></strong> is advertisement only: it probes internet
+reachability, discovers the LAN IPv4 with the default-route UDP trick (no packet sent), and prints the
+URL with a loopback and non-RFC1918 warning. <strong><code>--qr</code></strong> implies
+<code>--share</code> and renders the URL with <code>qrcode</code>.</p>
+
+<h2 id="plugins">3.11 · Plugin architecture</h2>
+
+<p>Out-of-process executables speaking <strong>JSON-RPC 2.0 over stdio</strong>. Full contract in
+<code>architecture/plugins.md</code>; the architecture in brief:</p>
+
+<pre><code>store:   &lt;config&gt;/ntc/plugins/&lt;id&gt;/{plugin.toml, plugin.state.toml, &lt;entry&gt;}
+         &lt;project&gt;/.ntc/plugins/&lt;id&gt;/…          discovered upward from cwd
+state:   { enabled: bool, trusted_hash: &lt;sha256 of manifest, CRLF-normalised&gt; }
+
+status:  untrusted → no hash recorded
+         modified  → recorded hash ≠ manifest on disk
+         disabled  → trusted + unchanged, not enabled
+         enabled   → trusted + unchanged + enabled</code></pre>
+
+<p><strong>Trust is host-side.</strong> Project plugins are never auto-loaded, and approval is keyed by
+canonical project path in the <em>host</em> config — so a repository cannot ship its own approval.
+<code>plugin trust</code> also rejects any exported name that collides with a builtin, a run alias, or
+another enabled plugin’s direct name.</p>
+
+<p><strong>Transport</strong> is one request line in, one response line out:</p>
+
+<pre><code>host   → {"method":"command/run", "params":{command,args,cwd,locale,interactive,caps}}
+plugin → {"result":{exit_code, stdout, effects:[Chdir|SetEnv|UnsetEnv]}}</code></pre>
+
+<p>The host reads the response on a worker thread so a hung plugin cannot block forever
+(<code>DEFAULT_TIMEOUT</code> 60 s, <code>COMPLETION_TIMEOUT</code> 200 ms, <code>MAX_RESPONSE</code>
+4 MiB). <strong>Effects are the only mutation surface</strong> — a plugin cannot touch
+<code>Navigator</code>, config or theme. Exit codes feed <code>pipeline::mark_failed()</code>, so plugin
+failures behave like builtin failures in <code>&amp;&amp;</code> / <code>||</code>.</p>
+
+<div class="kv">
+  <p><strong>Architectural consequence:</strong> plugins live in a <em>parallel</em> registry
+  (<code>PLUGIN_REGISTRY</code>), not in <code>BUILTIN_SPECS</code>, because the builtin registry is
+  immutable after <code>OnceLock</code>. Completion and highlighting merge
+  <code>plugin::direct_names()</code> in, so plugins <em>appear</em> alongside builtins without ever
+  entering the table.</p>
+</div>
+
+<h2 id="concurrency">3.12 · Concurrency architecture</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Runtime</th><th>Where</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><strong>rayon</strong></td><td>6 files: content search, tree/size walk, backup hashing, media scan, SSH scan, net scan</td><td>Data-parallel work with no I/O ordering requirements</td></tr>
+<tr><td><strong>tokio</strong></td><td>4 files: <code>nssh</code> (auth/copy/ssh) and <code>scan/netscan</code></td><td><code>russh</code>/<code>russh-sftp</code> are tokio-native. A deliberate <strong>leaf</strong> — tokio never touches the shell, pipeline, <code>serve</code>, or the editor</td></tr>
+<tr><td><strong>std threads</strong></td><td>~36 sites</td><td>Ctrl-C handler, git-status worker, PTY reader, plugin reader, plugin completion workers, HTTP connections, cloudflared reaper, idle hint animator, update check, chess engine</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>RAYON_NUM_THREADS</code> is set from <code>config threads</code> (default 4) only if the user has
+not set it — via the environment, so the pool stays lazy.</p>
+
+<p>Shared state is <code>Arc&lt;Mutex&lt;…&gt;&gt;</code>, <code>Arc&lt;AtomicBool&gt;</code>,
+<code>mpsc</code>, and <code>thread_local!</code> for per-stage state. <code>std::sync::mpsc</code> is the
+default channel — not crossbeam, not tokio channels.</p>
+
+<p><strong>The watcher</strong> (<code>utils/watcher.rs</code>, <code>notify</code> 7,
+<code>NonRecursive</code>) is debounce-based with a pull API: events accumulate, a 400 ms quiet window
+collapses them into one <code>WatchSummary</code>, and the shell calls <code>poll()</code> once per loop
+iteration. Display is capped at <code>config watch_limit</code> (default 10). The watcher is off by
+default.</p>
+
+<p>The editor uses its own watchers, <strong>Windows-only</strong>, with a cross-platform
+<code>(mtime, len)</code> fingerprint poll as the primary signal — because atomic saves (write-temp +
+rename) surface as <code>Create</code>/<code>Remove</code>, never <code>Modify</code>.</p>
+
+<h2 id="extend">3.13 · Extension points</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>To add…</th><th>Touch</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>A builtin command</td><td><code>builtin/&lt;cmd&gt;/{mod.rs,help.rs}</code> + one line in <code>BUILTIN_SPECS</code> + a <code>HELP_TOPICS</code> entry + a <code>lang/en/help/&lt;cmd&gt;.rs</code></td><td><code>Registry::new</code> panics on duplicate or non-lowercase names</td></tr>
+<tr><td>A <code>serve</code> service</td><td>a module under <code>serve/</code> + one row in <code>SERVICES</code> + a <code>ServeService</code> variant + a config slot</td><td>Tests enforce the table ↔ enum 1:1 and that completion’s root equals the table’s ids</td></tr>
+<tr><td>A language service</td><td><code>ne/&lt;lang&gt;/{extract,hover,lexicon}.rs</code> + an <code>is_&lt;lang&gt;_active()</code> branch in <code>complete.rs</code></td><td>Same free-function shape as <code>ne/mql</code></td></tr>
+<tr><td>A plugin</td><td>a <code>plugin.toml</code> + an executable + <code>plugin install</code> + <code>plugin trust</code></td><td>Export names must not collide with builtins or aliases</td></tr>
+<tr><td>A theme</td><td>a <code>.ntc_theme</code> TOML in <code>&lt;config&gt;/ntc/themes/</code></td><td>Merged over the built-in base</td></tr>
+<tr><td>A locale</td><td>a <code>lang/&lt;code&gt;/</code> pack + a <code>load()</code> arm</td><td>Must provide the <code>REQUIRED_KEYS</code> set</td></tr>
+<tr><td>A pipeline operator</td><td><code>OPERATORS</code>, <code>parse_stages</code>, <code>run_segment</code></td><td>Must remain a standalone token</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="build">3.14 · Build and release architecture</h2>
+
+<p><strong><code>build.rs</code> does four things, two of them mandatory:</strong></p>
+
+<ol>
+  <li><code>build_frontend()</code> — <strong>panics</strong> if <code>ntc_web/dist/index.html</code> or
+  <code>ntc_chess_web/dist/index.html</code> is missing. Both are <code>rust-embed</code>ed, so the Rust
+  build hard-depends on a prior <code>npm run build</code>. <code>cargo build</code> alone is not
+  sufficient.</li>
+  <li><code>set_build_hash()</code> — <code>git rev-parse --short HEAD</code> →
+  <code>BUILD_GIT_HASH</code>, shown by <code>--version</code>.</li>
+  <li><code>arm64_link_search()</code> — for arm64 Windows targets, adds the VC and Windows SDK lib
+  paths. It cannot be <code>RUSTFLAGS</code> because lld-link ignores <code>LIB</code> and cargo splits
+  <code>RUSTFLAGS</code> on whitespace.</li>
+  <li><code>embed_windows_icon()</code> — <code>winres</code>, guarded by
+  <code>target_env ∈ {msvc, gnu}</code> so cross-compiling to Android does not fail.</li>
+</ol>
+
+<p><strong>Release matrix:</strong></p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Artifact</th><th>Built by</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td><code>ntc-v*-macos-x86_64.tar.gz</code></td><td>CI</td><td><code>x86_64-apple-darwin</code></td></tr>
+<tr><td><code>ntc-v*-macos-aarch64.tar.gz</code></td><td>CI</td><td><code>aarch64-apple-darwin</code></td></tr>
+<tr><td><code>ntc-v*-linux-x86_64.tar.gz</code></td><td><strong>manual</strong></td><td><code>x86_64-unknown-linux-gnu</code></td></tr>
+<tr><td><code>ntc-v*-linux-aarch64.tar.gz</code></td><td><strong>manual</strong></td><td><code>aarch64-unknown-linux-gnu</code></td></tr>
+<tr><td><code>ntc-v*-windows-x86_64.zip</code></td><td><strong>manual</strong></td><td><code>x86_64-pc-windows-msvc</code></td></tr>
+<tr><td><code>ntc-v*-windows-arm64.zip</code></td><td><strong>manual</strong></td><td><code>aarch64-win7-windows-msvc</code> (custom JSON)</td></tr>
+<tr><td><code>ntc-v*-aarch64-linux-android.tar.gz</code></td><td><strong>manual</strong></td><td>Termux arm64 only</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>CI builds macOS only; the rest are built and uploaded by hand. Asset filenames must match
+<code>packaging/npm/scripts/install.js</code> exactly or <code>npm install</code> 404s. Also published:
+PyPI wheels via <code>maturin</code>, and npm via <code>packaging/npm</code>.</p>
+
+<p><code>install</code> (the curl-able shell installer) checks glibc ≥ 2.35, requires <code>tar</code>,
+and requires <code>libbz2.so.1.0</code> + <code>liblzma.so.5</code> at runtime — <strong>not</strong>
+ALSA, which is no longer needed now that <code>nms play</code> is gone.</p>
+
+<h2 id="platforms">3.15 · Cross-platform strategy</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Target</th><th>Strategy</th></tr></thead>
+<tbody>
+<tr><td>Windows 10/11</td><td><code>windows-sys</code> for IpHelper, Ndis, WinSock, Security, Console, DataExchange, Memory, WindowsAndMessaging, Input_KeyboardAndMouse</td></tr>
+<tr><td>Windows 7</td><td>vendor-specific target + <code>-Zbuild-std</code> + <code>getrandom_backend="windows_legacy"</code> + post-link PE patch (<code>combase.dll</code> → <code>ole32.dll</code>)</td></tr>
+<tr><td>Linux</td><td><code>x11rb</code> for X11 clipboard and the QSC hotkey; glibc ≥ 2.35 for the prebuilt binary</td></tr>
+<tr><td>macOS</td><td><code>osascript</code> to spawn a terminal; zsh integration; <code>sysadminctl</code>/<code>dscl</code> for <code>user</code></td></tr>
+<tr><td>Android/Termux</td><td>no clipboard image, no PAM, no PDF/DOCX/XLSX; <code>patches/termios</code> adds <code>target_os = "android"</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>patches/termios</code> is a vendored <code>termios 0.2.2</code> whose only meaningful delta is
+adding <code>target_os = "android"</code> to two <code>cfg</code> lists — upstream does not compile on
+Android.</p>
+
+<h2 id="debt">3.16 · Known architectural debt</h2>
+
+<p>Ordered by how much it constrains future work.</p>
+
+<ol>
+  <li><strong><code>CommandSource</code> contradicts the plugin implementation.</strong>
+  <code>core/spec.rs</code> says “The <code>Plugin</code> variant arrives in 2.5.0” — both clauses say
+  2.5.0, and the variant does not exist. <code>Registry::new</code> asserts
+  <code>source == Builtin</code>. Plugins ship anyway, in a parallel registry. <strong>Any architecture
+  doc must state the two-registry design, not the comment.</strong></li>
+  <li><strong>Ten copies of the HTTP accept loop.</strong> <code>SERVICES</code> is a
+  <code>fn</code>-pointer table with no trait, so there is nowhere to put the shared loop. Adding a
+  service means copying ~40 lines and remembering <code>init_ctrlc_handler</code> twice.</li>
+  <li><strong>stdout capture by temp-file redirect.</strong> Not thread-safe, needs a temp file per
+  stage, cannot capture stderr, forces an ANSI-strip pass. Fixing it requires changing the handler
+  signature across 118 commands.</li>
+  <li><strong>Success/failure via a global <code>AtomicBool</code>.</strong> Printing is control flow. A
+  command that reports failure with <code>println!</code> silently reports success.</li>
+  <li><strong>Very large files.</strong> <code>serve/chess/mod.rs</code> 2,805 ·
+  <code>serve/chess/engine.rs</code> 2,624 · <code>ne/editor/core/tests.rs</code> 2,817 ·
+  <code>serve/files.rs</code> 2,263 · <code>shell/alias.rs</code> 2,761 ·
+  <code>utils/config/globals.rs</code> 2,290. <code>Editor</code> has ~70 fields.</li>
+  <li><strong><code>ui</code> is a registered tombstone.</strong> A full <code>CommandSpec</code>, help
+  topic, completion module and <code>HELP_ORDER</code> entry, whose body prints “removed”. It
+  permanently reserves the name.</li>
+  <li><strong>Stale completion assets.</strong>
+  <code>src/cli/completions/{ntc.bash,ntc.fish,ntc.ps1,ntc.zsh}</code> are referenced by nothing — no
+  <code>mod</code>, no <code>include_str!</code>, no build step. Their content predates the subcommand
+  era and advertises flags that no longer exist (<code>--setO</code>, <code>--showcg</code>,
+  <code>--generate-completions</code>, …).</li>
+  <li><strong>Config path inconsistency.</strong> <code>NTC_CONFIG_HOME</code> does not isolate language
+  packs, the serve database, the update throttle, or backups (§3.8.1).</li>
+  <li><strong>Two-tier config with no merge point.</strong> Four different merge rules for four
+  different key families; no <code>Config::effective()</code>.</li>
+  <li><strong>Locking discipline documented, not enforced.</strong> <code>save_global()</code> still takes
+  a read lock, so a future setter calling it inside <code>write_global()</code> reintroduces a documented
+  deadlock.</li>
+  <li><strong>Build coupled to npm.</strong> <code>build.rs</code> panics without a prebuilt
+  frontend.</li>
+  <li><strong>Feature-flag coverage is thin but wide.</strong> Only <code>image</code> and
+  <code>os-login</code>; CI runs <code>--all-features</code>, so the no-image path is untested.</li>
+  <li><strong><code>src/lib.rs</code> version comment says v2.3.0</strong> while
+  <code>Cargo.toml</code> says 2.5.0.</li>
+</ol>
+
+<h2 id="quality">4 · Quality attributes</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Attribute</th><th>Mechanism</th></tr></thead>
+<tbody>
+<tr><td><strong>Startup latency</strong></td><td>Config singleton initialised once; theme defaults ensured; update check and git status off-thread; rayon pool lazy</td></tr>
+<tr><td><strong>Responsiveness</strong></td><td>Plugin completion is cache-first with a 200 ms timeout; the prompt never blocks on a plugin</td></tr>
+<tr><td><strong>Fault isolation</strong></td><td>Editor loop wrapped in <code>catch_unwind</code>; plugins are separate processes with timeouts; <code>serve</code> handler threads panic without killing the listener</td></tr>
+<tr><td><strong>Recoverability</strong></td><td>Editor crash snapshots every 30 edits; <code>backup</code>/<code>undo</code> trees; config reset/restore with a backup offer</td></tr>
+<tr><td><strong>Portability</strong></td><td>Statically linked SQLite/TLS/SSH; <code>cfg</code>-gated capability matrix; ASCII fallback and colour override</td></tr>
+<tr><td><strong>Testability</strong></td><td><code>utils/</code> has no shell dependency; <code>test_support::IsolatedConfigHome</code>; golden help tests; 2,080+ unit tests</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="appendix-a">Appendix A · The command surface</h2>
+
+<p>118 registered commands. Full catalogue with aliases and subcommands in
+<code>ntc_2_5_0_explain.md</code>.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Group</th><th>Count</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Shell &amp; session</td><td>8</td><td><code>clear</code> <code>exit</code> <code>help</code> <code>version</code> <code>run</code> <code>tutorial</code> <code>mode</code> <code>ui</code>†</td></tr>
+<tr><td>Navigation</td><td>8</td><td><code>cd</code> <code>back</code> <code>godrive</code> <code>gos</code> <code>gosc</code> <code>fgo</code> <code>tp</code> <code>tpb</code></td></tr>
+<tr><td>Filesystem &amp; views</td><td>16</td><td><code>mkf</code> <code>rmd</code> <code>cp</code> <code>mv</code> <code>view</code> <code>viewd</code> <code>viewf</code> <code>views</code> <code>size</code> <code>txtf</code></td></tr>
+<tr><td>Search &amp; text</td><td>19</td><td><code>fs</code> <code>ds</code> <code>locate</code> <code>gs</code> <code>qur</code> <code>qel</code> <code>head</code> <code>tail</code> <code>betw</code> <code>sort</code> <code>nprintf</code></td></tr>
+<tr><td>Archives, backup, reports</td><td>4</td><td><code>arc</code> <code>backup</code> <code>report</code> <code>fmt</code></td></tr>
+<tr><td>Networking &amp; remote</td><td>10</td><td><code>dl</code> <code>up</code> <code>http</code> <code>ping</code> <code>trace</code> <code>dns</code> <code>ipcfg</code> <code>scan</code> <code>nssh</code> <code>serve</code></td></tr>
+<tr><td>Security &amp; encoding</td><td>6</td><td><code>deadlock</code> <code>encode</code> <code>decode</code> <code>cvcode</code> <code>qr</code> <code>smtp</code></td></tr>
+<tr><td>Media &amp; data</td><td>5</td><td><code>image</code> <code>nms</code> <code>ndb</code> <code>nsheet</code> <code>fake</code></td></tr>
+<tr><td>System &amp; admin</td><td>13</td><td><code>sys</code> <code>spec</code> <code>uptimi</code> <code>showenv</code> <code>usrpath</code> <code>syspath</code> <code>user</code> <code>doctor</code> <code>autoup</code> <code>tmprt</code> <code>time</code> <code>wi</code> <code>where</code></td></tr>
+<tr><td>Editor &amp; explorer</td><td>2</td><td><code>ne</code> <code>explorer</code></td></tr>
+<tr><td>Config, theme, ignore</td><td>13</td><td><code>config</code> <code>showcg</code> <code>opencg</code> <code>resetcg</code> <code>restorecg</code> <code>local</code> <code>init</code> <code>deinit</code> <code>theme</code> <code>ignore</code> <code>care</code> <code>igcare</code> <code>igcared</code></td></tr>
+<tr><td>Automation</td><td>7</td><td><code>ral</code> <code>ran</code> <code>scr</code> <code>math</code> <code>clip</code> <code>git</code> <code>todo</code></td></tr>
+<tr><td>Packages &amp; environments</td><td>6</td><td><code>ntpkg</code> <code>ntpx</code> <code>plugin</code> <code>skill</code> <code>py_activate</code> <code>py_deactivate</code></td></tr>
+<tr><td>Misc</td><td>1</td><td><code>qsc</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p style="font-size:.85rem;color:var(--fg-soft)">† <code>ui</code> is a tombstone that only reports its own removal.</p>
+
+<h2 id="appendix-b">Appendix B · Glossary</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Builtin</strong></td><td>A command implemented in-process and registered in <code>BUILTIN_SPECS</code></td></tr>
+<tr><td><strong>Teleport (<code>tp</code>)</strong></td><td>A named saved directory path; <code>@name</code> jumps to it</td></tr>
+<tr><td><strong><code>ral</code> alias</strong></td><td>A named command template with <code>${1}</code>, defaults and array params</td></tr>
+<tr><td><strong><code>ran</code> target</strong></td><td>A task defined in <code>NTCRANFILE.toml</code></td></tr>
+<tr><td><strong><code>.ntc</code> script</strong></td><td>A script file interpreted by <code>scr</code>, one command per line</td></tr>
+<tr><td><strong>QSC</strong></td><td>Quick Command — a global hotkey daemon that captures a line into ntc</td></tr>
+<tr><td><strong>Deadlock</strong></td><td>The encrypted password vault; <code>pass-env</code> names resolve through it</td></tr>
+<tr><td><strong><code>pass-env</code></strong></td><td>A named secret resolved from the vault by <code>nssh</code>/<code>smtp</code></td></tr>
+<tr><td><strong><code>ntconfig.toml</code></strong></td><td>The per-directory config; never merged into the global one</td></tr>
+<tr><td><strong>Capture</strong></td><td>Swapping stdout to a temp file to collect a pipeline stage’s output</td></tr>
+<tr><td><strong>Service</strong></td><td>One of the 11 HTTP backends behind <code>serve</code></td></tr>
+<tr><td><strong>Effect</strong></td><td>The only mutation a plugin may request (<code>Chdir</code>, <code>SetEnv</code>, <code>UnsetEnv</code>)</td></tr>
+<tr><td><strong><code>ntpkg</code></strong></td><td>The bundled language-runtime installer</td></tr>
+</tbody>
+</table>
+</div>
+
+<footer>
+  Generated for ntc 2.5.0. If the code and this document disagree, the code is right —
+  please send a patch. See <code>CONTRIBUTING.md</code>.
+</footer>
+
+</main>
+</div>
+</body>
+</html>

@@ -190,7 +190,9 @@ impl NtcHinter {
         if typed.is_empty() {
             return vec![];
         }
-        // Complete only the active segment/slot after the last operator.
+        // Complete only the active segment/slot after the last operator, but
+        // keep the full line for dynamic plugin completion context.
+        let full_line = typed;
         let (tail, op) = Self::stage_tail(typed);
         match op {
             // `>` takes a free-form output path: never hint it.
@@ -304,6 +306,14 @@ impl NtcHinter {
                     .map(|s| s.to_string()),
             );
             flags.extend(ral_hint_candidates_for(parent_parts, last_frag));
+            // Plugin flags come from the manifest's static hints; subcommands
+            // returned alongside them are dropped by the prefix filter.
+            flags.extend(plugin_names_for_command(parent_parts, last_frag));
+            flags.extend(
+                plugin_direct_hints_for(parent_parts, last_frag, full_line, typed)
+                    .map(|hints| hints.candidates)
+                    .unwrap_or_default(),
+            );
             let mut out: Vec<String> = flags
                 .into_iter()
                 .filter(|n| n.starts_with(last_frag) && n.len() > last_frag.len())
@@ -311,6 +321,24 @@ impl NtcHinter {
             out.sort();
             out.dedup();
             return out;
+        }
+
+        // A direct plugin command owns its argument slots: use the manifest's
+        // static hints and only fall back to filesystem candidates when the
+        // manifest says `completion = "auto"`. This keeps URL commands from
+        // suggesting local files and avoids unrelated provider noise.
+        if let Some(hints) = plugin_direct_hints_for(parent_parts, last_frag, full_line, typed) {
+            let mut out = filter_prefix(hints.candidates, last_frag);
+            if !hints.suppress_files {
+                out.extend(fs_candidates_for(parent_parts, last_frag));
+            }
+            return dedup_sorted(out);
+        }
+
+        // `config snip_name` takes a filename prefix, not a path: offer the
+        // saved value and common choices without filesystem noise.
+        if let Some(cands) = snip_name_candidates_for(parent_parts, last_frag) {
+            return dedup_sorted(cands);
         }
 
         let mut out: Vec<String> = Vec::new();
@@ -374,6 +402,10 @@ impl NtcHinter {
             last_frag,
         ));
         out.extend(filter_prefix(
+            user_names_for_command(parent_parts),
+            last_frag,
+        ));
+        out.extend(filter_prefix(
             theme_names_for_command(parent_parts),
             last_frag,
         ));
@@ -410,6 +442,11 @@ impl NtcHinter {
                 .into_iter()
                 .map(|s| s.to_string())
                 .collect(),
+            last_frag,
+        ));
+        // Installed plugin ids and their commands, from user + project stores.
+        out.extend(filter_prefix(
+            plugin_names_for_command(parent_parts, last_frag),
             last_frag,
         ));
         out.extend(filter_prefix(
@@ -546,6 +583,12 @@ impl Hinter for NtcHinter {
         let typed = &line[..pos];
 
         if typed.is_empty() {
+            // HP keeps normal autosuggest for typed text, but never starts the
+            // idle teaching animation on an empty prompt.
+            if crate::utils::performance::high_performance() {
+                crate::shell::idle::stop();
+                return None;
+            }
             // Idle mode: a blank prompt teaches one command at a time. The
             // text is typed out by the idle animator (30 s delay, typewriter
             // reveal, 15 s hold, next idea) and drawn after the caret, so

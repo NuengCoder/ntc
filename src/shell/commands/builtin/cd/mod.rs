@@ -3,7 +3,7 @@
 pub(crate) mod help;
 
 use crate::navigator::{clear_screen, Navigator};
-use crate::output::{print_error, print_success};
+use crate::output::{print_error, print_info, print_success};
 use crate::shell::helpers::show_nav_view;
 use crate::t;
 use crate::teleport::TeleportManager;
@@ -37,10 +37,46 @@ pub(crate) fn cmd_cd(args: &str, nav: &mut Navigator) -> Result<bool> {
             } else {
                 nav.current_path().join(target)
             };
+            let (target, file) = resolve_cd_target(nav, target);
+            if let Some(file) = file {
+                print_info(&t!(
+                    "cmd.nav.cd.file_parent",
+                    file.display(),
+                    target.display()
+                ));
+            }
             cd_to(nav, target)?;
         }
     }
     Ok(false)
+}
+
+/// A `cd` target that is an existing file falls back to its containing
+/// directory, but only when that would actually move somewhere. `cd main.rs`
+/// in the current directory keeps the normal not-a-directory error instead of
+/// pretending to navigate and pushing a pointless teleport entry.
+fn resolve_cd_target(nav: &Navigator, target: PathBuf) -> (PathBuf, Option<PathBuf>) {
+    if !target.is_file() {
+        return (target, None);
+    }
+    let Some(parent) = target.parent() else {
+        return (target, None);
+    };
+    if !parent.is_dir() {
+        return (target, None);
+    }
+    let current = nav
+        .current_path()
+        .canonicalize()
+        .unwrap_or_else(|_| nav.current_path().to_path_buf());
+    let same_dir = parent
+        .canonicalize()
+        .map(|path| path == current)
+        .unwrap_or_else(|_| parent == nav.current_path());
+    if same_dir {
+        return (target, None);
+    }
+    (parent.to_path_buf(), Some(target))
 }
 
 /// Navigate, then remember the old directory in the teleport history stack so
@@ -67,3 +103,54 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
     source: CommandSource::Builtin,
     run: Handler::Legacy(cmd_cd),
 };
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn navigator(dir: &std::path::Path) -> Navigator {
+        Navigator::for_test(dir)
+    }
+
+    #[test]
+    fn file_path_navigates_to_its_parent() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir(tmp.path().join("sub")).unwrap();
+        fs::write(tmp.path().join("sub").join("file.txt"), "x").unwrap();
+        let nav = navigator(tmp.path());
+
+        let (target, file) = resolve_cd_target(&nav, tmp.path().join("sub").join("file.txt"));
+        assert_eq!(target, tmp.path().join("sub"));
+        assert_eq!(file, Some(tmp.path().join("sub").join("file.txt")));
+    }
+
+    #[test]
+    fn file_in_current_directory_does_not_fall_back() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("file.txt"), "x").unwrap();
+        let nav = navigator(tmp.path());
+
+        let path = tmp.path().join("file.txt");
+        assert_eq!(resolve_cd_target(&nav, path.clone()), (path, None));
+    }
+
+    #[test]
+    fn directory_with_an_extension_wins_over_file_fallback() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir(tmp.path().join("notes.txt")).unwrap();
+        let nav = navigator(tmp.path());
+
+        let path = tmp.path().join("notes.txt");
+        assert_eq!(resolve_cd_target(&nav, path.clone()), (path, None));
+    }
+
+    #[test]
+    fn missing_file_still_errors() {
+        let tmp = tempfile::tempdir().unwrap();
+        let nav = navigator(tmp.path());
+
+        let path = tmp.path().join("missing.txt");
+        assert_eq!(resolve_cd_target(&nav, path.clone()), (path, None));
+    }
+}

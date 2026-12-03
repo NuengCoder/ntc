@@ -4,7 +4,7 @@ use crate::output::{print_error, print_info, print_warning};
 use crate::session::SessionState;
 use crate::shell::alias::{expand_command_line, expand_command_line_interactive};
 use crate::shell::commands::execute_command;
-use crate::shell::helpers::{show_nav_view, take_watch_refresh_suppressed};
+use crate::shell::helpers::{show_nav_view, show_startup_header, take_watch_refresh_suppressed};
 use crate::t;
 use crate::watcher;
 
@@ -101,6 +101,36 @@ impl ConditionalEventHandler for AcceptHintOrEnd {
 /// Everywhere else it keeps rustyline's default (complete the hint when the
 /// caret is at the end, otherwise move right).
 struct RightIgnoresIdleHint;
+
+/// A screenshot puts an image on the clipboard instead of text. Ctrl+P /
+/// Alt+V save it as the next `image_<n>.png` and report success. Returning
+/// `None` keeps rustyline's normal text paste when the clipboard has no image.
+#[cfg(not(target_os = "android"))]
+struct PasteImageOrClipboard;
+
+#[cfg(not(target_os = "android"))]
+impl ConditionalEventHandler for PasteImageOrClipboard {
+    fn handle(
+        &self,
+        _evt: &Event,
+        _n: RepeatCount,
+        _positive: bool,
+        _ctx: &EventContext,
+    ) -> Option<Cmd> {
+        let cwd = std::env::current_dir().ok()?;
+        match crate::utils::clipboard_image::save_clipboard_image(&cwd) {
+            Ok(Some(path)) => {
+                let shown = crate::utils::clipboard_image::display_path(&path);
+                println!("{}", t!("editor.image_saved", shown));
+                Some(Cmd::Repaint)
+            }
+            Ok(None) => None,
+            // The clipboard did have an image but it could not be written:
+            // do not fall through to rustyline's text-only paste.
+            Err(_) => Some(Cmd::Noop),
+        }
+    }
+}
 
 impl ConditionalEventHandler for RightIgnoresIdleHint {
     fn handle(
@@ -396,6 +426,9 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         }
     }
 
+    // Load trusted plugins before the hinter builds its root command set.
+    crate::shell::commands::plugin::reload();
+
     let mut rl = Editor::<NtcHelper, FileHistory>::with_config(RlConfig::default())
         .map_err(|e| anyhow::anyhow!("Failed to create line editor: {}", e))?;
     let helper = NtcHelper::new();
@@ -420,6 +453,19 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         KeyEvent(KeyCode::Right, Modifiers::NONE),
         EventHandler::Conditional(Box::new(RightIgnoresIdleHint)),
     );
+    // Windows Terminal and several other terminals consume Ctrl+V themselves,
+    // so screenshot paste uses Ctrl+P / Alt+V. Both fall back to the normal key
+    // action when the clipboard has no image; Ctrl+V keeps its text-paste role.
+    #[cfg(not(target_os = "android"))]
+    for key in [
+        KeyEvent(KeyCode::Char('p'), Modifiers::CTRL),
+        KeyEvent(KeyCode::Char('v'), Modifiers::ALT),
+    ] {
+        rl.bind_sequence(
+            key,
+            EventHandler::Conditional(Box::new(PasteImageOrClipboard)),
+        );
+    }
 
     if let Some(history_path) = NtcConfig::read_global().resolve_history_path() {
         let _ = rl.load_history(&history_path);
@@ -439,9 +485,7 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         }
     }
 
-    let show_header =
-        NtcConfig::global_get_dir_view_enabled() || NtcConfig::global_get_file_view_enabled();
-    if show_header {
+    if show_startup_header() {
         println!();
         println!(
             "{}",
@@ -468,8 +512,11 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         );
     }
     // Daily new-release notice (max 1x/24h, background thread, silent on
-    // failure): needs internet + GitHub tag newer than this build.
-    crate::shell::update_check::spawn_update_check();
+    // failure): needs internet + GitHub tag newer than this build. HP skips
+    // the automatic check; explicit `version` still prints.
+    if !crate::utils::performance::high_performance() {
+        crate::shell::update_check::spawn_update_check();
+    }
     show_nav_view(&nav);
 
     let mut mode = ForeignMode::None;
@@ -558,6 +605,8 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         let readline = if script_input {
             read_script_line()
         } else {
+            // The user is about to type: warm what `v`/`view` will need.
+            crate::shell::helpers::warm_prompt_caches(nav.current_path());
             rl.readline(&prompt)
         };
         // The idle ghost is drawn outside rustyline; stop the animator (and

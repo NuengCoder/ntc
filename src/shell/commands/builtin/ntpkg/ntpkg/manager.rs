@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use super::pkgs::common;
+use super::pkgs::{self, common};
 use super::registry;
 use super::types::{bin_dir, manifest_path, package_dir, version_dir, PackageManifest};
 use crate::output::{print_info, print_warning};
@@ -108,6 +108,7 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "docker-compose" => "docker-compose-v2",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract-ocr",
+            "john-the-ripper" => "john",
             other => other,
         },
         SystemPackageManager::Dnf | SystemPackageManager::Yum => match name {
@@ -119,6 +120,7 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract",
             "imagemagick" => "ImageMagick",
+            "john-the-ripper" => "john",
             other => other,
         },
         SystemPackageManager::Pacman => match name {
@@ -129,6 +131,7 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "dotnet" => "dotnet-sdk",
             "rust" => "rustup",
             "cloudflare" => "cloudflared",
+            "john-the-ripper" => "john",
             other => other,
         },
         SystemPackageManager::Apk => match name {
@@ -145,6 +148,7 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "java" => "openjdk",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract",
+            "john-the-ripper" => "john",
             other => other,
         },
         SystemPackageManager::Termux => termux_pkg_hint(name).unwrap_or(name),
@@ -211,7 +215,11 @@ pub fn install_package(name: &str, version: &str) -> Result<()> {
         );
     }
 
-    (pkg.install)(name, version, &source, &vdir)
+    let result = (pkg.install)(name, version, &source, &vdir);
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&vdir);
+    }
+    result
 }
 
 /// Uninstall a package version.
@@ -324,7 +332,11 @@ pub fn which_package(name: &str, version: Option<&str>) -> Result<PathBuf> {
         bail!("{} {} is not installed", name, ver);
     }
 
-    Ok(resolve_bin_dir(name, &ver))
+    let path = resolve_bin_dir(name, &ver);
+    Ok(match pkgs::data_file(name) {
+        Some(file) => path.join(file),
+        None => path,
+    })
 }
 
 /// Get active versions for PATH injection.
@@ -333,7 +345,7 @@ pub fn active_bin_dirs() -> Result<Vec<PathBuf>> {
     let mut dirs = Vec::new();
 
     for (name, version) in &manifest.active {
-        if manifest.is_installed(name, version) {
+        if manifest.is_installed(name, version) && pkgs::data_file(name).is_none() {
             dirs.push(resolve_bin_dir(name, version));
         }
     }
@@ -462,6 +474,13 @@ mod tests {
             "omniroute",
             "vscode",
             "sqlitestudio",
+            "rockyou",
+            "common-passwords",
+            "common-dirs",
+            "subdomains",
+            "usernames",
+            "wireshark",
+            "john-the-ripper",
         ];
         for name in super::super::registry::names() {
             let hint = termux_pkg_hint(name);

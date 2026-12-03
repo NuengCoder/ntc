@@ -98,6 +98,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.nssh.help_json".into(),
+        "  --json                แสดงผลการสแกนเป็น JSON หนึ่งออบเจ็กต์".into(),
+    );
+
+    m.insert(
         "cmd.nssh.help_yes".into(),
         "  --yes, -y             ข้ามการยืนยันลบ".into(),
     );

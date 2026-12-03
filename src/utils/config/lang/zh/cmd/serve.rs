@@ -683,10 +683,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Markdown 编辑器：{} 监听 {}".into(),
     );
 
-    m.insert(
-        "cmd.serve.mdview_no_dir".into(),
-        "不是文件夹：{}".into(),
-    );
+    m.insert("cmd.serve.mdview_no_dir".into(), "不是文件夹：{}".into());
 
     m.insert(
         "cmd.serve.mdview_local_warning".into(),

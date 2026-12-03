@@ -47,6 +47,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.info".into(),
+        "ran info <target> ## แสดง deps, คำสั่ง และลำดับการรันของ target".into(),
+    );
+
+    m.insert(
         "help.ran.list".into(),
         "ran list ## แสดง target ทั้งหมดใน NTCRANFILE.toml".into(),
     );

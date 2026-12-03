@@ -215,6 +215,7 @@ fn find_file_recursive(dir: &Path, name: &str) -> Option<std::path::PathBuf> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "scala",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("scala"),
     description_key: "ntpkg.src_scala",
     versions: fetch_scala_versions,

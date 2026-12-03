@@ -39,7 +39,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, check, fmt \u{2014} ສິ່ງເຫຼົ່ານີ້ບໍ່ສາມາດໃຊ້ເປັນຊື່ target.".into(),
+        " init, deinit, help, list, ls, info, check, fmt \u{2014} ສິ່ງເຫຼົ່ານີ້ບໍ່ສາມາດໃຊ້ເປັນຊື່ target."
+            .into(),
     );
 
     m.insert(
@@ -97,9 +98,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ran.help_info".into(),
+        " ran info <target> ສະແດງໄຟລ໌, deps, ຄຳສັ່ງ ແລະ ລຳດັບການແລ່ນຂອງ target".into(),
+    );
+
+    m.insert(
         "ran.help_list".into(),
         " ran list ລາຍຊື່ targets ທີ່ມີທັງໝົດ".into(),
     );
+
+    m.insert("ran.info_usage".into(), "ການໃຊ້: ran info <target>".into());
+    m.insert("ran.info_title".into(), "Target: {}".into());
+    m.insert("ran.info_file".into(), "  ໄຟລ໌: {}".into());
+    m.insert("ran.info_deps".into(), "  deps: {}".into());
+    m.insert("ran.info_order".into(), "  ລຳດັບ: {}".into());
+    m.insert("ran.info_command".into(), "  ຄຳສັ່ງ:".into());
+    m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_none".into(), "(ບໍ່ມີ)".into());
 
     m.insert(
         "ran.help_standalone".into(),

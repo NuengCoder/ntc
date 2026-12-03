@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " Non-A records use the built-in DNS client (dig/nslookup only as fallback)".into(),
     );
 
+    m.insert(
+        "dns.help.opt_json".into(),
+        "  --json                Print one JSON object instead of text".into(),
+    );
+
     m.insert("dns.help.options".into(), "Options:".into());
 
     m.insert("dns.help.title".into(), "DNS Lookup".into());

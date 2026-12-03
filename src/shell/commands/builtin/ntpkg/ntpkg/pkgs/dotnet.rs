@@ -168,6 +168,7 @@ pub(crate) fn install_dotnet(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "dotnet",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("dotnet-sdk-10.0"),
     description_key: "ntpkg.src_dotnet",
     versions: fetch_dotnet_versions,

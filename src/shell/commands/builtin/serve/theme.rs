@@ -524,15 +524,11 @@ fn shell_context() -> Value {
                 .tree
                 .lines()
                 .map(|line| {
-                    let role = if line.contains("[ignored]") {
-                        "tree_ignored"
-                    } else if line.contains("[Directory]") {
-                        "tree_dir"
-                    } else if line.trim().starts_with("├──") || line.trim().starts_with("└──")
-                    {
-                        "tree_branch"
-                    } else {
-                        "normal"
+                    let role = match crate::explorer::tree_line_kind(line) {
+                        crate::explorer::TreeLineKind::Ignored => "tree_ignored",
+                        crate::explorer::TreeLineKind::Directory => "tree_dir",
+                        crate::explorer::TreeLineKind::Branch => "tree_branch",
+                        crate::explorer::TreeLineKind::Normal => "normal",
                     };
                     json!({ "text": line, "role": role })
                 })

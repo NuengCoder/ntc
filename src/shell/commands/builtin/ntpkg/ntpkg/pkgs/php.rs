@@ -465,6 +465,7 @@ fn parallel_jobs() -> usize {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "php",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("php"),
     description_key: "ntpkg.src_php",
     versions: fetch_php_versions,

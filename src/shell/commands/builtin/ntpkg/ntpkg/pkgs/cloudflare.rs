@@ -191,6 +191,7 @@ pub(crate) fn install_cloudflared(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "cloudflare",
+    kind: super::PackageKind::DevOps,
     termux: Some("cloudflared"),
     description_key: "ntpkg.src_cloudflare",
     versions: latest_versions,

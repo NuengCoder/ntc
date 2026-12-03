@@ -193,6 +193,7 @@ fn find_file_recursive(dir: &Path, name: &str) -> Option<std::path::PathBuf> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "zig",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("zig"),
     description_key: "ntpkg.src_zig",
     versions: fetch_zig_versions,

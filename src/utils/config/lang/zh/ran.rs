@@ -39,7 +39,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, check, fmt \u{2014} 这些不能用作目标名称。".into(),
+        " init, deinit, help, list, ls, info, check, fmt \u{2014} 这些不能用作目标名称。".into(),
     );
 
     m.insert(
@@ -93,7 +93,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " ran init 在当前目录创建 {}".into(),
     );
 
+    m.insert(
+        "ran.help_info".into(),
+        " ran info <目标> 显示目标的文件、依赖、命令和执行顺序".into(),
+    );
+
     m.insert("ran.help_list".into(), " ran list 列出所有可用目标".into());
+
+    m.insert("ran.info_usage".into(), "用法：ran info <目标>".into());
+    m.insert("ran.info_title".into(), "目标：{}".into());
+    m.insert("ran.info_file".into(), "  文件：{}".into());
+    m.insert("ran.info_deps".into(), "  依赖：{}".into());
+    m.insert("ran.info_order".into(), "  顺序：{}".into());
+    m.insert("ran.info_command".into(), "  命令：".into());
+    m.insert("ran.info_env".into(), "  环境：{}".into());
+    m.insert("ran.info_none".into(), "（无）".into());
 
     m.insert(
         "ran.help_standalone".into(),

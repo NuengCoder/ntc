@@ -74,21 +74,22 @@ pub(crate) fn find_line(content: &str, needle: &str) -> Option<usize> {
         .map(|idx| idx + 1)
 }
 
-/// `<cmd> check [file]` — validate one file, or every `*<ext>` file in `cwd`.
+/// `<cmd> check [file]` — validate one file, or every file with one of the
+/// accepted suffixes in `cwd`.
 ///
-/// Returns `true` when every file checked was clean. The subtitle uses `ext`
-/// for the "nothing to check" message, so callers pass the format suffix
-/// (`.ntc.math`, `.ntc_theme`, …).
+/// Returns `true` when every file checked was clean. The suffixes are used for
+/// the "nothing to check" message, so callers pass the format suffixes
+/// (`.ntc.math`, `.ntc.ral`, `.ntc_ral`, …).
 pub(crate) fn run(
     cmd: &str,
     args: &str,
     cwd: &Path,
-    ext: &str,
+    exts: &[&str],
     validator: fn(&str) -> Vec<Diagnostic>,
 ) -> bool {
     println!("{}", t!("check.title", cmd).cyan().bold());
 
-    let targets = match target_files(args, cwd, ext) {
+    let targets = match target_files(args, cwd, exts) {
         Ok(targets) => targets,
         Err(e) => {
             print_error(&format!("{}", e));
@@ -96,7 +97,7 @@ pub(crate) fn run(
         }
     };
     if targets.is_empty() {
-        print_info(&t!("check.no_files", ext, cwd.display()));
+        print_info(&t!("check.no_files", exts.join(", "), cwd.display()));
         return false;
     }
 
@@ -156,8 +157,9 @@ pub(crate) fn report(display: &str, source: &str, diags: &[Diagnostic]) -> bool 
     false
 }
 
-/// Files to check: the one named in `args`, or every `*<ext>` file in `cwd`.
-fn target_files(args: &str, cwd: &Path, ext: &str) -> Result<Vec<PathBuf>> {
+/// Files to check: the one named in `args`, or every file with one of the
+/// accepted suffixes in `cwd`.
+fn target_files(args: &str, cwd: &Path, exts: &[&str]) -> Result<Vec<PathBuf>> {
     let args = args.trim();
     if args.is_empty() {
         let mut files: Vec<PathBuf> = Vec::new();
@@ -167,10 +169,10 @@ fn target_files(args: &str, cwd: &Path, ext: &str) -> Result<Vec<PathBuf>> {
             if !path.is_file() {
                 continue;
             }
-            let matches = path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.to_ascii_lowercase().ends_with(ext));
+            let matches = path.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                let lower = n.to_ascii_lowercase();
+                exts.iter().any(|ext| lower.ends_with(&ext.to_lowercase()))
+            });
             if matches {
                 files.push(path);
             }
@@ -240,5 +242,19 @@ mod tests {
             display_name(std::path::Path::new("/other/b.ntc"), cwd),
             "/other/b.ntc"
         );
+    }
+
+    #[test]
+    fn target_files_matches_every_accepted_suffix() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["a.ntc.ral", "b.ntc_ral", "c.txt"] {
+            std::fs::write(dir.path().join(name), "x").unwrap();
+        }
+        let files = target_files("", dir.path(), &[".ntc.ral", ".ntc_ral"]).unwrap();
+        let names: Vec<String> = files
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().to_string())
+            .collect();
+        assert_eq!(names, vec!["a.ntc.ral", "b.ntc_ral"]);
     }
 }

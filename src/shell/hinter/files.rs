@@ -70,9 +70,9 @@ pub(crate) fn cwd_file_stems(exts: &[String]) -> Vec<String> {
 
 /// Format file suffixes each command reads, keyed by command name.
 pub(crate) const FORMAT_FILE_EXTS: &[(&str, &[&str])] = &[
-    ("ral", &[".ntc.ral"]),
+    ("ral", crate::utils::filetype::RAL_FILE_EXTS),
     ("math", &[".ntc.math"]),
-    ("igcare", &[".ntc.igcare"]),
+    ("igcare", crate::utils::filetype::IGCARE_FILE_EXTS),
     ("theme", &[".ntc_theme"]),
     ("fake", &[".ntc_fake"]),
     ("scr", &[".ntc"]),
@@ -215,15 +215,6 @@ pub(crate) const FMT_EXTS: &[&str] = &[
 /// logic in `fs_candidates_for`); non-image files are suppressed.
 pub(crate) const IMAGE_EXTS: &[&str] = &[
     ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".tiff", ".tif", ".webp",
-];
-
-/// Audio + video extensions completed for `nms play <file>`.
-///
-/// `.ts` is deliberately omitted (it clashes with TypeScript); `.m2ts` stays.
-pub(crate) const MEDIA_EXTS: &[&str] = &[
-    ".mp3", ".wav", ".wave", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aiff",
-    ".aif", ".aifc", ".mka", ".weba", ".mp4a", ".mp4", ".m4v", ".mkv", ".webm", ".mov", ".avi",
-    ".mpg", ".mpeg", ".wmv", ".flv", ".3gp", ".m2ts",
 ];
 
 /// True when `view`'s optional target-path slot is already filled by a bare
@@ -659,6 +650,15 @@ pub(crate) fn fs_candidates_for(parent_parts: &[&str], last_frag: &str) -> Vec<S
                 }
                 (false, true, None, false)
             }
+            // `qel '<program>' [file...]`: the first bare token is the
+            // program, so files are only offered after it is present.
+            "qel" => {
+                let has_program = parent_parts.iter().skip(1).any(|tok| !tok.starts_with('-'));
+                if !has_program {
+                    return vec![];
+                }
+                (false, true, None, false)
+            }
             // `qur <glob> [-s <pat>] [-rp <new>] [-dp] [-d <n>] [-l <n>]`:
             // files only in the glob slot — never for `-s`/`-rp` values
             // (content patterns) nor `-d`/`-l` values (numbers), and once a
@@ -739,19 +739,14 @@ pub(crate) fn fs_candidates_for(parent_parts: &[&str], last_frag: &str) -> Vec<S
                     return vec![];
                 }
             }
-            // `nms play <file>` completes audio/video media files.
-            "nms" => {
-                if parent_parts.len() == 2 && parent_parts[1].to_lowercase() == "play" {
-                    (false, false, Some(MEDIA_EXTS), false)
-                } else {
-                    return vec![];
-                }
-            }
-            // `image <TAB>` and `image display|show <TAB>` complete
-            // image files + dirs; deeper positions (flags/values)
-            // complete nothing.
+            // `image <TAB>`, every `image add <TAB>` operand and `image
+            // display|show <TAB>` complete image files + dirs; deeper
+            // display/show positions (flags/values) complete nothing.
             "image" | "img"
                 if parent_parts.len() == 1
+                    || parent_parts
+                        .get(1)
+                        .is_some_and(|sub| sub.eq_ignore_ascii_case("add"))
                     || (parent_parts.len() == 2
                         && matches!(
                             parent_parts[1].to_lowercase().as_str(),

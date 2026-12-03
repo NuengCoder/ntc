@@ -5,11 +5,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.betw.usage".into(),
-        "betw A:B [file] ## แสดงบรรทัดที่ A ถึง B (เริ่มที่ 1 รวมปลาย)".into(),
+        "betw A[:B] [file] ## แสดงบรรทัด A หรือ A ถึง B (เริ่มที่ 1 รวมปลาย) ปลายทาง: f|s|h แรก, l|g|e สุดท้าย, m กลาง, fm|mf 25%, ml|lm 75%, ffm/llm/fml/lmf หนึ่งในแปด, Np เปอร์เซ็นต์".into(),
     );
 
     m.insert(
         "help.betw.example1".into(),
         "betw 10:20 app.log ## แสดงบรรทัด 10-20 ของ app.log".into(),
+    );
+
+    m.insert(
+        "help.betw.example2".into(),
+        "betw f:10p app.log ## บรรทัดแรกถึง 10% ของไฟล์".into(),
     );
 }

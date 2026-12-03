@@ -1,0 +1,13 @@
+id = "com.ntc.fetch"
+name = "ntc-fetch"
+version = "0.1.0"
+abi = 1
+entry = "ntc-fetch.exe"
+description = "Fetch a URL as text, or the latest ntc release from GitHub"
+
+[commands.fetch]
+summary = { en = "Fetch a URL, or show the latest ntc release", th = "ดึง URL หรือแสดงรุ่น ntc ล่าสุด", zh = "获取 URL 或显示最新 ntc 版本", lo = "ດຶງ URL ຫຼືສະແດງລຸ້ນ ntc ລ່າສຸດ" }
+usage = "fetch [url]"
+subcommands = []
+flags = []
+completion = "none"

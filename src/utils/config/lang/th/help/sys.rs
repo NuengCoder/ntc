@@ -8,7 +8,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.sys.monitor".into(),
-        "sys, top [-l|--log] [-d|--delay [วินาที:-1]] ## ตัวตรวจสอบระบบแบบสด (CPU, หน่วยความจำ, ดิสก์, โพรเซส)".into(),
+        "sys, top [-l|--log] [-d|--delay [วินาที:-1]] [--no-tui] [--json] ## ตัวตรวจสอบระบบแบบสด (CPU, หน่วยความจำ, ดิสก์, โพรเซส)".into(),
+    );
+
+    m.insert(
+        "help.sys.no_tui".into(),
+        "sys --no-tui ## แสดงเปอร์เซ็นต์ CPU, MEM, SWAP และดิสก์ครั้งเดียว โดยไม่เปิด TUI".into(),
+    );
+
+    m.insert(
+        "help.sys.json".into(),
+        "sys --no-tui --json ## พิมพ์รายงานเดียวกันเป็น JSON (ใช้ sys --json ได้เช่นกัน)".into(),
     );
 
     m.insert(

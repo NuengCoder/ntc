@@ -34,7 +34,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.views.note".into(),
-        "ບໍ່ມີແທັກ [Directory]/[ignored] - ສີບອກຊະນິດ ຄວາມເລິກຄົງທີ່ທີ່ 1 ແລະ ຄິດຂະໜາດດ້ວຍຄວາມໝາຍຂອງ --care ສະເໝີ ໃຊ້ --size ເພື່ອສະແດງຂະໜາດ".into(),
+        "ບໍ່ມີແທັກ [Dir]/[i] - ສີບອກຊະນິດ ຄວາມເລິກຄົງທີ່ທີ່ 1 ແລະ ຄິດຂະໜາດດ້ວຍຄວາມໝາຍຂອງ --care ສະເໝີ ໃຊ້ --size ເພື່ອສະແດງຂະໜາດ".into(),
     );
 
     m.insert(

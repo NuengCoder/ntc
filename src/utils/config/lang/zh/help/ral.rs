@@ -72,7 +72,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ral.import".into(),
-        "ral import <文件> ## 从 .ntc.ral 文件导入别名".into(),
+        "ral import <文件> ## 从 .ntc.ral / .ntc_ral 文件导入别名".into(),
     );
 
     m.insert(

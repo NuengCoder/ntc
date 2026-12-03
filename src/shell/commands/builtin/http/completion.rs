@@ -13,6 +13,7 @@ pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
             "-d",
             "--data",
             "--json",
+            "--json-out",
             "-q",
             "--query",
             "-a",

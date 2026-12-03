@@ -3,10 +3,7 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("nav.available_drives".into(), "可用驱动器：".into());
 
-    m.insert(
-        "nav.available_mounts".into(),
-        "可用挂载点（/mnt）：".into(),
-    );
+    m.insert("nav.available_mounts".into(), "可用挂载点（/mnt）：".into());
 
     m.insert("nav.cancelled".into(), "已取消。".into());
 

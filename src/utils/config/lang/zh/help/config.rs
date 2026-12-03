@@ -49,6 +49,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.debug".into(),
+        "config debug ON|OFF ## 将 tree 渲染各阶段耗时输出到 stderr（也可用 NTC_TREE_TIMING=1）"
+            .into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## 在shell中显示/隐藏目录树".into(),
     );
@@ -66,6 +72,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.todo".into(),
         "config todo format <txt|md|json|toml|yaml|html> ## 设置待办文件格式".into(),
+    );
+
+    m.insert(
+        "help.config.snip_name".into(),
+        "config snip_name [前缀] ## 粘贴截图的文件名前缀（默认：image；例如 ntcpng -> ntcpng_1.png）".into(),
     );
 
     m.insert(

@@ -232,6 +232,7 @@ pub(crate) fn install_prebuilt_node(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "node",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("nodejs"),
     description_key: "ntpkg.src_node",
     versions: fetch_node_versions,

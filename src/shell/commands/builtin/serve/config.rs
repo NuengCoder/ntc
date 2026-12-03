@@ -275,6 +275,12 @@ fn snapshot() -> Value {
         None,
     );
     push(
+        "snip_name",
+        "text",
+        json!(Config::global_get_snip_name()),
+        None,
+    );
+    push(
         "history_enabled",
         "bool",
         json!(Config::global_get_history_enabled()),
@@ -434,6 +440,13 @@ fn apply_setting(key: &str, value: &Value) -> std::result::Result<(), String> {
         "auto_size_dirs" => {
             Config::global_set_auto_size(Config::global_get_auto_size_files(), need_bool()?)
         }
+        "snip_name" => {
+            let text = need_text()?;
+            let Some(name) = Config::normalize_snip_name(&text) else {
+                return Err("expected 1-32 letters, digits, '-' or '_'".into());
+            };
+            Config::global_set_snip_name(&name);
+        }
         "history_enabled" => Config::global_set_history_enabled(need_bool()?),
         "file_watcher_enabled" => Config::global_set_file_watcher_enabled(need_bool()?),
         "watch_limit" => Config::global_set_watch_limit(need_int(1, 100_000)? as usize),
@@ -489,6 +502,21 @@ mod tests {
         // No leftover login form or external asset: the page is self-contained.
         assert!(!PAGE.contains("login-form"));
         assert!(!PAGE.contains("<script src="));
+        assert!(PAGE.contains("snip_name"));
+    }
+
+    #[test]
+    fn snapshot_includes_snip_name() {
+        Config::with_test_config(Config::new(), || {
+            let snapshot = snapshot();
+            let settings = snapshot["settings"].as_array().unwrap();
+            assert!(
+                settings
+                    .iter()
+                    .any(|row| row["key"] == "snip_name" && row["kind"] == "text"),
+                "{settings:?}"
+            );
+        });
     }
 
     #[test]
@@ -514,6 +542,10 @@ mod tests {
             assert!(Config::global_get_show_line_numbers());
             apply_setting("output_path", &json!("/tmp/ntc-out")).unwrap();
             assert!(Config::global_get_output_path().ends_with("ntc-out"));
+            apply_setting("snip_name", &json!("ntcpng")).unwrap();
+            assert_eq!(Config::global_get_snip_name(), "ntcpng");
+            assert!(apply_setting("snip_name", &json!("../evil")).is_err());
+            assert_eq!(Config::global_get_snip_name(), "ntcpng");
         });
     }
 }

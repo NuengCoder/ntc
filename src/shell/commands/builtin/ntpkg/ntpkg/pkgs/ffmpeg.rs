@@ -132,6 +132,7 @@ pub(crate) fn install_ffmpeg(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "ffmpeg",
+    kind: super::PackageKind::Media,
     termux: Some("ffmpeg"),
     description_key: "ntpkg.src_ffmpeg",
     versions: latest_versions,

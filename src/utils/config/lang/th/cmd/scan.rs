@@ -26,22 +26,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
             .into(),
     );
 
-    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  สแกนพอร์ต TCP (ค่าเริ่มต้น localhost, 20 พอร์ตแรก)".into());
-
-    m.insert("cmd.scan.help_ip".into(), "  scan ip [cidr] [--top N | --ports <spec>] [--timeout MS]  กวาดหาโฮสต์ที่ alive (ค่าเริ่มต้น /24 อัตโนมัติ)".into());
-
-    m.insert("cmd.scan.ip_arp_only".into(), "(arp)".into());
-
-    m.insert("cmd.scan.ip_done".into(), "alive: {} จาก {} ที่ sweep".into());
-
-    m.insert("cmd.scan.ip_none".into(), "ไม่พบโฮสต์ที่ alive ใน {}".into());
-
-    m.insert(
-        "cmd.scan.ip_start".into(),
-        "กำลัง sweep {} ({} ports/host)...".into(),
-    );
-
-    m.insert("cmd.scan.ip_title".into(), "โฮสต์ที่ alive ใน {}:".into());
+    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  สแกนพอร์ต TCP (ค่าเริ่มต้น localhost, ทุกพอร์ต)".into());
 
     m.insert(
         "cmd.scan.missing_ports".into(),
@@ -217,7 +202,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.scan.waep_options".into(),
-        "target        host, host:port, url หรือ url/base (scheme เริ่มต้น http)\n  paths         แสดงเทียบกับ base: .../api จะแสดง /files ไม่ใช่ /api/files\n  สถานะ 405    ถือว่าพบ (พาธมีอยู่ แต่ method นี้ไม่รองรับ)\n  recursion     ไล่ลงเฉพาะพาธที่ดูเป็นโฟลเดอร์ (ไม่มีจุด)".into(),
+        "target        host, host:port, url หรือ url/base (scheme เริ่มต้น http)\n  paths         เส้นทางเต็มที่เปิดในเบราว์เซอร์ได้: .../api จะแสดง /api/files\n  สถานะ 405    ถือว่าพบ (พาธมีอยู่ แต่ method นี้ไม่รองรับ)\n  recursion     ไล่ลงเฉพาะพาธที่ดูเป็นโฟลเดอร์ (ไม่มีจุด)".into(),
     );
 
     m.insert(

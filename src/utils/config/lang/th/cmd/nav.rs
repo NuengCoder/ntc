@@ -28,6 +28,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.nav.cd.navigated".into(), "นำทางไปที่: {}".into());
 
     m.insert(
+        "cmd.nav.cd.file_parent".into(),
+        "'{}' เป็นไฟล์; กำลังไปยังไดเรกทอรี: {}".into(),
+    );
+
+    m.insert(
         "cmd.nav.cd.home_unavailable".into(),
         "ไม่สามารถกำหนดโฮมไดเรกทอรีได้ (ไม่ได้ตั้ง HOME / USERPROFILE)".into(),
     );
@@ -44,7 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.cd.usage1".into(),
-        "การใช้งาน: cd <เส้นทางไดเรกทอรี>".into(),
+        "การใช้งาน: cd <เส้นทางไดเรกทอรี|เส้นทางไฟล์>".into(),
     );
 
     m.insert(
@@ -68,7 +73,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo.example2".into(),
-        "  fgo main.rs -d 5 # ค้นหาลึกสุด 5 ระดับ".into(),
+        "  fgo main.rs -c # ค้นหาพาธที่ถูกละเว้นด้วย".into(),
     );
 
     m.insert("cmd.nav.fgo.found".into(), "พบ {} ไฟล์สำหรับ \"{}\":".into());
@@ -80,7 +85,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo_usage".into(),
-        "การใช้งาน: fgo <รูปแบบ> [-d <ความลึก>]".into(),
+        "การใช้งาน: fgo <รูปแบบ> [-d <ความลึก>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert("cmd.nav.gos.empty".into(), "(ไม่มีไดเรกทอรีย่อย)".into());

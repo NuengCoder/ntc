@@ -191,6 +191,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("msg.setL.success".into(), "行号：{}".into());
 
+    m.insert(
+        "msg.setDebug.error".into(),
+        "debug 的值无效：{}。使用 ON 或 OFF。".into(),
+    );
+
+    m.insert("msg.setDebug.status".into(), "调试计时：{}".into());
+
+    m.insert("msg.setDebug.success".into(), "调试计时：{}".into());
+
     m.insert("msg.setO.status".into(), "当前输出路径：{}".into());
 
     m.insert("msg.setO.success".into(), "输出路径已设置为：{}".into());
@@ -356,6 +365,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "用法：config intro_view ON|OFF".into(),
     );
 
+    m.insert("msg.setSN.status".into(), "截图文件名前缀：{}".into());
+
+    m.insert("msg.setSN.set".into(), "截图将保存为 {}_<n>.png".into());
+
+    m.insert(
+        "msg.setSN.error".into(),
+        "截图文件名前缀“{}”无效；请使用 1-32 个字母、数字、'-' 或 '_'".into(),
+    );
+
+    m.insert("msg.showcg.label_snip_name".into(), "截图名称：".into());
     m.insert("msg.showcg.label_intro_view".into(), "启动介绍：".into());
     m.insert(
         "msg.showcg.label_integration_shell".into(),

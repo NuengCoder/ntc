@@ -644,6 +644,18 @@ impl Editor {
                     return Ok(());
                 }
                 let ctrl = modifiers.contains(KeyModifiers::CONTROL);
+                #[cfg(not(target_os = "android"))]
+                let alt = modifiers.contains(KeyModifiers::ALT);
+                // Some terminals swallow Ctrl+V before ntc sees it. Ctrl+P and
+                // Alt+V are the screenshot-paste bindings.
+                #[cfg(not(target_os = "android"))]
+                if (ctrl && matches!(code, KeyCode::Char('p') | KeyCode::Char('P')))
+                    || (alt && matches!(code, KeyCode::Char('v') | KeyCode::Char('V')))
+                {
+                    self.nfe_paste_image();
+                    self.mark_all_dirty();
+                    return Ok(());
+                }
                 let total = self.sidebar.nodes.len();
                 let step = |sel: usize, delta: isize| -> usize {
                     if total == 0 {
@@ -760,6 +772,41 @@ impl Editor {
             _ => {}
         }
         Ok(())
+    }
+
+    /// Ctrl+P / Alt+V in the explorer: save a clipboard screenshot into the
+    /// selected directory (or the selected file's directory), then reveal it.
+    #[cfg(not(target_os = "android"))]
+    fn nfe_paste_image(&mut self) {
+        #[cfg(not(target_os = "android"))]
+        {
+            let dir = self.nfe_box_base_dir();
+            match crate::utils::clipboard_image::save_clipboard_image(&dir) {
+                Ok(Some(path)) => {
+                    let shown = crate::utils::clipboard_image::display_path(&path);
+                    if let Some(node) = self
+                        .sidebar
+                        .nodes
+                        .iter_mut()
+                        .find(|node| node.is_dir && node.path == dir)
+                    {
+                        node.expanded = true;
+                    }
+                    self.sidebar.invalidate_cache();
+                    self.sidebar.rebuild_tree();
+                    self.clamp_nfe_selection();
+                    self.nfe_select_path(&path);
+                    self.nfe_ensure_visible();
+                    self.status_msg = Some(t!("editor.image_saved", shown));
+                }
+                Ok(None) => {
+                    self.status_msg = Some(t!("editor.nfe_image_empty"));
+                }
+                Err(error) => {
+                    self.status_msg = Some(t!("editor.image_paste_failed", error));
+                }
+            }
+        }
     }
 
     /// Directory a box-created entry goes into: the selected directory,

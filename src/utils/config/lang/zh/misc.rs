@@ -69,7 +69,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.example2".into(),
-        " fsc main.rs -d 5 # 搜索最多5层深度".into(),
+        " fsc main.rs -c # 同时搜索被忽略的路径".into(),
     );
 
     m.insert(
@@ -92,7 +92,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.usage".into(),
-        "用法：fsc <模式> [-d <深度>] [--no-fuzzy|-no-fz]".into(),
+        "用法：fsc <模式> [-d <深度>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert(
@@ -382,29 +382,82 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.rmf.removed".into(), "已删除：{}".into());
 
+    m.insert(
+        "misc.rnmd.bad_pattern".into(),
+        "rnmd：'{}' 和 '{}' 都必须包含且仅包含一个 '*'".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.clear_failed".into(),
+        "rnmd：无法清除已存在的目标 '{}'".into(),
+    );
+
     m.insert("misc.rnmd.error".into(), "rnmd：{}".into());
 
-    m.insert("misc.rnmd.exists".into(), "rnmd：'{}' 已存在".into());
+    m.insert(
+        "misc.rnmd.exists".into(),
+        "rnmd：'{}' 已存在（使用 -f|--force 覆盖）".into(),
+    );
 
     m.insert("misc.rnmd.missing".into(), "rnmd：缺少操作数".into());
+
+    m.insert(
+        "misc.rnmd.no_match".into(),
+        "rnmd：没有目录匹配 '{}'".into(),
+    );
 
     m.insert("misc.rnmd.not_dir".into(), "rnmd：'{}' 不是目录".into());
 
     m.insert("misc.rnmd.not_exist".into(), "rnmd：'{}' 不存在".into());
 
     m.insert(
+        "misc.rnmd.pattern_done".into(),
+        "已重命名 {} 个匹配 '{}' 的目录".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_exists".into(),
+        "rnmd：'{}' 已存在 — 未重命名任何目录。请添加 -f|--force 覆盖".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_new".into(),
+        "rnmd：'{}' 是通配模式，'{}' 也必须是通配模式（含 '*'）".into(),
+    );
+
+    m.insert(
         "misc.rnmd.renamed".into(),
         "目录已重命名 '{}' -> '{}'".into(),
     );
 
+    m.insert("misc.rnmd.same".into(), "rnmd：源和目标相同：'{}'".into());
+
     m.insert(
         "misc.rnmd.usage".into(),
-        " 用法：rnmd <旧名称> <新名称>".into(),
+        " 用法：rnmd <旧名称|模式> <新名称|模式> [-f]".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.bad_pattern".into(),
+        "rnmf：'{}' 和 '{}' 都必须包含且仅包含一个 '*'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.cannot_overwrite_dir".into(),
+        "rnmf：无法用文件覆盖目录 '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.clear_failed".into(),
+        "rnmf：无法清除已存在的目标 '{}'".into(),
     );
 
     m.insert("misc.rnmf.error".into(), "rnmf：{}".into());
 
-    m.insert("misc.rnmf.exists".into(), "rnmf：'{}' 已存在".into());
+    m.insert(
+        "misc.rnmf.exists".into(),
+        "rnmf：'{}' 已存在（使用 -f|--force 覆盖）".into(),
+    );
 
     m.insert(
         "misc.rnmf.is_dir".into(),
@@ -413,13 +466,35 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.rnmf.missing".into(), "rnmf：缺少操作数".into());
 
+    m.insert(
+        "misc.rnmf.no_match".into(),
+        "rnmf：没有文件匹配 '{}'".into(),
+    );
+
     m.insert("misc.rnmf.not_exist".into(), "rnmf：'{}' 不存在".into());
+
+    m.insert(
+        "misc.rnmf.pattern_done".into(),
+        "已重命名 {} 个匹配 '{}' 的文件".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_exists".into(),
+        "rnmf：'{}' 已存在 — 未重命名任何文件。请添加 -f|--force 覆盖".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_new".into(),
+        "rnmf：'{}' 是通配模式，'{}' 也必须是通配模式（含 '*'）".into(),
+    );
 
     m.insert("misc.rnmf.renamed".into(), "已重命名 '{}' -> '{}'".into());
 
+    m.insert("misc.rnmf.same".into(), "rnmf：源和目标相同：'{}'".into());
+
     m.insert(
         "misc.rnmf.usage".into(),
-        " 用法：rnmf <旧名称> <新名称>".into(),
+        " 用法：rnmf <旧名称|模式> <新名称|模式> [-f]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv：{}".into());
@@ -707,6 +782,59 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.qur.mode_conflict".into(),
+        "qur：-h、-g 和 -w 不能同时使用（请选一个）".into(),
+    );
+
+    m.insert(
+        "misc.qel.usage".into(),
+        "用法：qel 'PATTERN { ACTION }' [文件...]  |  qel -f program.qel [文件...]  |  qel -e 'PROGRAM' [文件...]".into(),
+    );
+    m.insert(
+        "misc.qel.example1".into(),
+        " qel '{ print $1, $3 }' data.txt".into(),
+    );
+    m.insert(
+        "misc.qel.example2".into(),
+        " qel -F, --header '{ total += $amount } END { print total }' data.csv".into(),
+    );
+    m.insert(
+        "misc.qel.example3".into(),
+        " gs TODO | qel '/urgent/ { n++ } END { print n }'".into(),
+    );
+    m.insert(
+        "misc.qel.example4".into(),
+        " qel --json-lines '{ print $name }' events.jsonl".into(),
+    );
+    m.insert("misc.qel.parse_error".into(), "qel：解析错误：{}".into());
+    m.insert(
+        "misc.qel.runtime_error".into(),
+        "qel：运行时错误：{}".into(),
+    );
+    m.insert("misc.qel.input_error".into(), "qel：输入错误：{}".into());
+    m.insert("misc.qel.usage_error".into(), "qel：用法错误：{}".into());
+    m.insert(
+        "misc.qel.unknown_flag".into(),
+        "qel：未知选项（使用 --help 查看支持的参数）。".into(),
+    );
+    m.insert(
+        "misc.qel.no_program".into(),
+        "qel：未提供程序（请使用带引号的程序、-e 或 -f）。".into(),
+    );
+    m.insert(
+        "misc.qel.no_input".into(),
+        "qel：没有输入；请传入文件或通过管道输入。".into(),
+    );
+    m.insert(
+        "misc.qel.program_file_error".into(),
+        "qel：无法读取程序文件 '{}'：{}".into(),
+    );
+    m.insert(
+        "misc.qel.input_file_error".into(),
+        "qel：无法读取输入：{}".into(),
+    );
+
+    m.insert(
         "misc.head.usage".into(),
         "用法：head [N] [file]（N 默认为 10；未给文件时读取管道输入）".into(),
     );
@@ -718,7 +846,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.betw.usage".into(),
-        "用法：betw A:B [file]（A:B 从 1 开始，含两端；未给文件时读取管道输入）".into(),
+        "用法：betw A[:B] [file]（A/B：行号，f|s|h=首行，l|g|e=末行，m=中间，fm|mf=25%，ml|lm=75%，ffm/llm/fml/lmf=八分位，Np=百分比；未给文件时读取管道输入）"
+            .into(),
+    );
+
+    m.insert(
+        "misc.betw.invalid_range".into(),
+        "betw：范围“{}”无效（请用 A:B 行号、f/l/m 别名或 Np 百分比）".into(),
     );
 
     m.insert(
@@ -838,15 +972,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "misc.qur.example1".into(),
-        "  qur *.* # 列出匹配 glob 的文件（递归）".into(),
+        "  qur # 列出匹配默认 glob *.* 的文件（递归）".into(),
     );
     m.insert(
         "misc.qur.example2".into(),
-        "  qur *.rs -s \"TODO\" # 每个文件的摘要".into(),
+        "  qur *.rs -s \"TODO|FIXME\" # 每个文件的摘要（任一匹配）".into(),
     );
     m.insert(
         "misc.qur.example3".into(),
-        "  qur *.* -s \"old\" -dp # 详细匹配（类似 gs）".into(),
+        "  qur *.rs -sxzg \"TODO|FIXME\" -dp # 字面量、区分大小写、结尾匹配".into(),
     );
     m.insert(
         "misc.qur.example4".into(),
@@ -892,7 +1026,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "misc.qur.usage".into(),
-        "用法：qur <glob> [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>]"
+        "用法：qur [glob] [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>] [-x] [-z] [-h|-g|-w]"
             .into(),
     );
     m.insert(

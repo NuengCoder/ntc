@@ -92,7 +92,7 @@ pub fn scan_media(root: &Path, opts: &ScanOpts) -> Vec<MediaEntry> {
                 .into_par_iter()
                 .map(|(abs, rel, size)| {
                     let duration =
-                        crate::shell::commands::builtin::nms::nms::player::probe_duration(&abs)?;
+                        crate::shell::commands::builtin::nms::nms::duration::probe_duration(&abs)?;
                     (duration > threshold).then_some(MediaEntry {
                         rel,
                         size,

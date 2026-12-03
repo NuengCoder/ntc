@@ -26,6 +26,9 @@ pub const DEFAULT_TIMEOUT_MS: u64 = 4000;
 /// Status codes that count as a hit when `-s` is absent. `405` is included
 /// because "this endpoint exists but not for GET" is still a discovered path.
 pub const DEFAULT_STATUS: &[u16] = &[200, 204, 301, 302, 307, 308, 401, 403, 405];
+/// Body bytes read per probe: enough to detect a soft-404 fallback for small
+/// HTML pages without downloading large files.
+pub const BODY_LIMIT: u64 = 256 * 1024;
 
 /// One enumeration target: where to send the probes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,9 +54,8 @@ impl Target {
         format!("{}://{}{}", self.scheme, self.authority, self.base_path)
     }
 
-    /// Path shown for one word, relative to the scan base: scanning
-    /// `http://host/api` reports `/files`, not `/api/files`, so the table
-    /// reads as "what lives under this base".
+    /// Base-relative path for one word: scanning `http://host/api` yields
+    /// `/files`. Callers join it with `base_path` to print a navigable path.
     pub fn display_for(&self, word: &str) -> String {
         format!("/{}", word.trim_start_matches('/'))
     }
@@ -354,9 +356,31 @@ pub struct Probe {
     pub ms: u64,
     pub content_type: String,
     pub location: String,
+    /// Body bytes actually read (capped at [`BODY_LIMIT`]); `0` for HEAD.
+    pub len: usize,
+    /// FNV-1a hash of those bytes, for soft-404 comparison.
+    pub hash: u64,
+}
+
+/// Identity of a response used to recognise a server's "not found" fallback
+/// (many apps answer every unknown path with the same 200 page).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Signature {
+    status: u16,
+    len: usize,
+    hash: u64,
 }
 
 impl Probe {
+    /// Stable identity of this response's status and body.
+    pub fn signature(&self) -> Signature {
+        Signature {
+            status: self.status,
+            len: self.len,
+            hash: self.hash,
+        }
+    }
+
     /// Presentation category for colouring and the `Kind` column.
     pub fn kind(&self) -> Kind {
         match self.status {
@@ -405,6 +429,9 @@ pub struct Options {
     /// Extra `Key: Value` headers.
     pub headers: Vec<(String, String)>,
     pub user_agent: String,
+    /// Suppress responses that are byte-identical to a probe of a random
+    /// missing path (SPA/directory fallbacks answer 200 for everything).
+    pub detect_soft_404: bool,
 }
 
 impl Default for Options {
@@ -415,6 +442,7 @@ impl Default for Options {
             concurrency: DEFAULT_CONCURRENCY,
             headers: Vec::new(),
             user_agent: "ntc-scan".to_string(),
+            detect_soft_404: true,
         }
     }
 }
@@ -441,7 +469,7 @@ pub fn probe(agent: &ureq::Agent, url: &str, opts: &Options) -> Option<Probe> {
     for (k, v) in &opts.headers {
         req = req.header(k, v);
     }
-    let resp = req.call().ok()?;
+    let mut resp = req.call().ok()?;
     let ms = started.elapsed().as_millis() as u64;
     let header = |name: &str| {
         resp.headers()
@@ -450,14 +478,190 @@ pub fn probe(agent: &ureq::Agent, url: &str, opts: &Options) -> Option<Probe> {
             .unwrap_or("")
             .to_string()
     };
-    // The body is intentionally not read: status + headers are the answer and
-    // dropping the response closes the connection.
+    let status = resp.status().as_u16();
+    let content_type = header("content-type");
+    let location = header("location");
+    // A bounded body is needed to recognise soft-404 fallbacks; HEAD has none.
+    let body = if opts.method.eq_ignore_ascii_case("HEAD") {
+        Vec::new()
+    } else {
+        resp.body_mut()
+            .with_config()
+            .limit(BODY_LIMIT)
+            .read_to_vec()
+            .unwrap_or_default()
+    };
     Some(Probe {
-        status: resp.status().as_u16(),
+        status,
         ms,
-        content_type: header("content-type"),
-        location: header("location"),
+        content_type,
+        location,
+        len: body.len(),
+        hash: body_hash(&body),
     })
+}
+
+/// FNV-1a over the body bytes (no dependencies, stable across processes).
+fn body_hash(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    for byte in bytes {
+        hash ^= *byte as u64;
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
+/// Fetch the scan base page so links to real children (directory listings,
+/// index pages) can seed the word list.
+pub fn fetch_page(target: &Target, opts: &Options) -> Option<String> {
+    let agent = agent(opts);
+    let url = target.url_for("");
+    let mut req = agent.get(&url).header("User-Agent", &opts.user_agent);
+    for (k, v) in &opts.headers {
+        req = req.header(k, v);
+    }
+    let mut resp = req.call().ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    resp.body_mut()
+        .with_config()
+        .limit(BODY_LIMIT)
+        .read_to_string()
+        .ok()
+}
+
+/// Extract child paths from the links on a page. Directory listings and
+/// index pages name their real entries, which a fixed word list can never
+/// guess (`nice/`, `Linux_Qizhong/`).
+pub fn extract_links(html: &str, target: &Target) -> Vec<String> {
+    let lower = html.to_ascii_lowercase();
+    let bytes = lower.as_bytes();
+    let mut out: Vec<String> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut search = 0usize;
+    while let Some(found) = lower[search..].find("href") {
+        let attr = search + found + 4;
+        let mut i = attr;
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= bytes.len() || bytes[i] != b'=' {
+            search = attr;
+            continue;
+        }
+        i += 1;
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            break;
+        }
+        let (start, end) = if bytes[i] == b'"' || bytes[i] == b'\'' {
+            let quote = bytes[i];
+            let start = i + 1;
+            match bytes[start..].iter().position(|b| *b == quote) {
+                Some(n) => (start, start + n),
+                None => break,
+            }
+        } else {
+            let start = i;
+            let end = bytes[start..]
+                .iter()
+                .position(|b| b.is_ascii_whitespace() || *b == b'>')
+                .map(|n| start + n)
+                .unwrap_or(bytes.len());
+            (start, end)
+        };
+        if end > html.len() || start > end {
+            search = attr;
+            continue;
+        }
+        if let Some(word) = link_word(&html[start..end], &target.base_path) {
+            if seen.insert(word.clone()) {
+                out.push(word);
+            }
+        }
+        search = end.max(attr);
+    }
+    out
+}
+
+/// Turn one `href` value into a word relative to the scan base, dropping
+/// navigation, absolute off-base and parent links.
+fn link_word(raw: &str, base_path: &str) -> Option<String> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let lower = raw.to_ascii_lowercase();
+    if lower.starts_with('#')
+        || lower.starts_with('?')
+        || lower.starts_with("javascript:")
+        || lower.starts_with("mailto:")
+        || lower.starts_with("data:")
+        || raw.contains("://")
+        || raw.starts_with("//")
+    {
+        return None;
+    }
+    let path = raw.split(['#', '?']).next().unwrap_or("");
+    let path = percent_decode(path);
+    if path.is_empty() {
+        return None;
+    }
+    let base = base_path.trim_end_matches('/');
+    let path = if path.starts_with('/') {
+        let stripped = &path[1..];
+        if base.is_empty() {
+            format!("/{}", stripped)
+        } else {
+            let base = base.trim_start_matches('/');
+            if stripped == base {
+                return None;
+            }
+            match stripped.strip_prefix(&format!("{}/", base)) {
+                Some(rest) => format!("/{}", rest),
+                None => return None,
+            }
+        }
+    } else {
+        path
+    };
+    let word = path.trim_start_matches('/');
+    let word = word.strip_prefix("./").unwrap_or(word);
+    if word.is_empty() || word.contains("..") {
+        return None;
+    }
+    Some(word.to_string())
+}
+
+/// Decode `%XX` escapes so directory names with spaces probe correctly.
+fn percent_decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let (Some(hi), Some(lo)) = (hex_value(bytes[i + 1]), hex_value(bytes[i + 2])) {
+                out.push(hi * 16 + lo);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
 }
 
 /// One hit: the URL that answered, the path shown to the user and the probe.
@@ -491,6 +695,20 @@ pub fn enumerate(
 ) -> Summary {
     let started = Instant::now();
     let agent = agent(opts);
+    // A random missing path reveals the server's fallback page; responses
+    // identical to it are the app answering 200 for "not found".
+    let baseline = if opts.detect_soft_404 && !opts.method.eq_ignore_ascii_case("HEAD") {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let token = format!(".ntc-waep-{}-{}", std::process::id(), nanos);
+        probe(&agent, &target.url_for(&token), opts)
+            .filter(|p| (200..=299).contains(&p.status))
+            .map(|p| p.signature())
+    } else {
+        None
+    };
     let next = AtomicUsize::new(0);
     let failures = AtomicUsize::new(0);
     let (tx, rx) = mpsc::channel::<(usize, Hit)>();
@@ -512,7 +730,7 @@ pub fn enumerate(
                 let url = target.url_for(word);
                 match probe(&agent, &url, opts) {
                     Some(probe) => {
-                        if accept(probe.status) {
+                        if accept(probe.status) && baseline.is_none_or(|b| probe.signature() != b) {
                             let hit = Hit {
                                 path: target.display_for(word),
                                 url,
@@ -584,8 +802,10 @@ mod tests {
         let t = parse_target("example.com/api").unwrap();
         assert_eq!(t.base_path, "/api");
         assert_eq!(t.url_for("v1"), "http://example.com/api/v1");
-        // Results are shown relative to the base the user scanned.
+        // Hits are tracked relative to the base and printed as the full
+        // navigable path, so the shown path works in a browser.
         assert_eq!(t.display_for("v1"), "/v1");
+        assert_eq!(join_path(&t.base_path, &t.display_for("v1")), "/api/v1");
         assert_eq!(t.url_for("/v1"), "http://example.com/api/v1");
 
         let t = parse_target("192.168.1.5:8080/admin/").unwrap();
@@ -674,6 +894,8 @@ mod tests {
             ms: 1,
             content_type: String::new(),
             location: String::new(),
+            len: 0,
+            hash: 0,
         };
         assert_eq!(p(200).kind(), Kind::Ok);
         assert_eq!(p(204).kind(), Kind::Ok);
@@ -774,6 +996,87 @@ mod tests {
         );
         assert_eq!(summary.probed, 2);
         assert_eq!(seen, vec!["/v1".to_string()]);
+        drop(server);
+    }
+
+    #[test]
+    fn extract_links_keeps_real_children_under_the_base() {
+        let target = parse_target("http://127.0.0.1:55555/root/").unwrap();
+        let html = r##"<html><body>
+<a href="/root/nice/">nice</a>
+<a href='Linux_Qizhong/'>Linux</a>
+<a href="../">Parent</a>
+<a href="/root/?C=N;O=D">sort</a>
+<a href="?C=N;O=D">sort</a>
+<a href="https://example.com/x">off-host</a>
+<a href="/other/file">off-base</a>
+<a href="#top">top</a>
+<a href="My%20Files/">spaces</a>
+<a href=unquoted>unquoted</a>
+</body></html>"##;
+        assert_eq!(
+            extract_links(html, &target),
+            vec![
+                "nice/".to_string(),
+                "Linux_Qizhong/".to_string(),
+                "My Files/".to_string(),
+                "unquoted".to_string(),
+            ]
+        );
+    }
+
+    /// Server that answers `200` with the same fallback page for every path
+    /// except `/real`, like an SPA or ntc `serve` file browser.
+    fn soft404_server() -> (String, std::thread::JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let handle = std::thread::spawn(move || {
+            for stream in listener.incoming().take(16) {
+                let Ok(mut stream) = stream else { continue };
+                let mut buf = [0u8; 1024];
+                let Ok(n) = stream.read(&mut buf) else {
+                    continue;
+                };
+                let req = String::from_utf8_lossy(&buf[..n]).to_string();
+                let path = req
+                    .lines()
+                    .next()
+                    .and_then(|l| l.split_whitespace().nth(1))
+                    .unwrap_or("/")
+                    .to_string();
+                let body = if path == "/real" {
+                    "real page"
+                } else {
+                    "<html>not found</html>"
+                };
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(resp.as_bytes());
+            }
+        });
+        (format!("127.0.0.1:{}", addr.port()), handle)
+    }
+
+    #[test]
+    fn enumerate_suppresses_soft_404_fallbacks() {
+        let (authority, server) = soft404_server();
+        let target = parse_target(&authority).unwrap();
+        let words: Vec<String> = ["real", "nope"].iter().map(|s| s.to_string()).collect();
+        let opts = Options {
+            concurrency: 2,
+            ..Options::default()
+        };
+        let mut seen: Vec<String> = Vec::new();
+        enumerate(
+            &target,
+            &words,
+            &opts,
+            &|status| DEFAULT_STATUS.contains(&status),
+            &mut |hit| seen.push(hit.path.clone()),
+        );
+        assert_eq!(seen, vec!["/real".to_string()]);
         drop(server);
     }
 

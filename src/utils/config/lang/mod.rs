@@ -85,6 +85,16 @@ pub fn set_map(map: HashMap<String, String>) {
     }
 }
 
+/// Snapshot of the active language pack. Test-only: help captures pin the
+/// built-in English pack and restore whatever was active afterwards.
+#[cfg(test)]
+pub(crate) fn snapshot() -> HashMap<String, String> {
+    match LANG_PACK.read() {
+        Ok(guard) => guard.clone(),
+        Err(poisoned) => poisoned.into_inner().clone(),
+    }
+}
+
 /// Re-initialize the global language pack from the current config setting.
 pub fn reload() {
     let code = crate::utils::config::Config::global_get_language();
@@ -245,6 +255,31 @@ mod tests {
         assert_keys_present(super::lo::build_map(), "lao", TIME_KEYS);
     }
 
+    const UPTIMI_KEYS: &[&str] = &[
+        "cmd.uptimi.line",
+        "cmd.uptimi.line_no_load",
+        "help.uptimi.title",
+        "help.uptimi.usage",
+        "help.uptimi.example1",
+        "help.compact.uptimi",
+    ];
+
+    #[test]
+    fn uptimi_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", UPTIMI_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", UPTIMI_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", UPTIMI_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", UPTIMI_KEYS);
+    }
+
+    #[test]
+    fn uptimi_keys_are_translated_outside_english() {
+        let en = super::en::build_map();
+        assert_translated(super::zh::build_map(), &en, "chinese", UPTIMI_KEYS);
+        assert_translated(super::th::build_map(), &en, "thai", UPTIMI_KEYS);
+        assert_translated(super::lo::build_map(), &en, "lao", UPTIMI_KEYS);
+    }
+
     const QUR_KEYS: &[&str] = &[
         "misc.qur.usage",
         "misc.qur.example1",
@@ -268,6 +303,7 @@ mod tests {
         "misc.qur.empty_select",
         "misc.qur.empty_replace",
         "misc.qur.stdin_needs_select",
+        "misc.qur.mode_conflict",
         "help.context.qur.needs_glob",
         "help.context.qur.select_value",
         "help.context.qur.replace_value",
@@ -296,6 +332,28 @@ mod tests {
         assert_keys_present(super::zh::build_map(), "chinese", RAN_CHECK_KEYS);
         assert_keys_present(super::th::build_map(), "thai", RAN_CHECK_KEYS);
         assert_keys_present(super::lo::build_map(), "lao", RAN_CHECK_KEYS);
+    }
+
+    /// Every `ran info` key must exist in all four bundled language packs.
+    const RAN_INFO_KEYS: &[&str] = &[
+        "ran.help_info",
+        "ran.info_usage",
+        "ran.info_title",
+        "ran.info_file",
+        "ran.info_deps",
+        "ran.info_order",
+        "ran.info_command",
+        "ran.info_env",
+        "ran.info_none",
+        "help.ran.info",
+    ];
+
+    #[test]
+    fn ran_info_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", RAN_INFO_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", RAN_INFO_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", RAN_INFO_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", RAN_INFO_KEYS);
     }
 
     /// Every `ran fmt` key must exist in all four bundled language packs.
@@ -800,6 +858,23 @@ mod tests {
         assert_keys_present(super::zh::build_map(), "chinese", DIR_VIEW_KEYS);
         assert_keys_present(super::th::build_map(), "thai", DIR_VIEW_KEYS);
         assert_keys_present(super::lo::build_map(), "lao", DIR_VIEW_KEYS);
+    }
+
+    /// Screenshot prefix config keys must exist in all four packs.
+    const SNIP_NAME_KEYS: &[&str] = &[
+        "help.config.snip_name",
+        "msg.setSN.status",
+        "msg.setSN.set",
+        "msg.setSN.error",
+        "msg.showcg.label_snip_name",
+    ];
+
+    #[test]
+    fn snip_name_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SNIP_NAME_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SNIP_NAME_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SNIP_NAME_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SNIP_NAME_KEYS);
     }
 
     /// Every `file_view` / `size` config key must exist in all four packs.
@@ -1488,11 +1563,10 @@ mod tests {
         assert_keys_present(super::lo::build_map(), "lao", NSSH_KEYS);
     }
 
-    /// Every `nms` (NTC Music player + media scan) key must exist in all
-    /// four bundled packs.
+    /// Every `nms` (NTC Music media scan) key must exist in all four bundled
+    /// packs.
     const NMS_KEYS: &[&str] = &[
         "cmd.nms.usage_title",
-        "cmd.nms.help_play",
         "cmd.nms.help_scan",
         "cmd.nms.help_help",
         "cmd.nms.options_title",
@@ -1500,23 +1574,9 @@ mod tests {
         "cmd.nms.help_size",
         "cmd.nms.help_long",
         "cmd.nms.help_care",
-        "cmd.nms.help_start",
-        "cmd.nms.start_usage",
-        "cmd.nms.invalid_start",
-        "cmd.nms.playing",
-        "cmd.nms.stop_hint",
-        "cmd.nms.keys_title",
-        "cmd.nms.help_keys",
         "cmd.nms.examples_title",
-        "cmd.nms.example_play",
-        "cmd.nms.example_video",
         "cmd.nms.example_scan",
         "cmd.nms.example_long",
-        "cmd.nms.play_missing_file",
-        "cmd.nms.file_not_found",
-        "cmd.nms.not_media",
-        "cmd.nms.no_sound_device",
-        "cmd.nms.play_failed",
         "cmd.nms.unknown_sub",
         "cmd.nms.unknown_option",
         "cmd.nms.depth_usage",
@@ -1529,12 +1589,8 @@ mod tests {
         "cmd.nms.total_files",
         "cmd.nms.total_files_size",
         "help.nms.title",
-        "help.nms.play",
         "help.nms.scan",
         "help.nms.long",
-        "help.nms.keys",
-        "help.nms.example1",
-        "help.nms.example2",
         "help.nms.example3",
         "help.nms.example4",
     ];
@@ -1696,11 +1752,14 @@ mod tests {
         assert_keys_present(super::lo::build_map(), "lao", SCAN_FILES_KEYS);
     }
 
-    /// Every `ntc -n/--new` CLI key must exist in all four bundled packs.
+    /// Every top-level CLI help/error key must exist in all four bundled packs.
     const CLI_NEW_KEYS: &[&str] = &[
         "cli.new.usage_header",
         "cli.new.usage_shell",
         "cli.new.usage_cmd",
+        "cli.new.usage_command",
+        "cli.command.missing",
+        "cli.command.unexpected",
         "cli.new.usage_new",
         "cli.new.usage_upgrade",
         "cli.new.usage_version",
@@ -1711,6 +1770,7 @@ mod tests {
         "cli.new.ex_alias",
         "cli.new.ex_new",
         "cli.new.ex_new_cmd",
+        "cli.new.ex_command",
         "cli.new.opened",
         "cli.new.no_terminal",
         "cli.new.unsupported",
@@ -1991,6 +2051,9 @@ mod tests {
         "editor.nfe_confirm",
         "editor.nfe_rm_root",
         "editor.hint_nfe",
+        "editor.image_saved",
+        "editor.image_paste_failed",
+        "editor.nfe_image_empty",
     ];
 
     #[test]
@@ -2142,5 +2205,50 @@ mod tests {
         assert_translated(super::zh::build_map(), &en, "chinese", IDLE_KEYS);
         assert_translated(super::th::build_map(), &en, "thai", IDLE_KEYS);
         assert_translated(super::lo::build_map(), &en, "lao", IDLE_KEYS);
+    }
+
+    const QEL_KEYS: &[&str] = &[
+        "help.qel.title",
+        "help.qel.usage",
+        "help.qel.section.syntax",
+        "help.qel.section.fields",
+        "help.qel.section.flags",
+        "help.qel.section.functions",
+        "help.qel.example1",
+        "help.qel.example2",
+        "help.qel.example3",
+        "help.qel.example4",
+        "help.context.qel.program",
+        "help.context.qel.separator",
+        "help.context.qel.variable",
+        "help.context.qel.program_file",
+        "help.context.qel.program_value",
+        "help.context.qel.run",
+        "help.compact.qel",
+        "misc.qel.usage",
+        "misc.qel.parse_error",
+        "misc.qel.runtime_error",
+        "misc.qel.input_error",
+        "misc.qel.unknown_flag",
+        "misc.qel.no_program",
+        "misc.qel.program_file_error",
+        "misc.qel.input_file_error",
+    ];
+
+    #[test]
+    fn qel_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", QEL_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", QEL_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", QEL_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", QEL_KEYS);
+    }
+
+    #[test]
+    fn qel_keys_are_translated_outside_english() {
+        let en = super::en::build_map();
+        let translated = &["help.qel.title", "help.qel.usage", "misc.qel.parse_error"];
+        assert_translated(super::zh::build_map(), &en, "chinese", translated);
+        assert_translated(super::th::build_map(), &en, "thai", translated);
+        assert_translated(super::lo::build_map(), &en, "lao", translated);
     }
 }

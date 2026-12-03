@@ -142,10 +142,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "UTF-16 ທີ່ຖອດລະຫັດບໍ່ຖືກຕ້ອງ (surrogate ບໍ່ຄູ່)".into(),
     );
 
-    m.insert(
-        "encode.not_ascii".into(),
-        "ອັກຂະລະ '{}' ບໍ່ແມ່ນ ASCII".into(),
-    );
+    m.insert("encode.not_ascii".into(), "ອັກຂະລະ '{}' ບໍ່ແມ່ນ ASCII".into());
 
     m.insert(
         "encode.not_ascii_byte".into(),

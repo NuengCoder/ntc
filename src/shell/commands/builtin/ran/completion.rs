@@ -9,6 +9,7 @@ pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
         "help",
         "list",
         "ls",
+        "info",
         "check",
         "fmt",
         "--dry-run",

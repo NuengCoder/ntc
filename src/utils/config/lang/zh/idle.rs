@@ -110,7 +110,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.time".into(),
-        "试试：time bench --runs 3 <命令>   （测量命令的平均耗时）".into(),
+        "试试：time --bench 3 <命令>   （测量命令的平均耗时）".into(),
     );
 
     m.insert(
@@ -210,7 +210,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.local".into(),
-        "试试：config local init   （只对本目录生效的设置）".into(),
+        "试试：local init   （只对本目录生效的设置）".into(),
     );
 
     m.insert(
@@ -376,5 +376,45 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "idle.ui".into(),
         "试试：ui   （显示 UI 模式）· version 显示版本".into(),
+    );
+
+    m.insert(
+        "idle.skip".into(),
+        "试试：skip 2 task.txt   （跳过前两行；-x 2,5 跳过指定行）".into(),
+    );
+
+    m.insert(
+        "idle.line".into(),
+        "试试：line task.txt   （为每行编号；用 -A/-B 调整前缀）".into(),
+    );
+
+    m.insert(
+        "idle.qel".into(),
+        "试试：qel '{ print $1 }' task.txt   （awk 风格处理记录；支持 --csv、--jsonl）".into(),
+    );
+
+    m.insert(
+        "idle.doctor".into(),
+        "试试：doctor   （检查配置、安装、ranfile 与运行时）".into(),
+    );
+
+    m.insert(
+        "idle.plugin".into(),
+        "试试：plugin list   （查看已安装插件及其状态）".into(),
+    );
+
+    m.insert(
+        "idle.initproject".into(),
+        "试试：init project my-app   （生成新项目目录脚手架）".into(),
+    );
+
+    m.insert(
+        "idle.imageadd".into(),
+        "试试：image add photo.png   （把图片复制到当前目录）".into(),
+    );
+
+    m.insert(
+        "idle.sysnotui".into(),
+        "试试：sys --no-tui   （一次性输出 CPU、内存和磁盘报告）".into(),
     );
 }

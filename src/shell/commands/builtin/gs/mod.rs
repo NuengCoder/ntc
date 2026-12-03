@@ -37,6 +37,11 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
     let parsed = parse_gs_args(args);
+    if let Some(flag) = parsed.ignore_error.clone() {
+        print_error(&t!("cmd.report.missing_value", flag));
+        print_error(&t!("misc.gs.usage"));
+        return Ok(false);
+    }
     if parsed.legacy_interactive {
         print_error(&t!("misc.gs.i_renamed"));
         return Ok(false);
@@ -78,6 +83,8 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
                 context,
                 context_requested: parsed.context_requested,
                 opts,
+                care: parsed.care,
+                ignore: parsed.ignore.clone(),
             };
             return interactive::run_gs_interactive(Vec::new(), &request, "");
         }
@@ -142,6 +149,8 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
         context,
         context_requested: parsed.context_requested,
         opts,
+        care: parsed.care,
+        ignore: parsed.ignore,
     };
     // Spinner in background thread so broad `-d` searches show progress
     // instead of looking crashed. Heavy-file guards live in search_content.
@@ -195,9 +204,22 @@ pub(crate) fn search_matches(
     pattern: &str,
 ) -> Vec<crate::search::ContentMatch> {
     let mut results = if request.paths.is_empty() {
-        crate::search::search_content_opts(&request.root, pattern, request.max_depth, request.opts)
+        crate::search::search_content_opts_filtered(
+            &request.root,
+            pattern,
+            request.max_depth,
+            request.opts,
+            request.care,
+            Some(&request.ignore),
+        )
     } else {
-        let files = super::qur::resolve_qur_files(&request.root, &request.paths, request.max_depth);
+        let files = super::qur::resolve_qur_files_filtered(
+            &request.root,
+            &request.paths,
+            request.max_depth,
+            &request.ignore,
+            request.care,
+        );
         crate::search::search_content_in_files_opts(&files, pattern, request.opts)
     };
     if let Some(sort) = request.sort {

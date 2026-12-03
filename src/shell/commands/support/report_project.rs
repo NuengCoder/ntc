@@ -1,9 +1,10 @@
 //! Shared `report project` parsing and output naming.
 
+use crate::explorer::IgnoreRules;
 use crate::shell::commands::builtin::report::report::ReportFormat;
 use std::path::PathBuf;
 
-use super::report_view::tokenize_spans;
+use super::report_view::{extract_ignore_filters, tokenize_spans, ViewMode};
 
 /// `report project <fmt> [path] [--name <output>]` request.
 #[derive(Debug)]
@@ -11,6 +12,7 @@ pub(crate) struct ProjectReport {
     pub format: ReportFormat,
     pub path: PathBuf,
     pub name: Option<String>,
+    pub ignore: IgnoreRules,
 }
 
 /// Parse a report format name (case-insensitive).
@@ -31,7 +33,10 @@ fn parse_report_format(raw: &str) -> Option<ReportFormat> {
 /// `report project`). `Err` is a lang key for the usage message.
 pub(crate) fn parse_project_report(args: &str) -> Result<ProjectReport, &'static str> {
     let usage = "cmd.report.project_usage";
-    let toks: Vec<String> = tokenize_spans(args)
+    // Ignore flags are names, not paths: pull them out before the positional
+    // format/path arguments are read.
+    let (ignore, cleaned) = extract_ignore_filters(args, ViewMode::All).map_err(|_| usage)?;
+    let toks: Vec<String> = tokenize_spans(&cleaned)
         .into_iter()
         .map(|(s, _, _)| s)
         .collect();
@@ -65,6 +70,7 @@ pub(crate) fn parse_project_report(args: &str) -> Result<ProjectReport, &'static
         format: format.ok_or(usage)?,
         path: PathBuf::from(path.unwrap_or_else(|| ".".to_string())),
         name,
+        ignore,
     })
 }
 
@@ -105,6 +111,11 @@ mod tests {
         assert_eq!(p.name.as_deref(), Some("r1"));
 
         // Formats are case-insensitive; quoted names keep their spaces.
+        let p = parse_project_report("txt . -if \"*.log,Makefile\" -id target/").unwrap();
+        assert!(p.ignore.matches("a.log", false));
+        assert!(p.ignore.matches("Makefile", false));
+        assert!(p.ignore.matches("target", true));
+
         let p = parse_project_report("HTML -n \"my report\"").unwrap();
         assert_eq!(p.format, ReportFormat::Html);
         assert_eq!(p.name.as_deref(), Some("my report"));

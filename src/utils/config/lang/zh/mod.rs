@@ -109,6 +109,8 @@ pub fn build_map() -> HashMap<String, String> {
     cmd::tmprt::fill(&mut m);
     cmd::todo::fill(&mut m);
     cmd::upgrade::fill(&mut m);
+    cmd::uptimi::fill(&mut m);
+    cmd::user::fill(&mut m);
     cmd::views::fill(&mut m);
     config::fill(&mut m);
     cvcode::fill(&mut m);
@@ -191,6 +193,7 @@ pub fn build_map() -> HashMap<String, String> {
     help::pipe::fill(&mut m);
     help::py_activate::fill(&mut m);
     help::py_deactivate::fill(&mut m);
+    help::qel::fill(&mut m);
     help::qr::fill(&mut m);
     help::qsc::fill(&mut m);
     help::qur::fill(&mut m);
@@ -234,6 +237,8 @@ pub fn build_map() -> HashMap<String, String> {
     help::txtf::fill(&mut m);
     help::ui::fill(&mut m);
     help::up::fill(&mut m);
+    help::uptimi::fill(&mut m);
+    help::user::fill(&mut m);
     help::usrpath::fill(&mut m);
     help::version::fill(&mut m);
     help::view::fill(&mut m);

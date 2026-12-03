@@ -287,6 +287,7 @@ fn extract_semver(s: &str) -> Option<String> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "msys2",
+    kind: super::PackageKind::DevOps,
     termux: None,
     description_key: "ntpkg.src_msys2",
     versions: fetch_msys2_versions,

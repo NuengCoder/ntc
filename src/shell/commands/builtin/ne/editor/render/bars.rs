@@ -1,6 +1,6 @@
 use crossterm::cursor::MoveTo;
 use crossterm::queue;
-use crossterm::style::{Color, Print, ResetColor, SetBackgroundColor, SetForegroundColor};
+use crossterm::style::{Print, ResetColor, SetBackgroundColor, SetForegroundColor};
 use crossterm::terminal::{Clear, ClearType};
 
 use super::super::{display_col, Editor, Focus, Mode};
@@ -15,8 +15,7 @@ impl Editor {
         x_offset: usize,
         width: usize,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
-        let use_color = self.editor_cfg.color_enabled;
+        let theme = self.theme();
         let active = self.active_tab;
         let mut x = x_offset;
 
@@ -39,45 +38,21 @@ impl Editor {
             let full_w = label_chars + 1 + close_btn.chars().count();
             let is_active = i == active;
 
+            // `self.theme()` is already the all-Reset theme when colour is
+            // off, so no hardcoded fallback colour is needed here.
             let (bg, fg) = if is_active {
-                let bg_c = if use_color {
-                    theme.editor.editor_bg.to_crossterm()
-                } else {
-                    Color::Rgb {
-                        r: 18,
-                        g: 18,
-                        b: 28,
-                    }
-                };
-                let fg_c = if use_color {
-                    theme.syntax.normal.to_crossterm()
-                } else {
-                    Color::White
-                };
-                (bg_c, fg_c)
+                (
+                    theme.editor.editor_bg.to_crossterm(),
+                    theme.syntax.normal.to_crossterm(),
+                )
             } else {
-                let bg_c = if use_color {
-                    theme.editor.sidebar_bg.to_crossterm()
-                } else {
-                    Color::Rgb {
-                        r: 18,
-                        g: 18,
-                        b: 28,
-                    }
-                };
-                let fg_c = if use_color {
-                    theme.editor.gutter_text.to_crossterm()
-                } else {
-                    Color::DarkGrey
-                };
-                (bg_c, fg_c)
+                (
+                    theme.editor.sidebar_bg.to_crossterm(),
+                    theme.editor.gutter_text.to_crossterm(),
+                )
             };
 
-            let close_fg = if use_color {
-                theme.editor.gutter_text.to_crossterm()
-            } else {
-                Color::DarkGrey
-            };
+            let close_fg = theme.editor.gutter_text.to_crossterm();
 
             let remaining = cols.saturating_sub(x);
             if full_w > remaining {
@@ -141,7 +116,7 @@ impl Editor {
         stdout: &mut impl std::io::Write,
         x_offset: usize,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let cy = self.term_h.saturating_sub(3);
         let cwd = std::env::current_dir()
             .map(|p| p.to_string_lossy().into_owned())
@@ -150,12 +125,7 @@ impl Editor {
         let cwd_label = format!(" ── CWD: {} ", cwd);
         let fill = avail_w.saturating_sub(cwd_label.chars().count());
         let line = format!("{}{}", cwd_label, "─".repeat(fill));
-        let use_color = self.editor_cfg.color_enabled;
-        let fg = if use_color {
-            theme.editor.hint_text.to_crossterm()
-        } else {
-            Color::White
-        };
+        let fg = theme.editor.hint_text.to_crossterm();
         queue!(
             stdout,
             MoveTo(x_offset as u16, cy as u16),
@@ -197,7 +167,7 @@ impl Editor {
         stdout: &mut impl std::io::Write,
         x_offset: usize,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let sy = self.term_h.saturating_sub(2);
         let avail_w = self.term_w.saturating_sub(x_offset);
         let label = self.mode_label();
@@ -274,16 +244,7 @@ impl Editor {
             full.truncate(cut);
         }
 
-        let use_color = self.editor_cfg.color_enabled;
-        let status_bg = if use_color {
-            theme.editor.status_bg.to_crossterm()
-        } else {
-            Color::Rgb {
-                r: 33,
-                g: 33,
-                b: 44,
-            }
-        };
+        let status_bg = theme.editor.status_bg.to_crossterm();
         queue!(
             stdout,
             MoveTo(x_offset as u16, sy as u16),
@@ -301,7 +262,7 @@ impl Editor {
         stdout: &mut impl std::io::Write,
         x_offset: usize,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let hy = self.term_h.saturating_sub(1);
         let msg_y = self.term_h.saturating_sub(3);
         let avail_w = self.term_w.saturating_sub(x_offset);
@@ -575,12 +536,7 @@ impl Editor {
             },
         };
 
-        let use_color = self.editor_cfg.color_enabled;
-        let hint_fg = if use_color {
-            theme.editor.hint_text.to_crossterm()
-        } else {
-            Color::White
-        };
+        let hint_fg = theme.editor.hint_text.to_crossterm();
         let hint_bg = theme.editor.hint_bg.to_crossterm();
 
         if !status_line.is_empty() {
@@ -598,11 +554,7 @@ impl Editor {
 
         let hint_trimmed = truncate_visible(&hint, avail_w);
 
-        let ghost_fg = if use_color {
-            theme.editor.gutter_text.to_crossterm()
-        } else {
-            Color::DarkGrey
-        };
+        let ghost_fg = theme.editor.gutter_text.to_crossterm();
         queue!(
             stdout,
             MoveTo(x_offset as u16, hy as u16),

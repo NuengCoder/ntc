@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::explorer::{format_tree, generate_tree};
+use crate::explorer::{format_tree_standard, generate_tree};
 use crate::output::cat_file_with_line_numbers;
 use anyhow::Result;
 use printpdf::*;
@@ -27,7 +27,8 @@ pub fn generate_pdf_report(dir_path: &Path, output_path: &Path) -> Result<()> {
         .to_string();
     let show_lines = Config::global_get_show_line_numbers();
     let max_depth = Config::global_get_max_depth();
-    let tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    super::prune_report_ignores(&mut tree);
 
     let (doc, first_page, first_layer) = PdfDocument::new(
         format!("{} directory report", dir_name),
@@ -108,7 +109,7 @@ pub fn generate_pdf_report(dir_path: &Path, output_path: &Path) -> Result<()> {
     st.y = Mm(st.y.0 - HEADING_SIZE - 4.0);
 
     // Tree content
-    let tree_str = format_tree(&tree, "", true);
+    let tree_str = format_tree_standard(&tree, "", true);
     for line in tree_str.lines() {
         st.write_text(&font_mono, line);
     }

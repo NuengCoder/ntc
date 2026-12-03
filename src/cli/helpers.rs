@@ -10,6 +10,7 @@ pub(super) fn print_help() {
     println!("{}", t!("cli.new.usage_here"));
     println!("{}", t!("cli.new.usage_path"));
     println!("{}", t!("cli.new.usage_cmd"));
+    println!("{}", t!("cli.new.usage_command"));
     println!("{}", t!("cli.new.usage_new"));
     println!("{}", t!("cli.new.usage_upgrade"));
     println!("{}", t!("cli.new.usage_version"));
@@ -21,6 +22,7 @@ pub(super) fn print_help() {
     println!("{}", t!("cli.new.ex_alias"));
     println!("{}", t!("cli.new.ex_new"));
     println!("{}", t!("cli.new.ex_new_cmd"));
+    println!("{}", t!("cli.new.ex_command"));
 }
 
 /// Spawn a detached new terminal running this ntc binary with `child_args`.

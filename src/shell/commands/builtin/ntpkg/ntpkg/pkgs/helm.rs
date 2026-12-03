@@ -162,6 +162,7 @@ pub(crate) fn install_helm(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "helm",
+    kind: super::PackageKind::DevOps,
     termux: Some("helm"),
     description_key: "ntpkg.src_helm",
     versions: fetch_helm_versions,

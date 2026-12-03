@@ -15,9 +15,6 @@ pub(super) fn waep_run(
     accept: &[u16],
     show_all: bool,
     quiet: bool,
-    // Recursion prints the full path (`/api/files`) so a hit on a deeper
-    // level is not confused with a hit at the scan base (`/files`).
-    show_full: bool,
     seen_urls: &mut std::collections::HashSet<String>,
     rows: &mut Vec<String>,
     hit_count: &mut usize,
@@ -64,14 +61,12 @@ pub(super) fn waep_run(
             } else {
                 format!("-> {}", hit.probe.location)
             };
-            let shown = if show_full {
-                crate::shell::commands::builtin::scan::netscan::webpath::join_path(
-                    &target.base_path,
-                    &hit.path,
-                )
-            } else {
-                hit.path.clone()
-            };
+            // Always the full path (`/api/files`, not `/files`): every line
+            // is a URL path that can be opened in a browser as printed.
+            let shown = crate::shell::commands::builtin::scan::netscan::webpath::join_path(
+                &target.base_path,
+                &hit.path,
+            );
             let line = format!(
                 "  {:<28} {:>4} {:>5}ms  {}",
                 shown,
@@ -92,7 +87,7 @@ pub(super) fn waep_run(
 }
 
 /// Full help for `scan waep`: usage, examples, every flag and the option
-/// semantics (base-relative results, accepted statuses, recursion).
+/// semantics (navigable full paths, accepted statuses, recursion).
 pub(super) fn print_waep_help() {
     println!("{}", t!("cmd.scan.waep_usage").cyan().bold());
     println!();
@@ -310,6 +305,21 @@ pub(super) fn cmd_scan_waep(tokens: &[String]) -> Result<bool> {
         i += 1;
     }
 
+    // Seed the scan with links on the base page: a directory listing or
+    // index names its real children (`nice/`, `Linux_Qizhong/`), which no
+    // fixed word list can guess.
+    if let Some(html) =
+        crate::shell::commands::builtin::scan::netscan::webpath::fetch_page(&target, &opts)
+    {
+        let links =
+            crate::shell::commands::builtin::scan::netscan::webpath::extract_links(&html, &target);
+        if !links.is_empty() {
+            let mut merged = links;
+            merged.extend(words);
+            words = merged;
+        }
+    }
+
     // Re-base the word list on the scanned path (`.../api` probes
     // `/api/files`, not `/api/api/files`).
     let words = crate::shell::commands::builtin::scan::netscan::webpath::adapt_words_to_base(
@@ -358,7 +368,6 @@ pub(super) fn cmd_scan_waep(tokens: &[String]) -> Result<bool> {
                 &accept,
                 show_all,
                 quiet,
-                level > 1,
                 &mut seen_urls,
                 &mut rows,
                 &mut hit_count,
@@ -371,7 +380,10 @@ pub(super) fn cmd_scan_waep(tokens: &[String]) -> Result<bool> {
             // Only directory-looking hits (no dot in the last segment) can
             // have children; a handful per level keeps a scan bounded.
             for path in found.into_iter().take(8) {
-                let last = path.rsplit('/').next().unwrap_or("");
+                // Directory listings link `nice/`; the trailing slash must
+                // not hide the segment from the directory heuristic.
+                let trimmed = path.trim_end_matches('/');
+                let last = trimmed.rsplit('/').next().unwrap_or("");
                 if last.is_empty() || last.contains('.') {
                     continue;
                 }

@@ -101,7 +101,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.example2".into(),
-        " fsc main.rs -d 5 # search up to 5 levels deep".into(),
+        " fsc main.rs -c # search ignored files/directories too".into(),
     );
 
     m.insert(
@@ -133,7 +133,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.usage".into(),
-        "Usage: fsc <pattern> [-d <depth>] [--no-fuzzy|-no-fz]".into(),
+        "Usage: fsc <pattern> [-d <depth>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert(
@@ -261,29 +261,29 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.gs.usage".into(),
-        "Usage: gs <pattern> [-d <depth>] [-l <limit>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] [-p <glob>]... [-s [line|path|size]]"
+        "Usage: gs <pattern> [-d <depth>] [-l <limit>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] [-p <glob>]... [-s [line|path|size]] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [--ignore <files|dir/>] [-c|--care]"
             .into(),
     );
 
     m.insert(
         "misc.qur.usage".into(),
-        "Usage: qur <glob> [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>]"
+        "Usage: qur [glob] [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>] [-x] [-z] [-h|-g|-w] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>] [-c|--care]"
             .into(),
     );
 
     m.insert(
         "misc.qur.example1".into(),
-        " qur *.* # list files matching glob (recursive)".into(),
+        " qur # list files matching the default glob *.* (recursive)".into(),
     );
 
     m.insert(
         "misc.qur.example2".into(),
-        " qur *.rs -s \"TODO\" # summary per file".into(),
+        " qur *.rs -s \"TODO|FIXME\" # summary per file (either term)".into(),
     );
 
     m.insert(
         "misc.qur.example3".into(),
-        " qur *.* -s \"old\" -dp # detailed matches (like gs)".into(),
+        " qur *.rs -sxzg \"TODO|FIXME\" -dp # literal, case-sensitive, ends-with".into(),
     );
 
     m.insert(
@@ -371,6 +371,59 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.qur.mode_conflict".into(),
+        "qur: -h, -g and -w can't be combined (pick one)".into(),
+    );
+
+    m.insert(
+        "misc.qel.usage".into(),
+        "Usage: qel 'PATTERN { ACTION }' [file...]  |  qel -f program.qel [file...]  |  qel -e 'PROGRAM' [file...]".into(),
+    );
+    m.insert(
+        "misc.qel.example1".into(),
+        " qel '{ print $1, $3 }' data.txt".into(),
+    );
+    m.insert(
+        "misc.qel.example2".into(),
+        " qel -F, --header '{ total += $amount } END { print total }' data.csv".into(),
+    );
+    m.insert(
+        "misc.qel.example3".into(),
+        " gs TODO | qel '/urgent/ { n++ } END { print n }'".into(),
+    );
+    m.insert(
+        "misc.qel.example4".into(),
+        " qel --json-lines '{ print $name }' events.jsonl".into(),
+    );
+    m.insert("misc.qel.parse_error".into(), "qel: parse error: {}".into());
+    m.insert(
+        "misc.qel.runtime_error".into(),
+        "qel: runtime error: {}".into(),
+    );
+    m.insert("misc.qel.input_error".into(), "qel: input error: {}".into());
+    m.insert("misc.qel.usage_error".into(), "qel: usage error: {}".into());
+    m.insert(
+        "misc.qel.unknown_flag".into(),
+        "qel: unknown option (use --help for the accepted flags).".into(),
+    );
+    m.insert(
+        "misc.qel.no_program".into(),
+        "qel: no program supplied (use a quoted program, -e, or -f).".into(),
+    );
+    m.insert(
+        "misc.qel.no_input".into(),
+        "qel: no input; pass a file or pipe text in.".into(),
+    );
+    m.insert(
+        "misc.qel.program_file_error".into(),
+        "qel: cannot read program file '{}': {}".into(),
+    );
+    m.insert(
+        "misc.qel.input_file_error".into(),
+        "qel: cannot read input: {}".into(),
+    );
+
+    m.insert(
         "misc.head.usage".into(),
         "Usage: head [N] [file]  (N defaults to 10; reads piped input when no file)".into(),
     );
@@ -382,7 +435,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.betw.usage".into(),
-        "Usage: betw A:B [file]  (A:B is 1-based inclusive; reads piped input when no file)".into(),
+        "Usage: betw A[:B] [file]  (A/B: line, f|s|h=first, l|g|e=last, m=mid, fm|mf=25%, ml|lm=75%, ffm/llm/fml/lmf=eighths, Np=percent; reads piped input when no file)"
+            .into(),
+    );
+
+    m.insert(
+        "misc.betw.invalid_range".into(),
+        "betw: invalid range '{}' (use A:B with line numbers, f/l/m aliases or Np percent)".into(),
     );
 
     m.insert(
@@ -644,14 +703,29 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "rmf: '{}' is the deadlock vault and can only be removed by root/administrator".into(),
     );
 
+    m.insert(
+        "misc.rnmd.bad_pattern".into(),
+        "rnmd: '{}' and '{}' must each contain exactly one '*'".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.clear_failed".into(),
+        "rnmd: cannot clear existing target '{}'".into(),
+    );
+
     m.insert("misc.rnmd.error".into(), "rnmd: {}".into());
 
     m.insert(
         "misc.rnmd.exists".into(),
-        "rnmd: '{}' already exists".into(),
+        "rnmd: '{}' already exists (use -f|--force to overwrite)".into(),
     );
 
     m.insert("misc.rnmd.missing".into(), "rnmd: missing operand".into());
+
+    m.insert(
+        "misc.rnmd.no_match".into(),
+        "rnmd: no directories match '{}'".into(),
+    );
 
     m.insert(
         "misc.rnmd.not_dir".into(),
@@ -664,20 +738,55 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.pattern_done".into(),
+        "Renamed {} dir(s) matching '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_exists".into(),
+        "rnmd: '{}' already exists - nothing renamed. Add -f|--force to overwrite".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_new".into(),
+        "rnmd: '{}' is a pattern, so '{}' must be a pattern too (with '*')".into(),
+    );
+
+    m.insert(
         "misc.rnmd.renamed".into(),
         "Renamed directory '{}' -> '{}'".into(),
     );
 
     m.insert(
+        "misc.rnmd.same".into(),
+        "rnmd: source and target are the same: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.usage".into(),
-        " Usage: rnmd <old_name> <new_name>".into(),
+        " Usage: rnmd <old|pattern> <new|pattern> [-f]".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.bad_pattern".into(),
+        "rnmf: '{}' and '{}' must each contain exactly one '*'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.cannot_overwrite_dir".into(),
+        "rnmf: cannot overwrite directory '{}' with a file".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.clear_failed".into(),
+        "rnmf: cannot clear existing target '{}'".into(),
     );
 
     m.insert("misc.rnmf.error".into(), "rnmf: {}".into());
 
     m.insert(
         "misc.rnmf.exists".into(),
-        "rnmf: '{}' already exists".into(),
+        "rnmf: '{}' already exists (use -f|--force to overwrite)".into(),
     );
 
     m.insert(
@@ -688,15 +797,40 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("misc.rnmf.missing".into(), "rnmf: missing operand".into());
 
     m.insert(
+        "misc.rnmf.no_match".into(),
+        "rnmf: no files match '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.not_exist".into(),
         "rnmf: '{}' does not exist".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_done".into(),
+        "Renamed {} file(s) matching '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_exists".into(),
+        "rnmf: '{}' already exists - nothing renamed. Add -f|--force to overwrite".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_new".into(),
+        "rnmf: '{}' is a pattern, so '{}' must be a pattern too (with '*')".into(),
     );
 
     m.insert("misc.rnmf.renamed".into(), "Renamed '{}' -> '{}'".into());
 
     m.insert(
+        "misc.rnmf.same".into(),
+        "rnmf: source and target are the same: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.usage".into(),
-        " Usage: rnmf <old_name> <new_name>".into(),
+        " Usage: rnmf <old|pattern> <new|pattern> [-f]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());

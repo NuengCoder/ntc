@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "  ระเบียนที่ไม่ใช่ A ใช้ DNS client ในตัว (dig/nslookup เฉพาะกรณีสำรอง)".into(),
     );
 
+    m.insert(
+        "dns.help.opt_json".into(),
+        "  --json                แสดงผลเป็น JSON หนึ่งออบเจ็กต์แทนข้อความ".into(),
+    );
+
     m.insert("dns.help.options".into(), "ตัวเลือก:".into());
 
     m.insert("dns.help.title".into(), "DNS Lookup".into());

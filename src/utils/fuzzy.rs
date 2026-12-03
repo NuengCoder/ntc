@@ -139,9 +139,16 @@ pub fn top_fuzzy_matches<'a>(
     limit: usize,
 ) -> Vec<(&'a String, f64)> {
     let query_lower = query.to_lowercase();
+    let mut seen = std::collections::HashSet::new();
     let mut scored: Vec<(&'a String, f64)> = candidates
         .iter()
         .filter_map(|candidate| {
+            // Several paths can share one filename (`.git` refs, duplicate
+            // files in different dirs). Score the name once so duplicates
+            // cannot fill the suggestion limit and hide other matches.
+            if !seen.insert(candidate.as_str()) {
+                return None;
+            }
             let score = jaro_winkler(&candidate.to_lowercase(), &query_lower);
             if score >= FUZZY_THRESHOLD {
                 Some((candidate, score))
@@ -167,9 +174,13 @@ pub fn top_fuzzy_dir_matches<'a>(
     limit: usize,
 ) -> Vec<(&'a String, f64)> {
     let query_lower = query.to_lowercase();
+    let mut seen = std::collections::HashSet::new();
     let mut scored: Vec<(&'a String, f64)> = candidates
         .iter()
         .filter_map(|candidate| {
+            if !seen.insert(candidate.as_str()) {
+                return None;
+            }
             let score = jaro_winkler(&candidate.to_lowercase(), &query_lower);
             if score >= FUZZY_DIR_THRESHOLD {
                 Some((candidate, score))
@@ -233,6 +244,20 @@ mod tests {
         let results = top_fuzzy_matches(&candidates, "mian.c", 2);
         assert_eq!(results.len(), 2);
         assert!(results[0].0 == "main.c" || results[0].0 == "mian.c");
+    }
+
+    #[test]
+    fn test_top_fuzzy_matches_scores_duplicate_names_once() {
+        let mut candidates = vec!["main".to_string(); 8];
+        candidates.push("main.rs".to_string());
+
+        let results = top_fuzzy_matches(&candidates, "mian", 2);
+        assert_eq!(results.len(), 2);
+        assert!(
+            results.iter().any(|(name, _)| name.as_str() == "main.rs"),
+            "duplicates crowded out main.rs: {:?}",
+            results
+        );
     }
 
     #[test]

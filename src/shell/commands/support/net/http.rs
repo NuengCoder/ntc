@@ -67,7 +67,8 @@ pub(crate) fn write_all_retry(stream: &mut TcpStream, mut data: &[u8]) -> std::i
     Ok(())
 }
 
-pub(crate) fn response_bytes(status: u16, ct: &str, data: Vec<u8>) -> Vec<u8> {    let reason = reason_phrase(status);
+pub(crate) fn response_bytes(status: u16, ct: &str, data: Vec<u8>) -> Vec<u8> {
+    let reason = reason_phrase(status);
     let head = format!("HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n", status, reason, ct, data.len());
     let mut r = head.into_bytes();
     r.extend(data);

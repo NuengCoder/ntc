@@ -65,7 +65,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "clap.arg.igcare_import.help".into(),
-        "นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare".into(),
+        "นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare / .ntc_igcare".into(),
     );
 
     m.insert(
@@ -134,7 +134,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "clap.arg.ral_import.help".into(),
-        "นำเข้า run alias จากไฟล์ .ntc.ral".into(),
+        "นำเข้า run alias จากไฟล์ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert("clap.arg.say.help".into(), "พิมพ์ข้อความไปยัง stdout".into());

@@ -26,6 +26,7 @@ pub(crate) fn install_opencode(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "opencode",
+    kind: super::PackageKind::AiHarness,
     termux: None,
     description_key: "ntpkg.src_opencode",
     versions: latest_versions,

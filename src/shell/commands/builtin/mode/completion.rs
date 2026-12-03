@@ -3,7 +3,13 @@
 use crate::shell::commands::core::completion::CompletionSpec;
 
 pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
-    root: &["admin", "normal"],
+    root: &[
+        "admin",
+        "hp",
+        "highperformence",
+        "highperformance",
+        "normal",
+    ],
     flat: false,
     nodes: &[],
 };

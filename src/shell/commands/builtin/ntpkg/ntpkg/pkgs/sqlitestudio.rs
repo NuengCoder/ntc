@@ -158,6 +158,7 @@ pub(crate) fn install_sqlitestudio(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "sqlitestudio",
+    kind: super::PackageKind::Engine,
     termux: None,
     description_key: "ntpkg.src_sqlitestudio",
     versions: fetch_sqlitestudio_versions,

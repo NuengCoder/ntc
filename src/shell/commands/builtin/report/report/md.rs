@@ -16,7 +16,8 @@ impl MarkdownReportGenerator {
         eprintln!("{}", t!("report.generating_md", dir_name));
 
         // Generate tree
-        let tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        super::prune_report_ignores(&mut tree);
 
         let content = build_markdown_content(&tree, dir_path, start.elapsed().as_secs_f64())?;
 
@@ -30,7 +31,8 @@ impl MarkdownReportGenerator {
     #[allow(dead_code)] // retained public API
     pub fn generate_to_string(dir_path: &Path, depth: Option<usize>) -> Result<String> {
         let start = Instant::now();
-        let tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        super::prune_report_ignores(&mut tree);
 
         build_markdown_content(&tree, dir_path, start.elapsed().as_secs_f64())
     }

@@ -1,5 +1,5 @@
-//! Plugin manifest types (the 2.4.9 contract, parsed but never loaded in
-//! 2.4.9). See `docs/architecture/plugins.md` for the full transport and
+//! Plugin manifest types (the 2.5.0 contract, parsed but never loaded in
+//! 2.5.0). See `docs/architecture/plugins.md` for the full transport and
 //! trust model.
 //!
 //! A manifest is TOML, one per plugin directory:
@@ -22,12 +22,26 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-/// Host API major version this build speaks. The 2.4.9 handshake returns the
+/// Host API major version this build speaks. The 2.5.0 handshake returns the
 /// host's supported range; a manifest whose `abi` does not match is rejected.
 pub(crate) const HOST_ABI: u32 = 1;
 
+/// How a plugin command's argument hints are completed.
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum CompletionPolicy {
+    /// Manifest hints plus NTC's generic filesystem fallback.
+    #[default]
+    Auto,
+    /// Manifest hints only; no filesystem fallback.
+    None,
+    /// Manifest hints plus the `command/complete` callback.
+    Dynamic,
+}
+
 /// A parsed plugin manifest. `id` is reverse-DNS and immutable; commands are
-/// keyed by their bare name (exposed as `plugin <id> <command>`).
+/// keyed by their bare name (exposed as `plugin <id> <command>` or directly as
+/// `<command>` when trusted and exported).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PluginManifest {
@@ -42,9 +56,9 @@ pub(crate) struct PluginManifest {
     pub commands: BTreeMap<String, PluginCommand>,
 }
 
-/// One command a plugin exposes. Static subcommands/flags are declared here
-/// so completion needs no round-trip; dynamic `complete` requests are a later
-/// milestone.
+/// One command a plugin exposes. Static subcommands/flags are declared here so
+/// completion normally needs no round-trip; `completion = "dynamic"` also asks
+/// the plugin for live values through the background `command/complete` path.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PluginCommand {
@@ -54,6 +68,12 @@ pub(crate) struct PluginCommand {
     pub subcommands: Vec<String>,
     #[serde(default)]
     pub flags: Vec<String>,
+    /// Whether the command gets a top-level name while the plugin is enabled.
+    #[serde(default = "default_true")]
+    pub export: bool,
+    /// Argument completion policy for the direct command.
+    #[serde(default)]
+    pub completion: CompletionPolicy,
 }
 
 /// A locale-keyed string (`{ en = "...", th = "..." }`). Lookup prefers the
@@ -105,6 +125,11 @@ impl PluginManifest {
             if !is_command_name(name) {
                 return Err(format!("command name '{name}' is invalid"));
             }
+            if command.export && !is_exported_command_name(name) {
+                return Err(format!(
+                    "exported command name '{name}' must match [a-z][a-z0-9_-]*"
+                ));
+            }
             if command.usage.trim().is_empty() {
                 return Err(format!("command '{name}' has no usage"));
             }
@@ -134,6 +159,20 @@ fn is_command_name(name: &str) -> bool {
     !name.is_empty() && !name.starts_with('-') && !name.chars().any(char::is_whitespace)
 }
 
+/// A top-level command name must be a lowercase bare word.
+fn is_exported_command_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    first.is_ascii_lowercase()
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+}
+
+fn default_true() -> bool {
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,6 +189,7 @@ description = "Example plugin"
 summary = { en = "Greet someone", th = "ทักทาย" }
 usage = "plugin com.example.hello greet <name>"
 flags = ["--loud"]
+completion = "none"
 "#;
 
     #[test]
@@ -162,6 +202,36 @@ flags = ["--loud"]
         assert_eq!(greet.summary.get("th"), Some("ทักทาย"));
         assert_eq!(greet.flags, vec!["--loud"]);
         assert!(greet.subcommands.is_empty());
+        assert!(greet.export);
+        assert_eq!(greet.completion, CompletionPolicy::None);
+    }
+
+    #[test]
+    fn export_and_completion_defaults_are_backwards_compatible() {
+        let text = GOOD.replace("completion = \"none\"\n", "");
+        let m = PluginManifest::parse(&text).unwrap();
+        let greet = &m.commands["greet"];
+        assert!(greet.export);
+        assert_eq!(greet.completion, CompletionPolicy::Auto);
+    }
+
+    #[test]
+    fn exported_names_must_be_lowercase_bare_words() {
+        for name in ["Greet", "bad_name!", "a.b", "-x"] {
+            let text = GOOD.replace("commands.greet", &format!("commands.\"{name}\""));
+            assert!(PluginManifest::parse(&text).is_err(), "{name} accepted");
+        }
+        let unexported = GOOD.replace("commands.greet", "commands.BadName").replace(
+            "completion = \"none\"",
+            "completion = \"none\"\nexport = false",
+        );
+        assert!(PluginManifest::parse(&unexported).is_ok());
+    }
+
+    #[test]
+    fn invalid_completion_policy_is_rejected() {
+        let text = GOOD.replace("completion = \"none\"", "completion = \"later\"");
+        assert!(PluginManifest::parse(&text).is_err());
     }
 
     #[test]

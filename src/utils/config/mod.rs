@@ -255,6 +255,11 @@ pub struct Config {
     #[serde(default = "default_color_enabled")]
     pub color_enabled: bool,
 
+    /// Set once the automatic colour default has been migrated for this
+    /// config file. Absent in configs written before the migration.
+    #[serde(default)]
+    pub color_auto_defaulted: bool,
+
     #[serde(default)]
     pub teleports: HashMap<String, PathBuf>,
 
@@ -309,6 +314,10 @@ pub struct Config {
     /// Whether git integration (prompt branch, browser symbols) is enabled
     #[serde(default = "default_git_integration_enabled")]
     pub git_integration_enabled: bool,
+
+    /// Print per-phase tree-render timings to stderr (`config debug ON`).
+    #[serde(default)]
+    pub debug_enabled: bool,
 
     /// Whether external-shell integration is enabled (installed shell names
     /// in the hinter, launcher-argument completion, and `ntc ps` mode).
@@ -378,6 +387,17 @@ pub struct Config {
     #[serde(default = "default_intro_view_enabled")]
     pub intro_view_enabled: bool,
 
+    /// Prefix for pasted screenshot PNGs (`image` -> `image_1.png`).
+    /// Set with `config snip_name <prefix>`; only letters, digits, `-` and `_`
+    /// are accepted.
+    #[serde(default = "default_snip_name")]
+    pub snip_name: String,
+
+    /// Quiet, compact shell mode: no startup welcome/version, shorter tree
+    /// tags and no idle teaching animation. Set with `mode hp`.
+    #[serde(default)]
+    pub high_performance_mode: bool,
+
     /// Per-service `serve` defaults (port + bind), see `ServeConfig`
     #[serde(default = "default_serve_config")]
     pub serve: ServeConfig,
@@ -413,11 +433,16 @@ pub fn validate_alias_name(name: &str) -> bool {
         return false;
     }
 
-    // `plugin` is the namespace reserved for 2.4.9. The command does not
-    // exist yet, so it is not in the registry; reserve it here in any case
-    // to match dispatch's case-insensitive lookup. Once 2.4.9 registers the
-    // command, `is_reserved` below covers it too.
+    // Keep the `plugin` namespace reserved in any case, matching dispatch's
+    // case-insensitive lookup even if the built-in registry changes.
+    // `is_reserved` below normally covers it as well.
     if name.eq_ignore_ascii_case("plugin") {
+        return false;
+    }
+
+    // A trusted plugin may export this name directly. Alias expansion runs
+    // before dispatch, so allowing the alias would silently shadow it.
+    if crate::shell::commands::plugin::direct(name).is_some() {
         return false;
     }
 
@@ -431,7 +456,7 @@ fn default_max_depth() -> usize {
     2
 }
 fn default_num_threads() -> usize {
-    4
+    2
 }
 fn default_watch_limit() -> usize {
     10
@@ -440,7 +465,9 @@ fn default_history_enabled() -> bool {
     false
 }
 fn default_color_enabled() -> bool {
-    false
+    // Modern terminals (Win10/11 conhost, Windows Terminal, macOS, Linux,
+    // Termux) default to colour; legacy Win7/8 conhost defaults to plain.
+    crate::utils::terminal::color_default()
 }
 fn default_autosuggest_enabled() -> bool {
     true
@@ -451,7 +478,7 @@ fn default_idle_hint_enabled() -> bool {
 }
 
 fn default_git_integration_enabled() -> bool {
-    true
+    false
 }
 
 fn default_integration_shell_enabled() -> bool {
@@ -479,7 +506,7 @@ fn default_dir_view_enabled() -> bool {
 pub const VALID_TODO_FORMATS: &[&str] = &["txt", "md", "json", "toml", "yaml", "html"];
 
 fn default_todo_format() -> String {
-    "txt".to_string()
+    "md".to_string()
 }
 
 pub const VALID_RAN_FORMATS: &[&str] = &["toml", "json", "yaml"];
@@ -496,12 +523,18 @@ fn default_intro_view_enabled() -> bool {
     true
 }
 
+pub const DEFAULT_SNIP_NAME: &str = "image";
+
+fn default_snip_name() -> String {
+    DEFAULT_SNIP_NAME.to_string()
+}
+
 fn default_serve_port() -> u16 {
     8080
 }
 
 fn default_serve_bind() -> String {
-    "0.0.0.0".to_string()
+    "127.0.0.1".to_string()
 }
 
 fn default_serve_service_config() -> ServeServiceConfig {
@@ -549,6 +582,23 @@ fn default_ignored_dirs() -> HashSet<String> {
 }
 
 impl Config {
+    /// Validate a screenshot filename prefix: 1-32 ASCII letters, digits,
+    /// `-` or `_`, with at least one letter or digit. Keeping the token inert
+    /// prevents a config value from adding directories or extensions.
+    pub fn normalize_snip_name(raw: &str) -> Option<String> {
+        let name = raw.trim();
+        if name.is_empty()
+            || name.len() > 32
+            || !name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            || !name.chars().any(|c| c.is_ascii_alphanumeric())
+        {
+            return None;
+        }
+        Some(name.to_string())
+    }
+
     pub fn new() -> Self {
         Self {
             output_path: default_output_path(),
@@ -565,9 +615,13 @@ impl Config {
             file_watcher_enabled: false,
             watch_limit: default_watch_limit(),
             color_enabled: default_color_enabled(),
+            // A fresh config already uses the platform default, so no
+            // one-time migration is needed.
+            color_auto_defaulted: true,
             autosuggest_enabled: default_autosuggest_enabled(),
             idle_hint_enabled: default_idle_hint_enabled(),
             git_integration_enabled: default_git_integration_enabled(),
+            debug_enabled: false,
             integration_shell_enabled: default_integration_shell_enabled(),
             code_tools_enabled: default_code_tools_enabled(),
             teleports: HashMap::new(),
@@ -594,6 +648,8 @@ impl Config {
             auto_size_dirs: false,
             update_check_enabled: default_update_check_enabled(),
             intro_view_enabled: default_intro_view_enabled(),
+            snip_name: default_snip_name(),
+            high_performance_mode: false,
             serve: default_serve_config(),
         }
     }
@@ -620,8 +676,10 @@ impl Config {
 
     /// Load config from disk, then merge .ntconfig if present in current dir
     pub fn load() -> Self {
+        let mut loaded_from_file = false;
         let mut cfg = if let Some(path) = Self::config_path() {
             if path.exists() {
+                loaded_from_file = true;
                 match fs::read_to_string(&path) {
                     Ok(content) => {
                         match toml::from_str::<Self>(&content) {
@@ -647,6 +705,13 @@ impl Config {
         } else {
             Self::new()
         };
+
+        // One-time migration: older versions stored `color_enabled = false`
+        // as the default, which left modern terminals colourless. Apply the
+        // platform default once and persist the marker, so a deliberate
+        // `setc OFF` afterwards sticks.
+        let migrated = loaded_from_file
+            && cfg.migrate_color_default(crate::utils::terminal::color_default());
 
         // Auto-detect terminal capabilities. Ensure VT was attempted first
         // (matters when the lib is used without main()'s init call).
@@ -679,6 +744,11 @@ impl Config {
         // and the combined query helpers below). This keeps global and local
         // completely independent — deleting ntconfig.toml never affects global.
 
+        crate::utils::performance::set_high_performance(cfg.high_performance_mode);
+
+        if migrated {
+            cfg.save();
+        }
         cfg
     }
 
@@ -709,6 +779,20 @@ impl Config {
             }
         }
         None
+    }
+
+    /// Apply the one-time colour-default migration to a config loaded from an
+    /// older file. Returns `true` when the marker was set and the caller
+    /// should persist the config.
+    fn migrate_color_default(&mut self, platform_default: bool) -> bool {
+        if self.color_auto_defaulted {
+            return false;
+        }
+        self.color_auto_defaulted = true;
+        if platform_default {
+            self.color_enabled = true;
+        }
+        true
     }
 
     /// Check if a directory name is ignored by either global or local config.
@@ -943,7 +1027,9 @@ impl Config {
     /// Replace the global config singleton with a custom instance.
     /// Useful for testing or early initialization.
     pub fn set_global(config: Config) {
+        let high_performance = config.high_performance_mode;
         *Self::global().write().unwrap() = config;
+        crate::utils::performance::set_high_performance(high_performance);
     }
 
     /// Temporarily inject a custom config, run `f`, then restore the original.
@@ -964,11 +1050,15 @@ impl Config {
             .get_or_init(|| std::sync::Mutex::new(()))
             .lock()
             .unwrap_or_else(|e| e.into_inner());
+        let new_hp = config.high_performance_mode;
         let mut guard = Self::global().write().unwrap_or_else(|e| e.into_inner());
         let old = std::mem::replace(&mut *guard, config);
+        let old_hp = old.high_performance_mode;
+        crate::utils::performance::set_high_performance(new_hp);
         drop(guard);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
         *Self::global().write().unwrap_or_else(|e| e.into_inner()) = old;
+        crate::utils::performance::set_high_performance(old_hp);
         match result {
             Ok(v) => v,
             Err(e) => std::panic::resume_unwind(e),
@@ -1105,7 +1195,7 @@ mod tests {
         ] {
             assert!(!validate_alias_name(name), "'{name}' must stay reserved");
         }
-        // The 2.4.9 plugin namespace is reserved before the command exists,
+        // The 2.5.0 plugin namespace is reserved before the command exists,
         // in any case, so an alias can never shadow it.
         for name in ["plugin", "PLUGIN", "Plugin"] {
             assert!(!validate_alias_name(name), "'{name}' must be reserved");
@@ -1118,7 +1208,9 @@ mod tests {
         assert_eq!(cfg.max_depth, 2);
         assert_eq!(cfg.num_threads, 4);
         assert!(!cfg.show_line_numbers);
-        assert!(!cfg.color_enabled);
+        // Colour now follows the terminal: on for modern hosts, off for
+        // legacy Win7/8 conhost.
+        assert_eq!(cfg.color_enabled, crate::utils::terminal::color_default());
         assert!(!cfg.history_enabled);
         assert!(!cfg.file_watcher_enabled);
         assert_eq!(cfg.watch_limit, 10);
@@ -1131,6 +1223,50 @@ mod tests {
         assert!(!cfg.file_view_enabled);
         assert!(!cfg.auto_size_files);
         assert!(!cfg.auto_size_dirs);
+        assert_eq!(cfg.snip_name, DEFAULT_SNIP_NAME);
+    }
+
+    #[test]
+    fn legacy_color_off_migrates_to_platform_default_once() {
+        let mut cfg: Config = toml::from_str("color_enabled = false\n").unwrap();
+        assert!(!cfg.color_auto_defaulted);
+
+        assert!(cfg.migrate_color_default(true));
+        assert!(cfg.color_enabled);
+        assert!(cfg.color_auto_defaulted);
+
+        // The marker makes it a one-time change.
+        assert!(!cfg.migrate_color_default(true));
+        assert!(cfg.color_enabled);
+    }
+
+    #[test]
+    fn legacy_color_stays_off_on_legacy_terminals() {
+        // Legacy Win7/8 conhost still defaults to plain.
+        let mut cfg: Config = toml::from_str("color_enabled = false\n").unwrap();
+        assert!(cfg.migrate_color_default(false));
+        assert!(!cfg.color_enabled);
+        assert!(cfg.color_auto_defaulted);
+    }
+
+    #[test]
+    fn explicit_off_after_migration_sticks() {
+        let mut cfg: Config =
+            toml::from_str("color_enabled = false\ncolor_auto_defaulted = true\n").unwrap();
+        assert!(!cfg.migrate_color_default(true));
+        assert!(!cfg.color_enabled);
+    }
+
+    #[test]
+    fn test_normalize_snip_name() {
+        assert_eq!(Config::normalize_snip_name("ntcpng"), Some("ntcpng".into()));
+        assert_eq!(
+            Config::normalize_snip_name("team-shot_2"),
+            Some("team-shot_2".into())
+        );
+        for bad in ["", "  ", "../evil", "a/b", "a.b", "-", "_", &"x".repeat(33)] {
+            assert_eq!(Config::normalize_snip_name(bad), None, "{bad:?} accepted");
+        }
     }
 
     #[test]
@@ -1207,6 +1343,18 @@ mod tests {
             cfg.serve.for_service(ServeService::Config).bind,
             "127.0.0.1"
         );
+    }
+
+    #[test]
+    fn test_high_performance_mode_defaults_off_and_round_trips() {
+        let cfg: Config = toml::from_str("max_depth = 3\n").unwrap();
+        assert!(!cfg.high_performance_mode);
+
+        let mut cfg = Config::new();
+        cfg.high_performance_mode = true;
+        let encoded = toml::to_string(&cfg).unwrap();
+        let decoded: Config = toml::from_str(&encoded).unwrap();
+        assert!(decoded.high_performance_mode);
     }
 
     #[test]

@@ -8,13 +8,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.mode.example1".into(),
+        "mode hp ## Enable high-performance mode".into(),
+    );
+
+    m.insert(
+        "help.mode.example2".into(),
         "mode admin ## Relaunch as Administrator".into(),
     );
 
     m.insert(
-        "help.mode.normal".into(),
-        "mode normal ## Exit and re-launch ntc without elevation".into(),
+        "help.mode.hp".into(),
+        "mode hp ## Enable high-performance mode (no welcome, compact labels, no idle hints)"
+            .into(),
     );
 
-    m.insert("help.mode.title".into(), "WINDOWS MODE (Windows):".into());
+    m.insert(
+        "help.mode.normal".into(),
+        "mode normal ## Disable high-performance mode (Windows: re-launch without elevation)"
+            .into(),
+    );
+
+    m.insert("help.mode.title".into(), "MODE:".into());
 }

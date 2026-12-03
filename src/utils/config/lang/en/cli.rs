@@ -160,7 +160,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.igcare_import".into(),
-        " --igcare-import <file> Import settings from .ntc.igcare file\n".into(),
+        " --igcare-import <file> Import settings from .ntc.igcare / .ntc_igcare file\n".into(),
     );
 
     m.insert(
@@ -225,7 +225,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.ral_import".into(),
-        " --ral-import <file> Import aliases from .ntc.ral file".into(),
+        " --ral-import <file> Import aliases from .ntc.ral / .ntc_ral file".into(),
     );
 
     m.insert(
@@ -350,7 +350,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ALIAS / IGNORE/CARE EXPORT:".into(),
     );
 
-    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> Export all run aliases to <name>.ntc.ral\n --ral-export-select <name> Select aliases to export\n --ral-import <file> Import aliases from .ntc.ral file\n --igcare-export-all <name> Export all ignore/care settings\n --igcare-export-select <name> Select categories to export\n --igcare-import <file> Import settings from .ntc.igcare file\n".into());
+    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> Export all run aliases to <name>.ntc.ral\n --ral-export-select <name> Select aliases to export\n --ral-import <file> Import aliases from .ntc.ral / .ntc_ral file\n --igcare-export-all <name> Export all ignore/care settings\n --igcare-export-select <name> Select categories to export\n --igcare-import <file> Import settings from .ntc.igcare / .ntc_igcare file\n".into());
 
     m.insert("cli.helpers.igcare_options".into(), " --ignored Show currently ignored items\n --ignore <name> Ignore a directory name\n --cared <name> Stop ignoring a directory name\n --ignoref <ext> Ignore a file extension\n --caref <ext> Care about a file extension\n --ignoren <file> Ignore a specific file (e.g., Cargo.lock)\n --caren <file> Care about a specific file\n".into());
 
@@ -413,6 +413,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cli.command.missing".into(),
+        "missing value for -c/--command".into(),
+    );
+
+    m.insert(
+        "cli.command.unexpected".into(),
+        "-c/--command takes one quoted command line".into(),
+    );
+
+    m.insert(
         "cli.path.not_a_directory".into(),
         "not a directory: {}".into(),
     );
@@ -420,6 +430,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.usage_cmd".into(),
         "  ntc <command> [args...]   Run a shell command non-interactively".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_command".into(),
+        "  ntc -c, --command <line>  Run one exact command line without re-quoting".into(),
     );
 
     m.insert(
@@ -468,6 +483,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.ex_new_cmd".into(),
         "  ntc -n t                  Open a new terminal, run 't', stay interactive".into(),
+    );
+
+    m.insert(
+        "cli.new.ex_command".into(),
+        "  ntc -c 'git commit -m \"fix [skip ci]\"'  Run the line exactly as written".into(),
     );
 
     m.insert("cli.new.opened".into(), "Opened new terminal.".into());
@@ -547,7 +567,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.igcare_import".into(),
-        "--igcare-import <file> Import ignore/care settings from .ntc.igcare file".into(),
+        "--igcare-import <file> Import ignore/care settings from .ntc.igcare / .ntc_igcare file"
+            .into(),
     );
 
     m.insert(
@@ -607,7 +628,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.ral_import".into(),
-        "--ral-import <file> Import run aliases from .ntc.ral file".into(),
+        "--ral-import <file> Import run aliases from .ntc.ral / .ntc_ral file".into(),
     );
 
     m.insert(
@@ -789,7 +810,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_igcare_import".into(),
-        "Import ignore/care settings from .ntc.igcare file".into(),
+        "Import ignore/care settings from .ntc.igcare / .ntc_igcare file".into(),
     );
 
     m.insert(
@@ -867,7 +888,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_ral_import".into(),
-        "Import run aliases from .ntc.ral file".into(),
+        "Import run aliases from .ntc.ral / .ntc_ral file".into(),
     );
 
     m.insert("cli.run.help_say".into(), "Print text to stdout".into());

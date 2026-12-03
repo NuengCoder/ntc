@@ -7,6 +7,6 @@ pub(crate) fn print_rnmd_help_section() {
         "help.rnmd.title",
         &["help.rnmd.usage"],
         &[],
-        &["help.rnmd.example1"],
+        &["help.rnmd.example1", "help.rnmd.example2"],
     );
 }

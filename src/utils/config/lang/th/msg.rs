@@ -212,6 +212,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("msg.setL.success".into(), "หมายเลขบรรทัด: {}".into());
 
+    m.insert(
+        "msg.setDebug.error".into(),
+        "ค่า debug ไม่ถูกต้อง: {} ใช้ ON หรือ OFF".into(),
+    );
+
+    m.insert("msg.setDebug.status".into(), "ดีบักไทม์มิ่ง: {}".into());
+
+    m.insert("msg.setDebug.success".into(), "ดีบักไทม์มิ่ง: {}".into());
+
     m.insert("msg.setO.status".into(), "เส้นทางผลลัพธ์ปัจจุบัน: {}".into());
 
     m.insert("msg.setO.success".into(), "ตั้งเส้นทางผลลัพธ์เป็น: {} แล้ว".into());
@@ -401,6 +410,19 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "การใช้งาน: config intro_view ON|OFF".into(),
     );
 
+    m.insert("msg.setSN.status".into(), "คำนำหน้าชื่อภาพหน้าจอ: {}".into());
+
+    m.insert(
+        "msg.setSN.set".into(),
+        "ภาพหน้าจอจะถูกบันทึกเป็น {}_<n>.png".into(),
+    );
+
+    m.insert(
+        "msg.setSN.error".into(),
+        "คำนำหน้าชื่อภาพ '{}' ไม่ถูกต้อง ใช้ตัวอักษร ตัวเลข '-' หรือ '_' 1-32 ตัว".into(),
+    );
+
+    m.insert("msg.showcg.label_snip_name".into(), "ชื่อภาพหน้าจอ:".into());
     m.insert("msg.showcg.label_intro_view".into(), "Intro View:".into());
     m.insert(
         "msg.showcg.label_integration_shell".into(),

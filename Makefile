@@ -1,6 +1,6 @@
 PREFIX ?= /usr
 DESTDIR ?=
-MIN_GLIBC ?= 2.39
+MIN_GLIBC ?= 2.35
 BIN := target/release/ntc
 
 UNAME_S := $(shell uname -s 2>/dev/null || echo unknown)
@@ -26,13 +26,7 @@ check-deps:
 	fi; \
 	if [ "$(UNAME_S)" = "Linux" ]; then \
 		if ! command -v pkg-config >/dev/null 2>&1; then \
-			echo "error: pkg-config not found (needed by the ALSA audio backend)." >&2; \
-			missing=1; \
-		elif ! pkg-config --exists alsa; then \
-			echo "error: ALSA headers not found." >&2; \
-			echo "  Debian/Ubuntu: sudo apt-get install build-essential pkg-config libasound2-dev" >&2; \
-			echo "  Fedora:        sudo dnf install gcc pkg-config alsa-lib-devel" >&2; \
-			echo "  Arch:          sudo pacman -S --needed base-devel pkgconf alsa-lib" >&2; \
+			echo "error: pkg-config not found (needed by native dependencies)." >&2; \
 			missing=1; \
 		elif ! pkg-config --exists bzip2; then \
 			echo "error: bzip2 headers not found." >&2; \

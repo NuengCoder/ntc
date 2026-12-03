@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::explorer::{format_tree, generate_tree};
+use crate::explorer::{format_tree_standard, generate_tree};
 use crate::output::cat_file_with_line_numbers;
 use anyhow::Result;
 use docx_rs::*;
@@ -35,7 +35,8 @@ pub fn generate_docx_report(dir_path: &Path, output_path: &Path) -> Result<()> {
         .to_string();
     let show_lines = Config::global_get_show_line_numbers();
     let max_depth = Config::global_get_max_depth();
-    let tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    super::prune_report_ignores(&mut tree);
 
     let mut doc = Docx::new();
 
@@ -57,7 +58,7 @@ pub fn generate_docx_report(dir_path: &Path, output_path: &Path) -> Result<()> {
     doc = doc.add_paragraph(Paragraph::new().add_run(bold_run("Directory Tree", 34)));
 
     // Tree content
-    let tree_str = format_tree(&tree, "", true);
+    let tree_str = format_tree_standard(&tree, "", true);
     for line in tree_str.lines() {
         doc = doc.add_paragraph(Paragraph::new().add_run(mono_run(line, 20)));
     }

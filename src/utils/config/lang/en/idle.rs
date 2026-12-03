@@ -113,7 +113,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.time".into(),
-        "try: time bench --runs 3 <cmd>   (average a command's runtime)".into(),
+        "try: time --bench 3 <cmd>   (average a command's runtime)".into(),
     );
 
     m.insert(
@@ -214,7 +214,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.local".into(),
-        "try: config local init   (settings that apply to this folder only)".into(),
+        "try: local init   (settings that apply to this folder only)".into(),
     );
 
     m.insert(
@@ -380,5 +380,45 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "idle.ui".into(),
         "try: ui   (show the UI mode) \u{b7} version prints the build".into(),
+    );
+
+    m.insert(
+        "idle.skip".into(),
+        "try: skip 2 task.txt   (drop the first two lines; -x 2,5 drops chosen lines)".into(),
+    );
+
+    m.insert(
+        "idle.line".into(),
+        "try: line task.txt   (number every line; -A/-B style the prefix)".into(),
+    );
+
+    m.insert(
+        "idle.qel".into(),
+        "try: qel '{ print $1 }' task.txt   (awk-style records; also --csv, --jsonl)".into(),
+    );
+
+    m.insert(
+        "idle.doctor".into(),
+        "try: doctor   (check config, install, ranfile and runtimes)".into(),
+    );
+
+    m.insert(
+        "idle.plugin".into(),
+        "try: plugin list   (see installed plugins and their state)".into(),
+    );
+
+    m.insert(
+        "idle.initproject".into(),
+        "try: init project my-app   (scaffold a new project folder)".into(),
+    );
+
+    m.insert(
+        "idle.imageadd".into(),
+        "try: image add photo.png   (copy an image into this folder)".into(),
+    );
+
+    m.insert(
+        "idle.sysnotui".into(),
+        "try: sys --no-tui   (one-shot CPU, memory and disk report)".into(),
     );
 }

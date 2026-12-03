@@ -5,7 +5,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.sys.monitor".into(),
-        "sys, top [-l|--log] [-d|--delay [ວິນາທີ:-1]] ## ຕິດຕາມລະບົບແບບສົດ (CPU, memory, disk, processes)".into(),
+        "sys, top [-l|--log] [-d|--delay [ວິນາທີ:-1]] [--no-tui] [--json] ## ຕິດຕາມລະບົບແບບສົດ (CPU, memory, disk, processes)".into(),
+    );
+
+    m.insert(
+        "help.sys.no_tui".into(),
+        "sys --no-tui ## ສະແດງເປີເຊັນ CPU, MEM, SWAP ແລະດິສກ໌ຄັ້ງດຽວ ໂດຍບໍ່ເປີດ TUI".into(),
+    );
+
+    m.insert(
+        "help.sys.json".into(),
+        "sys --no-tui --json ## ສະແດງລາຍງານດຽວກັນເປັນ JSON (ໃຊ້ sys --json ໄດ້ເຊັ່ນກັນ)".into(),
     );
 
     m.insert(

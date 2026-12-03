@@ -5,11 +5,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmf.usage".into(),
-        "rnmf <old> <new> ## ປ່ຽນຊື່ໄຟລ໌".into(),
+        "rnmf <old|pattern> <new|pattern> [-f] ## ປ່ຽນຊື່ໄຟລ໌ (ຖ້າເກົ່າເປັນຮູບແບບ ໃໝ່ຕ້ອງເປັນຮູບແບບດ້ວຍ)".into(),
     );
 
     m.insert(
         "help.rnmf.example1".into(),
         "rnmf a.txt b.txt ## ປ່ຽນຊື່ໄຟລ໌".into(),
+    );
+
+    m.insert(
+        "help.rnmf.example2".into(),
+        "rnmf *.ntc.ral *.ntc_ral ## ປ່ຽນຊື່ຫຼາຍໄຟລ໌ພ້ອມກັນ".into(),
     );
 }

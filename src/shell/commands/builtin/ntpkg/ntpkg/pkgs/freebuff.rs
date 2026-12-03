@@ -26,6 +26,7 @@ pub(crate) fn install_freebuff(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "freebuff",
+    kind: super::PackageKind::AiHarness,
     termux: None,
     description_key: "ntpkg.src_freebuff",
     versions: latest_versions,

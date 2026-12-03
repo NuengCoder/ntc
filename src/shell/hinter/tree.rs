@@ -37,8 +37,8 @@ pub(crate) fn subcommands_for(parts: &[&str]) -> Vec<&'static str> {
 /// order. Only these are completed after a pipe — no other command falls
 /// back to generic completion.
 pub(crate) const PIPE_FILTER_COMMANDS: &[&str] = &[
-    "head", "tail", "betw", "gs", "sort", "rev", "count", "trim", "line", "encode", "qur",
-    "clip",
+    "head", "tail", "betw", "skip", "gs", "sort", "rev", "count", "trim", "line", "encode", "qel",
+    "qur", "clip",
 ];
 
 /// Pipe-stage command completion. `Some` means the stage is still in its
@@ -119,6 +119,9 @@ pub(crate) fn build_command_set() -> HashSet<String> {
     for name in aliases.keys() {
         cmds.insert(name.clone());
     }
+    // Direct names exported by trusted, enabled plugins. `plugin::reload()`
+    // bumps the hint generation after trust/enable changes.
+    cmds.extend(crate::shell::commands::plugin::direct_names());
     // Curated, installed-only names join level-1 completion:
     // `config integration_shell on` adds foreign shells, `config code_tools
     // on` adds programming tools/compilers. Arbitrary PATH executables never
@@ -138,4 +141,20 @@ pub(crate) fn build_command_set() -> HashSet<String> {
         }
     }
     cmds
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skip_is_a_pipe_filter() {
+        assert!(PIPE_FILTER_COMMANDS.contains(&"skip"));
+        assert!(pipe_stage_commands("sk")
+            .expect("command slot")
+            .contains(&"skip".to_string()));
+        // Once the filter name is complete, its own flags and files complete.
+        assert!(pipe_stage_commands("skip ").is_none());
+        assert!(subcommands_for(&["skip"]).contains(&"-x"));
+    }
 }

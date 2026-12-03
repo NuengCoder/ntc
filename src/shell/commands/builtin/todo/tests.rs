@@ -53,6 +53,30 @@ fn add_parses_priority_and_position() {
 }
 
 #[test]
+fn add_accepts_names_without_quotes() {
+    // `ntc todo add "tasks"` reaches ntc as `todo add tasks`; quotes are
+    // syntax for the interactive shell, not part of the task name.
+    let (task, pos) = parse_add_args("tasks").unwrap();
+    assert_eq!(task.text, "tasks");
+    assert_eq!(pos, None);
+
+    let (task, pos) = parse_add_args("two words").unwrap();
+    assert_eq!(task.text, "two words");
+    assert_eq!(pos, None);
+
+    let (task, pos) = parse_add_args("Fix bug -> 3").unwrap();
+    assert_eq!(task.text, "Fix bug");
+    assert_eq!(pos, Some(3));
+
+    // A non-numeric `->` is literal task text, not a position.
+    let (task, _) = parse_add_args("send file -> server").unwrap();
+    assert_eq!(task.text, "send file -> server");
+
+    assert!(parse_add_args("-> 2").is_err());
+    assert!(parse_add_args("Fix -> 0").is_err());
+}
+
+#[test]
 fn done_undo_toggle() {
     let dir = tempfile::tempdir().unwrap();
     save_tasks(
@@ -88,6 +112,12 @@ fn edit_renames_and_reprioritizes() {
     let tasks = load_tasks(dir.path()).unwrap();
     assert_eq!(tasks[0].text, "New");
     assert_eq!(tasks[0].priority, 2);
+
+    // The OS shell strips quotes around a one-word name before ntc runs.
+    cmd_edit("1 plain", dir.path()).unwrap();
+    let tasks = load_tasks(dir.path()).unwrap();
+    assert_eq!(tasks[0].text, "plain");
+    assert_eq!(tasks[0].priority, 0);
 }
 
 fn sample_tasks() -> Vec<Task> {

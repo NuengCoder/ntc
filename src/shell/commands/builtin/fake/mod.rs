@@ -37,7 +37,7 @@ pub fn cmd_fake(args: &str, nav: &mut Navigator) -> Result<bool> {
                 "fake",
                 rest,
                 &cwd,
-                ".ntc_fake",
+                &[".ntc_fake"],
                 crate::shell::commands::support::check::formats::fake,
             );
         }

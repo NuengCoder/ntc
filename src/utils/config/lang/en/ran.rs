@@ -46,7 +46,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, check, fmt \u{2014} these cannot be used as target names."
+        " init, deinit, help, list, ls, info, check, fmt \u{2014} these cannot be used as target names."
             .into(),
     );
 
@@ -111,9 +111,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ran.help_info".into(),
+        " ran info <target> Show a target's file, dependencies, command and run order".into(),
+    );
+
+    m.insert(
         "ran.help_list".into(),
         " ran list List all available targets".into(),
     );
+
+    m.insert("ran.info_usage".into(), "Usage: ran info <target>".into());
+    m.insert("ran.info_title".into(), "Target: {}".into());
+    m.insert("ran.info_file".into(), "  file: {}".into());
+    m.insert("ran.info_deps".into(), "  deps: {}".into());
+    m.insert("ran.info_order".into(), "  order: {}".into());
+    m.insert("ran.info_command".into(), "  command:".into());
+    m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_none".into(), "(none)".into());
 
     m.insert(
         "ran.help_standalone".into(),

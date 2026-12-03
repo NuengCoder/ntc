@@ -26,6 +26,7 @@ pub(crate) fn install_omniroute(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "omniroute",
+    kind: super::PackageKind::AiHarness,
     termux: None,
     description_key: "ntpkg.src_omniroute",
     versions: latest_versions,

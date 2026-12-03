@@ -3,7 +3,7 @@
 // binary (ntc's ntpkg can install one). Results are TTL-cached so the shell
 // prompt and file browsers don't spawn `git` on every keystroke.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{LazyLock, Mutex, OnceLock};
@@ -39,6 +39,16 @@ struct CacheEntry {
 }
 
 static STATUS_CACHE: LazyLock<Mutex<HashMap<PathBuf, CacheEntry>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+struct IgnoredCacheEntry {
+    updated: Instant,
+    paths: HashSet<PathBuf>,
+}
+
+/// Separate from the status cache: the prompt must never pay for an ignored
+/// scan just because it wants the branch name.
+static IGNORED_CACHE: LazyLock<Mutex<HashMap<PathBuf, IgnoredCacheEntry>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 const CACHE_TTL: Duration = Duration::from_secs(2);
@@ -282,6 +292,70 @@ pub fn status_map(dir: &Path) -> HashMap<PathBuf, char> {
     map
 }
 
+/// Absolute paths that git ignores inside `dir` (cached, TTL 2s).
+///
+/// One `ls-files` query, deliberately separate from [`status`]: the prompt
+/// asks for status on every render and must not scan ignored trees.
+/// `--directory` collapses a wholly ignored directory to one entry, which is
+/// exactly the depth the navigation tree shows.
+pub fn ignored_paths(dir: &Path) -> HashSet<PathBuf> {
+    if let Ok(cache) = IGNORED_CACHE.lock() {
+        if let Some(entry) = cache.get(dir) {
+            if entry.updated.elapsed() < CACHE_TTL {
+                return entry.paths.clone();
+            }
+        }
+    }
+
+    let paths = ignored_paths_uncached(dir);
+    if let Ok(mut cache) = IGNORED_CACHE.lock() {
+        cache.retain(|_, entry| entry.updated.elapsed() < CACHE_TTL);
+        if cache.len() >= CACHE_LIMIT {
+            cache.clear();
+        }
+        cache.insert(
+            dir.to_path_buf(),
+            IgnoredCacheEntry {
+                updated: Instant::now(),
+                paths: paths.clone(),
+            },
+        );
+    }
+    paths
+}
+
+fn ignored_paths_uncached(dir: &Path) -> HashSet<PathBuf> {
+    let Some(out) = git_output(
+        dir,
+        &[
+            "ls-files",
+            "-z",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+        ],
+    ) else {
+        return HashSet::new();
+    };
+    parse_ignored_paths(dir, &out)
+}
+
+/// Parse NUL-separated `git ls-files -z` output into absolute paths.
+fn parse_ignored_paths(dir: &Path, out: &str) -> HashSet<PathBuf> {
+    out.split('\0')
+        .filter(|raw| !raw.is_empty())
+        .map(|raw| {
+            let raw = raw.trim_end_matches('/');
+            if raw.is_empty() {
+                dir.to_path_buf()
+            } else {
+                dir.join(raw)
+            }
+        })
+        .collect()
+}
+
 fn resolve(dir: &Path, rel: &str) -> PathBuf {
     let p = Path::new(rel);
     if p.is_absolute() {
@@ -294,6 +368,9 @@ fn resolve(dir: &Path, rel: &str) -> PathBuf {
 /// Invalidate the status cache so the next query re-runs `git status`.
 pub fn invalidate() {
     if let Ok(mut cache) = STATUS_CACHE.lock() {
+        cache.clear();
+    }
+    if let Ok(mut cache) = IGNORED_CACHE.lock() {
         cache.clear();
     }
 }
@@ -446,6 +523,53 @@ mod tests {
         };
         let dirty = if st.is_dirty() { "*" } else { "" };
         format!("({branch}{dirty})")
+    }
+
+    #[test]
+    fn parse_ignored_paths_handles_nul_spaces_and_directories() {
+        let dir = Path::new("repo");
+        let paths = parse_ignored_paths(dir, "cache/\0with space.log\0nested/a.log\0");
+        assert_eq!(paths.len(), 3);
+        assert!(paths.contains(&dir.join("cache")));
+        assert!(paths.contains(&dir.join("with space.log")));
+        assert!(paths.contains(&dir.join("nested/a.log")));
+        assert!(parse_ignored_paths(dir, "").is_empty());
+    }
+
+    #[test]
+    fn ignored_paths_finds_files_and_collapsed_directories() {
+        if !git_available() {
+            return;
+        }
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        let initialized = Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(dir)
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false);
+        if !initialized {
+            return;
+        }
+        std::fs::write(dir.join(".gitignore"), "ignored/\n*.log\n").unwrap();
+        std::fs::create_dir_all(dir.join("ignored/sub")).unwrap();
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("ignored/a.txt"), "").unwrap();
+        std::fs::write(dir.join("src/keep.rs"), "").unwrap();
+        std::fs::write(dir.join("src/debug.log"), "").unwrap();
+        std::fs::write(dir.join("with space.log"), "").unwrap();
+
+        let paths = ignored_paths(dir);
+        assert!(paths.contains(&dir.join("ignored")));
+        assert!(paths.contains(&dir.join("src/debug.log")));
+        assert!(paths.contains(&dir.join("with space.log")));
+        assert!(!paths.contains(&dir.join("src/keep.rs")));
+
+        // Running in a subdirectory returns paths relative to it.
+        let paths = ignored_paths(&dir.join("src"));
+        assert!(paths.contains(&dir.join("src/debug.log")));
+        assert!(!paths.contains(&dir.join("with space.log")));
     }
 
     #[test]

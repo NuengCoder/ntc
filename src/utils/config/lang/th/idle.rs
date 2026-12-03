@@ -113,7 +113,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.time".into(),
-        "ลอง: time bench --runs 3 <คำสั่ง>   (วัดเวลาเฉลี่ยของคำสั่ง)".into(),
+        "ลอง: time --bench 3 <คำสั่ง>   (วัดเวลาเฉลี่ยของคำสั่ง)".into(),
     );
 
     m.insert(
@@ -213,7 +213,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.local".into(),
-        "ลอง: config local init   (ตั้งค่าเฉพาะโฟลเดอร์นี้)".into(),
+        "ลอง: local init   (ตั้งค่าเฉพาะโฟลเดอร์นี้)".into(),
     );
 
     m.insert(
@@ -379,5 +379,45 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "idle.ui".into(),
         "ลอง: ui   (ดูโหมด UI) · version ดูเวอร์ชัน".into(),
+    );
+
+    m.insert(
+        "idle.skip".into(),
+        "ลอง: skip 2 task.txt   (ข้ามสองบรรทัดแรก; -x 2,5 เลือกบรรทัดที่จะข้าม)".into(),
+    );
+
+    m.insert(
+        "idle.line".into(),
+        "ลอง: line task.txt   (ใส่เลขบรรทัด; -A/-B ปรับรูปแบบนำหน้า)".into(),
+    );
+
+    m.insert(
+        "idle.qel".into(),
+        "ลอง: qel '{ print $1 }' task.txt   (ประมวลผลแบบ awk; รองรับ --csv, --jsonl)".into(),
+    );
+
+    m.insert(
+        "idle.doctor".into(),
+        "ลอง: doctor   (ตรวจ config, การติดตั้ง, ranfile และ runtime)".into(),
+    );
+
+    m.insert(
+        "idle.plugin".into(),
+        "ลอง: plugin list   (ดูปลั๊กอินที่ติดตั้งและสถานะ)".into(),
+    );
+
+    m.insert(
+        "idle.initproject".into(),
+        "ลอง: init project my-app   (สร้างโครงโฟลเดอร์โปรเจกต์ใหม่)".into(),
+    );
+
+    m.insert(
+        "idle.imageadd".into(),
+        "ลอง: image add photo.png   (คัดลอกรูปมาที่โฟลเดอร์นี้)".into(),
+    );
+
+    m.insert(
+        "idle.sysnotui".into(),
+        "ลอง: sys --no-tui   (สรุป CPU, หน่วยความจำ และดิสก์ครั้งเดียว)".into(),
     );
 }

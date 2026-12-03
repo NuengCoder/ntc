@@ -44,7 +44,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.scan.example5".into(),
-        "scan ip 192.168.1.0/24 ## Sweep for live hosts".into(),
+        "scan pid --sort memory --limit 10 ## Show the 10 largest processes".into(),
     );
 
     m.insert(
@@ -79,13 +79,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.scan.ip".into(),
-        "scan ip [cidr] [--top N | --ports <spec>] ## Live-host sweep + ARP".into(),
-    );
-
-    m.insert(
         "help.scan.port".into(),
-        "scan port [host] [--top N | --ports <spec> | --all] ## TCP port scan".into(),
+        "scan port [host] [--top N | --ports <spec> | --all] [--json] ## TCP port scan (all ports by default)".into(),
     );
 
     m.insert(
@@ -95,7 +90,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.scan.pid".into(),
-        "scan pid [[user@]host[:port]|profile] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## List processes (nssh profile, host, or local)".into(),
+        "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## List this machine's processes".into(),
     );
 
     m.insert("help.scan.title".into(), "SCAN COMMANDS:".into());

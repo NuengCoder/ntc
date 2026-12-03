@@ -6,7 +6,257 @@ use super::filter_prefix;
 use crate::config::Config;
 use crate::shell::commands::builtin::ntpkg::ntpkg;
 use crate::shell::commands::builtin::ran::ranfile::parser as ran_parser;
+use crate::shell::commands::plugin as plugin_host;
+use crate::shell::commands::plugin::manifest::CompletionPolicy;
+use crate::shell::commands::plugin::store::{self, PluginStore};
 use crate::teleport::TeleportManager;
+use std::path::Path;
+
+/// Verbs of the `plugin` command (ids are offered alongside them).
+const PLUGIN_VERBS: &[&str] = &[
+    "list",
+    "ls",
+    "info",
+    "install",
+    "remove",
+    "rm",
+    "uninstall",
+    "trust",
+    "untrust",
+    "enable",
+    "disable",
+    "run",
+    "help",
+];
+
+/// Dynamic `plugin` completion from the installed manifests:
+///
+/// - `plugin <TAB>` offers ids alongside the static verbs.
+/// - `plugin info|remove|trust|untrust|enable|disable|run <TAB>` offers ids.
+/// - `plugin run <id> <TAB>` and `plugin <id> <TAB>` offer that plugin's
+///   commands (user store first, then the current project's `.ntc/plugins`).
+///
+/// Only manifests on disk are read; nothing is executed or registered here.
+pub(crate) fn plugin_names_for_command(parts: &[&str], last_frag: &str) -> Vec<String> {
+    if parts.is_empty() || !parts[0].eq_ignore_ascii_case("plugin") {
+        return vec![];
+    }
+    let store = PluginStore::user();
+    let project = store::current_project_root();
+    plugin_candidates(&store, project.as_deref(), parts, last_frag)
+}
+
+/// Pure core of [`plugin_names_for_command`], testable without env or cwd.
+fn plugin_candidates(
+    store: &PluginStore,
+    project_root: Option<&Path>,
+    parts: &[&str],
+    last_frag: &str,
+) -> Vec<String> {
+    let installed_ids = || -> Vec<String> {
+        let mut ids: Vec<String> = store
+            .scan()
+            .plugins
+            .into_iter()
+            .map(|plugin| plugin.manifest.id)
+            .collect();
+        if let Some(root) = project_root {
+            ids.extend(
+                store
+                    .scan_project(root)
+                    .plugins
+                    .into_iter()
+                    .map(|plugin| plugin.manifest.id),
+            );
+        }
+        ids.sort();
+        ids.dedup();
+        ids
+    };
+    let manifest = |id: &str| {
+        store
+            .load(id)
+            .ok()
+            .or_else(|| project_root.and_then(|root| store.load_project(root, id).ok()))
+    };
+    let commands = |id: &str| -> Vec<String> {
+        manifest(id)
+            .map(|plugin| {
+                let mut names: Vec<String> = plugin.manifest.commands.into_keys().collect();
+                names.sort();
+                names
+            })
+            .unwrap_or_default()
+    };
+    // Static hints from the manifest: flags after the command (or any later
+    // slot), subcommands only in the command's first argument slot. Filtering
+    // by the typed fragment happens in the caller, so a `-` fragment keeps
+    // flags and a name prefix keeps subcommands.
+    let hints = |id: &str, command: &str, subcommands: bool| -> Vec<String> {
+        manifest(id)
+            .and_then(|plugin| plugin.manifest.commands.get(command).cloned())
+            .map(|command| {
+                let mut out = command.flags;
+                if subcommands {
+                    out.extend(command.subcommands);
+                }
+                out.sort();
+                out.dedup();
+                out
+            })
+            .unwrap_or_default()
+    };
+    let with_subcommands = !last_frag.starts_with('-');
+
+    match parts.len() {
+        1 => installed_ids(),
+        2 => {
+            let word = parts[1].to_ascii_lowercase();
+            if PLUGIN_VERBS.contains(&word.as_str()) {
+                match word.as_str() {
+                    "info" | "trust" | "untrust" | "enable" | "disable" | "remove" | "rm"
+                    | "uninstall" | "run" => installed_ids(),
+                    _ => vec![],
+                }
+            } else {
+                // Shorthand: `plugin <id>` / `plugin <id> <command> …`
+                commands(parts[1])
+            }
+        }
+        3 if parts[1].eq_ignore_ascii_case("run") => commands(parts[2]),
+        3 => hints(parts[1], parts[2], with_subcommands),
+        4 if parts[1].eq_ignore_ascii_case("run") => hints(parts[2], parts[3], with_subcommands),
+        n if n >= 4 && parts[1].eq_ignore_ascii_case("run") => hints(parts[2], parts[3], false),
+        n if n >= 4 => hints(parts[1], parts[2], false),
+        _ => vec![],
+    }
+}
+
+/// Hint result for a direct plugin command.
+#[derive(Debug, Default)]
+pub(crate) struct DirectHintResult {
+    pub candidates: Vec<String>,
+    /// `completion = "none"`/`"dynamic"` owns the argument slot; do not append
+    /// NTC's generic filesystem candidates.
+    pub suppress_files: bool,
+}
+
+fn safe_hint(text: &str) -> Option<String> {
+    if text.is_empty()
+        || text.len() > 512
+        || text.chars().any(|c| c.is_control())
+        || text.contains('\n')
+        || text.contains('\r')
+    {
+        return None;
+    }
+    Some(text.to_string())
+}
+
+/// Completion for an exported direct plugin command:
+///
+/// - first argument slot: manifest `subcommands` and `flags`;
+/// - later slots: flags only;
+/// - `completion = "none"` / `"dynamic"` suppresses the filesystem fallback;
+/// - `completion = "dynamic"` merges cached live candidates from the plugin's
+///   `command/complete` callback (a cache miss refreshes in the background).
+///
+/// `None` means this root is not an enabled direct plugin command. `Some` with
+/// no candidates still means the plugin owns the slot and may suppress files.
+pub(crate) fn plugin_direct_hints_for(
+    parts: &[&str],
+    last_frag: &str,
+    line: &str,
+    tail: &str,
+) -> Option<DirectHintResult> {
+    let root = parts.first()?.to_ascii_lowercase();
+    let direct = plugin_host::direct(&root)?;
+    let command = plugin_host::command(&direct.plugin_id, &direct.command)?;
+    let mut hints = direct_hint_candidates(
+        direct.completion,
+        &command.subcommands,
+        &command.flags,
+        parts.len(),
+        last_frag,
+    );
+    // A flag fragment is answered from the manifest; live values are only
+    // consulted for an argument slot. The callback itself runs off-thread.
+    if direct.completion == CompletionPolicy::Dynamic && !last_frag.starts_with('-') {
+        hints
+            .candidates
+            .extend(plugin_host::complete::direct_candidates(
+                &direct, line, tail, last_frag,
+            ));
+        hints.candidates.sort();
+        hints.candidates.dedup();
+    }
+    Some(hints)
+}
+
+fn direct_hint_candidates(
+    completion: CompletionPolicy,
+    subcommands: &[String],
+    flags: &[String],
+    parts_len: usize,
+    last_frag: &str,
+) -> DirectHintResult {
+    let mut candidates = Vec::new();
+    if !last_frag.starts_with('-') && parts_len == 1 {
+        candidates.extend(subcommands.iter().filter_map(|s| safe_hint(s)));
+    }
+    candidates.extend(flags.iter().filter_map(|f| safe_hint(f)));
+    candidates.sort();
+    candidates.dedup();
+    DirectHintResult {
+        candidates,
+        suppress_files: completion != CompletionPolicy::Auto,
+    }
+}
+
+/// Common screenshot filename prefixes offered alongside the saved value.
+const SNIP_NAME_HINTS: &[&str] = &["image", "ntcpng", "screenshot", "shot", "snip"];
+
+/// Completion for `config snip_name <TAB>` and `config snip_name=<TAB>`.
+///
+/// The slot accepts one of the manifest-style safe prefixes; file names are
+/// not useful here, so callers return this list directly instead of adding
+/// filesystem candidates. `None` means this is a different config slot.
+pub(crate) fn snip_name_candidates_for(
+    parent_parts: &[&str],
+    last_frag: &str,
+) -> Option<Vec<String>> {
+    let root = parent_parts.first()?.to_ascii_lowercase();
+    if root != "config" && root != "cfg" {
+        return None;
+    }
+    let equals_form = parent_parts.len() == 1;
+    let value_frag = if equals_form {
+        last_frag.strip_prefix("snip_name=")?
+    } else if parent_parts.len() == 2 && parent_parts[1].eq_ignore_ascii_case("snip_name") {
+        last_frag
+    } else {
+        return None;
+    };
+
+    let mut names: Vec<String> = SNIP_NAME_HINTS
+        .iter()
+        .map(|name| name.to_string())
+        .collect();
+    names.push(Config::global_get_snip_name());
+    names.sort();
+    names.dedup();
+    let names = filter_prefix(names, value_frag);
+    if equals_form {
+        Some(
+            names
+                .into_iter()
+                .map(|name| format!("snip_name={name}"))
+                .collect(),
+        )
+    } else {
+        Some(names)
+    }
+}
 
 /// Returns the list of nssh profile names for commands that accept them
 /// (`nssh ssh/info/rm/edit <name>`, bare `nssh <name>`, `nssh cp <name>:…`).
@@ -203,11 +453,17 @@ pub(crate) fn tp_subpath_candidates(
             }
             TpEntryMode::Files
         }
-        // `mkf`/`rmf` take file lists and `mkd`/`rmd` directory lists; every
-        // comma-separated operand slot resolves `@tp/sub` (files mode still
-        // offers directories with a trailing `/` so sub-paths stay reachable).
+        // `mkf`/`rmf` take file lists, `mkd`/`rmd` directory lists and
+        // `image add` image paths; every comma-separated operand slot
+        // resolves `@tp/sub` (files mode still offers directories with a
+        // trailing `/` so sub-paths stay reachable).
         "mkf" | "rmf" => TpEntryMode::Files,
         "mkd" | "rmd" => TpEntryMode::Dirs,
+        "image" | "img"
+            if parent_parts.len() >= 2 && parent_parts[1].eq_ignore_ascii_case("add") =>
+        {
+            TpEntryMode::Files
+        }
         _ => return None,
     };
     let names = TeleportManager::get_all();
@@ -566,12 +822,15 @@ pub(crate) fn ral_hint_candidates_for(parent_parts: &[&str], last_frag: &str) ->
     vec![]
 }
 
-/// Returns the list of ran target names from NTCRANFILE.toml for `ran <target>`.
+/// Returns the list of ran target names from NTCRANFILE.toml for `ran <target>`
+/// and `ran info <target>`.
 pub(crate) fn ran_target_names_for_command(parts: &[&str]) -> Vec<String> {
-    if parts.len() != 1 {
-        return vec![];
-    }
-    if parts[0].to_lowercase() != "ran" {
+    let target_slot = match parts {
+        [root] => root.eq_ignore_ascii_case("ran"),
+        [root, sub] => root.eq_ignore_ascii_case("ran") && sub.eq_ignore_ascii_case("info"),
+        _ => false,
+    };
+    if !target_slot {
         return vec![];
     }
     let cwd = match std::env::current_dir() {
@@ -603,6 +862,21 @@ pub(crate) fn scr_scripts_for_command(parts: &[&str]) -> Vec<String> {
             .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
             .collect(),
         Err(_) => vec![],
+    }
+}
+
+/// Account names from the active backend for the name slots of
+/// `user delete`/`rm`/`remove`, `user login`, `user lock` and `user supow`.
+/// `user create` takes a new name, so it completes nothing.
+pub(crate) fn user_names_for_command(parts: &[&str]) -> Vec<String> {
+    if parts.len() != 2 || !parts[0].eq_ignore_ascii_case("user") {
+        return vec![];
+    }
+    match parts[1].to_ascii_lowercase().as_str() {
+        "delete" | "rm" | "remove" | "login" | "lock" | "supow" => {
+            crate::shell::commands::builtin::user::backend::user_names()
+        }
+        _ => vec![],
     }
 }
 
@@ -1013,5 +1287,163 @@ pub(crate) fn theme_names_for_command(parts: &[&str]) -> Vec<String> {
             crate::utils::theme::ThemeManager::list_themes()
         }
         _ => vec![],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn write_plugin(dir: &Path, id: &str, commands: &[&str]) {
+        fs::create_dir_all(dir).unwrap();
+        let mut text = format!(
+            "id = \"{id}\"\nname = \"Test\"\nversion = \"0.1.0\"\nabi = 1\nentry = \"test.exe\"\n"
+        );
+        for command in commands {
+            text.push_str(&format!(
+                "\n[commands.{command}]\nsummary = {{ en = \"x\" }}\nusage = \"plugin {id} {command}\"\n"
+            ));
+        }
+        fs::write(dir.join("plugin.toml"), text).unwrap();
+    }
+
+    #[test]
+    fn user_names_complete_only_account_slots() {
+        let _home = crate::utils::test_support::IsolatedConfigHome::new();
+        std::env::set_var("NTC_USER_BACKEND", "local");
+        crate::shell::commands::builtin::user::store::create_user_with_password("alice", "pw")
+            .unwrap();
+        assert_eq!(user_names_for_command(&["user", "delete"]), vec!["alice"]);
+        assert_eq!(user_names_for_command(&["user", "rm"]), vec!["alice"]);
+        assert_eq!(user_names_for_command(&["user", "REMOVE"]), vec!["alice"]);
+        assert_eq!(user_names_for_command(&["user", "login"]), vec!["alice"]);
+        assert_eq!(user_names_for_command(&["user", "LOCK"]), vec!["alice"]);
+        assert_eq!(user_names_for_command(&["user", "supow"]), vec!["alice"]);
+        // `create` takes a new name and the other verbs take no username.
+        assert!(user_names_for_command(&["user", "create"]).is_empty());
+        assert!(user_names_for_command(&["user"]).is_empty());
+        assert!(user_names_for_command(&["user", "list"]).is_empty());
+        assert!(user_names_for_command(&["other", "delete"]).is_empty());
+    }
+
+    #[test]
+    fn plugin_ids_and_commands_complete_from_both_stores() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = PluginStore::at(tmp.path().join("user"));
+        write_plugin(
+            &store.plugin_dir("com.example.user"),
+            "com.example.user",
+            &["greet"],
+        );
+        let project = tmp.path().join("project");
+        write_plugin(
+            &project.join(".ntc/plugins/org.example.proj"),
+            "org.example.proj",
+            &["deploy", "status"],
+        );
+
+        let ids = plugin_candidates(&store, Some(&project), &["plugin"], "");
+        assert_eq!(ids, vec!["com.example.user", "org.example.proj"]);
+        // Every id-taking verb offers both stores.
+        for verb in [
+            "info", "trust", "untrust", "enable", "disable", "remove", "run",
+        ] {
+            assert_eq!(
+                plugin_candidates(&store, Some(&project), &["plugin", verb], ""),
+                ids,
+                "{verb}"
+            );
+        }
+        // Commands come from whichever store holds the id.
+        assert_eq!(
+            plugin_candidates(
+                &store,
+                Some(&project),
+                &["plugin", "run", "org.example.proj"],
+                ""
+            ),
+            vec!["deploy", "status"]
+        );
+        assert_eq!(
+            plugin_candidates(&store, Some(&project), &["plugin", "com.example.user"], ""),
+            vec!["greet"]
+        );
+        // Verbs without id/value slots stay quiet.
+        assert!(plugin_candidates(&store, Some(&project), &["plugin", "list"], "").is_empty());
+        assert!(
+            plugin_candidates(&store, Some(&project), &["plugin", "run", "missing"], "").is_empty()
+        );
+    }
+
+    #[test]
+    fn plugin_command_hints_complete_static_subcommands_and_flags() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = PluginStore::at(tmp.path().join("user"));
+        let id = "com.example.hints";
+        let dir = store.plugin_dir(id);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("plugin.toml"),
+            format!(
+                "id = \"{id}\"\nname = \"Hints\"\nversion = \"0.1.0\"\nabi = 1\nentry = \"test.exe\"\n\n[commands.greet]\nsummary = {{ en = \"x\" }}\nusage = \"plugin {id} greet\"\nsubcommands = [\"now\", \"later\"]\nflags = [\"--loud\", \"-q\"]\n"
+            ),
+        )
+        .unwrap();
+
+        let all = vec!["--loud", "-q", "later", "now"];
+        // Fresh argument slot after the command: subcommands and flags.
+        assert_eq!(
+            plugin_candidates(&store, None, &["plugin", id, "greet"], ""),
+            all
+        );
+        // A flag fragment suppresses subcommands.
+        assert_eq!(
+            plugin_candidates(&store, None, &["plugin", id, "greet"], "--"),
+            vec!["--loud", "-q"]
+        );
+        // After a subcommand only flags remain (no nested tree).
+        assert_eq!(
+            plugin_candidates(&store, None, &["plugin", id, "greet", "now"], ""),
+            vec!["--loud", "-q"]
+        );
+        // Explicit `run` has the same hints, one token later.
+        assert_eq!(
+            plugin_candidates(&store, None, &["plugin", "run", id, "greet"], ""),
+            all
+        );
+        assert_eq!(
+            plugin_candidates(&store, None, &["plugin", "run", id, "greet", "now"], ""),
+            vec!["--loud", "-q"]
+        );
+        assert!(plugin_candidates(&store, None, &["plugin", id, "missing"], "").is_empty());
+    }
+
+    #[test]
+    fn direct_plugin_hints_complete_first_slot_then_flags() {
+        let subcommands = vec!["now".to_string(), "later".to_string()];
+        let flags = vec!["--loud".to_string(), "-q".to_string()];
+
+        let first = direct_hint_candidates(CompletionPolicy::Auto, &subcommands, &flags, 1, "");
+        assert_eq!(first.candidates, vec!["--loud", "-q", "later", "now"]);
+        assert!(!first.suppress_files);
+
+        let deeper = direct_hint_candidates(CompletionPolicy::Auto, &subcommands, &flags, 2, "");
+        assert_eq!(deeper.candidates, vec!["--loud", "-q"]);
+
+        let flag_frag =
+            direct_hint_candidates(CompletionPolicy::None, &subcommands, &flags, 1, "--");
+        assert_eq!(flag_frag.candidates, vec!["--loud", "-q"]);
+        assert!(flag_frag.suppress_files);
+    }
+
+    #[test]
+    fn direct_plugin_hints_suppress_files_and_reject_bad_text() {
+        let flags = vec!["--ok".to_string(), "bad\nflag".to_string()];
+        for policy in [CompletionPolicy::None, CompletionPolicy::Dynamic] {
+            let hints = direct_hint_candidates(policy, &[], &flags, 2, "");
+            assert_eq!(hints.candidates, vec!["--ok"]);
+            assert!(hints.suppress_files);
+        }
     }
 }

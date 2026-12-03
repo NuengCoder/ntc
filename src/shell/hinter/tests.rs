@@ -44,18 +44,48 @@ fn ran_check_offers_the_ranfile() {
 }
 
 #[test]
+fn ran_info_offers_target_names() {
+    let _cwd = TempCwd::with_fixture(
+        &[(
+            "NTCRANFILE.toml",
+            "[targets.android]\ncmd = \"echo android\"\n\n[targets.build]\ncmd = \"echo build\"\n",
+        )],
+        &[],
+    );
+    let h = NtcHinter::new();
+    let candidates = h.candidates_for("ran info ");
+    assert!(
+        candidates.contains(&"android".to_string()),
+        "got: {candidates:?}"
+    );
+    assert!(
+        candidates.contains(&"build".to_string()),
+        "got: {candidates:?}"
+    );
+}
+
+#[test]
 fn import_slots_offer_format_files() {
     let _cwd = TempCwd::with_fixture(
-        &[("mine.ntc.ral", "[run_aliases]\n"), ("x.ntc.igcare", "")],
+        &[
+            ("mine.ntc.ral", "[run_aliases]\n"),
+            ("alias.ntc_ral", "[run_aliases]\n"),
+            ("x.ntc.igcare", ""),
+            ("y.ntc_igcare", ""),
+        ],
         &[],
     );
     assert_eq!(
         format_file_candidates(&["ral", "import"], ""),
-        vec!["mine.ntc.ral".to_string()]
+        vec!["alias.ntc_ral".to_string(), "mine.ntc.ral".to_string()]
     );
     assert_eq!(
         format_file_candidates(&["igcare", "import"], "x"),
         vec!["x.ntc.igcare".to_string()]
+    );
+    assert_eq!(
+        format_file_candidates(&["igcare", "import"], "y"),
+        vec!["y.ntc_igcare".to_string()]
     );
     // Slots that take free text never offer a format file.
     assert!(format_file_candidates(&["ral", "add"], "").is_empty());
@@ -65,17 +95,26 @@ fn import_slots_offer_format_files() {
 #[test]
 fn import_slots_hint_format_files_through_the_hinter() {
     let _cwd = TempCwd::with_fixture(
-        &[("mine.ntc.ral", "[run_aliases]\n"), ("x.ntc.igcare", "")],
+        &[
+            ("mine.ntc.ral", "[run_aliases]\n"),
+            ("alias.ntc_ral", "[run_aliases]\n"),
+            ("x.ntc.igcare", ""),
+            ("y.ntc_igcare", ""),
+        ],
         &[],
     );
     let h = NtcHinter::new();
     assert_eq!(
         h.candidates_for("ral import "),
-        vec!["mine.ntc.ral".to_string()]
+        vec!["alias.ntc_ral".to_string(), "mine.ntc.ral".to_string()]
     );
     assert_eq!(
         h.candidates_for("igcare import x"),
         vec!["x.ntc.igcare".to_string()]
+    );
+    assert_eq!(
+        h.candidates_for("igcare import y"),
+        vec!["y.ntc_igcare".to_string()]
     );
 }
 
@@ -232,6 +271,107 @@ fn root_completion_contains_every_registry_name() {
 }
 
 #[test]
+fn direct_plugin_commands_enter_root_and_argument_completion() {
+    use crate::shell::commands::plugin::{self, store::PluginStore};
+    let home = crate::utils::test_support::IsolatedConfigHome::new();
+    let source = home.path().join("source-fetch");
+    std::fs::create_dir_all(&source).unwrap();
+    std::fs::write(
+        source.join("plugin.toml"),
+        r#"
+id = "com.example.fetchhints"
+name = "Fetch hints"
+version = "0.1.0"
+abi = 1
+entry = "test.exe"
+
+[commands.fetch]
+summary = { en = "Fetch a URL" }
+usage = "fetch [url]"
+subcommands = ["url"]
+flags = ["--json"]
+completion = "none"
+"#,
+    )
+    .unwrap();
+    std::fs::write(source.join("test.exe"), "fake").unwrap();
+
+    let store = PluginStore::user();
+    store.install(&source, None).unwrap();
+    store.trust("com.example.fetchhints").unwrap();
+    assert_eq!(plugin::reload(), 1);
+
+    let h = NtcHinter::new();
+    assert!(build_command_set().contains("fetch"));
+    assert!(h.candidates_for("fe").contains(&"fetch".to_string()));
+    assert!(h.candidates_for("fetch ").contains(&"url".to_string()));
+    assert!(h.candidates_for("fetch ").contains(&"--json".to_string()));
+    assert!(h.candidates_for("fetch -").contains(&"--json".to_string()));
+    assert!(h.candidates_for("fetch -").contains(&"--help".to_string()));
+    // `completion = "none"` suppresses generic filesystem hints.
+    assert!(!h
+        .candidates_for("fetch ")
+        .contains(&"Cargo.toml".to_string()));
+
+    store.remove("com.example.fetchhints").unwrap();
+    plugin::reload();
+}
+
+#[test]
+fn dynamic_plugin_completion_merges_cached_values_and_suppresses_files() {
+    use crate::shell::commands::plugin::{self, store::PluginStore};
+    let home = crate::utils::test_support::IsolatedConfigHome::new();
+    let source = home.path().join("source-dynamic");
+    std::fs::create_dir_all(&source).unwrap();
+    std::fs::write(
+        source.join("plugin.toml"),
+        r#"
+id = "com.example.dynamichints"
+name = "Dynamic hints"
+version = "0.1.0"
+abi = 1
+entry = "test.exe"
+
+[commands.dynfetch]
+summary = { en = "Fetch live values" }
+usage = "dynfetch [url]"
+subcommands = ["local"]
+flags = ["--json"]
+completion = "dynamic"
+"#,
+    )
+    .unwrap();
+    std::fs::write(source.join("test.exe"), "fake").unwrap();
+
+    let store = PluginStore::user();
+    store.install(&source, None).unwrap();
+    store.trust("com.example.dynamichints").unwrap();
+    assert_eq!(plugin::reload(), 1);
+
+    // Simulate the background worker filling the cache for this prefix.
+    let direct = plugin::direct("dynfetch").unwrap();
+    plugin::complete::seed_for_test(&direct, "dynfetch ex", "ex", vec!["example.com".into()]);
+
+    let h = NtcHinter::new();
+    assert_eq!(
+        h.candidates_for("dynfetch ex"),
+        vec!["example.com".to_string()]
+    );
+    let fresh = h.candidates_for("dynfetch ");
+    assert!(fresh.contains(&"local".to_string()));
+    assert!(fresh.contains(&"example.com".to_string()));
+    // `dynamic` owns the slot: no generic filesystem candidates.
+    assert!(!fresh.contains(&"Cargo.toml".to_string()));
+    // Flag completion stays static and does not call the callback.
+    let flags = h.candidates_for("dynfetch -");
+    assert!(flags.contains(&"--json".to_string()));
+    assert!(!flags.contains(&"example.com".to_string()));
+
+    store.remove("com.example.dynamichints").unwrap();
+    plugin::reload();
+}
+
+#[test]
 fn code_tools_delegates_git_subcommands() {
     // `invalidate()` clears process-global caches shared with the
     // ext_complete tests (PS mode, line cache), so serialize with them.
@@ -330,6 +470,111 @@ fn config_color_hints_on_off() {
         assert!(cands.contains(&"ON".to_string()), "{line}: {cands:?}");
         assert!(cands.contains(&"OFF".to_string()), "{line}: {cands:?}");
     }
+}
+
+#[test]
+fn dynamic_example_plugin_completes_end_to_end() {
+    use crate::shell::commands::plugin::{self, store::PluginStore};
+    use crate::utils::test_support::IsolatedConfigHome;
+    use std::time::{Duration, Instant};
+
+    struct Cleanup;
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = PluginStore::user().remove("com.ntc.dynamic");
+            plugin::reload();
+        }
+    }
+
+    let _home = IsolatedConfigHome::new();
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let source = root.join("plugins").join("ntc-dynamic");
+    let build = tempfile::tempdir().unwrap();
+    let exe = build.path().join("ntc-dynamic.exe");
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let compiled = std::process::Command::new(rustc)
+        .arg("--edition=2021")
+        .arg(source.join("src").join("main.rs"))
+        .arg("-o")
+        .arg(&exe)
+        .output()
+        .expect("run rustc for the example plugin");
+    assert!(
+        compiled.status.success(),
+        "example plugin failed to compile:\n{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+
+    let stage = build.path().join("stage");
+    std::fs::create_dir_all(&stage).unwrap();
+    std::fs::copy(source.join("plugin.toml"), stage.join("plugin.toml")).unwrap();
+    std::fs::copy(&exe, stage.join("ntc-dynamic.exe")).unwrap();
+
+    let store = PluginStore::user();
+    store.install(&stage, None).unwrap();
+    let _cleanup = Cleanup;
+    store.trust("com.ntc.dynamic").unwrap();
+    assert_eq!(plugin::reload(), 1);
+
+    let h = NtcHinter::new();
+    // A cache miss must not wait for the plugin; the static hints do not match
+    // the URL fragment, so this first keystroke returns nothing.
+    assert!(h.candidates_for("dyncomp https://exa").is_empty());
+
+    // The background worker now talks to the example plugin. The next hint at
+    // the same stable prefix should see its live candidates.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    let mut candidates = Vec::new();
+    while Instant::now() < deadline {
+        candidates = h.candidates_for("dyncomp https://exa");
+        if candidates.contains(&"https://example.com".to_string()) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        candidates.contains(&"https://example.com".to_string())
+            && candidates.contains(&"https://example.org".to_string()),
+        "dynamic candidates never appeared: {candidates:?}"
+    );
+    assert!(h
+        .candidates_for("dyncomp -")
+        .contains(&"--json".to_string()));
+}
+
+#[test]
+fn config_snip_name_hints_saved_value_and_common_prefixes() {
+    let mut cfg = Config::new();
+    cfg.snip_name = "team-shot".into();
+    Config::with_test_config(cfg, || {
+        let static_hints = subcommands_for(&["config", "snip_name"]);
+        for expected in ["image", "ntcpng", "screenshot"] {
+            assert!(
+                static_hints.contains(&expected),
+                "static completion missing {expected}: {static_hints:?}"
+            );
+        }
+        let h = NtcHinter::new();
+        for line in ["config snip_name ", "cfg snip_name "] {
+            let c = h.candidates_for(line);
+            for expected in ["team-shot", "image", "ntcpng", "screenshot"] {
+                assert!(
+                    c.contains(&expected.to_string()),
+                    "{line}: missing {expected}: {c:?}"
+                );
+            }
+            // A prefix slot must not pull in files from the working directory.
+            assert!(!c.contains(&"Cargo.toml".to_string()), "{line}: {c:?}");
+        }
+        assert_eq!(
+            h.candidates_for("config snip_name=nt"),
+            vec!["snip_name=ntcpng".to_string()]
+        );
+        assert_eq!(
+            h.candidates_for("cfg snip_name=team"),
+            vec!["snip_name=team-shot".to_string()]
+        );
+    });
 }
 
 #[test]
@@ -793,6 +1038,13 @@ fn non_image_anchors_survive_own_filters() {
             x
         );
     }
+    let c = fs_candidates_for(&["image", "add"], "");
+    assert!(c.contains(&"photo.png".to_string()), "got: {:?}", c);
+    assert!(!c.contains(&"notes.txt".to_string()), "got: {:?}", c);
+    // Every later space-separated operand is still an image slot.
+    let c = fs_candidates_for(&["image", "add", "photo.png"], "");
+    assert!(c.contains(&"photo.png".to_string()), "got: {:?}", c);
+    assert!(!c.contains(&"notes.txt".to_string()), "got: {:?}", c);
 }
 
 #[test]
@@ -872,8 +1124,14 @@ fn fileops_tp_subpaths_respect_entry_modes() {
     cfg.teleports.insert("tp1".to_string(), root.join("tp1"));
     Config::with_test_config(cfg, || {
         let h = NtcHinter::new();
-        // mkf / rmf offer files; directories stay traversable.
-        for line in ["mkf @tp1/", "rmf @tp1/", "mkf a.txt, @tp1/"] {
+        // mkf / rmf / image add offer files; directories stay traversable.
+        for line in [
+            "mkf @tp1/",
+            "rmf @tp1/",
+            "mkf a.txt, @tp1/",
+            "image add @tp1/",
+            "image add a.png @tp1/",
+        ] {
             let c = h.candidates_for(line);
             assert!(
                 c.contains(&"@tp1/file.txt".to_string()),
@@ -1329,7 +1587,7 @@ fn alias_hint_bracket_elements_complete() {
     let _cwd = TempCwd::with_repo_fixture();
     let mut cfg = hint_test_config();
     cfg.run_aliases
-        .insert("runc".to_string(), "gcc -o ${o}.exe $x[]".to_string());
+        .insert("runc".to_string(), "gcc -o ${o}.exe ${x[]}".to_string());
     cfg.run_alias_hints
         .insert("runc".to_string(), "#x[] --hint-ext c".into());
     // tld's dir hints observe brackets too (elements = dirs).
@@ -1470,7 +1728,7 @@ fn ral_hint_suggests_params_then_flags() {
     let c = h.candidates_for("ral add tld \"tl dir ${x:-.}\" #");
     assert!(c.contains(&"#x".to_string()), "got: {:?}", c);
     // Array placeholders keep their brackets.
-    let c = h.candidates_for("ral edit runc \"gcc $x[]\" #");
+    let c = h.candidates_for("ral edit runc \"gcc ${x[]}\" #");
     assert!(c.contains(&"#x[]".to_string()), "got: {:?}", c);
     // `--hint` prefix → the hint flags.
     let c = h.candidates_for("ral add tld \"tl dir ${x}\" #x --hint-");
@@ -1700,6 +1958,8 @@ fn fmt_output_slot_completes_full_names() {
 #[test]
 fn image_sixel_flag_ghosts_after_path() {
     let h = NtcHinter::new();
+    assert!(!subcommands_for(&["image"]).is_empty());
+    assert!(h.candidates_for("image ").contains(&"add".to_string()));
     // Flag-first and flag-after-path both offer --sixel…
     assert!(h
         .candidates_for("image display --")
@@ -1777,6 +2037,33 @@ fn txtf_flags_include_head_tail_betw() {
 }
 
 #[test]
+fn fsc_fgo_complete_search_flags() {
+    let h = NtcHinter::new();
+    for line in ["fsc --", "fgo --", "fsc main --", "fgo main --"] {
+        let c = h.candidates_for(line);
+        for flag in ["--care", "--no-fuzzy", "--depth"] {
+            assert!(
+                c.contains(&flag.to_string()),
+                "missing {} for {}: {:?}",
+                flag,
+                line,
+                c
+            );
+        }
+    }
+    for line in ["fsc -", "fgo -"] {
+        let c = h.candidates_for(line);
+        assert!(c.contains(&"-c".to_string()), "got: {:?} for {}", c, line);
+        assert!(
+            c.contains(&"-no-fz".to_string()),
+            "got: {:?} for {}",
+            c,
+            line
+        );
+    }
+}
+
+#[test]
 fn help_completes_canonical_topics_only() {
     let h = NtcHinter::new();
     let c = h.candidates_for("help ");
@@ -1818,7 +2105,9 @@ fn time_completions_offer_flags() {
             "missing {candidate}"
         );
     }
-    assert!(h.candidates_for("time --co").contains(&"--count".to_string()));
+    assert!(h
+        .candidates_for("time --co")
+        .contains(&"--count".to_string()));
     // The old subcommands are gone.
     assert!(!h.candidates_for("time ").contains(&"run".to_string()));
 }
@@ -1860,6 +2149,7 @@ fn pipe_stage_offers_only_the_pipe_filters() {
         "head".to_string(),
         "tail".to_string(),
         "betw".to_string(),
+        "skip".to_string(),
         "gs".to_string(),
         "sort".to_string(),
         "rev".to_string(),
@@ -1867,19 +2157,27 @@ fn pipe_stage_offers_only_the_pipe_filters() {
         "trim".to_string(),
         "line".to_string(),
         "encode".to_string(),
+        "qel".to_string(),
         "qur".to_string(),
         "clip".to_string(),
     ];
     assert_eq!(h.candidates_for("gs main | "), filters);
     // Cursor immediately after the pipe (no trailing space) still lists them.
     assert_eq!(h.candidates_for("gs main |"), filters);
-    assert_eq!(h.candidates_for("gs main | s"), vec!["sort".to_string()]);
+    assert_eq!(
+        h.candidates_for("gs main | s"),
+        vec!["skip".to_string(), "sort".to_string()]
+    );
+    assert_eq!(h.candidates_for("gs main | sk"), vec!["skip".to_string()]);
     assert_eq!(h.candidates_for("gs main | r"), vec!["rev".to_string()]);
     assert_eq!(h.candidates_for("gs main | be"), vec!["betw".to_string()]);
     assert_eq!(h.candidates_for("gs main | tr"), vec!["trim".to_string()]);
     assert_eq!(h.candidates_for("gs main | li"), vec!["line".to_string()]);
     assert_eq!(h.candidates_for("gs main | e"), vec!["encode".to_string()]);
-    assert_eq!(h.candidates_for("gs main | q"), vec!["qur".to_string()]);
+    assert_eq!(
+        h.candidates_for("gs main | q"),
+        vec!["qel".to_string(), "qur".to_string()]
+    );
     // No fallback for other commands (they never complete in a pipe).
     assert!(h.candidates_for("gs main | say ").is_empty());
     assert!(h.candidates_for("gs main | sa").is_empty());
@@ -1931,6 +2229,13 @@ fn pipe_stage_filters_complete_their_flags_and_files() {
             h.candidates_for("gs main | qur -")
                 .contains(&flag.to_string()),
             "qur missing {flag}"
+        );
+    }
+    for flag in ["-F", "--csv", "--json-lines", "--header", "--awk"] {
+        assert!(
+            h.candidates_for("gs main | qel -")
+                .contains(&flag.to_string()),
+            "qel missing {flag}"
         );
     }
     for codec in ["b2", "b10", "b64", "base64", "hex", "url"] {

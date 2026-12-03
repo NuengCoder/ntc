@@ -678,10 +678,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ໂປຣແກຣມແກ້ໄຂ Markdown ສຳລັບ {} ຢູ່ {}".into(),
     );
 
-    m.insert(
-        "cmd.serve.mdview_no_dir".into(),
-        "ບໍ່ແມ່ນໂຟນເດີ: {}".into(),
-    );
+    m.insert("cmd.serve.mdview_no_dir".into(), "ບໍ່ແມ່ນໂຟນເດີ: {}".into());
 
     m.insert(
         "cmd.serve.mdview_local_warning".into(),

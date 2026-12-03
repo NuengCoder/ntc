@@ -82,7 +82,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.help_available".into(),
-        "    ntpkg available [language]             แสดงภาษาหรือเวอร์ชันที่ดาวน์โหลดได้".into(),
+        "    ntpkg available [language]             แสดงแพ็กเกจตามประเภทหรือเวอร์ชันที่ดาวน์โหลดได้".into(),
     );
 
     m.insert(
@@ -118,6 +118,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("ntpkg.available_title".into(), "แพ็กเกจที่มี".into());
+
+    m.insert("ntpkg.available_types".into(), " แพ็กเกจที่มีตามประเภท:".into());
+
+    m.insert("ntpkg.type_label".into(), "ประเภท".into());
 
     m.insert("ntpkg.package_info_title".into(), "ข้อมูลแพ็กเกจ: {}".into());
 
@@ -451,6 +455,60 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ntpkg.src_ruby".into(), "Ruby - ภาษาโปรแกรม".into());
 
     m.insert("ntpkg.src_rust".into(), "Rust - ภาษาโปรแกรมระบบ".into());
+
+    m.insert(
+        "ntpkg.src_rockyou".into(),
+        "rockyou - รายการรหัสผ่านที่รั่วไหลจาก SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_hashcat".into(),
+        "hashcat - โปรแกรมถอดรหัสผ่านด้วย GPU".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_sqlmap".into(),
+        "sqlmap - ตรวจหาและโจมตี SQL injection อัตโนมัติ".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_aircrack_ng".into(),
+        "aircrack-ng - ชุดตรวจสอบความปลอดภัย Wi-Fi".into(),
+    );
+
+    m.insert("ntpkg.src_nmap".into(), "nmap - สแกนเครือข่ายและพอร์ต".into());
+
+    m.insert(
+        "ntpkg.src_wireshark".into(),
+        "wireshark - วิเคราะห์โปรโตคอลเครือข่าย".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_john_the_ripper".into(),
+        "john-the-ripper - ถอดรหัสผ่านแบบออฟไลน์".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_passwords".into(),
+        "รหัสผ่านยอดนิยม 100k รายการ - NCSC".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_dirs".into(),
+        "เส้นทางเว็บที่พบบ่อย - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_subdomains".into(),
+        "ซับโดเมนยอดนิยม 5,000 รายการ - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_usernames".into(),
+        "รายชื่อผู้ใช้ยอดนิยม - SecLists".into(),
+    );
+
+    m.insert("ntpkg.data_file_loc".into(), "ไฟล์ wordlist: {}".into());
 
     m.insert("ntpkg.src_scala".into(), "Scala - ภาษาโปรแกรม".into());
 

@@ -211,6 +211,7 @@ pub(crate) fn install_sqlite(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "sqlite",
+    kind: super::PackageKind::Engine,
     termux: Some("sqlite"),
     description_key: "ntpkg.src_sqlite",
     versions: fetch_sqlite_versions,

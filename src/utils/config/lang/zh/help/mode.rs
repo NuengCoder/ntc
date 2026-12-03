@@ -8,13 +8,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.mode.example1".into(),
+        "mode hp ## 启用高性能模式".into(),
+    );
+
+    m.insert(
+        "help.mode.example2".into(),
         "mode admin ## 以管理员身份重新启动".into(),
     );
 
     m.insert(
-        "help.mode.normal".into(),
-        "mode normal ## 退出并以非提升模式重新启动ntc".into(),
+        "help.mode.hp".into(),
+        "mode hp ## 启用高性能模式（无欢迎、紧凑标签、无空闲提示）".into(),
     );
 
-    m.insert("help.mode.title".into(), "Windows模式（Windows）：".into());
+    m.insert(
+        "help.mode.normal".into(),
+        "mode normal ## 关闭高性能模式（Windows 上以非提升模式重新启动）".into(),
+    );
+
+    m.insert("help.mode.title".into(), "模式：".into());
 }

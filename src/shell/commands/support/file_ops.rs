@@ -128,6 +128,112 @@ pub(crate) fn expand_operand_pattern(spec: &str, nav: &Navigator) -> Vec<PathBuf
     }
 }
 
+/// Why a rename-pattern expansion produced no usable batch.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum RenamePatternError {
+    /// `<old>` or `<new>` does not hold exactly one `*` in its file name.
+    BadPattern,
+    /// The `<old>` pattern matched no entry.
+    NoMatch,
+}
+
+/// Split a `*` pattern into its literal prefix and suffix.
+/// `None` unless the pattern contains exactly one `*`.
+pub(crate) fn rename_pattern_parts(pat: &str) -> Option<(&str, &str)> {
+    let mut parts = pat.split('*');
+    let prefix = parts.next().unwrap_or("");
+    let suffix = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((prefix, suffix))
+}
+
+/// The text captured by the `*` when `name` matches `prefix .. suffix`.
+fn capture_wildcard<'a>(name: &'a str, prefix: &str, suffix: &str) -> Option<&'a str> {
+    if !name.starts_with(prefix) || !name.ends_with(suffix) {
+        return None;
+    }
+    let end = name.len().checked_sub(suffix.len())?;
+    if prefix.len() > end {
+        return None;
+    }
+    Some(&name[prefix.len()..end])
+}
+
+/// Resolve a pattern operand into its base directory and file-name pattern.
+/// The parent goes through `resolve_file_operand`, so plain paths
+/// (`dir/*.ral`), CWD-relative patterns (`*.ral`) and teleport subpaths
+/// (`@tp/*.ral`) all expand from the right base.
+fn split_pattern_operand(spec: &str, nav: &Navigator) -> Option<(PathBuf, String)> {
+    let raw = Path::new(spec);
+    match raw.parent().filter(|p| !p.as_os_str().is_empty()) {
+        Some(dir) => {
+            let base = resolve_file_operand(&dir.to_string_lossy(), nav).ok()?;
+            let pat = raw.file_name()?.to_str()?.to_string();
+            Some((base, pat))
+        }
+        None => Some((nav.current_path().to_path_buf(), spec.to_string())),
+    }
+}
+
+/// Expand `<old>` (`*` pattern) into `(source, target)` pairs, keeping the
+/// text the `*` captured and putting it where `<new>`'s `*` sits:
+/// `*.ntc.ral` + `*.ntc_ral` turns `a.ntc.ral` into `a.ntc_ral`.
+/// `want_dirs` selects directories (`rnmd`) instead of files (`rnmf`).
+/// `Ok(vec![])` is never returned: an empty expansion is `NoMatch`.
+pub(crate) fn expand_rename_pairs(
+    old_spec: &str,
+    new_pat: &str,
+    want_dirs: bool,
+    nav: &Navigator,
+) -> Result<Vec<(PathBuf, PathBuf)>, RenamePatternError> {
+    let (old_dir, old_name_pat) =
+        split_pattern_operand(old_spec, nav).ok_or(RenamePatternError::BadPattern)?;
+    let (old_prefix, old_suffix) =
+        rename_pattern_parts(&old_name_pat).ok_or(RenamePatternError::BadPattern)?;
+    let new_raw = Path::new(new_pat);
+    let new_name_pat = new_raw
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or(RenamePatternError::BadPattern)?;
+    let (new_prefix, new_suffix) =
+        rename_pattern_parts(new_name_pat).ok_or(RenamePatternError::BadPattern)?;
+    let new_dir = match new_raw.parent().filter(|p| !p.as_os_str().is_empty()) {
+        Some(dir) => resolve_file_operand(&dir.to_string_lossy(), nav)
+            .map_err(|_| RenamePatternError::BadPattern)?,
+        None => old_dir.clone(),
+    };
+
+    let mut pairs: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let Ok(entries) = std::fs::read_dir(&old_dir) else {
+        return Err(RenamePatternError::NoMatch);
+    };
+    for entry in entries.flatten() {
+        let keep = match entry.file_type() {
+            Ok(t) if want_dirs => t.is_dir(),
+            Ok(t) => t.is_file(),
+            Err(_) => false,
+        };
+        if !keep {
+            continue;
+        }
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        let Some(capture) = capture_wildcard(&name, old_prefix, old_suffix) else {
+            continue;
+        };
+        let new_name = format!("{}{}{}", new_prefix, capture, new_suffix);
+        pairs.push((old_dir.join(&name), new_dir.join(new_name)));
+    }
+    pairs.sort();
+    if pairs.is_empty() {
+        return Err(RenamePatternError::NoMatch);
+    }
+    Ok(pairs)
+}
+
 /// True when both paths point at the same file (guards `cp` onto itself).
 pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     if a == b {
@@ -377,6 +483,49 @@ pub(crate) fn tp_pair_config(root: &std::path::Path) -> crate::config::Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rename_pattern_parts_needs_exactly_one_star() {
+        assert_eq!(rename_pattern_parts("*.ntc.ral"), Some(("", ".ntc.ral")));
+        assert_eq!(rename_pattern_parts("a_*.txt"), Some(("a_", ".txt")));
+        assert_eq!(rename_pattern_parts("*"), Some(("", "")));
+        assert_eq!(rename_pattern_parts("plain.txt"), None);
+        assert_eq!(rename_pattern_parts("a*b*c"), None);
+    }
+
+    #[test]
+    fn expand_rename_pairs_keeps_the_captured_text() {
+        let _cwd = crate::utils::test_support::TempCwd::with_fixture(
+            &[
+                ("one.ntc.ral", "1"),
+                ("two.ntc.ral", "2"),
+                ("keep.txt", "k"),
+            ],
+            &["dir.ntc.ral"],
+        );
+        let nav = Navigator::new().unwrap();
+        let pairs = expand_rename_pairs("*.ntc.ral", "*.ntc_ral", false, &nav).unwrap();
+        let names: Vec<String> = pairs
+            .iter()
+            .map(|(_, d)| d.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, vec!["one.ntc_ral", "two.ntc_ral"]);
+        // Directories never match a file pattern.
+        assert_eq!(
+            expand_rename_pairs("*.ral", "*.x", true, &nav)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            expand_rename_pairs("*.zzz", "*.yyy", false, &nav),
+            Err(RenamePatternError::NoMatch)
+        );
+        assert_eq!(
+            expand_rename_pairs("*.ral", "fixed.txt", false, &nav),
+            Err(RenamePatternError::BadPattern)
+        );
+    }
 
     #[test]
     fn parse_mv_args_basic_and_force() {

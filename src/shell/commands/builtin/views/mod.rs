@@ -10,10 +10,20 @@ use crate::t;
 use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
-use super::super::support::report_view::next_size_value;
+use super::super::support::report_view::{extract_ignore_filters, next_size_value, ViewMode};
 
 pub fn cmd_views(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let parsed = match crate::shell::helpers::parse_target_arg(args, nav) {
+    // Ignore flags take a name value, so pull them out before the target
+    // parser can mistake that value for a path.
+    let (ignore, cleaned) = match extract_ignore_filters(args, ViewMode::All) {
+        Ok(v) => v,
+        Err((key, arg)) => {
+            print_error(&t!(key.as_str(), arg));
+            println!("{}", t!("cmd.views.usage"));
+            return Ok(false);
+        }
+    };
+    let parsed = match crate::shell::helpers::parse_target_arg(&cleaned, nav) {
         Ok(p) => p,
         Err(_) => return Ok(false),
     };
@@ -82,6 +92,7 @@ pub fn cmd_views(args: &str, nav: &mut Navigator) -> Result<bool> {
         .unwrap_or_else(|| nav.current_path().to_path_buf());
     let mut tree =
         crate::explorer::generate_tree(target.to_string_lossy().as_ref(), Some(1), true, None);
+    crate::explorer::prune_tree_by_ignores(&mut tree, &ignore);
     // Sizes are always computed, and always with care semantics.
     crate::explorer::compute_tree_sizes(&mut tree, None, true);
     if let Some(min) = min {

@@ -1,5 +1,6 @@
 //! `fgo` — find a file and jump to its directory.
 
+pub(crate) mod completion;
 pub(crate) mod help;
 
 use crate::navigator::{clear_screen, Navigator};
@@ -10,7 +11,7 @@ use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
-use super::super::support::search::parse_search_args;
+use super::super::support::search::parse_search_args_care;
 
 pub(crate) fn cmd_fgo(args: &str, nav: &mut Navigator) -> Result<bool> {
     if args.is_empty() {
@@ -19,8 +20,9 @@ pub(crate) fn cmd_fgo(args: &str, nav: &mut Navigator) -> Result<bool> {
         println!("{}", t!("cmd.nav.fgo.example2"));
         return Ok(false);
     }
-    let (pattern, max_depth, fuzzy) = parse_search_args(args);
-    let results = crate::search::search_files_opts(nav.current_path(), &pattern, max_depth, fuzzy);
+    let (pattern, max_depth, fuzzy, care) = parse_search_args_care(args);
+    let results =
+        crate::search::search_files_opts_care(nav.current_path(), &pattern, max_depth, fuzzy, care);
     if results.is_empty() {
         let output = crate::search::format_search_results(&results, &pattern, max_depth, true);
         print!("{}", output);
@@ -87,7 +89,7 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
     flags: FlagPolicy::HelpIsHelp,
     contextual: true,
     non_contextual_aliases: &[],
-    complete: &crate::shell::commands::core::completion::EMPTY,
+    complete: &completion::COMPLETION,
     subcommand_highlight: false,
     source: CommandSource::Builtin,
     run: Handler::Legacy(cmd_fgo),

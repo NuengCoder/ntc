@@ -176,6 +176,7 @@ pub(crate) fn install_go(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "go",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("golang"),
     description_key: "ntpkg.src_go",
     versions: fetch_go_versions,

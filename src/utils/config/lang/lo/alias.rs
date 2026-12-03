@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.array_cmd".into(),
-        " ral add <name>(x[],y) <cmd> ສ້າງ alias ທີ່ມີພາຣາມິເຕີແບບ array (ໃຊ້ $x[].ext ຫຼື ${{x}}[].ext)"
+        " ral add <name>(x[],y) <cmd> ສ້າງ alias ທີ່ມີພາຣາມິເຕີແບບ array (ໃຊ້ ${x[]}.ext ຫຼື ${{x}}[].ext)"
             .into(),
     );
 
@@ -81,7 +81,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.import_cmd".into(),
-        " ral import <file> ນຳເຂົ້າ alias ຈາກໄຟລ໌ .ntc.ral".into(),
+        " ral import <file> ນຳເຂົ້າ alias ຈາກໄຟລ໌ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -209,7 +209,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_hint_array".into(),
-        "ral add runc \"gcc -o ${o}.exe $x[] && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
+        "ral add runc \"gcc -o ${o}.exe ${x[]} && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
             .into(),
     );
 
@@ -419,7 +419,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.export_example3".into(),
-        "  ral import myaliases.ntc.ral    # ນຳເຂົ້າໄປໃນການຕັ້ງຄ່າປັດຈຸບັນ".into(),
+        "  ral import myaliases.ntc.ral    # .ntc_ral ຄືກັນກັບ .ntc.ral".into(),
     );
 
     m.insert("alias.run.examples_header".into(), "ຕົວຢ່າງ:".into());

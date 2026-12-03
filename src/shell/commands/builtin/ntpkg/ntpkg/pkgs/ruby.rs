@@ -440,6 +440,7 @@ fn ruby_short_version_compact(version: &str) -> String {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "ruby",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("ruby"),
     description_key: "ntpkg.src_ruby",
     versions: fetch_ruby_versions,

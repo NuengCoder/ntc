@@ -15,23 +15,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.context.qur.needs_glob".into(),
-        "qur <glob> [-s \"pattern\"] [-rp \"new\"] [-dp] [-d <n>] [-l <n>]".into(),
+        "qur [glob] [-s \"pattern\"] [-rp \"new\"] [-dp] [-d <n>] [-l <n>]  （glob 默认 *.*）"
+            .into(),
     );
 
     m.insert(
         "help.context.qur.next_depth".into(),
-        "qur <glob> -s \"<pattern>\" [-dp | -rp \"<new>\"] [-d <n>] [-l <n>]  （按 <cr> 运行）"
+        "qur [glob] -s \"<pattern>\" [-dp | -rp \"<new>\"] [-d <n>] [-l <n>]  （按 <cr> 运行）"
             .into(),
     );
 
     m.insert(
         "help.context.qur.next_display_replace".into(),
-        "qur <glob> -s \"<pattern>\" -dp | -rp \"<new>\" [-d <n>] [-l <n>]".into(),
+        "qur [glob] -s \"<pattern>\" -dp | -rp \"<new>\" [-d <n>] [-l <n>]".into(),
     );
 
     m.insert(
         "help.context.qur.next_select".into(),
-        "qur <glob> -s \"<pattern>\" | -d <n> | -l <n>".into(),
+        "qur [glob] -s \"<pattern>\" | -d <n> | -l <n>".into(),
     );
 
     m.insert(
@@ -41,6 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.context.qur.select_value".into(),
-        "qur -s <pattern>  （内容模式，不区分大小写）".into(),
+        "qur -s <pattern>  （a|b=或；-x 字面量，-z 区分大小写，-h/-g/-w 定位）".into(),
     );
 }

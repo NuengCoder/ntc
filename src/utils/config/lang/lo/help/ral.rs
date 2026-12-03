@@ -76,7 +76,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ral.import".into(),
-        "ral import <file> ## ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral".into(),
+        "ral import <file> ## ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(

@@ -167,10 +167,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " len / upper / lower / trim / str ฟังก์ชันข้อความ".into(),
     );
 
-    m.insert(
-        "scr.desc_fn_math".into(),
-        " int / abs ฟังก์ชันตัวเลข".into(),
-    );
+    m.insert("scr.desc_fn_math".into(), " int / abs ฟังก์ชันตัวเลข".into());
 
     m.insert(
         "scr.desc_fn_env".into(),
@@ -195,20 +192,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("scr.err_loop_limit".into(), "ลูปเกิน {} รอบ จึงหยุด".into());
 
-    m.insert(
-        "scr.err_func_missing".into(),
-        "ไม่รู้จักฟังก์ชัน '{}'".into(),
-    );
+    m.insert("scr.err_func_missing".into(), "ไม่รู้จักฟังก์ชัน '{}'".into());
 
     m.insert(
         "scr.err_func_args".into(),
         "'{}' ต้องการ {} อาร์กิวเมนต์ แต่ได้ {}".into(),
     );
 
-    m.insert(
-        "scr.err_recursion".into(),
-        "'{}' เรียกซ้อนเกิน {} ชั้น".into(),
-    );
+    m.insert("scr.err_recursion".into(), "'{}' เรียกซ้อนเกิน {} ชั้น".into());
 
     m.insert(
         "scr.err_break_outside_loop".into(),
@@ -234,5 +225,4 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off แสดงบรรทัด [n] Executing: หรือไม่".into(),
     );
-
 }

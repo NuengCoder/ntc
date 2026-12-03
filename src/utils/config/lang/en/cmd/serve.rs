@@ -710,13 +710,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Markdown editor for {} on {}".into(),
     );
 
-    m.insert(
-        "cmd.serve.mdview_no_dir".into(),
-        "Not a folder: {}".into(),
-    );
+    m.insert("cmd.serve.mdview_no_dir".into(), "Not a folder: {}".into());
 
     m.insert(
         "cmd.serve.mdview_local_warning".into(),
-        "Bound to loopback: only this machine can edit these files (use --bind 0.0.0.0 to share)".into(),
+        "Bound to loopback: only this machine can edit these files (use --bind 0.0.0.0 to share)"
+            .into(),
     );
 }

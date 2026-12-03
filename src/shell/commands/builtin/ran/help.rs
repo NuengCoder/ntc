@@ -13,6 +13,7 @@ pub(crate) fn print_ran_help_section() {
     usage("help.ran.init");
     usage("help.ran.deinit");
     usage("help.ran.list");
+    usage("help.ran.info");
     usage("help.ran.check");
     usage("help.ran.fmt");
     usage("help.ran.help");

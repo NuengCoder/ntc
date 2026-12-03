@@ -15,10 +15,12 @@ ssh.txt
 # Generated binaries
 *.exe
 *.deb
+*.rpm
 *.tar.gz
 *.zip
 *.dmg
 *.pkg
+*.AppImage
 
 # Scratch / temp markers
 .scratch

@@ -39,7 +39,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, check, fmt \u{2014} ชื่อเหล่านี้ใช้เป็นชื่อ target ไม่ได้.".into(),
+        " init, deinit, help, list, ls, info, check, fmt \u{2014} ชื่อเหล่านี้ใช้เป็นชื่อ target ไม่ได้."
+            .into(),
     );
 
     m.insert(
@@ -97,9 +98,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ran.help_info".into(),
+        " ran info <target> แสดงไฟล์ deps คำสั่ง และลำดับการรันของ target".into(),
+    );
+
+    m.insert(
         "ran.help_list".into(),
         " ran list แสดง target ที่มีทั้งหมด".into(),
     );
+
+    m.insert("ran.info_usage".into(), "วิธีใช้: ran info <target>".into());
+    m.insert("ran.info_title".into(), "เป้าหมาย: {}".into());
+    m.insert("ran.info_file".into(), "  ไฟล์: {}".into());
+    m.insert("ran.info_deps".into(), "  deps: {}".into());
+    m.insert("ran.info_order".into(), "  ลำดับ: {}".into());
+    m.insert("ran.info_command".into(), "  คำสั่ง:".into());
+    m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_none".into(), "(ไม่มี)".into());
 
     m.insert(
         "ran.help_standalone".into(),

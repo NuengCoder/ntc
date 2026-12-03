@@ -49,6 +49,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.debug".into(),
+        "config debug ON|OFF ## ສະແດງເວລາແຕ່ລະຂັ້ນຕອນຂອງ tree ທາງ stderr (ຫຼື NTC_TREE_TIMING=1)".into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## ສະແດງ/ເຊື່ອງຕົ້ນໄມ້ໃນ shell".into(),
     );
@@ -67,6 +72,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.todo".into(),
         "config todo format <txt|md|json|toml|yaml|html> ## ຕັ້ງຮູບແບບໄຟລ໌ todo".into(),
+    );
+
+    m.insert(
+        "help.config.snip_name".into(),
+        "config snip_name [ຄຳນຳໜ້າ] ## ຄຳນຳໜ້າຊື່ຮູບທີ່ວາງ (ຄ່າເລີ່ມຕົ້ນ: image; ເຊັ່ນ ntcpng -> ntcpng_1.png)"
+            .into(),
     );
 
     m.insert(

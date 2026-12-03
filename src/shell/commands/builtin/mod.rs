@@ -65,8 +65,10 @@ pub(crate) mod ntpx;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
+pub(crate) mod plugin;
 pub(crate) mod py_activate;
 pub(crate) mod py_deactivate;
+pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
 pub(crate) mod qur;
@@ -110,6 +112,8 @@ pub(crate) mod txtc;
 pub(crate) mod txtf;
 pub(crate) mod ui;
 pub(crate) mod up;
+pub(crate) mod uptimi;
+pub(crate) mod user;
 pub(crate) mod usrpath;
 pub(crate) mod version;
 pub(crate) mod view;
@@ -167,6 +171,7 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &trim::SPEC,
     &line::SPEC,
     &qur::SPEC,
+    &qel::SPEC,
     &qr::SPEC,
     &qsc::SPEC,
     &clip::SPEC,
@@ -207,6 +212,8 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &txtf::SPEC,
     &dl::SPEC,
     &up::SPEC,
+    &uptimi::SPEC,
+    &user::SPEC,
     &dns::SPEC,
     &doctor::SPEC,
     &encode::SPEC,
@@ -233,6 +240,7 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &usrpath::SPEC,
     &syspath::SPEC,
     &ping::SPEC,
+    &plugin::SPEC,
     &trace::SPEC,
     &image::SPEC,
     &nfe::SPEC,
@@ -326,7 +334,7 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
     },
     HelpTopic {
         topic: "dl",
-        aliases: &[],
+        aliases: &["download"],
         render: dl::help::print_dl_help_section,
     },
     HelpTopic {
@@ -555,6 +563,11 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         render: betw::help::print_pipe_help_section,
     },
     HelpTopic {
+        topic: "plugin",
+        aliases: &[],
+        render: plugin::help::print_plugin_help_section,
+    },
+    HelpTopic {
         topic: "py_activate",
         aliases: &[],
         render: py_activate::help::print_py_activate_help_section,
@@ -563,6 +576,11 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         topic: "py_deactivate",
         aliases: &[],
         render: py_deactivate::help::print_py_deactivate_help_section,
+    },
+    HelpTopic {
+        topic: "qel",
+        aliases: &[],
+        render: qel::help::print_qel_help_section,
     },
     HelpTopic {
         topic: "qr",
@@ -776,8 +794,18 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
     },
     HelpTopic {
         topic: "up",
-        aliases: &[],
+        aliases: &["upload"],
         render: up::help::print_up_help_section,
+    },
+    HelpTopic {
+        topic: "uptimi",
+        aliases: &[],
+        render: uptimi::help::print_uptimi_help_section,
+    },
+    HelpTopic {
+        topic: "user",
+        aliases: &[],
+        render: user::help::print_user_help_section,
     },
     HelpTopic {
         topic: "usrpath",
@@ -884,8 +912,10 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "pathcp",
     "ping",
     "pipe",
+    "plugin",
     "py_activate",
     "py_deactivate",
+    "qel",
     "qr",
     "qsc",
     "qur",
@@ -929,6 +959,8 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "txtf",
     "ui",
     "up",
+    "uptimi",
+    "user",
     "usrpath",
     "version",
     "view",
@@ -1002,12 +1034,14 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("pathcp", "pathcp", "help.compact.pathcp"),
     ("ping", "ping", "help.compact.ping"),
     ("pipe", "pipe", "help.compact.pipe"),
+    ("plugin", "plugin", "help.compact.plugin"),
     ("py_activate", "py_activate", "help.compact.py_activate"),
     (
         "py_deactivate",
         "py_deactivate",
         "help.compact.py_deactivate",
     ),
+    ("qel", "qel", "help.compact.qel"),
     ("qr", "qr", "help.compact.qr"),
     ("qsc", "qsc", "help.compact.qsc"),
     ("qur", "qur", "help.compact.qur"),
@@ -1051,6 +1085,8 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("txtf", "txtf", "help.compact.txtf"),
     ("ui", "ui", "help.compact.ui"),
     ("up", "up", "help.compact.up"),
+    ("uptimi", "uptimi", "help.compact.uptimi"),
+    ("user", "user", "help.compact.user"),
     ("usrpath", "usrpath", "help.compact.usrpath"),
     ("version", "version", "help.compact.version"),
     ("view", "view", "help.compact.view"),
@@ -1087,6 +1123,10 @@ pub(crate) static CONTEXTUAL_HELP: &[ContextualHelp] = &[
     ContextualHelp {
         root: "scan",
         render: scan::help::print_scan_context_help,
+    },
+    ContextualHelp {
+        root: "qel",
+        render: qel::help::print_qel_context_help,
     },
     ContextualHelp {
         root: "qur",

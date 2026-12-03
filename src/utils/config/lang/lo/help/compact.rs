@@ -173,7 +173,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.mode".into(),
-        "ອອກ ແລະ ເລີ່ມ ntc ໃໝ່ເປັນ Administrator".into(),
+        "ໂໝດຜູ້ດູແລ / ປົກກະຕິ / ປະສິດທິພາບສູງ".into(),
     );
 
     m.insert("help.compact.mv".into(), "ຍ້າຍ/ປ່ຽນຊື່ໄຟລ໌ຫຼືໄດເຣັກທໍຣີ".into());
@@ -232,6 +232,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.compact.py_deactivate".into(),
         "ປິດໃຊ້ງານ virtual environment ປັດຈຸບັນ".into(),
+    );
+    m.insert(
+        "help.compact.qel".into(),
+        "Query Eco Line: ປະມວນຜົນບັນທຶກແລະຟິວແບບ awk".into(),
     );
 
     m.insert(
@@ -319,10 +323,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ດາວໂຫຼດ skill ຈາກ GitHub".into(),
     );
 
-    m.insert(
-        "help.compact.skip".into(),
-        "ຂ້າມແຖວທຳອິດ ຫຼື ແຖວທີ່ເລືອກ".into(),
-    );
+    m.insert("help.compact.skip".into(), "ຂ້າມແຖວທຳອິດ ຫຼື ແຖວທີ່ເລືອກ".into());
 
     m.insert("help.compact.smtp".into(), "ສົ່ງອີເມວ (SMTP client)".into());
 
@@ -393,6 +394,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.compact.up".into(), "ອັບໂຫຼດໄຟລ໌".into());
 
     m.insert(
+        "help.compact.uptimi".into(),
+        "ສະແດງເວລາເຮັດວຽກຂອງລະບົບ".into(),
+    );
+
+    m.insert("help.compact.user".into(), "ຈັດການຜູ້ໃຊ້ພາຍໃນ".into());
+
+    m.insert(
         "help.compact.usrpath".into(),
         "ສະແດງ user-level PATH entries".into(),
     );
@@ -426,8 +434,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ຟีดການປ່ຽນແປງໄຟລ໌ແບບສົດ (q=ອອກ)".into(),
     );
 
-    m.insert(
-        "help.compact.line".into(),
-        "ໃສ່ເລກແຕ່ລະແຖວ".into(),
-    );
+    m.insert("help.compact.line".into(), "ໃສ່ເລກແຕ່ລະແຖວ".into());
 }

@@ -105,26 +105,34 @@ pub fn resolve_host(host: &str, anchor_port: u16) -> Result<Vec<IpAddr>, String>
     Ok(ips)
 }
 
-/// Probe every port on every resolved IP; returns open ports sorted.
-pub fn scan_ports(ips: &[IpAddr], ports: &[u16], timeout: Duration) -> Vec<ScanHit> {
+/// Probe every port on every resolved IP and keep the IP on each hit so
+/// `--json` can report which address answered. Sorted by IP then port.
+pub fn scan_ports_with_ip(
+    ips: &[IpAddr],
+    ports: &[u16],
+    timeout: Duration,
+) -> Vec<(IpAddr, ScanHit)> {
     let probes: Vec<(IpAddr, u16)> = ips
         .iter()
         .flat_map(|ip| ports.iter().map(|p| (*ip, *p)))
         .collect();
-    let mut hits: Vec<ScanHit> = probes
+    let mut hits: Vec<(IpAddr, ScanHit)> = probes
         .par_iter()
         .filter_map(|(ip, port)| {
             let addr = SocketAddr::new(*ip, *port);
-            TcpStream::connect_timeout(&addr, timeout)
-                .ok()
-                .map(|_| ScanHit {
-                    port: *port,
-                    service: service_name(*port).unwrap_or("unknown"),
-                })
+            TcpStream::connect_timeout(&addr, timeout).ok().map(|_| {
+                (
+                    *ip,
+                    ScanHit {
+                        port: *port,
+                        service: service_name(*port).unwrap_or("unknown"),
+                    },
+                )
+            })
         })
         .collect();
-    hits.sort_by_key(|h| h.port);
-    hits.dedup_by_key(|h| h.port);
+    hits.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.port.cmp(&b.1.port)));
+    hits.dedup_by(|a, b| a.0 == b.0 && a.1.port == b.1.port);
     hits
 }
 
@@ -149,9 +157,9 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let ips = vec!["127.0.0.1".parse().unwrap()];
-        let hits = scan_ports(&ips, &[port], Duration::from_secs(2));
+        let hits = scan_ports_with_ip(&ips, &[port], Duration::from_secs(2));
         assert_eq!(hits.len(), 1);
-        assert_eq!(hits[0].port, port);
+        assert_eq!(hits[0].1.port, port);
         let _ = listener;
     }
 
@@ -159,7 +167,7 @@ mod tests {
     fn scan_closed_port_is_silent() {
         // Port 1 on loopback is (practically) never open; short timeout.
         let ips = vec!["127.0.0.1".parse().unwrap()];
-        let hits = scan_ports(&ips, &[1], Duration::from_millis(300));
+        let hits = scan_ports_with_ip(&ips, &[1], Duration::from_millis(300));
         assert!(hits.is_empty());
     }
 }

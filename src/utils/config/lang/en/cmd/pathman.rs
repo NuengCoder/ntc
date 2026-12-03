@@ -15,10 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.pathman.empty_path".into(), "(empty)".into());
 
-    m.insert(
-        "cmd.pathman.example_add".into(),
-        "  {} add ~/bin".into()
-    );
+    m.insert("cmd.pathman.example_add".into(), "  {} add ~/bin".into());
 
     m.insert(
         "cmd.pathman.example_add_cwd".into(),
@@ -37,7 +34,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.pathman.example_rm_path".into(),
-        "  {} rm ~/old-tools".into()
+        "  {} rm ~/old-tools".into(),
     );
 
     m.insert("cmd.pathman.example_show".into(), "  {} show".into());
@@ -172,7 +169,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.pathman.store_file".into(), "  File: {}".into());
 
-    m.insert("cmd.pathman.sudo_fail".into(), "Could not run sudo: {}".into());
+    m.insert(
+        "cmd.pathman.sudo_fail".into(),
+        "Could not run sudo: {}".into(),
+    );
 
     m.insert(
         "cmd.pathman.sudo_write".into(),

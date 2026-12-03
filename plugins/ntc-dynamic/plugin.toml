@@ -1,0 +1,13 @@
+id = "com.ntc.dynamic"
+name = "ntc-dynamic"
+version = "0.1.0"
+abi = 1
+entry = "ntc-dynamic.exe"
+description = "Example plugin with live argument completion"
+
+[commands.dyncomp]
+summary = { en = "Example dynamic completion" }
+usage = "dyncomp [query]"
+subcommands = ["alpha", "beta"]
+flags = ["--json"]
+completion = "dynamic"

@@ -167,8 +167,10 @@ pub(crate) fn startup_action(action: &str) -> Result<(), String> {
     #[cfg(windows)]
     {
         // Run via PowerShell with hidden window so no console appears at boot.
+        // `qsc listen` handles the already-running check and spawns the daemon
+        // with CREATE_NO_WINDOW, so startup does not need to call it directly.
         let cmd = format!(
-            "powershell -WindowStyle Hidden -NoProfile -Command \"& '{exe_str}' qsc daemon\""
+            "powershell -WindowStyle Hidden -NoProfile -Command \"Start-Process -FilePath '{exe_str}' -ArgumentList 'qsc listen' -WindowStyle Hidden; exit\""
         );
         match action {
             "on" => {

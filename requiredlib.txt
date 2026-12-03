@@ -1,0 +1,70 @@
+ntc — required libraries
+===============================================================================
+Verified on Ubuntu 22.04.5 (WSL2), glibc 2.35, rustc 1.100.1, 16 cores.
+
+The build failure this file documents:
+  error: failed to run custom build command for `clang-sys v1.9.1`
+  called `Result::unwrap()` on an `Err` value: "couldn't find any valid shared
+  libraries matching: ['libclang.so', 'libclang-*.so']"
+
+Cause: default feature `os-login` -> `pam` -> `pam-sys` -> `bindgen` -> `clang-sys`.
+clang-sys needs the Clang shared library at build time. Ubuntu 22.04 ships
+`libllvm15` but no `libclang`, so the build script panicked.
+
+Required to build — `cargo build --release`
+------------------------------------------------------------------------------
+  libclang-dev    libclang.so / libclang-14.so, used by clang-sys (bindgen)
+  libpam0g-dev    PAM headers (<security/pam_appl.h>) that pam-sys generates bindings from
+  build-essential gcc/g++/make; compiles the bundled C code (SQLite via rusqlite, onig)
+
+Install commands
+------------------------------------------------------------------------------
+Debian / Ubuntu:
+  sudo apt-get install -y build-essential libclang-dev libpam0g-dev
+
+Fedora / RHEL:
+  sudo dnf install -y gcc gcc-c++ make clang-devel pam-devel
+
+Arch:
+  sudo pacman -S --needed base-devel clang pam
+
+Alpine:
+  sudo apk add build-base clang-dev linux-pam-dev
+
+If clang-sys still cannot find libclang, point it at the library explicitly:
+  export LIBCLANG_PATH=/usr/lib/llvm-14/lib
+
+Not required (checked against this build)
+------------------------------------------------------------------------------
+  pkg-config        not installed, build succeeded. Only `make check` wants it,
+                    plus builds where a system lib must be discovered.
+  libssl-dev        no openssl crate exists in Cargo.toml/Cargo.lock; not needed.
+  libbz2-dev        without the -dev packages bzip2 and xz are compiled into the
+  liblzma-dev       binary; with them the system libraries are linked instead.
+                    Neither is required for the build to succeed.
+  nodejs / npm      ntc_web/dist and ntc_chess_web/dist are committed, so build.rs
+                    finds index.html. npm is only needed to rebuild the frontends
+                    after changing them.
+
+Runtime — libraries the binary links against
+------------------------------------------------------------------------------
+`ldd target/release/ntc` on this machine (default features):
+
+  libpam.so.0      <- package libpam0g     (PAM, default feature `os-login`)
+  libaudit.so.1    <- package libaudit1    (dependency of libpam)
+  libcap-ng.so.0   <- package libcap-ng0   (dependency of libpam)
+  libc.so.6, libm.so.6, libgcc_s.so.1, ld-linux-x86-64.so.2
+
+bzip2 and xz were statically linked here, so this binary needs neither
+libbz2.so.1.0 nor liblzma.so.5. Official release binaries are built where the
+-dev packages exist and link them dynamically, which is why the `install`
+script also checks for libbz2.so.1.0 and liblzma.so.5.
+
+Install commands for the runtime libraries:
+  Debian / Ubuntu: sudo apt-get install -y libpam0g libbz2-1.0 liblzma5
+  Fedora / RHEL:   sudo dnf install -y pam bzip2-libs xz-libs
+  Arch:            sudo pacman -S --needed pam bzip2 xz
+  Alpine:          sudo apk add linux-pam bzip2 xz
+
+To drop the libpam runtime dependency, build without the `os-login` feature:
+  cargo build --release --no-default-features --features image

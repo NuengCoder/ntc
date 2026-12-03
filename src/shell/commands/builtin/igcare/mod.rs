@@ -37,7 +37,7 @@ pub fn cmd_igcare(args: &str, nav: &mut Navigator) -> Result<bool> {
                     "igcare",
                     subargs,
                     &cwd,
-                    ".ntc.igcare",
+                    crate::utils::filetype::IGCARE_FILE_EXTS,
                     super::super::support::check::formats::igcare,
                 );
             }

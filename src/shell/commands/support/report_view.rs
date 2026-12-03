@@ -78,6 +78,83 @@ pub(crate) fn extract_ext_filter(args: &str, cwd: &Path) -> (Vec<String>, bool, 
     (exts, seen, cleaned)
 }
 
+/// Extract `-if/--ignore-file`, `-ie/--ignore-ext`, `-id/--ignore-dir` and
+/// `-i/--ignore` from raw view args before target parsing, which would
+/// otherwise take the name value for a path. Each mode accepts only its own
+/// flags: `viewf` gets `-if`/`-ie`, `viewd` gets `-id`, and `view`/`views`
+/// get all four.
+pub(crate) fn extract_ignore_filters(
+    args: &str,
+    mode: ViewMode,
+) -> Result<(crate::explorer::IgnoreRules, String), (String, String)> {
+    extract_ignore_filters_with(args, mode, true)
+}
+
+/// [`extract_ignore_filters`] with control over the short `-i` auto flag.
+/// `gs` keeps `-i` as its legacy pager alias and offers `--ignore` instead.
+pub(crate) fn extract_ignore_filters_with(
+    args: &str,
+    mode: ViewMode,
+    short_auto: bool,
+) -> Result<(crate::explorer::IgnoreRules, String), (String, String)> {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Kind {
+        Files,
+        Exts,
+        Dirs,
+        Auto,
+    }
+
+    let toks = tokenize_spans(args);
+    let mut rules = crate::explorer::IgnoreRules::default();
+    let mut remove: Vec<(usize, usize)> = Vec::new();
+    let mut i = 0;
+    while i < toks.len() {
+        let flag = toks[i].0.to_lowercase();
+        let kind = match flag.as_str() {
+            "-if" | "--ignore-file" => Some(Kind::Files),
+            "-ie" | "--ignore-ext" => Some(Kind::Exts),
+            "-id" | "--ignore-dir" => Some(Kind::Dirs),
+            "-i" if short_auto => Some(Kind::Auto),
+            "--ignore" => Some(Kind::Auto),
+            _ => None,
+        };
+        if let Some(kind) = kind {
+            let allowed = match mode {
+                ViewMode::All => true,
+                ViewMode::Files => matches!(kind, Kind::Files | Kind::Exts),
+                ViewMode::Dirs => kind == Kind::Dirs,
+            };
+            if !allowed {
+                return Err(("cmd.report.unknown_option".to_string(), flag));
+            }
+            let Some(value) = toks.get(i + 1) else {
+                return Err(("cmd.report.missing_value".to_string(), flag));
+            };
+            remove.push((toks[i].1, toks[i].2));
+            remove.push((value.1, value.2));
+            match kind {
+                Kind::Files => rules.add_file_list(&value.0),
+                Kind::Exts => rules.add_ext_list(&value.0),
+                Kind::Dirs => rules.add_dir_list(&value.0),
+                Kind::Auto => rules.add_auto_list(&value.0),
+            }
+            i += 2;
+            continue;
+        }
+        if flag == "-d" || flag == "--depth" || flag == "-p" || flag == "--path" {
+            i += 2;
+            continue;
+        }
+        i += 1;
+    }
+    let mut cleaned = args.to_string();
+    for (start, end) in remove {
+        cleaned.replace_range(start..end, &" ".repeat(end - start));
+    }
+    Ok((rules, cleaned))
+}
+
 /// Optional minimum-size value after `-s`/`-fs`/`-ds`: the next token
 /// when it parses via [`crate::explorer::parse_size_value`].
 /// A following path or flag means the size flag stays bare (show-only).
@@ -531,6 +608,32 @@ mod tests {
                 .unwrap()
                 .is_file());
         });
+    }
+
+    #[test]
+    fn ignore_filters_are_extracted_before_target_parsing() {
+        let (rules, cleaned) =
+            extract_ignore_filters("src -if \"*.log,Makefile\" -i \"nice dir/\"", ViewMode::All)
+                .unwrap();
+        assert!(rules.matches("a.log", false));
+        assert!(rules.matches("Makefile", false));
+        assert!(rules.matches("nice dir", true));
+        assert!(!rules.matches("a.log", true));
+        assert!(cleaned.contains("src"));
+        assert!(!cleaned.contains("ignore"));
+        assert!(!cleaned.contains("Makefile"));
+    }
+
+    #[test]
+    fn ignore_flags_are_mode_scoped() {
+        // `viewf` only takes file/ext flags, `viewd` only directory flags.
+        assert!(extract_ignore_filters("-id node_modules/", ViewMode::Files).is_err());
+        assert!(extract_ignore_filters("-if *.log", ViewMode::Dirs).is_err());
+        assert!(extract_ignore_filters("-i *.log", ViewMode::Files).is_err());
+        assert!(extract_ignore_filters("-if *.log", ViewMode::Files).is_ok());
+        assert!(extract_ignore_filters("-id build/", ViewMode::Dirs).is_ok());
+        // A flag with no value is an error, not a hidden default.
+        assert!(extract_ignore_filters("-if", ViewMode::All).is_err());
     }
 
     #[test]

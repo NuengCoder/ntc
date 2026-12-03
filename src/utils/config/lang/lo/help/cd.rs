@@ -3,7 +3,10 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.cd.title".into(), "CD ຄຳສັ່ງ:".into());
 
-    m.insert("help.cd.usage".into(), "cd <path> ## ນຳທາງໄປໄດເຣັກທໍຣີ".into());
+    m.insert(
+        "help.cd.usage".into(),
+        "cd <path|file> ## ນຳທາງໄປໄດເຣັກທໍຣີ (ໄຟລ໌ຈະໄປ parent ຂອງມັນ)".into(),
+    );
 
     m.insert(
         "help.cd.cd_tp".into(),

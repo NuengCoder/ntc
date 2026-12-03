@@ -68,6 +68,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ຈົບບົດຮຽນ: {} — ເລືອກບົດຕໍ່ໄປດ້ວຍ `tutorial`.".into(),
     );
     m.insert(
+        "tutorial.menu_recommend".into(),
+        "ຫາກຫາກໍ່ເລີ່ມ? ເລີ່ມທີ່ `tutorial tools` — ແປດຄຳສັ່ງສັ້ນໆ ໃນບົດດຽວ".into(),
+    );
+    m.insert(
         "tutorial.menu_goal".into(),
         "ພິມ `tutorial <lesson>` ໜຶ່ງຄັ້ງ, ແລ້ວເຮັດເປົ້າໝາຍດ້ວຍຕົນເອງ.".into(),
     );

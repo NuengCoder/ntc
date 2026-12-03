@@ -3,6 +3,20 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.image.cancelled".into(), "ຍົກເລີກ.".into());
 
+    m.insert("cmd.image.add_missing".into(), "ຕ້ອງລະບຸເສັ້ນທາງຮູບພາບ.".into());
+
+    m.insert(
+        "cmd.image.add_exists".into(),
+        "ມີຮູບພາບນີ້ຢູ່ໃນໄດເຣັກທໍຣີປັດຈຸບັນແລ້ວ: {}".into(),
+    );
+
+    m.insert(
+        "cmd.image.added".into(),
+        "ເພີ່ມຮູບພາບໄປຍັງໄດເຣັກທໍຣີປັດຈຸບັນແລ້ວ: {}".into(),
+    );
+
+    m.insert("cmd.image.add_no_match".into(), "ບໍ່ພົບຮູບພາບທີ່ຕົງກັບ: {}".into());
+
     m.insert("cmd.image.desc_cancel".into(), "  {}. ຍົກເລີກ".into());
 
     m.insert("cmd.image.enter_number".into(), "ໃສ່ເລກ: ".into());
@@ -26,7 +40,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.image.usage".into(),
-        "ວິທີໃຊ້: image [display|show] [--sixel] [<path>]".into(),
+        "ວິທີໃຊ້: image [display|show] [--sixel] [<path>] | image add <ຮູບພາບ|@tp/ຮູບພາບ> [ຮູບພາບ...]"
+            .into(),
     );
 
     m.insert(

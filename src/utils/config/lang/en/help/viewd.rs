@@ -12,6 +12,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.viewd.ignore_dir".into(),
+        "viewd -id, --ignore-dir <name|glob,...> ## Hide directories by name or glob (node_*, build/)"
+            .into(),
+    );
+
+    m.insert(
         "help.viewd.depth".into(),
         "viewd -d, --depth <n> ## Show tree with custom depth".into(),
     );

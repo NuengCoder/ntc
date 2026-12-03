@@ -408,6 +408,7 @@ fn find_windows_swift() -> Result<PathBuf> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "swift",
+    kind: super::PackageKind::ProgramLang,
     termux: None,
     description_key: "ntpkg.src_swift",
     versions: fetch_swift_versions,

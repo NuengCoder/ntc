@@ -96,13 +96,11 @@ mod tests {
             assert_eq!(
                 spec.source,
                 CommandSource::Builtin,
-                "'{}' must be a built-in in 2.4.9",
+                "'{}' must be a built-in in 2.5.0",
                 spec.name
             );
         }
-        // The plugin seam ships empty and registers no command: the
-        // reserved namespace is not a built-in.
-        assert!(crate::shell::commands::plugin::registry().is_empty());
-        assert!(!registry.contains("plugin"));
+        // The plugin namespace is itself a built-in command.
+        assert!(registry.contains("plugin"));
     }
 }

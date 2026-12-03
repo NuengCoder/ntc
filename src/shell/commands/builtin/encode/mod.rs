@@ -143,8 +143,8 @@ fn cmd_encode_utf16(args: &str, cwd: &Path) -> Result<bool> {
     }
     let (target, out) = parse_out_flag(args);
     let data = resolve_target(target, cwd);
-    let text = std::str::from_utf8(&data)
-        .map_err(|_| anyhow!("{}", t!("encode.input_must_be_text")))?;
+    let text =
+        std::str::from_utf8(&data).map_err(|_| anyhow!("{}", t!("encode.input_must_be_text")))?;
     let encoded = encode_utf16(text);
     handle_output(encoded.into_bytes(), out, cwd)?;
     Ok(false)

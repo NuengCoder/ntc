@@ -11,6 +11,11 @@ use rayon::prelude::*;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
+/// Fuzzy names kept for a `-c`/`--care` search. Ignored trees add many
+/// lookalikes (`.git` refs, build outputs), so the normal three suggestion
+/// slots are too few for `fsc`/`fgo`'s interactive list.
+const MAX_CARE_FUZZY_SUGGESTIONS: usize = 10;
+
 /// Check whether a pattern contains wildcard characters (`*`, `%`, `_`, `$`).
 pub fn has_wildcards(pattern: &str) -> bool {
     pattern.contains('*') || pattern.contains('%') || pattern.contains('_') || pattern.contains('$')
@@ -169,12 +174,35 @@ pub(crate) fn walk_files<'a>(
     ignored_dirs: &'a std::collections::HashSet<String>,
     fmt_cfg: &'a FormatConfig,
 ) -> impl Iterator<Item = (String, PathBuf)> + 'a {
+    walk_files_filtered(root, max_depth, ignored_dirs, fmt_cfg, None)
+}
+
+/// [`walk_files`] with the `view*`-style ignore rules from `qur`: matching
+/// files are skipped and matching directories are pruned before descending.
+pub(crate) fn walk_files_filtered<'a>(
+    root: &'a Path,
+    max_depth: usize,
+    ignored_dirs: &'a std::collections::HashSet<String>,
+    fmt_cfg: &'a FormatConfig,
+    rules: Option<&'a crate::explorer::IgnoreRules>,
+) -> impl Iterator<Item = (String, PathBuf)> + 'a {
     let walkdir_depth = max_depth.saturating_add(1);
+    let dir_filter = make_ignored_dir_filter(ignored_dirs);
 
     WalkDir::new(root)
         .max_depth(walkdir_depth)
         .into_iter()
-        .filter_entry(make_ignored_dir_filter(ignored_dirs))
+        .filter_entry(move |e| {
+            if !dir_filter(e) {
+                return false;
+            }
+            match rules {
+                Some(r) if e.depth() > 0 && e.file_type().is_dir() => {
+                    !r.matches(&e.file_name().to_string_lossy(), true)
+                }
+                _ => true,
+            }
+        })
         .filter_map(|e| e.ok())
         .filter(|e| e.file_type().is_file())
         .filter_map(move |e| {
@@ -189,6 +217,9 @@ pub(crate) fn walk_files<'a>(
                 if fmt_cfg.ignored_extensions.contains(&ext.to_lowercase()) {
                     return None;
                 }
+            }
+            if rules.is_some_and(|r| r.matches(&file_name, false)) {
+                return None;
             }
 
             Some((file_name, e.path().to_path_buf()))
@@ -243,9 +274,30 @@ pub fn search_files_opts(
     max_depth: usize,
     fuzzy: bool,
 ) -> Vec<SearchResult> {
+    search_files_opts_care(root, pattern, max_depth, fuzzy, false)
+}
+
+/// [`search_files_opts`] with an optional `-c`/`--care` override that searches
+/// ignored directories, files, and extensions too. The persistent config is
+/// never changed; the override applies to this search only.
+pub fn search_files_opts_care(
+    root: &Path,
+    pattern: &str,
+    max_depth: usize,
+    fuzzy: bool,
+    care: bool,
+) -> Vec<SearchResult> {
     let pattern_lower = pattern.to_lowercase();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    let fmt_cfg = FormatConfig::from_both();
+    let ignored_dirs = if care {
+        std::collections::HashSet::new()
+    } else {
+        Config::get_ignored_dirs_combined()
+    };
+    let fmt_cfg = if care {
+        FormatConfig::without_ignores()
+    } else {
+        FormatConfig::from_both()
+    };
     let use_wildcard = has_wildcards(pattern);
 
     if use_wildcard {
@@ -293,9 +345,16 @@ pub fn search_files_opts(
         return Vec::new();
     }
 
-    // Fuzzy fallback — collect names for scoring, keep Candidate for path lookup
+    // Fuzzy fallback — collect names for scoring, keep Candidate for path lookup.
+    // Care search widens the pool with ignored trees, so a few extra names keep
+    // legitimate files from being pushed out by build/VCS lookalikes.
     let candidate_names: Vec<String> = fuzzy_candidates.iter().map(|c| c.name.clone()).collect();
-    let fuzzy_hits = top_fuzzy_matches(&candidate_names, pattern, MAX_FUZZY_SUGGESTIONS);
+    let fuzzy_limit = if care {
+        MAX_CARE_FUZZY_SUGGESTIONS
+    } else {
+        MAX_FUZZY_SUGGESTIONS
+    };
+    let fuzzy_hits = top_fuzzy_matches(&candidate_names, pattern, fuzzy_limit);
 
     // fuzzy_hits gives us (name, score); look up the matching Candidate(s).
     // Multiple files can share the same name in different subdirectories —
@@ -704,14 +763,35 @@ pub fn search_content_opts(
     max_depth: usize,
     opts: MatchOptions,
 ) -> Vec<ContentMatch> {
+    search_content_opts_filtered(root, pattern, max_depth, opts, false, None)
+}
+
+/// [`search_content_opts`] with `gs`'s `-c/--care` override and the extra
+/// `-if/-ie/-id/--ignore` rules (which always apply, even with `--care`).
+pub fn search_content_opts_filtered(
+    root: &Path,
+    pattern: &str,
+    max_depth: usize,
+    opts: MatchOptions,
+    care: bool,
+    rules: Option<&crate::explorer::IgnoreRules>,
+) -> Vec<ContentMatch> {
     let Some(matcher) = Matcher::new(pattern, opts) else {
         return Vec::new();
     };
     let min_len = matcher.min_len();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    let fmt_cfg = FormatConfig::from_both();
+    let ignored_dirs = if care {
+        std::collections::HashSet::new()
+    } else {
+        Config::get_ignored_dirs_combined()
+    };
+    let fmt_cfg = if care {
+        FormatConfig::without_ignores()
+    } else {
+        FormatConfig::from_both()
+    };
 
-    let paths: Vec<PathBuf> = walk_files(root, max_depth, &ignored_dirs, &fmt_cfg)
+    let paths: Vec<PathBuf> = walk_files_filtered(root, max_depth, &ignored_dirs, &fmt_cfg, rules)
         .map(|(_, p)| p)
         .collect();
 
@@ -757,6 +837,64 @@ pub fn search_content_opts(
             .then_with(|| a.line_number.cmp(&b.line_number))
     });
     results
+}
+
+#[cfg(test)]
+mod content_filter_tests {
+    use super::*;
+
+    #[test]
+    fn filtered_content_search_skips_ignored_names() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("keep.txt"),
+            "needle
+",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.path().join("skip.log"),
+            "needle
+",
+        )
+        .unwrap();
+        std::fs::create_dir(dir.path().join("vendor")).unwrap();
+        std::fs::write(
+            dir.path().join("vendor/dep.txt"),
+            "needle
+",
+        )
+        .unwrap();
+
+        let mut rules = crate::explorer::IgnoreRules::default();
+        rules.add_file("*.log");
+        rules.add_dir("vendor/");
+
+        let all = search_content_opts(dir.path(), "needle", 10, MatchOptions::default());
+        assert_eq!(all.len(), 3);
+
+        let filtered = search_content_opts_filtered(
+            dir.path(),
+            "needle",
+            10,
+            MatchOptions::default(),
+            false,
+            Some(&rules),
+        );
+        assert_eq!(filtered.len(), 1);
+        assert!(filtered[0].file_path.ends_with("keep.txt"));
+
+        // `--care` only lifts the configured ignore lists; explicit flags stay.
+        let cared = search_content_opts_filtered(
+            dir.path(),
+            "needle",
+            10,
+            MatchOptions::default(),
+            true,
+            Some(&rules),
+        );
+        assert_eq!(cared.len(), 1);
+    }
 }
 
 /// Search file contents for a pattern (case-insensitive) within an
@@ -1017,6 +1155,17 @@ pub fn highlight_pattern(line: &str, pattern: &str) -> String {
         line,
         pattern,
         crate::config::Config::global_get_color_enabled(),
+    )
+}
+
+/// [`highlight_pattern`] that follows the search's match rules, so `-x`,
+/// `-h`, `-g`, `-w` and `-z` mark exactly what the search matched.
+pub fn highlight_pattern_opts(line: &str, pattern: &str, opts: MatchOptions) -> String {
+    highlight_pattern_with_color_opts(
+        line,
+        pattern,
+        crate::config::Config::global_get_color_enabled(),
+        opts,
     )
 }
 
@@ -1648,6 +1797,57 @@ mod tests {
 
         let results = search_files(dir.path(), "build.rs", 2);
         assert!(results.is_empty());
+        Config::global_remove_ignored_dir("target");
+    }
+
+    #[test]
+    fn care_search_includes_ignored_dirs_files_and_extensions() {
+        let dir = tempdir().unwrap();
+        let target = dir.path().join("ntc_care_test_dir");
+        std::fs::create_dir(&target).unwrap();
+        std::fs::write(target.join("inside.ntccare"), "").unwrap();
+        std::fs::write(dir.path().join("ntc_care_test_file.txt"), "").unwrap();
+        std::fs::write(dir.path().join("fuzzyfile.txt"), "").unwrap();
+
+        let mut cfg = Config::new();
+        cfg.ignored_directory_names
+            .insert("ntc_care_test_dir".to_string());
+        cfg.ignored_extensions.insert("ntccare".to_string());
+        cfg.ignored_files
+            .insert("ntc_care_test_file.txt".to_string());
+
+        Config::with_test_config(cfg, || {
+            assert!(search_files_opts(dir.path(), "inside.ntccare", 2, true).is_empty());
+            assert!(search_files_opts(dir.path(), "ntc_care_test_file.txt", 2, true).is_empty());
+
+            let inside = search_files_opts_care(dir.path(), "inside.ntccare", 2, true, true);
+            assert_eq!(inside.len(), 1);
+            let named = search_files_opts_care(dir.path(), "ntc_care_test_file.txt", 2, true, true);
+            assert_eq!(named.len(), 1);
+
+            // Care only widens the walked set; fuzzy fallback still applies.
+            let fuzzy = search_files_opts_care(dir.path(), "fuzzylfe.txt", 2, true, true);
+            assert_eq!(fuzzy.len(), 1);
+            assert_eq!(fuzzy[0].match_kind, MatchKind::Fuzzy);
+        });
+    }
+
+    #[test]
+    fn duplicate_fuzzy_names_do_not_hide_the_real_match() {
+        let dir = tempdir().unwrap();
+        for n in 0..15 {
+            let sub = dir.path().join(format!("dup{n}"));
+            std::fs::create_dir(&sub).unwrap();
+            std::fs::write(sub.join("main"), "").unwrap();
+        }
+        std::fs::write(dir.path().join("main.rs"), "").unwrap();
+
+        let results = search_files_opts_care(dir.path(), "mian", 3, true, true);
+        assert!(
+            results.iter().any(|r| r.full_path.ends_with("main.rs")),
+            "duplicate names crowded out main.rs: {:?}",
+            results.iter().map(|r| &r.full_path).collect::<Vec<_>>()
+        );
     }
 
     #[test]

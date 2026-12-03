@@ -3,23 +3,23 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "misc.qur.usage".into(),
-        "ວິທີໃຊ້: qur <glob> [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>]"
+        "ວິທີໃຊ້: qur [glob] [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>] [-x] [-z] [-h|-g|-w]"
             .into(),
     );
 
     m.insert(
         "misc.qur.example1".into(),
-        " qur *.* # ສະແດງໄຟລ໌ທີ່ກົງກັບ glob (ແບບເອີ້ນຊ້ຳ)".into(),
+        " qur # ສະແດງໄຟລ໌ທີ່ກົງກັບ glob ເລີ່ມຕົ້ນ *.* (ແບບເອີ້ນຊ້ຳ)".into(),
     );
 
     m.insert(
         "misc.qur.example2".into(),
-        " qur *.rs -s \"TODO\" # ສະຫຼຸບຕໍ່ໄຟລ໌".into(),
+        " qur *.rs -s \"TODO|FIXME\" # ສະຫຼຸບຕໍ່ໄຟລ໌ (ຄຳໃດຄຳໜຶ່ງ)".into(),
     );
 
     m.insert(
         "misc.qur.example3".into(),
-        " qur *.* -s \"old\" -dp # ສະແດງລາຍລະອຽດທີ່ກົງກັນ (ຄື gs)".into(),
+        " qur *.rs -sxzg \"TODO|FIXME\" -dp # ຂໍ້ຄວາມກົງຕົວ ແຍກຕົວພິມ ລົງທ້າຍ".into(),
     );
 
     m.insert(
@@ -98,6 +98,62 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.qur.mode_conflict".into(),
+        "qur: -h, -g ແລະ -w ໃຊ້ພ້ອມກັນບໍ່ໄດ້ (ເລືອກຢ່າງໜຶ່ງ)".into(),
+    );
+
+    m.insert(
+        "misc.qel.usage".into(),
+        "ການໃຊ້: qel 'PATTERN { ACTION }' [ໄຟລ໌...]  |  qel -f program.qel [ໄຟລ໌...]  |  qel -e 'PROGRAM' [ໄຟລ໌...]".into(),
+    );
+    m.insert(
+        "misc.qel.example1".into(),
+        " qel '{ print $1, $3 }' data.txt".into(),
+    );
+    m.insert(
+        "misc.qel.example2".into(),
+        " qel -F, --header '{ total += $amount } END { print total }' data.csv".into(),
+    );
+    m.insert(
+        "misc.qel.example3".into(),
+        " gs TODO | qel '/urgent/ { n++ } END { print n }'".into(),
+    );
+    m.insert(
+        "misc.qel.example4".into(),
+        " qel --json-lines '{ print $name }' events.jsonl".into(),
+    );
+    m.insert(
+        "misc.qel.parse_error".into(),
+        "qel: ຂໍ້ຜິດພາດໄວຍາກອນ: {}".into(),
+    );
+    m.insert(
+        "misc.qel.runtime_error".into(),
+        "qel: ຂໍ້ຜິດພາດຂະນະທຳງານ: {}".into(),
+    );
+    m.insert("misc.qel.input_error".into(), "qel: ຂໍ້ຜິດພາດອິນພຸດ: {}".into());
+    m.insert("misc.qel.usage_error".into(), "qel: ຂໍ້ຜິດພາດການໃຊ້: {}".into());
+    m.insert(
+        "misc.qel.unknown_flag".into(),
+        "qel: ບໍ່ຮູ້ຈັກຕົວເລືອກ (ໃຊ້ --help ເພື່ອເບິ່ງແຟລັກທີ່ຮອງຮັບ).".into(),
+    );
+    m.insert(
+        "misc.qel.no_program".into(),
+        "qel: ບໍ່ໄດ້ໃສ່ໂປຣແກຣມ (ໃຊ້ໂປຣແກຣມໃນເຄື່ອງໝາຍຄຳເວົ້າ, -e ຫຼື -f).".into(),
+    );
+    m.insert(
+        "misc.qel.no_input".into(),
+        "qel: ບໍ່ມີອິນພຸດ; ໃສ່ໄຟລ໌ ຫຼືສົ່ງຂໍ້ຄວາມຜ່ານໄພປ໌.".into(),
+    );
+    m.insert(
+        "misc.qel.program_file_error".into(),
+        "qel: ອ່ານໄຟລ໌ໂປຣແກຣມ '{}' ບໍ່ໄດ້: {}".into(),
+    );
+    m.insert(
+        "misc.qel.input_file_error".into(),
+        "qel: ອ່ານອິນພຸດບໍ່ໄດ້: {}".into(),
+    );
+
+    m.insert(
         "misc.head.usage".into(),
         "ວິທີໃຊ້: head [N] [file] (N ຄ່າເລີ່ມຕົ້ນ 10; ຖ້າບໍ່ລະບຸໄຟລ໌ຈະອ່ານຈາກ pipe)".into(),
     );
@@ -109,7 +165,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.betw.usage".into(),
-        "ວິທີໃຊ້: betw A:B [file] (A:B ເລີ່ມທີ່ 1 ລວມປາຍ; ຖ້າບໍ່ລະບຸໄຟລ໌ຈະອ່ານຈາກ pipe)".into(),
+        "ວິທີໃຊ້: betw A[:B] [file] (A/B: ແຖວ, f|s|h=ທຳອິດ, l|g|e=ສຸດທ້າຍ, m=ກາງ, fm|mf=25%, ml|lm=75%, ffm/llm/fml/lmf=ໜຶ່ງໃນແປດ, Np=ເປີເຊັນ; ຖ້າບໍ່ລະບຸໄຟລ໌ຈະອ່ານຈາກ pipe)"
+            .into(),
+    );
+
+    m.insert(
+        "misc.betw.invalid_range".into(),
+        "betw: ຊ່ວງ '{}' ບໍ່ຖືກຕ້ອງ (ໃຊ້ A:B ເປັນເລກແຖວ, ຊື່ຫຍໍ້ f/l/m ຫຼື Np ເປີເຊັນ)".into(),
     );
 
     m.insert(
@@ -225,7 +287,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.example2".into(),
-        " fsc main.rs -d 5 # ຄົ້ນຫາສູງເຖິງ 5 ລະດັບ".into(),
+        " fsc main.rs -c # ຄົ້ນຫາ path ທີ່ຖືກ ignore ນຳ".into(),
     );
 
     m.insert("misc.fsc.found".into(), "ພົບໄຟລ໌ {} ສຳລັບ \"{}\":".into());
@@ -242,7 +304,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.usage".into(),
-        "Usage: fsc <pattern> [-d <depth>] [--no-fuzzy|-no-fz]".into(),
+        "Usage: fsc <pattern> [-d <depth>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert(
@@ -546,15 +608,48 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "rmf: '{}' ເປັນ deadlock vault ລືບໄດ້ໂດຍ root/ຜູ່ດູ້ແຕ່ດາຍເທັກ".into(),
     );
 
+    m.insert(
+        "misc.rnmd.bad_pattern".into(),
+        "rnmd: '{}' และ '{}' ต้องมี '*' ຢ່າງລະໜຶ່ງໂຕ".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.clear_failed".into(),
+        "rnmd: ລຶບເປົ້າໝາຍເກົ່າ '{}' ບໍ່ໄດ້".into(),
+    );
+
     m.insert("misc.rnmd.error".into(), "rnmd: {}".into());
 
-    m.insert("misc.rnmd.exists".into(), "rnmd: '{}' ມີຢູ່ແລ້ວ".into());
+    m.insert(
+        "misc.rnmd.exists".into(),
+        "rnmd: '{}' ມີຢູ່ແລ້ວ (ໃຊ້ -f|--force ເພື່ອຂຽນທັບ)".into(),
+    );
 
     m.insert("misc.rnmd.missing".into(), "rnmd: ຂາດ operand".into());
+
+    m.insert(
+        "misc.rnmd.no_match".into(),
+        "rnmd: ບໍ່ມີໄດເຣັກທໍຣີທີ່ກົງກັບ '{}'".into(),
+    );
 
     m.insert("misc.rnmd.not_dir".into(), "rnmd: '{}' ບໍ່ແມ່ນໄດເຣັກທໍຣີ".into());
 
     m.insert("misc.rnmd.not_exist".into(), "rnmd: '{}' ບໍ່ມີຢູ່".into());
+
+    m.insert(
+        "misc.rnmd.pattern_done".into(),
+        "ປ່ຽນຊື່ແລ້ວ {} ໄດເຣັກທໍຣີທີ່ກົງກັບ '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_exists".into(),
+        "rnmd: '{}' ມີຢູ່ແລ້ວ — ບໍ່ໄດ້ປ່ຽນຊື່ໃດໆ ເພີ່ມ -f|--force ເພື່ອຂຽນທັບ".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_new".into(),
+        "rnmd: '{}' ເປັນຮູບແບບ ດັ່ງນັ້ນ '{}' ຕ້ອງເປັນຮູບແບບດ້ວຍ (ມີ '*')".into(),
+    );
 
     m.insert(
         "misc.rnmd.renamed".into(),
@@ -562,13 +657,36 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.same".into(),
+        "rnmd: ຕົ້ນທາງ ແລະ ປາຍທາງ ເປັນໄດເຣັກທໍຣີດຽວກັນ: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.usage".into(),
-        " Usage: rnmd <old_name> <new_name>".into(),
+        " Usage: rnmd <old|pattern> <new|pattern> [-f]".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.bad_pattern".into(),
+        "rnmf: '{}' และ '{}' ต้องมี '*' ຢ່າງລະໜຶ່ງໂຕ".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.cannot_overwrite_dir".into(),
+        "rnmf: ຂຽນທັບໄດເຣັກທໍຣີ '{}' ດ້ວຍໄຟລ໌ບໍ່ໄດ້".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.clear_failed".into(),
+        "rnmf: ລຶບເປົ້າໝາຍເກົ່າ '{}' ບໍ່ໄດ້".into(),
     );
 
     m.insert("misc.rnmf.error".into(), "rnmf: {}".into());
 
-    m.insert("misc.rnmf.exists".into(), "rnmf: '{}' ມີຢູ່ແລ້ວ".into());
+    m.insert(
+        "misc.rnmf.exists".into(),
+        "rnmf: '{}' ມີຢູ່ແລ້ວ (ໃຊ້ -f|--force ເພື່ອຂຽນທັບ)".into(),
+    );
 
     m.insert(
         "misc.rnmf.is_dir".into(),
@@ -577,13 +695,35 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.rnmf.missing".into(), "rnmf: ຂາດ operand".into());
 
+    m.insert("misc.rnmf.no_match".into(), "rnmf: ບໍ່ມີໄຟລ໌ທີ່ກົງກັບ '{}'".into());
+
     m.insert("misc.rnmf.not_exist".into(), "rnmf: '{}' ບໍ່ມີຢູ່".into());
+
+    m.insert(
+        "misc.rnmf.pattern_done".into(),
+        "ປ່ຽນຊື່ແລ້ວ {} ໄຟລ໌ທີ່ກົງກັບ '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_exists".into(),
+        "rnmf: '{}' ມີຢູ່ແລ້ວ — ບໍ່ໄດ້ປ່ຽນຊື່ໃດໆ ເພີ່ມ -f|--force ເພື່ອຂຽນທັບ".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_new".into(),
+        "rnmf: '{}' ເປັນຮູບແບບ ດັ່ງນັ້ນ '{}' ຕ້ອງເປັນຮູບແບບດ້ວຍ (ມີ '*')".into(),
+    );
 
     m.insert("misc.rnmf.renamed".into(), "ປ່ຽນຊື່ '{}' -> '{}'".into());
 
     m.insert(
+        "misc.rnmf.same".into(),
+        "rnmf: ຕົ້ນທາງ ແລະ ປາຍທາງ ເປັນໄຟລ໌ດຽວກັນ: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.usage".into(),
-        " Usage: rnmf <old_name> <new_name>".into(),
+        " Usage: rnmf <old|pattern> <new|pattern> [-f]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());

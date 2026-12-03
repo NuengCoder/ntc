@@ -21,7 +21,7 @@ impl Editor {
         &self,
         stdout: &mut impl std::io::Write,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let content_top = 1;
         let rows = self.term_h.saturating_sub(5);
         let cols = self.term_w;
@@ -104,7 +104,7 @@ impl Editor {
         &self,
         stdout: &mut impl std::io::Write,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let eo = self.editor_offset();
         let content_top = 1;
         let editor_cols = self.term_w.saturating_sub(eo);
@@ -285,7 +285,7 @@ impl Editor {
     }
 
     pub(crate) fn render_gosc(&self, stdout: &mut impl std::io::Write) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let content_top = 1;
         let cols = self.term_w;
         let rows = self.term_h.saturating_sub(4);
@@ -387,7 +387,7 @@ impl Editor {
         &self,
         stdout: &mut impl std::io::Write,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let content_top = 1;
         let cols = self.term_w;
         let rows = self.term_h.saturating_sub(4);
@@ -475,11 +475,11 @@ impl Editor {
     }
 
     pub(crate) fn render_git_diff(&self, stdout: &mut impl std::io::Write) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         if let Some(state) = &self.git_diff {
             let rows = self.term_h.saturating_sub(4);
             let cols = self.term_w;
-            let use_color = self.editor_cfg.color_enabled;
+            let use_color = self.use_color();
             let content_y = 1;
             for i in 0..rows {
                 let idx = state.scroll + i;
@@ -497,7 +497,8 @@ impl Editor {
                             _ => theme.syntax.normal.to_crossterm(),
                         }
                     } else {
-                        Color::White
+                        // Plain theme: the terminal's own default fg.
+                        theme.syntax.normal.to_crossterm()
                     };
                     // Diff lines are file content: escape control bytes and
                     // align tabs before clipping by visible width.
@@ -534,7 +535,7 @@ impl Editor {
         let Some(b) = self.nfe_box.as_ref() else {
             return Ok(());
         };
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let eo = self.editor_offset();
         let editor_cols = self.term_w.saturating_sub(eo);
         if editor_cols < 16 || self.term_h < 8 {
@@ -660,7 +661,7 @@ impl Editor {
         &self,
         stdout: &mut impl std::io::Write,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let text = match &self.hover_text {
             Some(t) => t,
             None => return Ok(()),
@@ -789,7 +790,7 @@ impl Editor {
             Some(s) if !s.items.is_empty() => s,
             _ => return Ok(()),
         };
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let rows = self.term_h.saturating_sub(4);
         let cols = self.term_w;
         let eo = self.editor_offset();
@@ -997,7 +998,7 @@ impl Editor {
         max_rows: usize,
     ) -> std::io::Result<usize> {
         use crate::shell::commands::builtin::ne::editor::complete::SigRow;
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let bg = theme.editor.sidebar_bg.to_crossterm();
         let border_fg = theme.editor.border.to_crossterm();
         let text_fg = theme.editor.status_text.to_crossterm();
@@ -1027,7 +1028,7 @@ impl Editor {
             )?;
             x += 1;
             for (text, hi) in &row.segments {
-                if *hi {
+                if *hi && self.use_color() {
                     queue!(
                         stdout,
                         MoveTo(x as u16, y as u16),
@@ -1084,7 +1085,7 @@ impl Editor {
             Some(s) if !s.label.is_empty() => s,
             _ => return Ok(()),
         };
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let rows = self.term_h.saturating_sub(4);
         let cols = self.term_w;
         let eo = self.editor_offset();

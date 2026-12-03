@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.note".into(),
-        "Options: -H \"Key: Value\" header, -d text body, --json JSON body (sets Content-Type), -q key=value query param, -a user:pass Basic auth, --bearer token, -o file save the body, -s print only the body, -v show the request, -t seconds timeout (default 30). JSON responses are pretty-printed unless --no-pretty is given.".into(),
+        "Options: -H \"Key: Value\" header, -d text body, --json JSON body (sets Content-Type), --json-out machine-readable output, -q key=value query param, -a user:pass Basic auth, --bearer token, -o file save the body, -s print only the body, -v show the request, -t seconds timeout (default 30). JSON responses are pretty-printed unless --no-pretty is given.".into(),
     );
 
     m.insert(
@@ -25,7 +25,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.example2".into(),
-        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## POST a JSON body".into(),
+        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## POST a JSON body"
+            .into(),
     );
 
     m.insert(

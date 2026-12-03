@@ -82,8 +82,10 @@ pub enum SyntaxLanguage {
     /// .ntc — ntc automation script file
     NtcScr,
     /// .ntc.ral — ntc run aliases export file (TOML format)
+    /// .ntc_ral — interchangeable alias for the same format
     NtcRal,
     /// .ntc.igcare — ntc ignore/care settings export file (TOML format)
+    /// .ntc_igcare — interchangeable alias for the same format
     NtcIgcare,
     /// .ntc.math — ntc math expression file
     NtcMath,
@@ -267,8 +269,8 @@ pub fn detect_language(ext: &str) -> Option<SyntaxLanguage> {
         }
 
         "ntc" => Some(SyntaxLanguage::NtcScr),
-        "ral" => Some(SyntaxLanguage::NtcRal),
-        "igcare" => Some(SyntaxLanguage::NtcIgcare),
+        "ral" | "ntc_ral" => Some(SyntaxLanguage::NtcRal),
+        "igcare" | "ntc_igcare" => Some(SyntaxLanguage::NtcIgcare),
         "math" => Some(SyntaxLanguage::NtcMath),
         "ntc_theme" => Some(SyntaxLanguage::NtcTheme),
         // `.ntc_fake` bundles are TOML (or JSON) tables.
@@ -280,5 +282,31 @@ pub fn detect_language(ext: &str) -> Option<SyntaxLanguage> {
         "mq4" | "mq5" | "mqh" => Some(SyntaxLanguage::Mql),
 
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn alternate_ntc_extensions_use_the_same_language() {
+        assert_eq!(
+            detect_language_for_path(Path::new("a.ntc.ral")),
+            Some(SyntaxLanguage::NtcRal)
+        );
+        assert_eq!(
+            detect_language_for_path(Path::new("a.ntc_ral")),
+            Some(SyntaxLanguage::NtcRal)
+        );
+        assert_eq!(
+            detect_language_for_path(Path::new("a.ntc.igcare")),
+            Some(SyntaxLanguage::NtcIgcare)
+        );
+        assert_eq!(
+            detect_language_for_path(Path::new("a.ntc_igcare")),
+            Some(SyntaxLanguage::NtcIgcare)
+        );
     }
 }

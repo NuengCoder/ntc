@@ -26,6 +26,7 @@ pub(crate) fn install_mimocode(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "mimocode",
+    kind: super::PackageKind::AiHarness,
     termux: None,
     description_key: "ntpkg.src_mimocode",
     versions: latest_versions,

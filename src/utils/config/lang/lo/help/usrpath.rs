@@ -1,10 +1,7 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
-    m.insert(
-        "help.usrpath.title".into(),
-        "ຕົວຈັດການ PATH:".into(),
-    );
+    m.insert("help.usrpath.title".into(), "ຕົວຈັດການ PATH:".into());
 
     m.insert(
         "help.usrpath.show".into(),

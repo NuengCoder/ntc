@@ -8,8 +8,9 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 /// Target names reserved for `ran` subcommands — cannot be used in a ranfile.
-pub(crate) const RESERVED_TARGET_NAMES: &[&str] =
-    &["init", "deinit", "help", "list", "ls", "check", "fmt"];
+pub(crate) const RESERVED_TARGET_NAMES: &[&str] = &[
+    "init", "deinit", "help", "list", "ls", "check", "fmt", "info",
+];
 
 /// Default ranfile name (TOML).
 pub(crate) const RANFILE_NAME: &str = "NTCRANFILE.toml";
@@ -21,6 +22,7 @@ pub(crate) const RANFILE_TEMPLATE: &str = r##"# NTCRANFILE — ntc task runner c
 #   ran <name>              → runs a specific target
 #   ran --dry-run [target]  → shows what would run, executes nothing
 #   ran list                → lists all targets
+#   ran info <name>         → shows one target's deps, command and run order
 #   ran init                → creates this file
 #   ran check               → validates this file and points at problems
 #   ran fmt <fmt>           → converts this file to toml / json / yaml
@@ -95,6 +97,7 @@ pub(crate) const RANFILE_YAML_TEMPLATE: &str = r##"# NTCRANFILE — ntc task run
 #   ran <name>              -> runs a specific target
 #   ran --dry-run [target]  -> shows what would run, executes nothing
 #   ran list                -> lists all targets
+#   ran info <name>         -> shows one target's deps, command and run order
 #   ran init                -> creates this file
 #   ran check               -> validates this file and points at problems
 #   ran fmt <fmt>           -> converts this file to toml / json / yaml
@@ -554,6 +557,13 @@ cmd = "echo lint"
     fn fmt_is_a_reserved_target_name() {
         assert!(RESERVED_TARGET_NAMES.contains(&"fmt"));
         let body = "[targets.fmt]\ncmd = \"echo hi\"\n";
+        assert!(parse_text(body, RanFormat::Toml).is_err());
+    }
+
+    #[test]
+    fn info_is_a_reserved_target_name() {
+        assert!(RESERVED_TARGET_NAMES.contains(&"info"));
+        let body = "[targets.info]\ncmd = \"echo hi\"\n";
         assert!(parse_text(body, RanFormat::Toml).is_err());
     }
 }

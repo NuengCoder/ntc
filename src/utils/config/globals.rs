@@ -244,6 +244,15 @@ impl Config {
         crate::utils::git::invalidate();
     }
 
+    pub fn global_get_debug_enabled() -> bool {
+        Self::read_global().debug_enabled
+    }
+    pub fn global_set_debug_enabled(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.debug_enabled = enabled;
+        cfg.save();
+    }
+
     pub fn global_get_integration_shell_enabled() -> bool {
         Self::read_global().integration_shell_enabled
     }
@@ -1613,6 +1622,22 @@ impl Config {
         cfg.save();
     }
 
+    /// Filename prefix for pasted screenshot images, falling back to `image`
+    /// when a hand-edited config contains an invalid value.
+    pub fn global_get_snip_name() -> String {
+        let name = Self::read_global().snip_name.clone();
+        Config::normalize_snip_name(&name)
+            .unwrap_or_else(|| crate::config::DEFAULT_SNIP_NAME.to_string())
+    }
+
+    pub fn global_set_snip_name(name: &str) {
+        if let Some(name) = Config::normalize_snip_name(name) {
+            let mut cfg = Self::write_global();
+            cfg.snip_name = name;
+            cfg.save();
+        }
+    }
+
     /// Ranfile format `ran init` creates (`toml`, `json` or `yaml`).
     pub fn global_get_ran_format() -> String {
         Self::read_global().ran_format.clone()
@@ -1667,6 +1692,17 @@ impl Config {
         cfg.auto_size_files = files;
         cfg.auto_size_dirs = dirs;
         cfg.save();
+    }
+
+    pub fn global_get_high_performance_mode() -> bool {
+        crate::utils::performance::high_performance()
+    }
+
+    pub fn global_set_high_performance_mode(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.high_performance_mode = enabled;
+        cfg.save();
+        crate::utils::performance::set_high_performance(enabled);
     }
 
     pub fn global_get_update_check_enabled() -> bool {
@@ -2177,6 +2213,40 @@ mod tests {
         std::fs::write(&path, "[run_aliases]\nbtr = \"cargo build\"\n").unwrap();
         Config::import_run_aliases_from_file(&path, ConfigScope::Auto).unwrap();
         assert!(local_hints().is_empty());
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn ral_import_accepts_underscore_extension() {
+        let _cwd = local_ntconfig();
+        let dir = std::env::current_dir().unwrap();
+        let path = dir.join("alt_ext_test.ntc_ral");
+        std::fs::write(&path, "[run_aliases]\nbtr = \"cargo build\"\n").unwrap();
+        Config::import_run_aliases_from_file(&path, ConfigScope::Auto).unwrap();
+        let local = Config::read_local_config().unwrap_or_default();
+        assert_eq!(
+            local
+                .run_aliases
+                .unwrap_or_default()
+                .get("btr")
+                .map(String::as_str),
+            Some("cargo build")
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn igcare_import_accepts_underscore_extension() {
+        let _cwd = local_ntconfig();
+        let dir = std::env::current_dir().unwrap();
+        let path = dir.join("alt_ext_test.ntc_igcare");
+        std::fs::write(&path, "ignored_extensions = [\"tmp\"]\n").unwrap();
+        Config::import_igcare_from_file(&path, ConfigScope::Auto).unwrap();
+        let local = Config::read_local_config().unwrap_or_default();
+        assert!(local
+            .ignored_extensions
+            .unwrap_or_default()
+            .contains(&"tmp".to_string()));
         let _ = std::fs::remove_file(&path);
     }
 

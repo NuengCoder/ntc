@@ -233,6 +233,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("msg.setL.success".into(), "Line numbers: {}".into());
 
+    m.insert(
+        "msg.setDebug.error".into(),
+        "Invalid value for debug: {}. Use ON or OFF.".into(),
+    );
+
+    m.insert("msg.setDebug.status".into(), "Debug timing: {}".into());
+
+    m.insert("msg.setDebug.success".into(), "Debug timing: {}".into());
+
     m.insert("msg.setO.status".into(), "Current output path: {}".into());
 
     m.insert("msg.setO.success".into(), "Output path set to: {}".into());
@@ -435,6 +444,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Usage: config intro_view ON|OFF".into(),
     );
 
+    m.insert(
+        "msg.setSN.status".into(),
+        "Screenshot name prefix is: {}".into(),
+    );
+
+    m.insert(
+        "msg.setSN.set".into(),
+        "Screenshot images will be saved as {}_<n>.png.".into(),
+    );
+
+    m.insert(
+        "msg.setSN.error".into(),
+        "Invalid screenshot name prefix '{}'; use 1-32 letters, digits, '-' or '_'.".into(),
+    );
+
+    m.insert(
+        "msg.showcg.label_snip_name".into(),
+        "Screenshot Name:".into(),
+    );
     m.insert("msg.showcg.label_intro_view".into(), "Intro View:".into());
     m.insert(
         "msg.showcg.label_integration_shell".into(),
@@ -521,5 +549,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.setIdle.error".into(),
         "Unknown value: {} (use ON or OFF)".into(),
     );
-    m.insert("msg.showcg.label_serve_mdview".into(), "Serve mdview:".into());
+    m.insert(
+        "msg.showcg.label_serve_mdview".into(),
+        "Serve mdview:".into(),
+    );
 }

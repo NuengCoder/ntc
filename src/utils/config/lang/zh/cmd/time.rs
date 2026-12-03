@@ -62,10 +62,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.time.outputs_differ".into(), "命令输出不同：".into());
     m.insert("cmd.time.outputs_match".into(), "命令输出相同。".into());
     m.insert("cmd.time.remaining".into(), "剩余 {} 秒 ".into());
-    m.insert(
-        "cmd.time.run_usage".into(),
-        "用法：time <command>".into(),
-    );
+    m.insert("cmd.time.run_usage".into(), "用法：time <command>".into());
     m.insert(
         "cmd.time.second_command".into(),
         "正在运行第二条命令：{}".into(),

@@ -3,6 +3,20 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.image.cancelled".into(), "ยกเลิกแล้ว.".into());
 
+    m.insert("cmd.image.add_missing".into(), "ต้องระบุเส้นทางภาพ.".into());
+
+    m.insert(
+        "cmd.image.add_exists".into(),
+        "มีภาพนี้อยู่ในไดเรกทอรีปัจจุบันแล้ว: {}".into(),
+    );
+
+    m.insert(
+        "cmd.image.added".into(),
+        "เพิ่มภาพไปยังไดเรกทอรีปัจจุบันแล้ว: {}".into(),
+    );
+
+    m.insert("cmd.image.add_no_match".into(), "ไม่พบภาพที่ตรงกับ: {}".into());
+
     m.insert("cmd.image.desc_cancel".into(), "  {}. ยกเลิก".into());
 
     m.insert("cmd.image.enter_number".into(), "ป้อนตัวเลข: ".into());
@@ -26,7 +40,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.image.usage".into(),
-        "การใช้งาน: image [display|show] [--sixel] [<เส้นทาง>]".into(),
+        "การใช้งาน: image [display|show] [--sixel] [<เส้นทาง>] | image add <ภาพ|@tp/ภาพ> [ภาพ...]"
+            .into(),
     );
 
     m.insert(

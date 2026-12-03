@@ -7,7 +7,7 @@ pub(crate) mod report;
 
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info};
-use crate::shell::commands::builtin::report::report::generate_report_to;
+use crate::shell::commands::builtin::report::report::generate_report_to_filtered;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
@@ -52,7 +52,7 @@ pub fn cmd_report(args: &str, _nav: &mut Navigator) -> Result<bool> {
                 ))
             }
         };
-        generate_report_to(&req.path, req.format, &out.to_string_lossy())?;
+        generate_report_to_filtered(&req.path, req.format, &out.to_string_lossy(), &req.ignore)?;
         return Ok(false);
     }
 
@@ -132,6 +132,44 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn project_report_honours_ignore_flags() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("keep.txt"), "KEEPME").unwrap();
+        std::fs::write(dir.path().join("skip.log"), "SKIPME").unwrap();
+        std::fs::create_dir(dir.path().join("vendor")).unwrap();
+        std::fs::write(dir.path().join("vendor/dep.txt"), "VENDORED").unwrap();
+        let out = dir.path().join("report");
+        let args = format!(
+            "project txt {} -if \"*.log\" -id vendor/ --name {}",
+            dir.path().display(),
+            out.display()
+        );
+        let mut nav = Navigator::new().unwrap();
+        cmd_report(&args, &mut nav).unwrap();
+        let text = std::fs::read_to_string(dir.path().join("report.txt")).unwrap();
+        assert!(text.contains("KEEPME"));
+        assert!(!text.contains("SKIPME"));
+        assert!(!text.contains("VENDORED"));
+
+        // HTML and JSON previews are generated from the same pruned tree.
+        for fmt in ["html", "json"] {
+            let base = dir.path().join(format!("preview_{fmt}"));
+            let args = format!(
+                "project {} {} -if \"*.log\" -id vendor/ --name {}",
+                fmt,
+                dir.path().display(),
+                base.display()
+            );
+            cmd_report(&args, &mut nav).unwrap();
+            let preview =
+                std::fs::read_to_string(dir.path().join(format!("preview_{fmt}.{fmt}"))).unwrap();
+            assert!(preview.contains("keep.txt"), "{fmt} keeps files");
+            assert!(!preview.contains("skip.log"), "{fmt} hides ignored files");
+            assert!(!preview.contains("dep.txt"), "{fmt} hides ignored dirs");
+        }
+    }
 
     #[test]
     fn project_report_writes_the_named_file() {

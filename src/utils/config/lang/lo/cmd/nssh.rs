@@ -96,6 +96,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.nssh.help_json".into(),
+        "  --json                ສະແດງຜົນການສະແກນເປັນ JSON ໜຶ່ງອັອບເຈັກ".into(),
+    );
+
+    m.insert(
         "cmd.nssh.help_yes".into(),
         "  --yes, -y             ຂ້າມການຢືນຢັນລบ".into(),
     );

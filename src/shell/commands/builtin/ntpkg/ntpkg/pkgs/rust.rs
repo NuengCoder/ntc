@@ -161,6 +161,7 @@ pub(crate) fn install_rust(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "rust",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("rust"),
     description_key: "ntpkg.src_rust",
     versions: fetch_rust_versions,

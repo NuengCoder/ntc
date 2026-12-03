@@ -159,8 +159,13 @@ impl Editor {
                     }
                     (true, _, _, KeyCode::Char('c')) => self.copy_selection(),
                     (true, _, _, KeyCode::Char('x')) => self.cut_selection(),
-                    (true, _, _, KeyCode::Char('v')) => {}
-                    (true, _, _, KeyCode::Char('p')) => self.paste(),
+                    // Ctrl+V is plain text paste. Ctrl+P / Alt+V try the
+                    // clipboard image first, then fall back to text paste.
+                    (true, _, _, KeyCode::Char('v')) => self.paste(),
+                    (true, _, _, KeyCode::Char('p')) => self.paste_image(),
+                    (false, true, _, KeyCode::Char('v')) | (false, true, _, KeyCode::Char('V')) => {
+                        self.paste_image()
+                    }
 
                     (true, _, _, KeyCode::Char('=')) | (true, _, _, KeyCode::Char('-')) => {
                         self.status_msg = Some(t!("editor.mode_zoom_hint"));

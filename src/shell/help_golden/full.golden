@@ -1,5 +1,5 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                     ntc 2.4.9 - Interactive Help                 ║
+║                     ntc 2.5.0 - Interactive Help                 ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 ARCHIVE COMMANDS:
@@ -50,9 +50,10 @@ Examples:
     backup diff 1                          # Diff against backup #1
 
 BETW COMMAND:
-  betw A:B [file]                        Print lines A to B (1-based inclusive)
+  betw A[:B] [file]                      Print line A, or lines A to B (1-based inclusive). Endpoints: f|s|h first, l|g|e last, m mid, fm|mf 25%, ml|lm 75%, ffm/llm/fml/lmf eighths, Np percent
 Examples:
     betw 10:20 app.log                     # Print lines 10-20 of app.log
+    betw f:10p app.log                     # First line through 10% of the file
 
 CARE COMMAND:
   care dir <name>[, ...]                 Stop ignoring directories
@@ -62,7 +63,7 @@ Examples:
     care dir src                           # Un-ignore src directory
 
 CD COMMAND:
-  cd <path>                              Navigate to a directory
+  cd <path|file>                         Navigate to a directory (a file opens its parent)
   cd to <tp_name>                        Teleport to a saved teleport point
 Examples:
     cd src                                 # Navigate to the src directory
@@ -92,12 +93,14 @@ CONFIGURATION COMMANDS:
   config autosuggest ON|OFF              Show/set autosuggest (ghost text)
   config idle ON|OFF                     Show/set the ghost typing idle hint
   config git ON|OFF                      Enable/disable git integration (prompt + symbols)
+  config debug ON|OFF                    Print tree-render phase timings to stderr (also NTC_TREE_TIMING=1)
   config dir_view ON|OFF                 Show/hide directory tree in shell
   config intro_view ON|OFF               Show/hide the startup logo, ntpkg and watcher notices (alias: iv)
   config file_view ON|OFF                Include files in automatic navigation tree (alias: fv)
   config todo format <txt|md|json|toml|yaml|html>
     Set the todo file format
   config size all|file|dir ON|OFF        Auto-calculate sizes in navigation tree; uses --care (alias: s)
+  config snip_name [prefix]              Prefix for pasted screenshots (default: image; e.g. ntcpng -> ntcpng_1.png)
   config watch ON|OFF                    Enable/disable file watcher
   config watch trigger <a>               Auto-run alias when watcher fires
   config watch trigger off               Disable auto-run
@@ -250,7 +253,8 @@ Examples:
     fake gen -g users -f sql -n 10         # INSERT INTO users ...
 
 FGO COMMAND:
-  fgo <pattern> [-d <n>]                 Find files, navigate to selected file's parent dir
+  fgo <pattern> [-d <n>] [-c|--care] [--no-fuzzy]
+    Find files, navigate to selected file's parent dir
 Examples:
     fgo *.rs                               # Find Rust files and jump to one
 
@@ -273,7 +277,8 @@ Examples:
     fs *.rs                                # Find .rs files
 
 FSC COMMAND:
-  fsc <pattern> [-d <n>] [--no-fuzzy]    Search files, pick one to display & optionally copy
+  fsc <pattern> [-d <n>] [-c|--care] [--no-fuzzy]
+    Search files, pick one to display & optionally copy
 Examples:
     fsc config                             # Find a matching file and display it
 
@@ -305,13 +310,15 @@ Examples:
     gosc                                   # Navigate subdirectories continuously
 
 GS COMMAND:
-  gs <pattern> [-p <glob>] [-s [line|path|size]] [-d <n>] [-l <n>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z]
+  gs <pattern> [-p <glob>] [-s [line|path|size]] [-d <n>] [-l <n>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [--ignore <files|dir/>] [-c|--care]
     Search file contents (simple grep)
   gs -I [pattern] [-d <n>]               Interactive grep (10/page, f=pattern, e/Enter=open, 0-9=row, ?=keys, x/h/g/w/z=toggles)
   cmd | gs <pattern>                     Search piped text (qur -s <pattern> too)
   gs <pattern> -A <n> -B <n>             Show n lines after / before each match (10 matches unless -l <n>)
   gs -x <literal> -h <starts> -g <ends> -w <whole> -z <case>
     -x searches the text literally (a\|b is 'a|b', no OR); -h/-g/-w match the trimmed line and can't be combined; -z keeps case
+  gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care]
+    Skip matching files and directory subtrees; -i stays the legacy pager alias, so use --ignore; -c also searches normally ignored entries
 Examples:
     gs fn main                             # Search for 'fn main' in files
     gs -I config                           # Interactive search results
@@ -337,7 +344,7 @@ HTTP COMMAND:
   http <method> <url> [options]          Send a request (method defaults to GET)
   http GET|POST|PUT|PATCH|DELETE|HEAD|QUERY <url>
     Supported methods
-  Options: -H "Key: Value" header, -d text body, --json JSON body (sets Content-Type), -q key=value query param, -a user:pass Basic auth, --bearer token, -o file save the body, -s print only the body, -v show the request, -t seconds timeout (default 30). JSON responses are pretty-printed unless --no-pretty is given.
+  Options: -H "Key: Value" header, -d text body, --json JSON body (sets Content-Type), --json-out machine-readable output, -q key=value query param, -a user:pass Basic auth, --bearer token, -o file save the body, -s print only the body, -v show the request, -t seconds timeout (default 30). JSON responses are pretty-printed unless --no-pretty is given.
 Examples:
     http GET https://api.example.com/users # Simple GET request
     http POST https://api.example.com/users --json '{"name":"ada"}' # POST a JSON body
@@ -348,7 +355,7 @@ Examples:
 IGCARE COMMANDS:
   igcare export --all <n>                Export all settings to <name>.ntc.igcare
   igcare export --select <n>             Select categories to export
-  igcare import <file>                   Import settings from .ntc.igcare file
+  igcare import <file>                   Import settings from .ntc.igcare / .ntc_igcare file
   igcare make [name]                     Create igcare template in CWD
 Examples:
     igcare make                            # Create an igcare template
@@ -368,6 +375,8 @@ Examples:
 
 IMAGE COMMANDS:
   image                                  Pick an image from the current dir and show it inline
+  image add <images|@tp/images> [...]    Copy images into the current dir; spaces, commas or globs (no-op when already here)
+  cat list.txt | image add               Add image paths from piped input (spaces, commas or newlines)
   image <path>                           Show the image inline (same as display)
   image display <path>                   Render image inline in the terminal
   image show <path>                      Render image inline in the terminal
@@ -429,10 +438,12 @@ MKF COMMAND:
 Examples:
     mkf index.html                         # Create a new file
 
-WINDOWS MODE (Windows):
+MODE:
+  mode hp                                Enable high-performance mode (no welcome, compact labels, no idle hints)
   mode admin                             Exit and re-launch ntc as Administrator
-  mode normal                            Exit and re-launch ntc without elevation
+  mode normal                            Disable high-performance mode (Windows: re-launch without elevation)
 Examples:
+    mode hp                                # Enable high-performance mode
     mode admin                             # Relaunch as Administrator
 
 MV COMMAND:
@@ -479,14 +490,10 @@ Examples:
     ne --super run.sh run.ps1 run.bat -I run.sh # Create script starter files
 
 NMS COMMANDS (NTC Music):
-  nms play [-sf <dur>] <file>            Play sound in the terminal (Ctrl+C stops; -sf starts from an offset)
   nms scan [-d <n>] [-s] [-l <dur>] [--care]
     List audio + video files (dur: 25s, 1mn, 1h)
   nms scan -l <dur>                      Only list media longer than <dur> (e.g. 25s, 1mn, 1h)
-  Plays in the terminal with a live position/remaining countdown · video plays audio only (through ffmpeg) · Ctrl+C stops
 Examples:
-    nms play -sf 30 song.mp3               # Start an audio file at 0:30
-    nms play movie.mp4                     # Play a video's audio track
     nms scan -d 2 -s                       # List media with sizes
     nms scan -l 1mn                        # List media longer than 1 minute
 
@@ -600,6 +607,25 @@ Examples:
     gs error | sort -u | head 10           # Unique sorted matches, first 10
     echo nice ... bro ... | trim " ..."    # Strip a pattern from piped text (inline: trim " ..." "nice ... bro ...")
 
+PLUGIN COMMAND:
+  plugin list                            List installed plugins, their version and state
+  plugin info <id>                       Show a plugin's manifest, path and trust state
+  plugin install <dir|git-url> [--sha256 <hash>]
+    Install and optionally verify the manifest hash
+  plugin trust <id>                      Record the manifest hash and enable the plugin
+  plugin untrust <id>                    Forget the trust record and disable the plugin
+  plugin enable|disable <id>             Toggle a trusted plugin without forgetting it
+  plugin remove <id>                     Delete the plugin directory and its trust record
+  plugin run <id> <command> [args...]    Run a plugin command
+  plugin <id> <command> [args...]        Shorthand for plugin run
+  Plugins are separate processes speaking JSON-RPC 2.0 over stdio and run with your OS permissions; a project's .ntc/plugins loads only after an explicit trust
+  A plugin loads only when its manifest hash matches the trusted hash; editing it marks it modified
+Examples:
+    plugin install ./hello-plugin          # Copy it into the store
+    plugin trust com.example.hello         # Review, then trust and enable
+    plugin com.example.hello greet World   # Run a command
+    gs TODO | plugin com.example.hello filter # Plugin commands read piped text
+
 PYTHON COMMANDS:
   py_activate                            Activate Python virtual environment (auto-detect)
   py_activate <path>                     Activate specific venv path
@@ -611,6 +637,27 @@ PY_DEACTIVATE COMMAND:
   py_deactivate                          Deactivate current virtual environment
 Examples:
     py_deactivate                          # Deactivate venv
+
+QEL COMMAND:
+  qel 'PATTERN { ACTION }' [file...]     Query Eco Line: awk-inspired records and fields
+  Syntax: qel [options] 'PATTERN { ACTION }' [file...]. A rule is a pattern, an action, or both; BEGIN and END blocks run once.
+  Execution: BEGIN runs before any input; each main rule tests its pattern against every record in order; END runs once after all files. A pattern without an action prints $0; an action without a pattern runs for every record.
+  Patterns: /regex/, comparisons such as $1 == "x", expressions such as NR > 1, and ranges /start/, /end/. next skips to the next record, nextfile skips the rest of the current file, exit N stops with status N.
+  Fields: $0 is the whole record and $1..$NF are its fields, split by FS (whitespace runs by default, -F sets another separator). Assigning $n or NF rebuilds $0 using OFS. Concatenate strings with .., not +.
+  Variables: NR is the total record number, FNR the record number in the current file, NF the field count, and FILENAME the current file. FS, OFS and ORS control splitting and output. Arrays are ordered maps: a[key] = value, key in a, for (k in a), delete a[key].
+  Input: --csv, --tsv, --json, --json-lines, --header (use the first row as column names, addressable as $name or col("name")). Modes: --awk (awk coercion and concatenation), --hash-order, --allow-system.
+  Control flow: if/else, while, do/while, for (init; test; step), for (k in array), break, continue, and function name(args) { return value }. Output: print, printf, print > file, print >> file. system() needs --allow-system.
+  Built-ins: length substr index split match sub gsub sprintf int sqrt exp log sin cos tan atan2 rand srand, tolower toupper trim ltrim rtrim starts ends contains replace, keys values join sum min max basename dirname ext col system fflush.
+  Worked example: qel --csv --header '{ total += $price; n++ } END { printf "rows=%d total=%.2f avg=%.2f\n", n, total, total/n }' sales.csv. Here --header makes $price a named column, the main rule runs once per row, and END runs once after the file; n and total are ordinary variables that survive between records.
+Examples:
+    qel '{ print $1, $3 }' data.txt        # Print the first and third field of every record
+    qel '/ERROR/ { print NR .. ":" .. $0 }' app.log # Print matching lines with record numbers
+    qel --csv --header '{ count[$status]++; total_bytes[$status] += $bytes } END { for (s in count) print s, count[s], total_bytes[s] }' access.csv # Group rows by status and total bytes
+    qel --json-lines --header '$level == "error" { print $time, $message }' events.jsonl # Filter JSON objects; --header exposes object keys
+    gs TODO | qel '/urgent/ { count++ } END { print count + 0 }' # Count pipeline input; + 0 prints 0 instead of an empty line
+    qel '/BEGIN SERVICE/, /END SERVICE/ { print }' app.log # Print an inclusive range between two markers
+    qel -v limit=500 '$2 > limit { slow++ } END { print slow, "requests over", limit, "ms" }' metrics.log # Pass a threshold with -v
+    qel -f report.qel sales.csv            # Keep a larger program in a reusable file (BEGIN, rules, functions and END)
 
 QR CODE COMMANDS:
   qr <text>                              Encode text and display QR in terminal
@@ -637,10 +684,10 @@ Examples:
     qsc status                             # Check daemon status
 
 QUR COMMAND:
-  qur <glob> [-s "pat"] [-rp "new"] [-dp] [-d <n>]
-    Query files, select content, replace
+  qur [glob] [-s "pat"] [-rp "new"] [-dp] [-d <n>] [-x] [-z] [-h|-g|-w] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>] [-c|--care]
+    Query files (glob defaults to *.*), select content, replace, skip ignored names
 Examples:
-    qur *.rs -s "TODO" -dp                 # Query glob + grep-like display
+    qur *.rs -sxzg "TODO|FIXME" -dp        # Literal, case-sensitive, ends-with (combined flags)
 
 RUN ALIAS COMMANDS:
   ral add <name> "<cmd>"                 Create alias
@@ -657,7 +704,7 @@ RUN ALIAS COMMANDS:
   ral cls                                Clear ALL aliases (with confirmation)
   ral export --all <name>                Export all aliases to <name>.ntc.ral
   ral export --select <name>             Select aliases to export
-  ral import <file>                      Import aliases from .ntc.ral file
+  ral import <file>                      Import aliases from .ntc.ral / .ntc_ral file
   ral install                            Install run aliases from the ntc GitHub catalog
   ral make [name]                        Create alias template in CWD
   ral hintn add|rm|rnm|info|ls           Manage named value lists for --hint-n/--select-n
@@ -676,6 +723,7 @@ RAN / TASK RUNNER COMMANDS:
   ran init                               Create a NTCRANFILE.toml template
   ran deinit                             Remove NTCRANFILE.toml
   ran list                               List all targets in NTCRANFILE.toml
+  ran info <target>                      Show one target's deps, command and run order
   ran check                              Validate NTCRANFILE.toml and show where problems are
   ran fmt <toml|json|yaml>               Convert the ranfile to another format (-o <file>, -y)
   ran help                               Show ran usage
@@ -719,21 +767,28 @@ Examples:
     rmf old.log                            # Delete a file
 
 RNMD COMMAND:
-  rnmd <old> <new>                       Rename a directory
+  rnmd <old|pattern> <new|pattern> [-f]  Rename a directory (pattern old needs a pattern new)
 Examples:
     rnmd src lib                           # Rename a directory
+    rnmd *.old *.new                       # Bulk rename directories with a pattern
 
 RNMF COMMAND:
-  rnmf <old> <new>                       Rename a file
+  rnmf <old|pattern> <new|pattern> [-f]  Rename a file (pattern old needs a pattern new)
 Examples:
     rnmf a.txt b.txt                       # Rename a file
+    rnmf *.ntc.ral *.ntc_ral               # Bulk rename: '*' keeps the same text
 
 RUN COMMAND:
-  run <alias>                            Execute alias with 'run'
+  run <command line>                     Run an OS program first, else ntc builtins, aliases and pipelines
   <alias>                                Execute alias directly
   <alias>(<arg>)                         Execute parameterised alias
+  A single command whose program is on PATH is handed to the OS shell (cmd/sh) exactly as typed, so its quoting and argument rules apply. Anything else runs through `ntc -c`'s engine: ral aliases, `.ntc` scripts, builtins, `|`, `&&`, `||`, `;`, redirection and teleports. A name neither side knows is left to the OS shell, which prints its own command-not-found.
+  The argument is one command line. Quote the whole line when it contains shell operators, for example run 'gs TODO | count'; the matching outer quotes are removed.
 Examples:
-    build                                  # Run alias directly
+    run 'build && test'                    # Expand aliases and honour logical operators
+    run "gs TODO | qel '/urgent/ { n++ } END { print n + 0 }'" # Pipe a builtin into qel
+    run 'cd src && git status'             # Builtins and OS commands in one line
+    run deploy.ntc prod                    # Run an ntc script directly
 
 SAY COMMAND:
   say <text> [--loop N] [-n|-t]          Print text (no file redirect)
@@ -747,12 +802,10 @@ SCAN COMMANDS:
   scan ext <ext...> -d, --depth <n>      Limit scan depth
   scan ext <ext...> -s, --size           Show sizes + total
   scan ext <ext...> --care               Include everything (care mode)
-  scan port [host] [--top N | --ports <spec> | --all]
-    TCP port scan
-  scan ip [cidr] [--top N | --ports <spec>]
-    Live-host sweep + ARP
-  scan pid [[user@]host[:port]|profile] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]
-    List processes (nssh profile, host, or local)
+  scan port [host] [--top N | --ports <spec> | --all] [--json]
+    TCP port scan (all ports by default)
+  scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]
+    List this machine's processes
   scan waep <host|url>                   Enumerate web paths (/api, /admin, /upload, ...)
   scan waep example.com/api -r -d 2      Recurse under a base path
   scan waep <target> [-w <file>] [-x <ext,...>] [-m GET|HEAD] [-s <codes>] [--all]
@@ -764,7 +817,7 @@ Examples:
     scan ext rs c -d 2                     # List .rs/.c files up to depth 2
     scan ext rs c -s                       # List with sizes + total
     scan port 192.168.1.1 --top 10         # Scan top 10 ports
-    scan ip 192.168.1.0/24                 # Sweep for live hosts
+    scan pid --sort memory --limit 10      # Show the 10 largest processes
     scan files *.rs                        # List files by name pattern
     scan dir k*                            # List directories by name pattern
     scan waep http://127.0.0.1:55555/api   # Discover what an ntc serve API exposes
@@ -811,6 +864,11 @@ Examples:
 SIZE COMMAND:
   size                                   Show current directory size
   size -p, --path <path|@tp>             Show size of a specific file, path or teleport savepoint
+  size -if, --ignore-file <name|glob,...>
+    Hide files by name or glob (*.log, Makefile)
+  size -ie, --ignore-ext <ext,...>       Hide files by extension (log, .tmp, *.bak)
+  size -id, --ignore-dir <name|glob,...> Hide directories by name or glob (node_*, build/)
+  size -i, --ignore <file|dir/>          Hide files by name/glob; a trailing / marks a directory
   size --care                            Calculate size including everything (care mode)
   size -t, --time                        Show elapsed time
 Examples:
@@ -870,8 +928,10 @@ Examples:
     spec                                   # Show system specifications
 
 SYSTEM COMMANDS:
-  sys, top [-l|--log] [-d|--delay [seconds:-1]]
+  sys, top [-l|--log] [-d|--delay [seconds:-1]] [--no-tui] [--json]
     Live system monitor (CPU, memory, disk, processes)
+  sys --no-tui                           Print CPU%, MEM%, SWAP% and disk usage once, without the TUI
+  sys --no-tui --json                    Print the same report as JSON (sys --json also works)
   <any command>                          NTC passes unknown commands to your system
   shell -- echo, git, dir/ls, ping, etc. all run natively alongside NTC commands.
 Examples:
@@ -1030,6 +1090,28 @@ UP COMMAND:
 Examples:
     up ./file.zip https://example.com/upload # Upload a file
 
+UPTIMI COMMAND:
+  uptimi                                 Show current time, system uptime and load average
+Examples:
+    uptimi                                 # Show how long the system has been running
+
+USER:
+  user create <username> [password]      Create an operating-system account; prompts for the password when omitted and asks before creating it without one (fails if it exists)
+  user ls | list [--all]                 Show username, UID, last login, sudo, lock and home (--all includes system accounts)
+  user login <username>                  Verify the password with the operating system (another account's password needs root)
+  user delete|rm|remove <username> [--purge]
+    Delete an OS account after a [y/N] prompt; --purge also removes the home directory
+  user supow <username> on|off           Add or remove administrator group membership
+  user lock <username> on|off            Disable or enable OS logon for an account
+  user migrate [--dry-run]               Create OS accounts from the legacy users.toml, then archive it
+  user help                              Show this help
+
+Real operating-system accounts - managing them requires root/Administrator; login needs no elevation.
+
+Examples:
+    user create alice                      # Create alice and enter her password at the prompts
+    user ls                                # Show every account with UID, last login, admin power and lock state
+
 PATH MANAGER:
   usrpath show                           Show user-level PATH entries
   usrpath add <path>                     Add directory to user PATH
@@ -1060,6 +1142,11 @@ VIEW COMMAND:
   view -f, --file                        Show files only (directories pruned)
   view -dir, --directory                 Show directories only (files pruned)
   view -ext, --ext <ext...>              Show tree with only matching extensions
+  view -if, --ignore-file <name|glob,...>
+    Hide files by name or glob (*.log, Makefile)
+  view -ie, --ignore-ext <ext,...>       Hide files by extension (log, .tmp, *.bak)
+  view -id, --ignore-dir <name|glob,...> Hide directories by name or glob (node_*, build/)
+  view -i, --ignore <file|dir/>          Hide files by name/glob; a trailing / marks a directory
   view -cp, --copy                       Show tree and copy to clipboard
   view -d, --depth <n>                   Show tree with custom depth
   view -c, --care                        Show tree with care everything
@@ -1081,6 +1168,8 @@ Examples:
 
 VIEWD COMMAND (directories only):
   viewd [<dir|@tp|@tp/dir/>] [-d N]      Show a directories-only tree
+  viewd -id, --ignore-dir <name|glob,...>
+    Hide directories by name or glob (node_*, build/)
   viewd -d, --depth <n>                  Show tree with custom depth
   viewd -s, --size [min-size]            Show directory sizes; with value, hide smaller
   viewd -c, --care                       Count everything when sizing
@@ -1100,6 +1189,9 @@ VIEWF COMMAND (files only):
   viewf -s, --size [min-size]            Show file sizes; with value, hide smaller files
   viewf --sort size|char|ext             Sort file entries
   viewf -e, --ext <ext...>               Show only matching extensions
+  viewf -if, --ignore-file <name|glob,...>
+    Hide files by name or glob (*.log, Makefile)
+  viewf -ie, --ignore-ext <ext,...>      Hide files by extension (log, .tmp, *.bak)
   viewf -c, --care                       Count everything when sizing
   viewf -t, --time                       Show execution time
   viewf -cp, --copy                      Copy the file list to clipboard
@@ -1115,7 +1207,13 @@ VIEWS COMMAND (short, flat listing):
   views --sort <name|ext|size>           Sort entries (default: name)
   views -n                               One entry per line instead of the flowing groups
   views --trim <text>                    Remove text from names and the ... group separator (repeatable, keeps colours)
-  No [Directory]/[ignored] tags - colours show the kind. Depth is fixed at 1 and sizes are always computed with --care semantics. Use --size to display sizes.
+  views -if, --ignore-file <name|glob,...>
+    Hide files by name or glob (*.log, Makefile)
+  views -ie, --ignore-ext <ext,...>      Hide files by extension (log, .tmp, *.bak)
+  views -id, --ignore-dir <name|glob,...>
+    Hide directories by name or glob (node_*, build/)
+  views -i, --ignore <file|dir/>         Hide files by name/glob; a trailing / marks a directory
+  No [Dir]/[i] tags - colours show the kind. Depth is fixed at 1 and sizes are always computed with --care semantics. Use --size to display sizes.
 Examples:
     views                                  # Flat listing of the current directory
     views src --size 1KB --sort size       # Entries >= 1KB, largest first, sizes shown

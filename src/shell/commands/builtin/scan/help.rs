@@ -14,7 +14,6 @@ pub(crate) fn print_scan_help_section() {
     usage("help.scan.size");
     usage("help.scan.care");
     usage("help.scan.port");
-    usage("help.scan.ip");
     usage("help.scan.pid");
     usage("help.scan.waep");
     usage("help.scan.waep_base");
@@ -43,10 +42,9 @@ pub(crate) fn print_scan_context_help(parts: &[&str], lowers: &[String]) -> bool
     }
     match lowers[1].as_str() {
         "ext" => outln!("scan ext <ext...> [-d|--depth <n>] [-s|--size] [--care]"),
-        "port" => outln!("scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]"),
-        "ip" => outln!("scan ip [cidr] [--top N | --ports <spec>] [--timeout MS]"),
+        "port" => outln!("scan port [host] [--top N | --ports <spec> | --all] [--timeout MS] [--json]"),
         "pid" => outln!(
-            "scan pid [[user@]host[:port]|profile] [--user <u>] [--port <p>] [--key <path>] [--pass-env <var>] [--trust] [--timeout <s>] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]"
+            "scan pid [localhost] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]"
         ),
         // waep is flag-heavy: show usage, examples, flags and option notes
         // instead of collapsing to the subcommand list.

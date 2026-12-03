@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.fgo.usage".into(),
-        "fgo <pattern> [-d <n>] ## ค้นหาไฟล์ นำทางไปยังไดเรกทอรีหลักของไฟล์ที่เลือก".into(),
+        "fgo <pattern> [-d <n>] [-c|--care] [--no-fuzzy] ## ค้นหาไฟล์ นำทางไปยังไดเรกทอรีหลักของไฟล์ที่เลือก".into(),
     );
 
     m.insert(

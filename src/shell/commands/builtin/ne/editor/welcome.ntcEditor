@@ -4,70 +4,102 @@
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 
-A fast, terminal-based code editor built in Rust.
+A terminal code editor built in Rust, part of ntc.
 Press ? in Normal mode for the full help screen.
 
-Modes (Normal is home — Esc always walks back to it):
+Modes — Normal is home; Esc steps back to it (prompts return to the
+mode they came from):
   Normal   single-letter verbs, nothing is typed
-  Insert   actually edit text (i from Normal, Esc/Ctrl+Q back)
-  Visual   select with hjkl/arrows (v from Normal, Esc back)
-           Alt+hjkl/arrows moves selection (j/k) or indents it (h/l)
+  Insert   actually edit text   (i from Normal, Esc / Ctrl+Q back)
+  Visual   select text          (v from Normal, Esc back)
+  Query    /commands            (q from Normal, Ctrl+Alt+Q from Insert)
+  Command  :commands            (: or ; from Normal)
+  Gmode    g then a verb        (g from Normal, Ctrl+G from Insert)
+  Help     ?                    (Esc or q back)
+  Panels   t terminal · e explorer · b finder · f search ·
+           u encoding · Ctrl+J jump
 
 Normal mode:
-  i / v / q      Insert / Visual / Query panel
-  x / e / b      Save / file explorer / file finder
-  n / m          New file / new directory (Enter accepts, Esc cancels)
+  i / v / q      Insert / Visual / Query
+  x / c          Save / copy (the selection, else the whole line)
+  e / b          File explorer / fuzzy file finder
   f / t / u      Search / terminal panel / encoding picker
-  g / Ctrl+J     g-mode menu / jump to line
-  : then cmd     Command (:w :q :q! :wq :e! :u :r :! :ne :cd :run)
-  ? / 0          Help screen / quit
-  h j k l        move (also a s w d, arrows)
+  n / m          New file / new directory (Enter creates, Esc cancels)
+  g / Ctrl+J     Gmode menu / jump to line
+  : or ; then cmd  Command mode
+  ? / 0          Help / quit (asks first if there are unsaved edits)
+  h j k l        move — also a=left s=down w=up d=right, and arrows
   Shift+dir      extend selection
-  Ctrl+h/l/a/d   word motion (also Ctrl+Left/Right)
-  Home/End       line start/end      PgUp/PgDn  page scroll
+  Ctrl+h / Ctrl+l  previous / next word (also Ctrl+Left/Right)
+  Home / End     first non-blank <-> column 0 / line end
+  Ctrl+Home/End  file start / file end     PgUp/PgDn  page up / down
+  Alt+Left/Right pan horizontally          Esc  clear extra cursors
 
 Insert mode:
-  Esc / Ctrl+Q   back to Normal (Esc first dismisses popups)
+  Esc / Ctrl+Q   back to Normal (Esc closes popups, then cursors first)
   Ctrl+S         save              Ctrl+Z / Ctrl+R  undo / redo
-  Ctrl+A / C / X select all / copy / cut     Ctrl+P  paste
-  Ctrl+D         multi-cursor at next occurrence (Ctrl+Alt+D split)
+  Ctrl+A / C / X / V  select all / copy / cut / paste text
+  Ctrl+P / Alt+V paste image       Ctrl+Y  yank line
+  Ctrl+D         cursor at next occurrence (Ctrl+Alt+D splits)
   Ctrl+K / L / M kill line / select line / split line
-  Ctrl+Y         yank line         Tab / Shift+Tab  indent / dedent
-  Ctrl+F / N / T search / file finder / terminal
-  Ctrl+J         jump to line      Ctrl+E  command
-
-MQL completion (.mq4/.mq5/.mqh):
-  Just type — Up/Down cycle, Enter accepts, Esc dismisses.
-  Accepting name( opens signature help; the active
-  parameter is highlighted, PgUp/PgDn page the list.
-  member completion after obj. — private members excluded.
-
-Commands (press : then type):
-  :w             Save
-  :q             Quit (prompts on unsaved edits)
-  :q!            Quit without saving
-  :wq            Save and quit
-  :e!            Reload from disk, discarding edits
-  :ne <file>     Open/create file
-  :cd <path>     Change directory
-  :run <cmd>     Execute command in persistent panel
-  :u / :r         Undo / redo
-  :! <cmd>        Run command in terminal panel
+  Tab / Shift+Tab  indent / dedent      Alt+Up/Down  move line
+  Ctrl+F         search            Ctrl+B  file finder
+  Ctrl+N         toggle completion, signature help and hover
+  Ctrl+T         terminal panel    Ctrl+G  gmode
+  Ctrl+E         file explorer     Ctrl+W  visual
+  Ctrl+:/Ctrl+;  command mode      F3 / Shift+F3  next / prev match
+  Tab / Enter    accept a completion (Up/Down cycle, PgUp/PgDn page)
+  Home / End     first non-blank / line end    Ctrl+Home/End  file
 
 Visual mode:
   i              enter Insert (keeps selection)
-  u / r          undo / redo
-  Alt+hjkl/arrows moves selection (j/k) or indents it (h/l)
-  Ctrl+h/l/a/d   word motion (also Ctrl+Left/Right)
+  s              save              u / r  undo / redo
+  c / x / p      copy / cut / paste     a  select-all toggle
+  y              yank the current line  Ctrl+L  select the line
+  d              hop to the next occurrence, keeping this one lit
+  w              clear those lit marks
+  Alt+k / Alt+j  move the selected block up / down
+  Alt+h / Alt+l  dedent / indent the selected block
+  Alt+Left/Right slide the selection one character each way
+  Space / Backspace  add / remove a space at the selection
+  q / g / f / e / : / Ctrl+J   query, gmode, search, explorer,
+                 command, jump (the selection survives q and i)
 
 Gmode (press g, type, Enter):
-  u / r          undo / redo
-  n <name>       new file (opens it)
+  t / T          next / previous tab     t<N> / T<N>  go to tab N
+  qt / aqt       close this tab / close all tabs
+  n <name>       new file from the template, then open it
   m <name>       new directory
+  <number>       go to that line
+  i / v / e      insert / visual / explorer
+  u / r          undo / redo             q  quit
+
+Commands (press : or ; then type):
+  :w  :wq  :q  :q!   save, save+quit, quit (all prompt when dirty)
+  :e!                reload from disk, discarding edits
+  :u / :r            undo / redo
+  :ne <file>         open an existing file (errors when missing)
+  :ne --init <file>  create a file from the init template
+  :ne --super <file> create a file from the super template
+  :touch <f> :mkf <f>  create a file and open it
+  :mkdir <d> :mkd <d>  create a directory
+  :rmd <d> / :rmf <f>  delete a directory / a file
+  :cd <path>  :back [N]  change directory / go up N levels
+  :gosc  :gos <N>    browse subdirectories / enter the Nth one
+  :gs <pattern>      search file contents across the project
+  :theme <name>      switch theme (bare :theme shows the current one)
+  :tp  :tp-add <n>   jump to / save a teleport point
+  :git diff (:gd)  :git blame (:blame)   diff / blame the file
+  :auto on|off       auto-save (on by default)
+  :syntax on|off     syntax highlighting      :lsp  toggle the service
+  :run               run this file via nerun.toml in the terminal
+  :! <cmd>           run a shell command in the terminal panel
+  :x :i :v :h :f :e :b   query, insert, visual, help, search,
+                     explorer, toggle sidebar
 
 Query mode (q in Normal, Ctrl+Alt+Q in Insert, :x in Command):
   Leading / is optional — `s "hi"` works like `/s "hi"`.
-  Esc exits (typing q is safe); Enter runs; ; chains commands.
+  Esc exits (typing q is safe); Enter runs and stays; ; chains.
   /s "text"      select next occurrence (wraps, repeat to walk)
   (bare /s)      select word under cursor
   /l N           go to line N (cursor to line start)
@@ -78,15 +110,30 @@ Query mode (q in Normal, Ctrl+Alt+Q in Insert, :x in Command):
   /add <t> to #end|#start|#hm   append/prepend on selected lines
   /rm <t> from #end|#start|#hm  strip prefix/suffix on selected lines
   /set <p> to #end|#start|#hm   align first occurrence on selected lines
-  /c | /cs       clear selection
-  /z [#hm|#end|#start]  add cursor per selected line, then Insert (default #hm)
+  /z [#hm|#end|#start]  add cursor per selected line, then Insert
+  /c | /cs       clear selection        /undo  /redo  /help
   /up / /low     case of selection (aliases: /upper /lower)
-  /qal add|rm|info|edit|rnm|list    query aliases
+  /exit /quit    leave Query for the mode you came from
+  /qal add|rm|info|edit|rnm|list|run    query aliases
   <name> [args]  run alias directly (no / needed)
   ${1} ${N:-def} ${N[]}  alias params (positional / default / rest)
+  /rp /add /rm /set /up /low all need a selection.
 
-External edits (vscode, vim, MetaEditor, …) reload
-automatically while the buffer is clean; with unsaved
-edits you get a warning instead — :e! loads the disk copy.
+Language service (.mq4/.mq5/.mqh and .ntc):
+  Just type — Up/Down cycle, Enter or Tab accepts, Esc dismisses.
+  Accepting name( opens signature help; the active
+  parameter is highlighted, PgUp/PgDn page the list.
+  member completion after obj. — private members excluded.
 
-<!-- ntc-welcome v6 -->
+Beyond the keys:
+  Mouse is on — click to place the cursor, drag to select, wheel to
+  scroll (Alt+wheel pans), click a tab to switch or its X to close.
+  Tabs hold up to 32 open files; drive them with gmode t/T/qt/aqt.
+  Session — tabs, cursor and scroll come back next launch in the
+  same directory; after a crash a snapshot is offered for recovery.
+  Auto-save is on by default — :auto off to stop it.
+  External edits (vscode, vim, MetaEditor, …) reload
+  automatically while the buffer is clean; with unsaved
+  edits you get a warning instead — :e! loads the disk copy.
+
+<!-- ntc-welcome v7 -->

@@ -39,6 +39,10 @@ pub(crate) struct SearchRequest {
     pub context_requested: bool,
     /// `-x` / `-h` / `-g` / `-w` / `-z`; the pager toggles these live.
     pub opts: MatchOptions,
+    /// `-c` / `--care`: re-searches also look in normally ignored entries.
+    pub care: bool,
+    /// `-if` / `-ie` / `-id` / `--ignore` filters for re-searches.
+    pub ignore: crate::explorer::IgnoreRules,
 }
 
 /// Colours used by the pager. Every field is `None` when `cfg color off`
@@ -253,19 +257,40 @@ impl GsInteractive {
 
     /// Active match flags, e.g. `-h -z` (empty when everything is default).
     fn flags(&self) -> String {
-        let o = self.request.opts;
-        let mut flags: Vec<&str> = Vec::new();
-        match o.mode {
-            MatchMode::StartsWith => flags.push("-h"),
-            MatchMode::EndsWith => flags.push("-g"),
-            MatchMode::Whole => flags.push("-w"),
+        Self::flag_summary(self.request.opts, self.request.care, &self.request.ignore)
+    }
+
+    /// Header summary: match toggles, then `--care` and the `-if/-ie/-id`
+    /// filters that were active for the search (and its re-searches).
+    fn flag_summary(
+        opts: MatchOptions,
+        care: bool,
+        ignore: &crate::explorer::IgnoreRules,
+    ) -> String {
+        let mut flags: Vec<String> = Vec::new();
+        match opts.mode {
+            MatchMode::StartsWith => flags.push("-h".to_string()),
+            MatchMode::EndsWith => flags.push("-g".to_string()),
+            MatchMode::Whole => flags.push("-w".to_string()),
             MatchMode::Contains => {}
         }
-        if o.literal {
-            flags.push("-x");
+        if opts.literal {
+            flags.push("-x".to_string());
         }
-        if o.case_sensitive {
-            flags.push("-z");
+        if opts.case_sensitive {
+            flags.push("-z".to_string());
+        }
+        if care {
+            flags.push("-c".to_string());
+        }
+        if !ignore.files().is_empty() {
+            flags.push(format!("-if {}", ignore.files().join(",")));
+        }
+        if !ignore.exts().is_empty() {
+            flags.push(format!("-ie {}", ignore.exts().join(",")));
+        }
+        if !ignore.dirs().is_empty() {
+            flags.push(format!("-id {}", ignore.dirs().join(",")));
         }
         flags.join(" ")
     }
@@ -699,6 +724,8 @@ pub fn run_gs_interactive(
             context: request.context,
             context_requested: request.context_requested,
             opts: request.opts,
+            care: request.care,
+            ignore: request.ignore.clone(),
         },
         ctx_before,
         ctx_after,
@@ -973,7 +1000,38 @@ mod tests {
             },
             context_requested: false,
             opts: MatchOptions::default(),
+            care: false,
+            ignore: crate::explorer::IgnoreRules::default(),
         }
+    }
+
+    #[test]
+    fn header_flags_show_care_and_ignores() {
+        let mut rules = crate::explorer::IgnoreRules::default();
+        rules.add_file("*.log");
+        rules.add_file("Makefile");
+        rules.add_ext(".tmp");
+        rules.add_dir("vendor/");
+
+        let mut opts = MatchOptions::default();
+        opts.literal = true;
+
+        assert_eq!(
+            GsInteractive::flag_summary(opts, true, &rules),
+            "-x -c -if *.log,makefile -ie tmp -id vendor"
+        );
+        assert_eq!(
+            GsInteractive::flag_summary(opts, false, &rules),
+            "-x -if *.log,makefile -ie tmp -id vendor"
+        );
+        assert_eq!(
+            GsInteractive::flag_summary(
+                MatchOptions::default(),
+                false,
+                &crate::explorer::IgnoreRules::default()
+            ),
+            ""
+        );
     }
 
     fn match_at(path: &Path, line: usize) -> ContentMatch {

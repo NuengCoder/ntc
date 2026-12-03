@@ -1,5 +1,5 @@
 use crate::output::{print_error, print_info, print_success, print_warning};
-use crate::shell::commands::builtin::ran::ranfile::parser::{expand_command, parse};
+use crate::shell::commands::builtin::ran::ranfile::parser::{expand_command, parse, resolve};
 use crate::shell::commands::builtin::ran::ranfile::types::Ranfile;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
@@ -68,6 +68,63 @@ pub(crate) fn run_target(
     }
 
     print_success(&format!("Target '{}' completed successfully.", name));
+    Ok(true)
+}
+
+/// Show one target's file, dependencies, expanded command and execution
+/// order without running anything.
+pub(crate) fn print_target_info(name: &str, cwd: &Path) -> Result<bool> {
+    let ranfile = parse(cwd)?;
+    if !ranfile.targets.contains_key(name) {
+        print_error(&format!("Target '{}' not found in NTCRANFILE.toml", name));
+        println!("{}", t!("ranfile.runner.hint", "ran list".green()));
+        return Ok(false);
+    }
+
+    let order = match resolve_order(name, &ranfile) {
+        Ok(order) => order,
+        Err(error) => {
+            print_error(&error);
+            return Ok(false);
+        }
+    };
+    let target = &ranfile.targets[name];
+    let cmd = expand_command(&target.cmd, &ranfile);
+    let file = resolve(cwd)
+        .map(|(path, _)| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().to_string())
+                .unwrap_or_else(|| path.display().to_string())
+        })
+        .unwrap_or_else(|| "NTCRANFILE".to_string());
+    let none = t!("ran.info_none");
+    let deps = if target.deps.is_empty() {
+        none.clone()
+    } else {
+        target.deps.join(", ")
+    };
+
+    println!("{}", t!("ran.info_title", name).cyan().bold());
+    println!("{}", t!("ran.info_file", file).dimmed());
+    println!("{}", t!("ran.info_deps", deps).dimmed());
+    println!("{}", t!("ran.info_order", order.join(" -> ")).dimmed());
+    println!("{}", t!("ran.info_command").dimmed());
+    if cmd.is_empty() {
+        println!("    {}", none.dimmed());
+    } else {
+        println!("    {}", cmd.dimmed());
+    }
+
+    if !ranfile.env.is_empty() {
+        let mut env: Vec<String> = ranfile
+            .env
+            .iter()
+            .map(|(key, value)| format!("{}={}", key, value))
+            .collect();
+        env.sort();
+        println!("{}", t!("ran.info_env", env.join(" ")).dimmed());
+    }
+
     Ok(true)
 }
 
@@ -141,7 +198,7 @@ impl Drop for EnvScope {
 }
 
 /// Topologically sort the dependency graph for the given target.
-fn resolve_order(name: &str, ranfile: &Ranfile) -> Result<Vec<String>, String> {
+pub(crate) fn resolve_order(name: &str, ranfile: &Ranfile) -> Result<Vec<String>, String> {
     let mut visited: HashSet<String> = HashSet::new();
     let mut order: Vec<String> = Vec::new();
 

@@ -53,10 +53,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert("cmd.time.outputs_match".into(), "ຜົນລັບຂອງຄຳສັ່ງຄືກັນ.".into());
     m.insert("cmd.time.remaining".into(), "ເຫຼືອ {} ວິນາທີ ".into());
-    m.insert(
-        "cmd.time.run_usage".into(),
-        "ວິທີໃຊ້: time <command>".into(),
-    );
+    m.insert("cmd.time.run_usage".into(), "ວິທີໃຊ້: time <command>".into());
     m.insert(
         "cmd.time.second_command".into(),
         "ກຳລັງຣັນຄຳສັ່ງທີສອງ: {}".into(),

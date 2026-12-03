@@ -136,10 +136,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "UTF-16 ที่ถอดรหัสไม่ถูกต้อง (surrogate ไม่ครบคู่)".into(),
     );
 
-    m.insert(
-        "encode.not_ascii".into(),
-        "อักขระ '{}' ไม่ใช่ ASCII".into(),
-    );
+    m.insert("encode.not_ascii".into(), "อักขระ '{}' ไม่ใช่ ASCII".into());
 
     m.insert(
         "encode.not_ascii_byte".into(),

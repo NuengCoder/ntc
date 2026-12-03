@@ -3,6 +3,14 @@ use std::collections::HashSet;
 use std::path::Path;
 use walkdir::DirEntry;
 
+/// Suffixes accepted for run-alias files. The dotted form is canonical; the
+/// underscore form is an interchangeable alias with identical content.
+pub(crate) const RAL_FILE_EXTS: &[&str] = &[".ntc.ral", ".ntc_ral"];
+
+/// Suffixes accepted for ignore/care files. The dotted form is canonical; the
+/// underscore form is an interchangeable alias with identical content.
+pub(crate) const IGCARE_FILE_EXTS: &[&str] = &[".ntc.igcare", ".ntc_igcare"];
+
 /// Text file extensions that we can safely display
 const TEXT_EXTENSIONS: &[&str] = &[
     "txt",
@@ -59,7 +67,9 @@ const TEXT_EXTENSIONS: &[&str] = &[
     "iss",
     "ntc",
     "ntc.ral",
+    "ntc_ral",
     "ntc.igcare",
+    "ntc_igcare",
     "ntc.math",
     "ntc_fake",
     "ntc_theme",
@@ -130,6 +140,19 @@ impl FormatConfig {
             ignored_files: eff.ignored_files,
             extra_files: eff.extra_supported_files,
             ignored_extensions: eff.ignored_extensions,
+            extra_extensions: eff.extra_supported_extensions,
+        }
+    }
+
+    /// Config for a `-c`/`--care` search or display: keep user-supported
+    /// extras, but stop excluding ignored files and extensions. The persistent
+    /// ignore lists are not modified.
+    pub fn without_ignores() -> Self {
+        let eff = Config::effective_igcare();
+        Self {
+            ignored_files: HashSet::new(),
+            extra_files: eff.extra_supported_files,
+            ignored_extensions: HashSet::new(),
             extra_extensions: eff.extra_supported_extensions,
         }
     }
@@ -410,6 +433,21 @@ mod tests {
         let file = dir.path().join("Makefile");
         fs::write(&file, "all:").unwrap();
         assert!(is_supported_format(&file));
+    }
+
+    #[test]
+    fn test_is_supported_format_alt_ntc_extensions() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in [
+            "aliases.ntc.ral",
+            "aliases.ntc_ral",
+            "rules.ntc.igcare",
+            "rules.ntc_igcare",
+        ] {
+            let file = dir.path().join(name);
+            fs::write(&file, "key = \"value\"\n").unwrap();
+            assert!(is_supported_format(&file), "{} should be supported", name);
+        }
     }
 
     #[test]

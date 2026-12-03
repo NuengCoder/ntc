@@ -166,6 +166,7 @@ pub(crate) fn install_flutter(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "flutter",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("flutter"),
     description_key: "ntpkg.src_flutter",
     versions: fetch_flutter_versions,

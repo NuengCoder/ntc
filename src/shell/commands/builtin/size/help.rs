@@ -9,6 +9,10 @@ pub(crate) fn print_size_help_section() {
     section_header("help.size.title");
     usage("help.size.size");
     usage("help.size.path");
+    usage("help.size.ignore_file");
+    usage("help.size.ignore_ext");
+    usage("help.size.ignore_dir");
+    usage("help.size.ignore");
     usage("help.size.care");
     usage("help.size.time");
     outln!("{}", t!("help.examples_header").green());

@@ -5,7 +5,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.sys.monitor".into(),
-        "sys, top [-l|--log] [-d|--delay [秒数:-1]] ## 实时系统监视器（CPU、内存、磁盘、进程）".into(),
+        "sys, top [-l|--log] [-d|--delay [秒数:-1]] [--no-tui] [--json] ## 实时系统监视器（CPU、内存、磁盘、进程）"
+            .into(),
+    );
+
+    m.insert(
+        "help.sys.no_tui".into(),
+        "sys --no-tui ## 一次性显示 CPU、内存、交换和磁盘使用率，不启动 TUI".into(),
+    );
+
+    m.insert(
+        "help.sys.json".into(),
+        "sys --no-tui --json ## 以 JSON 输出相同报告（也可直接用 sys --json）".into(),
     );
 
     m.insert(

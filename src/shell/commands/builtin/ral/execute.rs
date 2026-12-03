@@ -92,7 +92,7 @@ pub fn cmd_ral(args: &str, nav: &mut Navigator) -> Result<bool> {
         println!("  ral add mkfile \"echo. > ${{x:-a}}.${{e:-txt}}\"");
         println!("  ral add hi \"echo $*{{x}}\"   # hi \"wow nice\" -> echo wow nice");
         println!(
-            "  ral add runc(x[],y) \"cls && gcc -o ${{y}}.exe $x[].c && ./${{y}}.exe && rm -rf ${{y}}.exe\""
+            "  ral add runc(x[],y) \"cls && gcc -o ${{y}}.exe ${{x[]}}.c && ./${{y}}.exe && rm -rf ${{y}}.exe\""
         );
         println!("  ral add tld \"tl dir ${{x:-.}}\" #x --hint-dir");
         println!("  ral add tldsel \"tl dir ${{x:-.}}\" #x --select-dir");
@@ -132,7 +132,7 @@ pub fn cmd_ral(args: &str, nav: &mut Navigator) -> Result<bool> {
                     "ral",
                     subargs,
                     &cwd,
-                    ".ntc.ral",
+                    crate::utils::filetype::RAL_FILE_EXTS,
                     super::super::super::support::check::formats::ral,
                 );
             }

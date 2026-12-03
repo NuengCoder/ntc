@@ -11,6 +11,7 @@ pub(crate) fn print_gs_help_section() {
             "help.gs.pipe",
             "help.gs.context",
             "help.gs.filters",
+            "help.gs.ignore",
         ],
         &[],
         &[

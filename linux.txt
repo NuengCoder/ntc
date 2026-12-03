@@ -2,17 +2,18 @@ ntc Linux Install Instructions
 ─────────────────────────────────────────
 
 1. Install build prerequisites:
-   cpal/alsa-sys needs ALSA headers to build the `nms` audio player.
+   ntc no longer needs ALSA headers: `nms` is scan-only and playback was
+   removed. The remaining native dependencies are bzip2, xz and OpenSSL.
 
    Debian / Ubuntu:
      sudo apt-get update
-     sudo apt-get install -y build-essential pkg-config libasound2-dev
+     sudo apt-get install -y build-essential pkg-config libssl-dev libbz2-dev liblzma-dev
 
    Fedora:
-     sudo dnf install -y gcc pkg-config alsa-lib-devel
+     sudo dnf install -y gcc pkg-config openssl-devel bzip2-devel xz-devel
 
    Arch:
-     sudo pacman -S --needed base-devel pkgconf alsa-lib
+     sudo pacman -S --needed base-devel pkgconf openssl bzip2 xz
 
    These are required for both `cargo build --release` and `cargo deb`.
 

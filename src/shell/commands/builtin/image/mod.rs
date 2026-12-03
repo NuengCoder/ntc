@@ -1,26 +1,45 @@
-//! `image` — render an image file in the terminal (feature-gated).
+//! `image` — add or render image files in the terminal (display is feature-gated).
 
+mod add;
 pub(crate) mod completion;
 pub(crate) mod help;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use crate::navigator::Navigator;
 use anyhow::Result;
+use std::path::Path;
 
 #[cfg(feature = "image")]
 mod render;
 
-/// Without the `image` feature the command still exists, so completion and
-/// `help` stay stable, but running it reports the disabled message.
-#[cfg(not(feature = "image"))]
-pub(crate) fn cmd_image(_args: &str, _nav: &mut Navigator) -> Result<bool> {
-    crate::output::print_error(&crate::t!("cmd.image_disabled"));
-    Ok(false)
+pub(crate) const IMAGE_EXTENSIONS: &[&str] = &[
+    "png", "jpg", "jpeg", "gif", "bmp", "ico", "tiff", "tif", "webp",
+];
+
+pub(crate) fn is_image_file(path: &Path) -> bool {
+    path.is_file()
+        && path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| IMAGE_EXTENSIONS.contains(&extension.to_lowercase().as_str()))
 }
 
-#[cfg(feature = "image")]
 pub(crate) fn cmd_image(args: &str, nav: &mut Navigator) -> Result<bool> {
-    render::cmd_image(args, nav)
+    let trimmed = args.trim();
+    let head = trimmed.split_whitespace().next().unwrap_or("");
+    if head.eq_ignore_ascii_case("add") {
+        return add::cmd_image_add(trimmed[head.len()..].trim(), nav);
+    }
+
+    #[cfg(feature = "image")]
+    {
+        render::cmd_image(args, nav)
+    }
+    #[cfg(not(feature = "image"))]
+    {
+        crate::output::print_error(&crate::t!("cmd.image_disabled"));
+        Ok(false)
+    }
 }
 
 pub(crate) static SPEC: CommandSpec = CommandSpec {

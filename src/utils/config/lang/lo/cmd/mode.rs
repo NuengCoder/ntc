@@ -27,6 +27,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.mode.hp_enabled".into(),
+        "ເປີດໂໝດປະສິດທິພາບສູງແລ້ວ. ປິດຂໍ້ຄວາມຕ້ອນຮັບ ແລະ ຄຳແນະນຳຕອນບໍ່ໄດ້ໃຊ້ງານ.".into(),
+    );
+
+    m.insert("cmd.mode.hp_already".into(), "ໂໝດປະສິດທິພາບສູງເປີດຢູ່ແລ້ວ.".into());
+
+    m.insert("cmd.mode.hp_disabled".into(), "ປິດໂໝດປະສິດທິພາບສູງແລ້ວ.".into());
+
+    m.insert(
+        "cmd.mode.hp_already_disabled".into(),
+        "ໂໝດປະສິດທິພາບສູງປິດຢູ່ແລ້ວ.".into(),
+    );
+
+    m.insert(
         "cmd.mode.windows_only".into(),
         "mode ແມ່ນຄຸນສົມບັດສະເພາະ Windows ເທົ່ານັ້ນ.".into(),
     );

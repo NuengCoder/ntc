@@ -58,6 +58,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "tutorial.menu_recommend".into(),
+        "New here? Start with `tutorial tools` \u{2014} eight quick commands in one lesson.".into(),
+    );
+
+    m.insert(
         "tutorial.menu_goal".into(),
         "Type `tutorial <lesson>` once, then do the goal yourself.".into(),
     );

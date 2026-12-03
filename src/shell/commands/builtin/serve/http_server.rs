@@ -204,7 +204,7 @@ fn handle_http_connection(
     }
     let method = parts[0];
     let full_path = parts[1];
-    let (raw_path, _query) = full_path.split_once('?').unwrap_or((full_path, ""));
+    let (raw_path, query) = full_path.split_once('?').unwrap_or((full_path, ""));
 
     let mut authorization = String::new();
     loop {
@@ -252,7 +252,7 @@ fn handle_http_connection(
             log_access(&peer, method, full_path, 404);
         }
         Resolve::Dir(fs_dir, display) => {
-            let body = render_listing(&display, &fs_dir);
+            let body = render_listing(&display, &fs_dir, &ignore_rules_from_query(query));
             if is_head {
                 // Headers only: same Content-Length a GET would send.
                 let head = format!(
@@ -428,7 +428,39 @@ struct Entry {
     mtime: Option<SystemTime>,
 }
 
-fn render_listing(display_path: &str, fs_dir: &Path) -> Vec<u8> {
+/// Ignore rules supplied as `?if=..&ie=..&id=..&i=..` on a served directory
+/// listing, matching the `view*`/`qur` flag names.
+fn ignore_rules_from_query(query: &str) -> crate::explorer::IgnoreRules {
+    let params = crate::shell::commands::support::net::http::parse_query(query);
+    let mut rules = crate::explorer::IgnoreRules::default();
+    for key in ["if", "ignore-file"] {
+        if let Some(v) = params.get(key) {
+            rules.add_file_list(v);
+        }
+    }
+    for key in ["ie", "ignore-ext"] {
+        if let Some(v) = params.get(key) {
+            rules.add_ext_list(v);
+        }
+    }
+    for key in ["id", "ignore-dir"] {
+        if let Some(v) = params.get(key) {
+            rules.add_dir_list(v);
+        }
+    }
+    for key in ["i", "ignore"] {
+        if let Some(v) = params.get(key) {
+            rules.add_auto_list(v);
+        }
+    }
+    rules
+}
+
+fn render_listing(
+    display_path: &str,
+    fs_dir: &Path,
+    rules: &crate::explorer::IgnoreRules,
+) -> Vec<u8> {
     let mut entries: Vec<Entry> = Vec::new();
     if let Ok(rd) = std::fs::read_dir(fs_dir) {
         for e in rd.flatten() {
@@ -437,6 +469,9 @@ fn render_listing(display_path: &str, fs_dir: &Path) -> Vec<u8> {
                 Ok(m) => (m.is_dir(), m.len(), m.modified().ok()),
                 Err(_) => (false, 0, None),
             };
+            if rules.matches(&name, is_dir) {
+                continue;
+            }
             entries.push(Entry {
                 name,
                 is_dir,
@@ -593,13 +628,34 @@ mod tests {
     }
 
     #[test]
+    fn listing_honours_ignore_query() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("keep.txt"), b"k").unwrap();
+        std::fs::write(dir.path().join("skip.log"), b"s").unwrap();
+        std::fs::create_dir(dir.path().join("vendor")).unwrap();
+        std::fs::write(dir.path().join("vendor").join("dep.txt"), b"d").unwrap();
+        let root = dir.path().canonicalize().unwrap();
+
+        let rules = ignore_rules_from_query("if=*.log&id=vendor");
+        let body = String::from_utf8(render_listing("/", &root, &rules)).unwrap();
+        assert!(body.contains("keep.txt"));
+        assert!(!body.contains("skip.log"));
+        assert!(!body.contains("vendor"));
+    }
+
+    #[test]
     fn listing_sorts_dirs_first() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("z.txt"), b"z").unwrap();
         std::fs::write(dir.path().join("a.txt"), b"a").unwrap();
         std::fs::create_dir(dir.path().join("m")).unwrap();
         let root = dir.path().canonicalize().unwrap();
-        let body = String::from_utf8(render_listing("/", &root)).unwrap();
+        let body = String::from_utf8(render_listing(
+            "/",
+            &root,
+            &crate::explorer::IgnoreRules::default(),
+        ))
+        .unwrap();
         let pos_m = body.find("m/").unwrap();
         let pos_a = body.find("a.txt").unwrap();
         assert!(pos_m < pos_a);

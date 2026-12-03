@@ -291,6 +291,7 @@ fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "stockfish",
+    kind: super::PackageKind::Engine,
     termux: Some("stockfish"),
     description_key: "ntpkg.src_stockfish",
     versions: fetch_stockfish_versions,

@@ -1,25 +1,30 @@
-//! `scan` network port and live-host discovery.
+//! `scan` network port scanning.
 
 use crate::output::{print_error, print_info, print_success, print_warning};
 use crate::shell::commands::builtin::nssh::nssh::scan as portscan;
+use crate::shell::commands::builtin::scan::netscan::listen;
+use crate::shell::commands::support::json as json_out;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::net::IpAddr;
 use std::time::Duration;
 
-/// Parse the `--top N | --ports <spec> | --all` + `--timeout MS` flags
-/// shared by `scan port` and `scan ip`. Returns the port list, the
-/// timeout, and whether `--timeout` was passed explicitly (huge sweeps
-/// without one get the fast default instead of the interactive one).
+/// Parse the `--top N | --ports <spec> | --all` + `--timeout MS` flags used
+/// by `scan port`. Returns the port list, the timeout, and whether
+/// `--timeout` was passed explicitly (huge sweeps without one get the fast
+/// default instead of the interactive one).
+///
+/// Without `--ports` or `--top` every TCP port (1-65535) is probed; `--all`
+/// only spells out that default.
 pub(super) fn parse_net_flags(
     tokens: &[String],
-    default_ports: &[u16],
     default_timeout_ms: u64,
-    allow_all: bool,
 ) -> Result<(Vec<u16>, Duration, bool), String> {
     let mut ports_spec: Option<String> = None;
     let mut top: Option<usize> = None;
-    let mut all = false;
     let mut timeout_ms = default_timeout_ms;
     let mut timeout_given = false;
     let mut i = 0;
@@ -39,11 +44,8 @@ pub(super) fn parse_net_flags(
                 top = Some(v.parse().map_err(|_| t!("cmd.scan.invalid_top", v))?);
                 i += 2;
             }
+            // Kept for scripts: the full range is already the default.
             "--all" => {
-                if !allow_all {
-                    return Err(t!("cmd.scan.unknown_option", "--all"));
-                }
-                all = true;
                 i += 1;
             }
             "--timeout" => {
@@ -65,25 +67,69 @@ pub(super) fn parse_net_flags(
     if timeout_ms < 50 {
         timeout_ms = 50;
     }
-    let ports: Vec<u16> = if all {
-        (1..=u16::MAX).collect()
-    } else if let Some(spec) = ports_spec {
+    let ports: Vec<u16> = if let Some(spec) = ports_spec {
         portscan::parse_ports(&spec).map_err(|e| e.to_string())?
+    } else if let Some(n) = top {
+        // `--top N`: the N most common ports, never past the curated list.
+        let n = n.clamp(1, portscan::TOP_PORTS.len());
+        portscan::TOP_PORTS[..n].to_vec()
     } else {
-        let n = top
-            .unwrap_or(default_ports.len())
-            .clamp(1, default_ports.len());
-        default_ports[..n].to_vec()
+        // Default: every port a TCP listener can occupy.
+        (1..=u16::MAX).collect()
     };
     Ok((ports, Duration::from_millis(timeout_ms), timeout_given))
 }
 
-/// `scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]`.
-/// Default host is localhost; default range is the top 20.
+/// Sorted port list for the JSON envelope (the display order of `--top`
+/// is not stable enough to be a machine contract).
+fn sorted_ports(ports: &[u16]) -> Vec<u16> {
+    let mut out = ports.to_vec();
+    out.sort_unstable();
+    out
+}
+
+/// Build the `scan.port` payload. Pure, so tests can assert the shape.
+fn port_report(
+    host: &str,
+    ips: &[IpAddr],
+    ports: &[u16],
+    timeout_ms: u64,
+    swept: &[(IpAddr, Vec<portscan::ScanHit>)],
+) -> Value {
+    let mut rows: Vec<(IpAddr, u16, &'static str)> = swept
+        .iter()
+        .flat_map(|(ip, hits)| hits.iter().map(move |h| (*ip, h.port, h.service)))
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+    let open: Vec<Value> = rows
+        .iter()
+        .map(|(ip, port, service)| {
+            json!({
+                "ip": ip.to_string(),
+                "port": port,
+                "service": service,
+            })
+        })
+        .collect();
+    let count = open.len();
+    json!({
+        "host": host,
+        "ips": ips.iter().map(|ip| ip.to_string()).collect::<Vec<_>>(),
+        "ports_requested": sorted_ports(ports),
+        "timeout_ms": timeout_ms,
+        "open": open,
+        "count": count,
+    })
+}
+
+/// `scan port [host] [--top N | --ports <spec> | --all] [--timeout MS] [--json]`.
+/// Default host is localhost; default range is every TCP port.
 pub(super) fn cmd_scan_port(tokens: &[String]) -> Result<bool> {
+    let json_mode = json_out::requested_tokens(tokens);
+    let tokens = json_out::without_flag(tokens);
     let mut host = "127.0.0.1".to_string();
     let mut rest: Vec<String> = Vec::new();
-    for tok in tokens {
+    for tok in &tokens {
         if rest.is_empty() && !tok.starts_with('-') && host == "127.0.0.1" {
             // First bare token is the host — but `all`/`top` style words
             // are flags, handled below; a bare host never collides since
@@ -94,14 +140,17 @@ pub(super) fn cmd_scan_port(tokens: &[String]) -> Result<bool> {
             rest.push(tok.clone());
         }
     }
-    let (ports, timeout, timeout_given) =
-        match parse_net_flags(&rest, portscan::TOP_PORTS, 800, true) {
-            Ok(v) => v,
-            Err(e) => {
+    let (ports, timeout, timeout_given) = match parse_net_flags(&rest, 800) {
+        Ok(v) => v,
+        Err(e) => {
+            if json_mode {
+                json_out::emit_error("scan.port", "invalid_arguments", &e)?;
+            } else {
                 print_error(&e);
-                return Ok(false);
             }
-        };
+            return Ok(false);
+        }
+    };
     // Huge sweeps without an explicit --timeout get the fast default
     // (a full 65K sweep at 800ms would take over an hour).
     let timeout = if !timeout_given
@@ -114,176 +163,114 @@ pub(super) fn cmd_scan_port(tokens: &[String]) -> Result<bool> {
     let ips = match portscan::resolve_host(&host, ports[0]) {
         Ok(v) => v,
         Err(e) => {
-            print_error(&e);
+            if json_mode {
+                json_out::emit_error("scan.port", "resolve_failed", &e)?;
+            } else {
+                print_error(&e);
+            }
             return Ok(false);
         }
     };
-    print_info(&t!("cmd.scan.port_start", host, ports.len()));
+    // A TCP connect only proves that something answered. When the target is
+    // this machine the kernel knows which sockets are listening, so hits the
+    // OS does not list are dropped after the sweep.
+    let listening = if listen::is_local_host(&host) {
+        match listen::local_listening_ports() {
+            Ok(set) => Some(set),
+            Err(e) => {
+                let msg = t!("cmd.scan.listen_unavailable", e);
+                if json_mode {
+                    json_out::info_stderr(&msg);
+                } else {
+                    print_warning(&msg);
+                }
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let start_msg = t!("cmd.scan.port_start", host, ports.len());
+    if json_mode {
+        json_out::info_stderr(&start_msg);
+    } else {
+        print_info(&start_msg);
+    }
     let total = ips.len() * ports.len();
-    let progress =
-        crate::shell::commands::builtin::scan::netscan::SweepProgress::new(host.clone(), total);
+    let progress = if json_mode {
+        crate::shell::commands::builtin::scan::netscan::SweepProgress::silent(host.clone(), total)
+    } else {
+        crate::shell::commands::builtin::scan::netscan::SweepProgress::new(host.clone(), total)
+    };
     let swept = crate::shell::commands::builtin::scan::netscan::sweep_hosts_async(
         &ips,
         &ports,
         timeout,
         crate::shell::commands::builtin::scan::netscan::SCAN_CONCURRENCY,
         &progress,
-        |_ip, port| {
-            let service = portscan::service_name(port).unwrap_or("unknown");
-            progress.print_hit(format!(
-                "  {:<6} {}",
-                port.to_string().green(),
-                service.dimmed()
-            ));
-        },
+        |_, _| {},
     );
-    let hits: Vec<_> = swept.into_iter().flat_map(|(_, v)| v).collect();
-    if hits.is_empty() {
+    let swept = match &listening {
+        Some(set) => listen::retain_listening(swept, set),
+        None => swept,
+    };
+    if json_mode {
+        let data = port_report(&host, &ips, &ports, timeout.as_millis() as u64, &swept);
+        json_out::emit("scan.port", data)?;
+        return Ok(false);
+    }
+    // One row per listening port. A name that resolves to several addresses
+    // (localhost -> 127.0.0.1 and ::1) answers on each, but the table lists
+    // the port once, and only ports that accepted a TCP connection appear at
+    // all: a closed or unbound port is refused and never reaches this map.
+    let mut open: BTreeMap<u16, &'static str> = BTreeMap::new();
+    for hit in swept.iter().flat_map(|(_, hits)| hits.iter()) {
+        open.entry(hit.port).or_insert(hit.service);
+    }
+    if open.is_empty() {
         print_warning(&t!("cmd.scan.port_none", host));
     } else {
         println!("{}", t!("cmd.scan.port_title", host).cyan().bold());
-        for h in &hits {
-            println!("  {:<6} {}", h.port.to_string().green(), h.service.dimmed());
+        for (port, service) in &open {
+            println!("  {:<6} {}", port.to_string().green(), service.dimmed());
         }
-        print_success(&t!("cmd.scan.port_done", hits.len(), ports.len()));
+        print_success(&t!("cmd.scan.port_done", open.len(), ports.len()));
     }
     Ok(false)
 }
 
-/// `scan ip [cidr] [--top N | --ports <spec>] [--timeout MS]`.
-/// Default range is the auto-detected local /24; per-host probes
-/// default to the fast discovery set. Results union the TCP sweep
-/// with the OS ARP table (`(arp)` rows had no open probe ports).
-pub(super) fn cmd_scan_ip(tokens: &[String]) -> Result<bool> {
-    let mut cidr: Option<String> = None;
-    let mut rest: Vec<String> = Vec::new();
-    for tok in tokens {
-        if cidr.is_none() && !tok.starts_with('-') {
-            cidr = Some(tok.clone());
-        } else {
-            rest.push(tok.clone());
-        }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shell::commands::builtin::nssh::nssh::scan::ScanHit;
+
+    fn hit(port: u16, service: &'static str) -> ScanHit {
+        ScanHit { port, service }
     }
-    let (ports, timeout, timeout_given) = match parse_net_flags(
-        &rest,
-        crate::shell::commands::builtin::scan::netscan::DISCOVERY_PORTS,
-        400,
-        false,
-    ) {
-        Ok(v) => v,
-        Err(e) => {
-            print_error(&e);
-            return Ok(false);
-        }
-    };
-    let (ips, label) = match cidr {
-        Some(c) => {
-            let list = match crate::shell::commands::builtin::scan::netscan::parse_cidr(&c) {
-                Ok(v) => v,
-                Err(e) => {
-                    print_error(&e);
-                    return Ok(false);
-                }
-            };
-            let n = list.len();
-            (list, format!("{} ({} hosts)", c, n))
-        }
-        None => match crate::shell::commands::builtin::scan::netscan::local_subnet() {
-            Ok((base, prefix)) => {
-                let oct = base.octets();
-                let mut list = Vec::new();
-                for h in 1..=254u32 {
-                    list.push(std::net::IpAddr::V4(std::net::Ipv4Addr::new(
-                        oct[0], oct[1], oct[2], h as u8,
-                    )));
-                }
-                (
-                    list,
-                    format!("{}.{}.{}.0/{} (auto)", oct[0], oct[1], oct[2], prefix),
-                )
-            }
-            Err(e) => {
-                print_error(&e);
-                return Ok(false);
-            }
-        },
-    };
-    print_info(&t!("cmd.scan.ip_start", label, ports.len()));
-    // Big host × port matrices get the fast default unless the user
-    // set --timeout explicitly (a /24 over 10 ports is 2540 probes).
-    let timeout = if !timeout_given
-        && ips.len().saturating_mul(ports.len())
-            > crate::shell::commands::builtin::scan::netscan::FAST_TIMEOUT_ABOVE
-    {
-        Duration::from_millis(crate::shell::commands::builtin::scan::netscan::FAST_TIMEOUT_MS)
-    } else {
-        timeout
-    };
-    let total = ips.len() * ports.len();
-    let progress =
-        crate::shell::commands::builtin::scan::netscan::SweepProgress::new(label.clone(), total);
-    let swept = crate::shell::commands::builtin::scan::netscan::sweep_hosts_async(
-        &ips,
-        &ports,
-        timeout,
-        crate::shell::commands::builtin::scan::netscan::SCAN_CONCURRENCY,
-        &progress,
-        |ip, port| {
-            let service = portscan::service_name(port).unwrap_or("unknown");
-            if service == "unknown" {
-                progress.print_hit(format!("  {}  {}", ip, port));
-            } else {
-                progress.print_hit(format!(
-                    "  {}  {} {}",
-                    ip,
-                    port.to_string().green(),
-                    service.dimmed()
-                ));
-            }
-        },
-    );
-    let swept_ips: std::collections::HashSet<std::net::IpAddr> =
-        swept.iter().map(|(ip, _)| *ip).collect();
-    let mut arp_only: Vec<std::net::IpAddr> =
-        crate::shell::commands::builtin::scan::netscan::arp_table(&ips)
-            .into_iter()
-            .filter(|ip| !swept_ips.contains(ip))
-            .collect();
-    arp_only.sort();
-    if swept.is_empty() && arp_only.is_empty() {
-        print_warning(&t!("cmd.scan.ip_none", label));
-        return Ok(false);
+
+    #[test]
+    fn port_report_is_sorted_and_counts_open_ports() {
+        let ips: Vec<IpAddr> = vec!["10.0.0.2".parse().unwrap(), "10.0.0.1".parse().unwrap()];
+        let swept = vec![
+            ("10.0.0.2".parse().unwrap(), vec![hit(443, "https")]),
+            (
+                "10.0.0.1".parse().unwrap(),
+                vec![hit(22, "ssh"), hit(80, "http")],
+            ),
+        ];
+        let value = port_report("example.com", &ips, &[443, 22, 80], 800, &swept);
+        assert_eq!(value["count"], json!(3));
+        assert_eq!(value["ports_requested"], json!([22, 80, 443]));
+        assert_eq!(value["open"][0]["ip"], json!("10.0.0.1"));
+        assert_eq!(value["open"][0]["port"], json!(22));
+        assert_eq!(value["open"][2]["ip"], json!("10.0.0.2"));
+        assert_eq!(value["timeout_ms"], json!(800));
     }
-    println!("{}", t!("cmd.scan.ip_title", label).cyan().bold());
-    for (ip, open) in &swept {
-        if open.is_empty() {
-            println!("  {}", ip.to_string().green());
-        } else {
-            let ports_str = open
-                .iter()
-                .map(|h| {
-                    if h.service == "unknown" {
-                        h.port.to_string()
-                    } else {
-                        format!("{} {}", h.port, h.service)
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            println!("  {}  {}", ip.to_string().green(), ports_str.dimmed());
-        }
+
+    #[test]
+    fn port_report_keeps_an_empty_array() {
+        let value = port_report("127.0.0.1", &[], &[80], 50, &[]);
+        assert_eq!(value["open"], json!([]));
+        assert_eq!(value["count"], json!(0));
     }
-    for ip in &arp_only {
-        println!(
-            "  {}  {}",
-            ip.to_string().green(),
-            t!("cmd.scan.ip_arp_only").dimmed()
-        );
-    }
-    print_success(&t!(
-        "cmd.scan.ip_done",
-        swept.len() + arp_only.len(),
-        ips.len()
-    ));
-    Ok(false)
 }

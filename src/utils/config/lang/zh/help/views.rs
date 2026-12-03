@@ -33,7 +33,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.views.note".into(),
-        "没有 [Directory]/[ignored] 标签 —— 颜色表示类型。深度固定为 1，大小始终按 --care 语义计算。使用 --size 显示大小。".into(),
+        "没有 [Dir]/[i] 标签 —— 颜色表示类型。深度固定为 1，大小始终按 --care 语义计算。使用 --size 显示大小。".into(),
     );
 
     m.insert(

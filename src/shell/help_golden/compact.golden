@@ -1,5 +1,5 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                   ntc 2.4.9 - Command overview                   ║
+║                   ntc 2.5.0 - Command overview                   ║
 ╚══════════════════════════════════════════════════════════════════╝
   arc            Create and extract archives
   autoup         Manage startup programs [Windows Only]
@@ -49,7 +49,7 @@
   math           Evaluate math expressions
   mkd            Create directories
   mkf            Create files
-  mode           Admin / normal mode
+  mode           Admin / normal / high-performance mode
   mv             Move or rename files and directories
   ndb            Browse SQLite databases
   ne             Open the built-in editor
@@ -63,8 +63,10 @@
   pathcp         Copy the current path to clipboard
   ping           Ping a host
   pipe           Pipes, redirects and filters [NON-COMMAND]
+  plugin         Install, trust and run plugins
   py_activate    Activate a Python venv
   py_deactivate  Deactivate the Python venv
+  qel            Query Eco Line: awk-style records and fields
   qr             Make and read QR codes
   qsc            Quick command listener
   qur            Query files and replace text
@@ -108,6 +110,8 @@
   txtf           Display file content
   ui             Show current UI mode
   up             Upload a file
+  uptimi         Show system uptime
+  user           Manage local users
   usrpath        Manage the user PATH
   version        Show version
   view           Directory and file trees

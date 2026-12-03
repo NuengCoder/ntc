@@ -16,6 +16,8 @@ pub(crate) const STAY_ENV: &str = "NTC_STAY";
 /// - `ntc` (no args) → `Ok((true, 0))`, launch interactive shell
 /// - `ntc <command> [args...]` → expand ral aliases, run through the shell;
 ///   the second field is the process exit code (0 or 1)
+/// - `ntc -c/--command <line>` → run that exact command line, without
+///   reconstructing it from argv (so cmd/bash quoting is preserved)
 /// - `ntc -n` / `ntc --new [command...]` → open a new terminal (stay interactive), `Ok((false, 0))`
 /// - `ntc --upgrade` → self-upgrade, `Ok((false, 0))`
 /// - `ntc --version` / `ntc -v` → version, `Ok((false, 0))`
@@ -84,6 +86,19 @@ pub fn run_cli() -> Result<(bool, i32)> {
             println!("{}", t!("cli.new.opened"));
             Ok((false, 0))
         }
+        arg if arg == "-c" || arg == "--command" || arg.starts_with("--command=") => {
+            match explicit_command(args) {
+                ExplicitCommand::Line(line) => run_shell_command_line(line),
+                ExplicitCommand::Missing => {
+                    print_error(&t!("cli.command.missing"));
+                    Ok((false, 1))
+                }
+                ExplicitCommand::Extra => {
+                    print_error(&t!("cli.command.unexpected"));
+                    Ok((false, 1))
+                }
+            }
+        }
         _ => {
             let cmd = quote_argv(args);
             if cmd.trim().is_empty() {
@@ -91,6 +106,33 @@ pub fn run_cli() -> Result<(bool, i32)> {
             }
             run_shell_command_line(&cmd)
         }
+    }
+}
+
+/// The line passed to `-c/--command`, or the usage error it represents.
+#[derive(Debug, PartialEq)]
+enum ExplicitCommand<'a> {
+    Line(&'a str),
+    Missing,
+    Extra,
+}
+
+/// `-c <line>` / `--command <line>` / `--command=<line>`.
+///
+/// Exactly one argument is accepted: joining extra argv elements would turn
+/// an exact command line back into a lossy reconstruction.
+fn explicit_command(args: &[String]) -> ExplicitCommand<'_> {
+    if let Some(line) = args[0].strip_prefix("--command=") {
+        return if args.len() == 1 {
+            ExplicitCommand::Line(line)
+        } else {
+            ExplicitCommand::Extra
+        };
+    }
+    match args.len() {
+        1 => ExplicitCommand::Missing,
+        2 => ExplicitCommand::Line(&args[1]),
+        _ => ExplicitCommand::Extra,
     }
 }
 
@@ -102,6 +144,9 @@ fn run_shell_command_line(cmd: &str) -> Result<(bool, i32)> {
         std::env::remove_var(STAY_ENV);
     }
     let mut nav = Navigator::new()?;
+    // `ntc -c` and one-shot commands need exported plugin names too, even
+    // though they never construct the interactive hinter.
+    crate::shell::commands::plugin::reload();
 
     // Heredocs on the command line read their bodies from process stdin.
     if crate::shell::pipeline::has_heredoc(cmd) {
@@ -136,6 +181,12 @@ fn run_shell_command_line(cmd: &str) -> Result<(bool, i32)> {
 /// process received. Without this, `ntc nprintf "%s has %d items\n" cart 3`
 /// loses its quotes and the format is split on the spaces.
 fn quote_argv(args: &[String]) -> String {
+    // A single argv string is already a complete command line
+    // (`ntc "cp a b || say failed"`). Re-quoting it would make the OS treat
+    // the operators and spaces as literal text instead of shell syntax.
+    if let [line] = args {
+        return line.clone();
+    }
     args.iter()
         .map(|arg| quote_arg(arg))
         .collect::<Vec<_>>()
@@ -197,6 +248,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_single_argv_string_stays_a_command_line() {
+        assert_eq!(
+            quote_argv(&["cp a.txt b.txt || say recovered".to_string()]),
+            "cp a.txt b.txt || say recovered"
+        );
+        assert_eq!(
+            quote_argv(&["git commit -m \"a b\"".to_string()]),
+            "git commit -m \"a b\""
+        );
+    }
+
+    #[test]
     fn one_shot_argv_keeps_argument_boundaries() {
         assert_eq!(
             quote_argv(&[
@@ -217,6 +280,36 @@ mod tests {
         assert_eq!(
             quote_argv(&["nprintf".into(), "%s".into(), "|".into()]),
             "nprintf %s \"|\""
+        );
+    }
+
+    #[test]
+    fn explicit_command_takes_exactly_one_line() {
+        let args = |items: &[&str]| items.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+
+        assert_eq!(
+            explicit_command(&args(&["-c", "git commit -m \"a b\""])),
+            ExplicitCommand::Line("git commit -m \"a b\"")
+        );
+        assert_eq!(
+            explicit_command(&args(&["--command", "say hi"])),
+            ExplicitCommand::Line("say hi")
+        );
+        assert_eq!(
+            explicit_command(&args(&["--command=say hi"])),
+            ExplicitCommand::Line("say hi")
+        );
+        assert_eq!(
+            explicit_command(&args(&["--command"])),
+            ExplicitCommand::Missing
+        );
+        assert_eq!(
+            explicit_command(&args(&["-c", "say hi", "extra"])),
+            ExplicitCommand::Extra
+        );
+        assert_eq!(
+            explicit_command(&args(&["--command=say hi", "extra"])),
+            ExplicitCommand::Extra
         );
     }
 }

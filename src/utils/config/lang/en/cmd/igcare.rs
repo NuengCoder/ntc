@@ -18,7 +18,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.igcare.example_import".into(),
-        "  igcare import myproject.ntc.igcare   # Import into current config".into(),
+        "  igcare import myproject.ntc.igcare   # .ntc_igcare works the same".into(),
     );
 
     m.insert("cmd.igcare.examples_title".into(), "Examples:".into());
@@ -50,12 +50,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.igcare.import_cmd".into(),
-        "igcare import <file> Import settings from a .ntc.igcare file".into(),
+        "igcare import <file> Import settings from a .ntc.igcare / .ntc_igcare file".into(),
     );
 
     m.insert(
         "cmd.igcare.import_example".into(),
-        "Example: igcare import myproject.ntc.igcare".into(),
+        "Example: igcare import myproject.ntc.igcare  (or myproject.ntc_igcare)".into(),
     );
 
     m.insert(

@@ -13,7 +13,7 @@ use crate::utils::ansi_text::{expand_tabs, sanitize_control, truncate_visible, v
 
 impl Editor {
     pub(crate) fn render_run_panel(&self, stdout: &mut impl std::io::Write) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let split = self.run_split_row();
         let panel_top = split + 1;
         let panel_h = self.run_panel_height();
@@ -63,7 +63,7 @@ impl Editor {
             ResetColor,
         )?;
 
-        let use_color = self.editor_cfg.color_enabled;
+        let use_color = self.use_color();
         for i in 0..panel_h {
             let idx = self.sv.run + i;
             let row = panel_top + i;
@@ -125,8 +125,8 @@ impl Editor {
         if self.sidebar.last_paint_sig == Some(sig) {
             return Ok(());
         }
-        let theme = crate::utils::theme::ThemeManager::current();
-        let use_color = self.editor_cfg.color_enabled;
+        let theme = self.theme();
+        let use_color = self.use_color();
         // Refreshed on a worker thread by the event loop, never here: the
         // paint path must not block on a `git status` spawn.
         let git_map = &self.sidebar.git_map;
@@ -310,26 +310,22 @@ impl Editor {
         &self,
         stdout: &mut impl std::io::Write,
     ) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
+        let use_color = self.use_color();
         let (btop, bleft, bright, bbottom) = self.terminal_box();
         let panel_top = btop + 1;
         let (content_cols, content_h) = self.terminal_content_size();
         let cols = self.term_w;
         let sb_col = cols.saturating_sub(1);
 
-        // Rect-box frame: teal when focused, dim when not, white when
-        // color is off. Title keeps the legacy header fg behavior.
-        let use_box_color = self.editor_cfg.color_enabled;
-        let border_fg = if !use_box_color {
-            CxColor::White
-        } else if self.focus == Focus::Terminal {
+        // Rect-box frame: teal when focused, dim when not; the plain theme
+        // already maps both to the terminal default when color is off.
+        let border_fg = if self.focus == Focus::Terminal {
             theme.shell.separator.to_crossterm()
         } else {
             theme.editor.run_header_unfocused_fg.to_crossterm()
         };
-        let title_fg = if !use_box_color {
-            CxColor::White
-        } else if self.focus == Focus::Terminal {
+        let title_fg = if self.focus == Focus::Terminal {
             theme.editor.run_header_fg.to_crossterm()
         } else {
             theme.editor.run_header_unfocused_fg.to_crossterm()
@@ -460,7 +456,12 @@ impl Editor {
                         // Cursor and passthrough-selection use reverse video
                         // so they stay visible on any background. Explicitly
                         // colored selections keep the classic fg/bg swap.
-                        let (fg, bg, rev) = if is_cursor {
+                        let (fg, bg, rev) = if !use_color {
+                            // Colour off: drop the child program's palette and
+                            // keep only the reverse-video cursor/selection
+                            // markers.
+                            (None, None, is_cursor || in_sel)
+                        } else if is_cursor {
                             (cell.fg, cell.bg, true)
                         } else if in_sel {
                             match (cell.fg, cell.bg) {

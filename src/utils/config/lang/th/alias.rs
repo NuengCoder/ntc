@@ -12,7 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.array_cmd".into(),
-        " ral add <ชื่อ>(x[],y) <cmd> สร้าง alias ที่มีพารามิเตอร์แบบ array (ใช้ $x[].ext หรือ ${{x}}[].ext)"
+        " ral add <ชื่อ>(x[],y) <cmd> สร้าง alias ที่มีพารามิเตอร์แบบ array (ใช้ ${x[]}.ext หรือ ${{x}}[].ext)"
             .into(),
     );
 
@@ -81,7 +81,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.import_cmd".into(),
-        " ral import <ไฟล์> นำเข้า alias จากไฟล์ .ntc.ral".into(),
+        " ral import <ไฟล์> นำเข้า alias จากไฟล์ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -207,7 +207,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_hint_array".into(),
-        "ral add runc \"gcc -o ${o}.exe $x[] && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
+        "ral add runc \"gcc -o ${o}.exe ${x[]} && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
             .into(),
     );
 
@@ -421,7 +421,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.export_example3".into(),
-        "  ral import myaliases.ntc.ral     # นำเข้าไปยัง config ปัจจุบัน".into(),
+        "  ral import myaliases.ntc.ral     # .ntc_ral เหมือนกับ .ntc.ral".into(),
     );
 
     m.insert("alias.run.examples_header".into(), "ตัวอย่าง:".into());

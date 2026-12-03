@@ -1,18 +1,19 @@
 //! `fsc` — find a file and view or copy it interactively.
 
+pub(crate) mod completion;
 pub(crate) mod help;
 
 use crate::config::Config;
-use crate::filetype::is_supported_format;
+use crate::filetype::{is_supported_format_with_config, FormatConfig};
 use crate::navigator::Navigator;
-use crate::output::{cat_file, print_error, print_success, print_warning};
+use crate::output::{cat_file_with_syntax, print_error, print_success, print_warning};
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 use std::io::{self, Write};
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
-use super::super::support::search::parse_search_args;
+use super::super::support::search::parse_search_args_care;
 
 pub(crate) fn cmd_fsc(args: &str, nav: &mut Navigator) -> Result<bool> {
     if args.is_empty() {
@@ -21,8 +22,14 @@ pub(crate) fn cmd_fsc(args: &str, nav: &mut Navigator) -> Result<bool> {
         println!("{}", t!("misc.fsc.example2"));
         return Ok(false);
     }
-    let (pattern, max_depth, fuzzy) = parse_search_args(args);
-    let results = crate::search::search_files_opts(nav.current_path(), &pattern, max_depth, fuzzy);
+    let (pattern, max_depth, fuzzy, care) = parse_search_args_care(args);
+    let results =
+        crate::search::search_files_opts_care(nav.current_path(), &pattern, max_depth, fuzzy, care);
+    let format_cfg = if care {
+        FormatConfig::without_ignores()
+    } else {
+        FormatConfig::from_both()
+    };
     if results.is_empty() {
         let output = crate::search::format_search_results(&results, &pattern, max_depth, true);
         print!("{}", output);
@@ -68,9 +75,9 @@ pub(crate) fn cmd_fsc(args: &str, nav: &mut Navigator) -> Result<bool> {
             if n >= 1 && n <= results.len() {
                 let target = &results[n - 1].full_path;
                 if target.is_file() {
-                    if is_supported_format(target) {
+                    if is_supported_format_with_config(target, &format_cfg) {
                         let show_lines = Config::global_get_show_line_numbers();
-                        cat_file(target, show_lines)?;
+                        cat_file_with_syntax(target, show_lines)?;
                         println!();
                         print!("{} ", t!("misc.fsc.copy_prompt").yellow());
                         io::stdout().flush()?;
@@ -106,7 +113,7 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
     flags: FlagPolicy::HelpIsHelp,
     contextual: true,
     non_contextual_aliases: &[],
-    complete: &crate::shell::commands::core::completion::EMPTY,
+    complete: &completion::COMPLETION,
     subcommand_highlight: false,
     source: CommandSource::Builtin,
     run: Handler::Legacy(cmd_fsc),

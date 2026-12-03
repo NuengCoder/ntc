@@ -20,7 +20,7 @@ use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use files::{cmd_scan_dir, cmd_scan_ext, cmd_scan_files};
-use net::{cmd_scan_ip, cmd_scan_port};
+use net::cmd_scan_port;
 use pid::cmd_scan_pid;
 use waep::cmd_scan_waep;
 
@@ -51,7 +51,6 @@ fn print_usage() {
     println!("  {}", t!("cmd.scan.help_files"));
     println!("  {}", t!("cmd.scan.help_dir"));
     println!("  {}", t!("cmd.scan.help_port"));
-    println!("  {}", t!("cmd.scan.help_ip"));
     println!("  {}", t!("cmd.scan.help_pid"));
     println!("  {}", t!("cmd.scan.help_waep"));
     println!();
@@ -67,18 +66,16 @@ fn print_usage() {
     println!("    scan dir k* -d 2");
     println!("    scan port");
     println!("    scan port 192.168.1.1 --top 10");
-    println!("    scan port 192.168.1.1 --all");
-    println!("    scan ip");
-    println!("    scan ip 192.168.1.0/24 --timeout 300");
+    println!("    scan port 192.168.1.1 --ports 22,80,443");
+    println!("    scan port example.com --top 5 --json");
     println!("    scan pid");
     println!("    scan pid localhost");
-    println!("    scan pid prod");
     println!("    scan pid --sort name --filter chrome");
     println!("    scan pid --sort memory --desc");
     println!("    scan pid --sort memory --limit 10");
     println!("    scan pid --min-memory 100MB --max-memory 1GB");
     println!("    scan pid --offset 20 --limit 10");
-    println!("    scan pid deploy@example.com:2222 --key ~/.ssh/id_ed25519 --trust");
+    println!("    scan pid --sort memory --min-memory 100MB");
     println!("    scan waep example.com");
     println!("    scan waep example.com/api -r -d 1");
     println!("    scan waep 192.168.1.5:8080 -x php,html --all");
@@ -100,7 +97,6 @@ pub fn cmd_scan(args: &str, nav: &mut Navigator) -> Result<bool> {
         "files" => cmd_scan_files(&tokens[1..], nav),
         "dir" => cmd_scan_dir(&tokens[1..], nav),
         "port" => cmd_scan_port(&tokens[1..]),
-        "ip" => cmd_scan_ip(&tokens[1..]),
         "pid" => cmd_scan_pid(&tokens[1..]),
         "waep" | "web" => cmd_scan_waep(&tokens[1..]),
         _ => {

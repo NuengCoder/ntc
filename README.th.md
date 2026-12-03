@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.4.9-blue.svg" alt="Version 2.4.9"/>
+  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
 </p>
 
-<h1 align="center">ntc 2.4.9</h1>
+<h1 align="center">ntc 2.5.0</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -139,7 +139,7 @@ Android/Termux arm64 และ Windows ARM64 ไม่มีบน PyPI — ใ�
 | --------- | :-: | :-: | :------------: | -------- |
 | Windows 10/11 x64 | yes | yes | yes | wheel `win_amd64` |
 | Windows 10/11 ARM64 | yes | no | yes | ยังไม่มี pip wheel |
-| Windows 7 x64 | yes | no | yes | ใช้ตัวติดตั้ง / npm |
+| Windows 7 x64 | yes | no | yes | ใช้ตัวติดตั้ง / npm; ลายเซ็นต้องมีอัปเดต SHA-2 KB4474419 + KB4490628 |
 | Windows 7 ARM64 | yes | no | yes | ตัวติดตั้ง / npm เท่านั้น |
 | Linux x64 (glibc) | yes | yes | yes | wheel `manylinux_2_28` |
 | Linux ARM64 (glibc) | yes | no | yes | ยังไม่มี pip wheel |
@@ -148,6 +148,28 @@ Android/Termux arm64 และ Windows ARM64 ไม่มีบน PyPI — ใ�
 | Android / Termux arm64 | yes | no | yes | ใช้ asset ของ Termux arm64 ผ่าน npm |
 
 คำอธิบาย: yes = รองรับ · no = ไม่มีให้ใช้
+
+---
+
+## ตรวจสอบไฟล์ที่ดาวน์โหลด
+
+ไฟล์จาก GitHub Release ทุกไฟล์มี `SHA256SUMS` และลายเซ็น sigstore แบบ keyless (`.bundle`) จาก `.github/workflows/sign-release.yml` ช่วยยืนยันว่าไฟล์มาจาก workflow GitHub Actions ของ repo นี้ (ไม่ใช่การแทนที่โปรแกรมแสกนไวรัส) ให้รัน workflow นี้สำหรับ tag หลังจากอัปโหลด asset ที่ build เองครบแล้ว (workflow นี้จะทำงานเมื่อเผยแพร่ release ด้วย)
+
+```bash
+# 1. ตรวจสอบ checksum
+sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
+
+# 2. ตรวจสอบแหล่งที่มา
+cosign verify-blob \
+  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  ntc-v2.5.0-linux-x86_64.tar.gz
+```
+
+**macOS:** ไฟล์ Mach-O ไม่ได้ลงนาม เพราะไม่มี Apple Developer ID หรือ notarization แบบฟรี ดาวน์โหลดผ่าน npm และ curl จะไม่ตั้งค่า quarantine ผู้ใช้ส่วนใหญ่จึงไม่เห็น Gatekeeper สำหรับการดาวน์โหลดผ่านเบราว์เซอร์ ให้ใช้ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ได้ยกเลิกวิธีกดคลิกขวาแล้ว)
+
+**Windows:** ไฟล์ executable ไม่ได้ลงนาม เว้นแต่ release notes จะระบุว่ามีลายเซ็น SignPath Foundation ตรวจสอบได้ด้วย `signtool verify /pa /v ntc.exe` Authenticode ช่วยลบข้อความผู้เผยแพร่ที่ไม่รู้จัก แต่ไม่หยุดการตรวจหาไวรัสแบบ heuristic ให้ใช้ checksum และ cosign เมื่อต้องการยืนยันแหล่งที่มา
 
 ---
 

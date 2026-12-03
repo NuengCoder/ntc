@@ -254,20 +254,27 @@ fn erase_ghost(start_col: u16, displayed: usize) {
     let _ = out.flush();
 }
 
+/// Idle teaching text needs both the user's setting and normal display mode.
+fn idle_enabled() -> bool {
+    idle_enabled_with_mode(crate::utils::performance::high_performance())
+}
+
+fn idle_enabled_with_mode(high_performance: bool) -> bool {
+    Config::global_get_autosuggest_enabled()
+        && Config::global_get_idle_hint_enabled()
+        && !high_performance
+}
+
 /// A fresh prompt is about to be shown: reset the timeline for `step`.
 /// `prompt_width` is the prompt's visible width (ANSI already discounted), so
 /// the ghost starts right after the caret.
 pub(crate) fn prompt_started(step: usize, prompt_width: usize) {
-    let enabled =
-        Config::global_get_autosuggest_enabled() && Config::global_get_idle_hint_enabled();
-    ensure_worker();
-    let mut st = lock();
-    if !enabled {
-        st.active = false;
-        erase_ghost(st.start_col, st.displayed);
-        st.displayed = 0;
+    if !idle_enabled() {
+        stop();
         return;
     }
+    ensure_worker();
+    let mut st = lock();
     st.active = true;
     st.phase = Phase::Waiting;
     st.phase_started = Instant::now();
@@ -284,16 +291,12 @@ pub(crate) fn prompt_started(step: usize, prompt_width: usize) {
 /// An empty line is being rendered. A repaint of the same prompt must not
 /// restart the countdown; returning to an empty line after typing does.
 pub(crate) fn prompt_shown(step: usize) {
-    let enabled =
-        Config::global_get_autosuggest_enabled() && Config::global_get_idle_hint_enabled();
-    ensure_worker();
-    let mut st = lock();
-    if !enabled {
-        st.active = false;
-        erase_ghost(st.start_col, st.displayed);
-        st.displayed = 0;
+    if !idle_enabled() {
+        stop();
         return;
     }
+    ensure_worker();
+    let mut st = lock();
     if !st.active {
         st.active = true;
         st.phase = Phase::Waiting;
@@ -427,6 +430,7 @@ pub(crate) fn suggestions(ctx: &IdleContext) -> Vec<String> {
     out.push(t!("idle.arc"));
     out.push(t!("idle.scan"));
     out.push(t!("idle.sys"));
+    out.push(t!("idle.sysnotui"));
     out.push(t!("idle.showcg"));
     out.push(t!("idle.ntpkg"));
     out.push(t!("idle.ndb"));
@@ -443,12 +447,18 @@ pub(crate) fn suggestions(ctx: &IdleContext) -> Vec<String> {
     out.push(t!("idle.views"));
     out.push(t!("idle.txtf"));
     out.push(t!("idle.text"));
+    out.push(t!("idle.skip"));
+    out.push(t!("idle.line"));
+    out.push(t!("idle.qel"));
     out.push(t!("idle.count"));
     out.push(t!("idle.files"));
     out.push(t!("idle.config"));
     out.push(t!("idle.opencg"));
     out.push(t!("idle.local"));
     out.push(t!("idle.project"));
+    out.push(t!("idle.initproject"));
+    out.push(t!("idle.plugin"));
+    out.push(t!("idle.doctor"));
     out.push(t!("idle.tpb"));
     out.push(t!("idle.qur"));
     out.push(t!("idle.fsc"));
@@ -473,6 +483,7 @@ pub(crate) fn suggestions(ctx: &IdleContext) -> Vec<String> {
     out.push(t!("idle.python"));
     out.push(t!("idle.decode"));
     out.push(t!("idle.image"));
+    out.push(t!("idle.imageadd"));
     out.push(t!("idle.nssh"));
     out.push(t!("idle.nms"));
     out.push(t!("idle.fake"));
@@ -595,10 +606,11 @@ mod tests {
             "tp", "nfe", "ne", "view", "gs", "todo", "git", "mkf", "help", "serve", "tutorial",
             "ral", "ran", "math", "qr", "theme", "backup", "tl", "size", "scr", "time", "report",
             "encode", "fmt", "arc", "scan", "sys", "showcg", "ntpkg", "ndb", "nsheet", "fgo",
-            "back", "viewf", "views", "txtf", "head", "count", "config", "opencg", "init", "tpb",
-            "qur", "fsc", "ignore", "igcared", "http", "dl", "dns", "up", "ping", "trace", "smtp",
-            "ipcfg", "wi", "spec", "tmprt", "clip", "qsc", "usrpath", "autoup", "mode", "showenv",
-            "decode", "image", "nssh", "nms", "fake", "deadlock", "ntpx", "pathcp", "say", "ui",
+            "back", "viewf", "views", "txtf", "head", "count", "config", "local", "opencg", "init",
+            "tpb", "qur", "fsc", "ignore", "igcared", "http", "dl", "dns", "up", "ping", "trace",
+            "smtp", "ipcfg", "wi", "spec", "tmprt", "clip", "qsc", "usrpath", "autoup", "mode",
+            "showenv", "decode", "image", "nssh", "nms", "fake", "deadlock", "ntpx", "pathcp",
+            "say", "ui", "skip", "line", "qel", "doctor", "plugin",
         ];
         let all = suggestions(&IdleContext {
             has_ranfile: true,
@@ -634,6 +646,19 @@ mod tests {
         assert_eq!(typed_count(Duration::from_secs(10), 20, 5), 5);
         // No room on the row: reveal nothing (the animator holds instead).
         assert_eq!(typed_count(Duration::from_secs(10), 3, 0), 0);
+    }
+
+    #[test]
+    fn high_performance_disables_idle_without_changing_the_setting() {
+        let _g = crate::utils::test_support::lock_globals();
+        let mut cfg = Config::default();
+        cfg.autosuggest_enabled = true;
+        cfg.idle_hint_enabled = true;
+        Config::with_test_config(cfg, || {
+            assert!(idle_enabled_with_mode(false));
+            assert!(!idle_enabled_with_mode(true));
+            assert!(Config::global_get_idle_hint_enabled());
+        });
     }
 
     #[test]

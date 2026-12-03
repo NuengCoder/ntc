@@ -696,10 +696,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "โปรแกรมแก้ไข Markdown สำหรับ {} ที่ {}".into(),
     );
 
-    m.insert(
-        "cmd.serve.mdview_no_dir".into(),
-        "ไม่ใช่โฟลเดอร์: {}".into(),
-    );
+    m.insert("cmd.serve.mdview_no_dir".into(), "ไม่ใช่โฟลเดอร์: {}".into());
 
     m.insert(
         "cmd.serve.mdview_local_warning".into(),

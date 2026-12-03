@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.4.9-blue.svg" alt="Version 2.4.9"/>
+  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
 </p>
 
-<h1 align="center">ntc 2.4.9</h1>
+<h1 align="center">ntc 2.5.0</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -139,7 +139,7 @@ Android/Termux arm64 ແລະ Windows ARM64 ບໍ່ມີໃນ PyPI — ໃ�
 | -------- | :-: | :-: | :------------: | -------- |
 | Windows 10/11 x64 | yes | yes | yes | wheel `win_amd64` |
 | Windows 10/11 ARM64 | yes | no | yes | ຍັງບໍ່ມີ pip wheel |
-| Windows 7 x64 | yes | no | yes | ໃຊ້ຕົວຕິດຕັ້ງ / npm |
+| Windows 7 x64 | yes | no | yes | ໃຊ້ຕົວຕິດຕັ້ງ / npm; ລາຍເຊັນຕ້ອງມີອັບເດດ SHA-2 KB4474419 + KB4490628 |
 | Windows 7 ARM64 | yes | no | yes | ຕົວຕິດຕັ້ງ / npm ເທົ່ານັ້ນ |
 | Linux x64 (glibc) | yes | yes | yes | wheel `manylinux_2_28` |
 | Linux ARM64 (glibc) | yes | no | yes | ຍັງບໍ່ມີ pip wheel |
@@ -148,6 +148,28 @@ Android/Termux arm64 ແລະ Windows ARM64 ບໍ່ມີໃນ PyPI — ໃ�
 | Android / Termux arm64 | yes | no | yes | ໃຊ້ asset ຂອງ Termux arm64 ຜ່ານ npm |
 
 ຄຳອະທິບາຍ: yes = ຮອງຮັບ · no = ບໍ່ມີໃຫ້ໃຊ້
+
+---
+
+## ກວດສອບໄຟລ໌ດາວໂຫຼດ
+
+ໄຟລ໌ຈາກ GitHub Release ທຸກໄຟລ໌ມີ `SHA256SUMS` ແລະ ລາຍເຊັນ sigstore ແບບ keyless (`.bundle`) ຈາກ `.github/workflows/sign-release.yml`. ສິ່ງນີ້ຢືນຢັນວ່າໄຟລ໌ມາຈາກ workflow GitHub Actions ຂອງ repo ນີ້ (ບໍ່ແມ່ນການແທນໂປຣແກຣມກວດໄວຣັສ). ໃຫ້ຣັນ workflow ນີ້ສຳລັບ tag ຫຼັງຈາກອັບໂຫຼດ asset ທີ່ບິລດເອງຄົບແລ້ວ (workflow ນີ້ຈະເຮັດວຽກເມື່ອເຜີຍແຜ່ release ນຳ).
+
+```bash
+# 1. ກວດ checksum
+sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
+
+# 2. ກວດແຫຼ່ງທີ່ມາ
+cosign verify-blob \
+  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  ntc-v2.5.0-linux-x86_64.tar.gz
+```
+
+**macOS:** ໄຟລ໌ Mach-O ບໍ່ໄດ້ລົງນາມ ເພາະບໍ່ມີ Apple Developer ID ຫຼື notarization ແບບຟຣີ. ການດາວໂຫຼດຜ່ານ npm ແລະ curl ບໍ່ຕັ້ງ quarantine ຜູ້ໃຊ້ສ່ວນໃຫຍ່ຈຶ່ງບໍ່ເຫັນ Gatekeeper. ສຳລັບດາວໂຫຼດຜ່ານ browser ໃຫ້ໃຊ້ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ໄດ້ຍົກເລີກວິທີຄລິກຂວາແລ້ວ).
+
+**Windows:** ໄຟລ໌ executable ບໍ່ໄດ້ລົງນາມ ເວັ້ນແຕ່ release notes ລະບຸວ່າມີລາຍເຊັນ SignPath Foundation. ກວດສອບດ້ວຍ `signtool verify /pa /v ntc.exe`. Authenticode ຊ່ວຍລຶບຂໍ້ຄວາມຜູ້ເຜີຍແຜ່ທີ່ບໍ່ຮູ້ຈັກ ແຕ່ບໍ່ຢຸດການກວດຫາໄວຣັສແບບ heuristic; ໃຫ້ໃຊ້ checksum ແລະ cosign ເມື່ອຕ້ອງຢືນຢັນແຫຼ່ງທີ່ມາ.
 
 ---
 

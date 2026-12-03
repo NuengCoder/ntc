@@ -157,6 +157,7 @@ fn is_archive_url(url: &str) -> bool {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "devops-tool",
+    kind: super::PackageKind::DevOps,
     termux: None,
     description_key: "ntpkg.src_devops_tool",
     versions: latest_versions,

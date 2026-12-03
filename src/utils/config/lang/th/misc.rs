@@ -3,23 +3,23 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "misc.qur.usage".into(),
-        "วิธีใช้: qur <glob> [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>]"
+        "วิธีใช้: qur [glob] [-s \"pattern\"] [-rp \"replacement\"] [-dp] [-d <depth>] [-l <limit>] [-x] [-z] [-h|-g|-w]"
             .into(),
     );
 
     m.insert(
         "misc.qur.example1".into(),
-        " qur *.* # แสดงไฟล์ที่ตรงกับ glob (แบบเรียกซ้ำ)".into(),
+        " qur # แสดงไฟล์ที่ตรงกับ glob เริ่มต้น *.* (แบบเรียกซ้ำ)".into(),
     );
 
     m.insert(
         "misc.qur.example2".into(),
-        " qur *.rs -s \"TODO\" # สรุปรายไฟล์".into(),
+        " qur *.rs -s \"TODO|FIXME\" # สรุปรายไฟล์ (คำใดคำหนึ่ง)".into(),
     );
 
     m.insert(
         "misc.qur.example3".into(),
-        " qur *.* -s \"old\" -dp # แสดงรายละเอียดที่ตรง (เหมือน gs)".into(),
+        " qur *.rs -sxzg \"TODO|FIXME\" -dp # ข้อความตรงตัว แยกตัวพิมพ์ ลงท้าย".into(),
     );
 
     m.insert(
@@ -98,6 +98,68 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.qur.mode_conflict".into(),
+        "qur: -h, -g และ -w ใช้พร้อมกันไม่ได้ (เลือกอย่างใดอย่างหนึ่ง)".into(),
+    );
+
+    m.insert(
+        "misc.qel.usage".into(),
+        "การใช้: qel 'PATTERN { ACTION }' [ไฟล์...]  |  qel -f program.qel [ไฟล์...]  |  qel -e 'PROGRAM' [ไฟล์...]".into(),
+    );
+    m.insert(
+        "misc.qel.example1".into(),
+        " qel '{ print $1, $3 }' data.txt".into(),
+    );
+    m.insert(
+        "misc.qel.example2".into(),
+        " qel -F, --header '{ total += $amount } END { print total }' data.csv".into(),
+    );
+    m.insert(
+        "misc.qel.example3".into(),
+        " gs TODO | qel '/urgent/ { n++ } END { print n }'".into(),
+    );
+    m.insert(
+        "misc.qel.example4".into(),
+        " qel --json-lines '{ print $name }' events.jsonl".into(),
+    );
+    m.insert(
+        "misc.qel.parse_error".into(),
+        "qel: ข้อผิดพลาดไวยากรณ์: {}".into(),
+    );
+    m.insert(
+        "misc.qel.runtime_error".into(),
+        "qel: ข้อผิดพลาดขณะทำงาน: {}".into(),
+    );
+    m.insert(
+        "misc.qel.input_error".into(),
+        "qel: ข้อผิดพลาดอินพุต: {}".into(),
+    );
+    m.insert(
+        "misc.qel.usage_error".into(),
+        "qel: ข้อผิดพลาดการใช้งาน: {}".into(),
+    );
+    m.insert(
+        "misc.qel.unknown_flag".into(),
+        "qel: ไม่รู้จักตัวเลือก (ใช้ --help ดูแฟล็กที่รองรับ).".into(),
+    );
+    m.insert(
+        "misc.qel.no_program".into(),
+        "qel: ไม่ได้ระบุโปรแกรม (ใช้โปรแกรมในเครื่องหมายคำพูด, -e หรือ -f).".into(),
+    );
+    m.insert(
+        "misc.qel.no_input".into(),
+        "qel: ไม่มีอินพุต; ระบุไฟล์หรือส่งข้อความผ่านไปป์.".into(),
+    );
+    m.insert(
+        "misc.qel.program_file_error".into(),
+        "qel: อ่านไฟล์โปรแกรม '{}' ไม่ได้: {}".into(),
+    );
+    m.insert(
+        "misc.qel.input_file_error".into(),
+        "qel: อ่านอินพุตไม่ได้: {}".into(),
+    );
+
+    m.insert(
         "misc.head.usage".into(),
         "วิธีใช้: head [N] [file] (N ค่าเริ่มต้น 10; ถ้าไม่ระบุไฟล์จะอ่านจาก pipe)".into(),
     );
@@ -109,7 +171,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.betw.usage".into(),
-        "วิธีใช้: betw A:B [file] (A:B เริ่มที่ 1 รวมปลาย; ถ้าไม่ระบุไฟล์จะอ่านจาก pipe)".into(),
+        "วิธีใช้: betw A[:B] [file] (A/B: บรรทัด, f|s|h=แรก, l|g|e=สุดท้าย, m=กลาง, fm|mf=25%, ml|lm=75%, ffm/llm/fml/lmf=หนึ่งในแปด, Np=เปอร์เซ็นต์; ถ้าไม่ระบุไฟล์จะอ่านจาก pipe)"
+            .into(),
+    );
+
+    m.insert(
+        "misc.betw.invalid_range".into(),
+        "betw: ช่วง '{}' ไม่ถูกต้อง (ใช้ A:B เป็นเลขบรรทัด, ชื่อย่อ f/l/m หรือ Np เปอร์เซ็นต์)".into(),
     );
 
     m.insert(
@@ -225,7 +293,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.example2".into(),
-        "  fsc main.rs -d 5 # ค้นหาลึกสุด 5 ระดับ".into(),
+        "  fsc main.rs -c # ค้นหาพาธที่ถูกละเว้นด้วย".into(),
     );
 
     m.insert("misc.fsc.found".into(), "พบ {} ไฟล์สำหรับ \"{}\":".into());
@@ -245,7 +313,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.fsc.usage".into(),
-        "การใช้งาน: fsc <รูปแบบ> [-d <ความลึก>] [--no-fuzzy|-no-fz]".into(),
+        "การใช้งาน: fsc <รูปแบบ> [-d <ความลึก>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert(
@@ -555,15 +623,48 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "rmf: '{}' คือคลังล็อคตาย ลบได้เฉพาะ root/ผู้ดูแลระบบ".into(),
     );
 
+    m.insert(
+        "misc.rnmd.bad_pattern".into(),
+        "rnmd: '{}' และ '{}' ต้องมี '*' อย่างละหนึ่งตัว".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.clear_failed".into(),
+        "rnmd: ไม่สามารถล้างเป้าหมายเดิม '{}'".into(),
+    );
+
     m.insert("misc.rnmd.error".into(), "rnmd: {}".into());
 
-    m.insert("misc.rnmd.exists".into(), "rnmd: '{}' มีอยู่แล้ว".into());
+    m.insert(
+        "misc.rnmd.exists".into(),
+        "rnmd: '{}' มีอยู่แล้ว (ใช้ -f|--force เพื่อเขียนทับ)".into(),
+    );
 
     m.insert("misc.rnmd.missing".into(), "rnmd: ขาดอาร์กิวเมนต์".into());
+
+    m.insert(
+        "misc.rnmd.no_match".into(),
+        "rnmd: ไม่มีไดเรกทอรีที่ตรงกับ '{}'".into(),
+    );
 
     m.insert("misc.rnmd.not_dir".into(), "rnmd: '{}' ไม่ใช่ไดเรกทอรี".into());
 
     m.insert("misc.rnmd.not_exist".into(), "rnmd: '{}' ไม่มีอยู่".into());
+
+    m.insert(
+        "misc.rnmd.pattern_done".into(),
+        "เปลี่ยนชื่อแล้ว {} ไดเรกทอรีที่ตรงกับ '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_exists".into(),
+        "rnmd: '{}' มีอยู่แล้ว — ไม่ได้เปลี่ยนชื่อใด ๆ เพิ่ม -f|--force เพื่อเขียนทับ".into(),
+    );
+
+    m.insert(
+        "misc.rnmd.pattern_new".into(),
+        "rnmd: '{}' เป็นรูปแบบ ดังนั้น '{}' ต้องเป็นรูปแบบด้วย (มี '*')".into(),
+    );
 
     m.insert(
         "misc.rnmd.renamed".into(),
@@ -571,13 +672,36 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.same".into(),
+        "rnmd: ต้นทางและปลายทางเป็นไดเรกทอรีเดียวกัน: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.usage".into(),
-        " การใช้งาน: rnmd <ชื่อเดิม> <ชื่อใหม่>".into(),
+        " การใช้งาน: rnmd <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f]".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.bad_pattern".into(),
+        "rnmf: '{}' และ '{}' ต้องมี '*' อย่างละหนึ่งตัว".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.cannot_overwrite_dir".into(),
+        "rnmf: ไม่สามารถเขียนทับไดเรกทอรี '{}' ด้วยไฟล์".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.clear_failed".into(),
+        "rnmf: ไม่สามารถล้างเป้าหมายเดิม '{}'".into(),
     );
 
     m.insert("misc.rnmf.error".into(), "rnmf: {}".into());
 
-    m.insert("misc.rnmf.exists".into(), "rnmf: '{}' มีอยู่แล้ว".into());
+    m.insert(
+        "misc.rnmf.exists".into(),
+        "rnmf: '{}' มีอยู่แล้ว (ใช้ -f|--force เพื่อเขียนทับ)".into(),
+    );
 
     m.insert(
         "misc.rnmf.is_dir".into(),
@@ -586,7 +710,27 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.rnmf.missing".into(), "rnmf: ขาดอาร์กิวเมนต์".into());
 
+    m.insert(
+        "misc.rnmf.no_match".into(),
+        "rnmf: ไม่มีไฟล์ที่ตรงกับ '{}'".into(),
+    );
+
     m.insert("misc.rnmf.not_exist".into(), "rnmf: '{}' ไม่มีอยู่".into());
+
+    m.insert(
+        "misc.rnmf.pattern_done".into(),
+        "เปลี่ยนชื่อแล้ว {} ไฟล์ที่ตรงกับ '{}'".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_exists".into(),
+        "rnmf: '{}' มีอยู่แล้ว — ไม่ได้เปลี่ยนชื่อใด ๆ เพิ่ม -f|--force เพื่อเขียนทับ".into(),
+    );
+
+    m.insert(
+        "misc.rnmf.pattern_new".into(),
+        "rnmf: '{}' เป็นรูปแบบ ดังนั้น '{}' ต้องเป็นรูปแบบด้วย (มี '*')".into(),
+    );
 
     m.insert(
         "misc.rnmf.renamed".into(),
@@ -594,8 +738,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmf.same".into(),
+        "rnmf: ต้นทางและปลายทางเป็นไฟล์เดียวกัน: '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.usage".into(),
-        " การใช้งาน: rnmf <ชื่อเดิม> <ชื่อใหม่>".into(),
+        " การใช้งาน: rnmf <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());

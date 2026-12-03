@@ -26,6 +26,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.clipboard_empty".into(), "Clipboard ວ່າງເປົ່າ".into());
 
+    m.insert("editor.image_saved".into(), "ວາງສຳເລັດແລ້ວ: {}".into());
+
+    m.insert(
+        "editor.image_paste_failed".into(),
+        "ບໍ່ສາມາດບັນທຶກຮູບຈາກ clipboard: {}".into(),
+    );
+
+    m.insert("editor.nfe_image_empty".into(), "clipboard ບໍ່ມີຮູບພາບ".into());
+
     m.insert("editor.close_btn".into(), "x".into());
 
     m.insert("editor.cmd_already_at_root".into(), "ຢູ່ root ແລ້ວ".into());
@@ -409,7 +418,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Hex edit — ພິມ hex bytes".into(),
     );
 
-    m.insert("editor.hint_insert".into(), " Insert mode — Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^P=paste ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
+    m.insert("editor.hint_insert".into(), " Insert mode — Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^V=ວາງຂໍ້ຄວາມ ^P/Alt+V=ວາງຮູບ ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
 
     m.insert("editor.hint_insert_msg".into(), " Esc=normal".into());
 
@@ -555,7 +564,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.mode.finder".into(), "[Finder]".into());
 
-    m.insert("editor.help_screen".into(), " ໂໝດ NORMAL (verbs + motion)\n i=insert v=visual q=query x=save n=file m=dir c=copy e=nfe f=find b=files t=term u=encoding g=gmode :=cmd ?=help 0=exit(ຖາມຖ້າບໍ່ save)\n hjkl/awsd/ລູກສອນ ເລື່ອນ \u{B7} Home/End ຕົ້ນ/ທ້າຍແຖວ \u{B7} PgUp/PgDn ເລื่อนໜ້າ \u{B7} ^J=jump\n\n GMODE (ກົດ g ພິມ Enter)\n t/T=ແທັບຖັດໄປ/ກ່ອນໜ້າ qt=ປິດແທັບ aqt=ປິດທັງໝົດ ໂຕເລກ=ຂ້າມ q=ອອກ gi=insert gv=visual ge=nfe Esc=cancel\n\n NFE SIDEBAR (ກົດ e)\n hjkl/ລູກສອນ/wasd ເລື່ອນ \u{B7} Enter=ເຂົ້າdir/ເປີດໄຟລ໌(ຢູ່ຕໍ່) \u{B7} i=insert v=visual \u{B7} Esc=ກັບ\n\n ໂໝດ INSERT (ແກ້ໄຂ)\n ພິມເພື່ອແຊກ \u{B7} ລູກສອນເລื่อน \u{B7} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^P=paste ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End ຕົ້ນ/ທ້າຍ \u{B7} PgUp/PgDn ເລื่อนໜ້າ \u{B7} F3/Sh+F3 find ຖັດໄປ/ກ່ອນໜ້າ\n\n ໂໝດ VISUAL (ເລືອກ)\n hjkl/ລູກສອນ ເລื่อน (Shift ເລືອກ) \u{B7} Alt+hjkl/ລູກສອນ ຍ້າຍ selection (j/k) ຫຼື indent (h/l) \u{B7} a=select-all toggle c=copy x=cut y=yank p=paste :=cmd e=nfe f=find g=gmode \u{B7} Esc=exit\n\n ໂໝດ COMMAND\n :<number> ໄປທີ່ເລກແຖວ\n :l N ຫຼື :line N ໄປທີ່ແຖວ N\n :q ຫຼື :quit ອອກ editor (ພ້ອມຖາມບັນທຶກ)\n :wq ບັນທຶກ ແລະ ອອກ\n :w ຫຼື :write ບັນທຶກໄຟລ໌\n :auto on ເປີດ auto-save\n :auto off ປິດ auto-save\n :syntax on ເປີດ syntax highlighting\n :syntax off ປິດ syntax highlighting\n :color on|off ເປີດ/ປິດສີ\n :cd <path> ປ່ຽນໄດເຣັກທໍຣີ (Navigator)\n :back [N] ໄປທີ່ໄດເຣັກທໍຣີ parent (N ລະດັບ)\n :gos <N> ນຳທາງໄປທີ່ subdirectory ທີ N\n :gosc ລາຍຊື່ subdirectories ແບບມີເລກ\n :mkdir <dir> ສ້າງໄດເຣັກທໍຣີ\n :mkd <dir> ສ້າງໄດເຣັກທໍຣີ (alias ຂອງ :mkdir)\n :touch <file> ສ້າງໄຟລ໌ໃໝ່\n :mkf <file> ສ້າງໄຟລ໌ໃໝ່ (alias ຂອງ :touch)\n :rmd <target> ລຶບໄດເຣັກທໍຣີແບບ recursive\n :rmf <target> ບັງຄັບລຶບໄຟລ໌ ຫຼື ໄດເຣັກທໍຣີ\n :rnmf <src> <dst> ປ່ຽນຊື່ໄຟລ໌\n :rnmd <src> <dst> ປ່ຽນຊື່ໄດເຣັກທໍຣີ\n :ne <file> ນຳທາງ ແລະ ແກ້ໄຂ (ສ້າງຖ້າບໍ່ມີ)\n :ne . ສະແດງ CWD ໃນ sidebar\n :e ເປີດ file explorer (nfe)\n :theme <name> ປ່ຽນ theme ດ້ວຍຊື່\n :theme list ລາຍຊື່ themes ທີ່ມີ\n :theme ສະແດງ theme ປັດຈຸບັນ\n :git diff ຫຼື :gd ສະແດງ git diff ຂອງໄຟລ໌ປັດຈຸບັນ\n :git blame ຫຼື :blame ສະແດງ blame ຂອງແຖວປັດຈຸບັນ\n :tp <name> ຂ້າມໄປທີ່ teleport savepoint\n :tp-add <name> ບັນທຶກ CWD ເປັນ teleport\n :gs <pattern> ຊອກຫາເນື້ອໃນໄຟລ໌ທົ່ວໂຄງການ\n :run <command> ເຮັດວຽກຄຳສັ່ງໃນ run panel ແບບຖາວອນ\n Esc ຍົກເລີກ\n\n ໂໝດ QUERY (q ໃນ Normal, Ctrl+Alt+Q ໃນ Insert, :x ໃນ Command — / ບໍ່ຕ້ອງໃສ່ / ກໍໄດ້)\n /s 'text' ເລືອກບ່ອນຕໍ່ໄປຫຼັງ cursor (ວົນ); /s ເປົ່າ ເລືອກຄຳໃຕ້ cursor\n /l N ໄປຫາແຖວ N (cursor ໄປຕົ້ນແຖວ)\n /sa 'text' ເລືອກທຸກບ່ອນໃນບັຟເຟີ\n /sal ເລືອກທຸກແຖວ\n /sl N ເລືອກແຖວ N; /sl A B ໄລຍະ A..B (ສະຫຼັບໄດ້); /sl A , B , … ເລືອກແຖວແຍກ\n /rp <find> <replace> ແທນທີ່ໃນການເລືອກ (ຕ້ອງເລືອກກ່ອນ; ຫຼາຍຄຳໃສ່ '...' : /rp 'a b' 'c')\n /add <text> to #end|#start|#hm ເພີ່ມຂໍ້ຄວາມໃນແຖວທີ່ເລືອກ (ຕ້ອງເລືອກກ່ອນ)\n /rm <text> from #end|#start|#hm ລຶບ prefix/suffix ໃນແຖວທີ່ເລືອກ (ຕ້ອງເລືອກກ່ອນ)\n /set <pat> to #end|#start|#hm ຈັດແນວການເກີດຄັ້ງທຳອິດ (ຕ້ອງເລືອກກ່ອນ)\n /c | /cs ລຶບການເລືອກ\n /up ປ່ຽນການເລືອກເປັນຕົວພິມໃຫຍ່ (/upper alias ຕ້ອງມີການເລືອກ)\n /low ປ່ຽນການເລືອກເປັນຕົວພິມນ້ອຍ (/lower alias ຕ້ອງມີການເລືອກ)\n /qal add <n> <q> ເພີ່ມ query alias (ຕ.ຢ. /qal sw /rp ${1} ${2}; s/l/sa/sal/sl/rp/c ເປັນຊື່ສະຫງວນ)\n /qal rm <n> ລຶບ alias\n /qal info <n> ສະແດງ alias\n /qal edit <n> <q> ອັບເດດ alias\n /qal rnm <a> to <b> ປ່ຽນຊື່ alias\n /qal list ລາຍຊື່ aliases\n <name> [args] ເຮັດວຽກ alias ໂດຍກົງ (ບໍ່ຕ້ອງ /)\n /undo ຍົກເລີກ\n /redo ເຮັດຊ້ຳ\n /exit /quit /Esc ອອກ Query Mode\n ; ຕໍ່ຫຼາຍຄຳສັ່ງ\n ${1} ${2} alias positional params\n ${1:-default} alias param ພ້ອມຄ່າເລີ່ມຕົ້ນ\n ${1[]} alias array param (args ທີ່ເຫຼືອທັງໝົດ)\n\n TERMINAL / RUN PANEL\n Ctrl+T ສະຫຼັບ terminal panel\n :run <command> ເຮັດວຽກຄຳສັ່ງ, ເປີດ run panel ແບບຖາວອນ\n ຄລິກ panel ເພື່ອໂຟກັສ, ຄລິກ editor ເພື່ອກັບຄືນ\n Esc (ໃນ panel) run: ປິດ | terminal: ກັບຄືນ editor\n drag \u{2500}\u{2500}\u{2500} row resize panel height".into());
+    m.insert("editor.help_screen".into(), " ໂໝດ NORMAL (verbs + motion)\n i=insert v=visual q=query x=save n=file m=dir c=copy e=nfe f=find b=files t=term u=encoding g=gmode :=cmd ?=help 0=exit(ຖາມຖ້າບໍ່ save)\n hjkl/awsd/ລູກສອນ ເລື່ອນ \u{B7} Home/End ຕົ້ນ/ທ້າຍແຖວ \u{B7} PgUp/PgDn ເລื่อนໜ້າ \u{B7} ^J=jump\n\n GMODE (ກົດ g ພິມ Enter)\n t/T=ແທັບຖັດໄປ/ກ່ອນໜ້າ qt=ປິດແທັບ aqt=ປິດທັງໝົດ ໂຕເລກ=ຂ້າມ q=ອອກ gi=insert gv=visual ge=nfe Esc=cancel\n\n NFE SIDEBAR (ກົດ e)\n hjkl/ລູກສອນ/wasd ເລື່ອນ \u{B7} Enter=ເຂົ້າdir/ເປີດໄຟລ໌(ຢູ່ຕໍ່) \u{B7} i=insert v=visual \u{B7} ^P/Alt+V=ວາງຮູບ · Esc=ກັບ\n\n ໂໝດ INSERT (ແກ້ໄຂ)\n ພິມເພື່ອແຊກ \u{B7} ລູກສອນເລื่อน \u{B7} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^V=ວາງຂໍ້ຄວາມ ^P/Alt+V=ວາງຮູບ ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End ຕົ້ນ/ທ້າຍ \u{B7} PgUp/PgDn ເລื่อนໜ້າ \u{B7} F3/Sh+F3 find ຖັດໄປ/ກ່ອນໜ້າ\n\n ໂໝດ VISUAL (ເລືອກ)\n hjkl/ລູກສອນ ເລื่อน (Shift ເລືອກ) \u{B7} Alt+hjkl/ລູກສອນ ຍ້າຍ selection (j/k) ຫຼື indent (h/l) \u{B7} a=select-all toggle c=copy x=cut y=yank p=paste :=cmd e=nfe f=find g=gmode \u{B7} Esc=exit\n\n ໂໝດ COMMAND\n :<number> ໄປທີ່ເລກແຖວ\n :l N ຫຼື :line N ໄປທີ່ແຖວ N\n :q ຫຼື :quit ອອກ editor (ພ້ອມຖາມບັນທຶກ)\n :wq ບັນທຶກ ແລະ ອອກ\n :w ຫຼື :write ບັນທຶກໄຟລ໌\n :auto on ເປີດ auto-save\n :auto off ປິດ auto-save\n :syntax on ເປີດ syntax highlighting\n :syntax off ປິດ syntax highlighting\n :color on|off ເປີດ/ປິດສີ\n :cd <path> ປ່ຽນໄດເຣັກທໍຣີ (Navigator)\n :back [N] ໄປທີ່ໄດເຣັກທໍຣີ parent (N ລະດັບ)\n :gos <N> ນຳທາງໄປທີ່ subdirectory ທີ N\n :gosc ລາຍຊື່ subdirectories ແບບມີເລກ\n :mkdir <dir> ສ້າງໄດເຣັກທໍຣີ\n :mkd <dir> ສ້າງໄດເຣັກທໍຣີ (alias ຂອງ :mkdir)\n :touch <file> ສ້າງໄຟລ໌ໃໝ່\n :mkf <file> ສ້າງໄຟລ໌ໃໝ່ (alias ຂອງ :touch)\n :rmd <target> ລຶບໄດເຣັກທໍຣີແບບ recursive\n :rmf <target> ບັງຄັບລຶບໄຟລ໌ ຫຼື ໄດເຣັກທໍຣີ\n :rnmf <src> <dst> ປ່ຽນຊື່ໄຟລ໌\n :rnmd <src> <dst> ປ່ຽນຊື່ໄດເຣັກທໍຣີ\n :ne <file> ນຳທາງ ແລະ ແກ້ໄຂ (ສ້າງຖ້າບໍ່ມີ)\n :ne . ສະແດງ CWD ໃນ sidebar\n :e ເປີດ file explorer (nfe)\n :theme <name> ປ່ຽນ theme ດ້ວຍຊື່\n :theme list ລາຍຊື່ themes ທີ່ມີ\n :theme ສະແດງ theme ປັດຈຸບັນ\n :git diff ຫຼື :gd ສະແດງ git diff ຂອງໄຟລ໌ປັດຈຸບັນ\n :git blame ຫຼື :blame ສະແດງ blame ຂອງແຖວປັດຈຸບັນ\n :tp <name> ຂ້າມໄປທີ່ teleport savepoint\n :tp-add <name> ບັນທຶກ CWD ເປັນ teleport\n :gs <pattern> ຊອກຫາເນື້ອໃນໄຟລ໌ທົ່ວໂຄງການ\n :run <command> ເຮັດວຽກຄຳສັ່ງໃນ run panel ແບບຖາວອນ\n Esc ຍົກເລີກ\n\n ໂໝດ QUERY (q ໃນ Normal, Ctrl+Alt+Q ໃນ Insert, :x ໃນ Command — / ບໍ່ຕ້ອງໃສ່ / ກໍໄດ້)\n /s 'text' ເລືອກບ່ອນຕໍ່ໄປຫຼັງ cursor (ວົນ); /s ເປົ່າ ເລືອກຄຳໃຕ້ cursor\n /l N ໄປຫາແຖວ N (cursor ໄປຕົ້ນແຖວ)\n /sa 'text' ເລືອກທຸກບ່ອນໃນບັຟເຟີ\n /sal ເລືອກທຸກແຖວ\n /sl N ເລືອກແຖວ N; /sl A B ໄລຍະ A..B (ສະຫຼັບໄດ້); /sl A , B , … ເລືອກແຖວແຍກ\n /rp <find> <replace> ແທນທີ່ໃນການເລືອກ (ຕ້ອງເລືອກກ່ອນ; ຫຼາຍຄຳໃສ່ '...' : /rp 'a b' 'c')\n /add <text> to #end|#start|#hm ເພີ່ມຂໍ້ຄວາມໃນແຖວທີ່ເລືອກ (ຕ້ອງເລືອກກ່ອນ)\n /rm <text> from #end|#start|#hm ລຶບ prefix/suffix ໃນແຖວທີ່ເລືອກ (ຕ້ອງເລືອກກ່ອນ)\n /set <pat> to #end|#start|#hm ຈັດແນວການເກີດຄັ້ງທຳອິດ (ຕ້ອງເລືອກກ່ອນ)\n /c | /cs ລຶບການເລືອກ\n /up ປ່ຽນການເລືອກເປັນຕົວພິມໃຫຍ່ (/upper alias ຕ້ອງມີການເລືອກ)\n /low ປ່ຽນການເລືອກເປັນຕົວພິມນ້ອຍ (/lower alias ຕ້ອງມີການເລືອກ)\n /qal add <n> <q> ເພີ່ມ query alias (ຕ.ຢ. /qal sw /rp ${1} ${2}; s/l/sa/sal/sl/rp/c ເປັນຊື່ສະຫງວນ)\n /qal rm <n> ລຶບ alias\n /qal info <n> ສະແດງ alias\n /qal edit <n> <q> ອັບເດດ alias\n /qal rnm <a> to <b> ປ່ຽນຊື່ alias\n /qal list ລາຍຊື່ aliases\n <name> [args] ເຮັດວຽກ alias ໂດຍກົງ (ບໍ່ຕ້ອງ /)\n /undo ຍົກເລີກ\n /redo ເຮັດຊ້ຳ\n /exit /quit /Esc ອອກ Query Mode\n ; ຕໍ່ຫຼາຍຄຳສັ່ງ\n ${1} ${2} alias positional params\n ${1:-default} alias param ພ້ອມຄ່າເລີ່ມຕົ້ນ\n ${1[]} alias array param (args ທີ່ເຫຼືອທັງໝົດ)\n\n TERMINAL / RUN PANEL\n Ctrl+T ສະຫຼັບ terminal panel\n :run <command> ເຮັດວຽກຄຳສັ່ງ, ເປີດ run panel ແບບຖາວອນ\n ຄລິກ panel ເພື່ອໂຟກັສ, ຄລິກ editor ເພື່ອກັບຄືນ\n Esc (ໃນ panel) run: ປິດ | terminal: ກັບຄືນ editor\n drag \u{2500}\u{2500}\u{2500} row resize panel height".into());
 
     m.insert("editor.mode.insert".into(), "[Insert]".into());
 
@@ -637,7 +646,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.mode_nfe".into(), "[Nfe]".into());
 
-    m.insert("editor.hint_nfe".into(), " hjkl/wasd/ລູກສອນ ເລື່ອນ · Enter ເປີດ · g/: file|dir|line · n ສ້າງຟາຍ · m ສ້າງ directories · r ເປັນຊື່ · d ລຶບ · i/v ແກ້ໄຂ · :=ຂະໜາด/Tabs · Esc ກັບ".into());
+    m.insert("editor.hint_nfe".into(), " hjkl/wasd/ລູກສອນ ເລື່ອນ · Enter ເປີດ · g/: file|dir|line · n ສ້າງຟາຍ · m ສ້າງ directories · r ເປັນຊື່ · d ລຶບ · i/v ແກ້ໄຂ · ^P/Alt+V=ວາງຮູບ · :=ຂະໜາด/Tabs · Esc ກັບ".into());
 
     m.insert(
         "editor.hint_nfe_cmd_actions".into(),
@@ -1217,5 +1226,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert("editor.lsp_on".into(), "ບໍລິການພາສາ: ເປີດ".into());
     m.insert("editor.lsp_off".into(), "ບໍລິການພາສາ: ປິດ".into());
-    m.insert("editor.lsp_usage".into(), "lsp [on|off] — ສະຫຼັບການເຕີມຄຳ, ຊ່ວຍລາຍເຊັນ ແລະ ຂໍ້ຄວາມລອຍ".into());
+    m.insert(
+        "editor.lsp_usage".into(),
+        "lsp [on|off] — ສະຫຼັບການເຕີມຄຳ, ຊ່ວຍລາຍເຊັນ ແລະ ຂໍ້ຄວາມລອຍ".into(),
+    );
 }

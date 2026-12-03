@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.note".into(),
-        "ຕົວເລືອກ: -H \"Key: Value\" header, -d ຂໍ້ຄວາມ body, --json body ແບບ JSON (ຕັ້ງ Content-Type ໃຫ້), -q key=value query, -a user:pass Basic auth, --bearer token, -o ໄຟລ໌ ບັນທຶກ body, -s ສະແດງສະເພາະ body, -v ສະແດງຄຳຮ້ອງຂໍ, -t ວິນາທີ timeout (ຄ່າເລີ່ມຕົ້ນ 30). ຜົນ JSON ຈະຖືກຈັດຮູບແບບອັດຕະໂນມັດ ເວັ້ນເສຍແຕ່ໃຊ້ --no-pretty.".into(),
+        "ຕົວເລືອກ: -H \"Key: Value\" header, -d ຂໍ້ຄວາມ body, --json body ແບບ JSON (ຕັ້ງ Content-Type ໃຫ້), --json-out ສະແດງຜົນແບບເຄື່ອງອ່ານ, -q key=value query, -a user:pass Basic auth, --bearer token, -o ໄຟລ໌ ບັນທຶກ body, -s ສະແດງສະເພາະ body, -v ສະແດງຄຳຮ້ອງຂໍ, -t ວິນາທີ timeout (ຄ່າເລີ່ມຕົ້ນ 30). ຜົນ JSON ຈະຖືກຈັດຮູບແບບອັດຕະໂນມັດ ເວັ້ນເສຍແຕ່ໃຊ້ --no-pretty.".into(),
     );
 
     m.insert(
@@ -25,7 +25,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.http.example2".into(),
-        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## ສົ່ງ body ແບບ JSON".into(),
+        "http POST https://api.example.com/users --json '{\"name\":\"ada\"}' ## ສົ່ງ body ແບບ JSON"
+            .into(),
     );
 
     m.insert(

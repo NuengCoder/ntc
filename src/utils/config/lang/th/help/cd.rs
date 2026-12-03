@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.cd.usage".into(),
-        "cd <path> ## นำทางไปยังไดเรกทอรี".into(),
+        "cd <path|file> ## นำทางไปยังไดเรกทอรี (ไฟล์จะไปยังไดเรกทอรีหลัก)".into(),
     );
 
     m.insert(

@@ -15,22 +15,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.context.qur.needs_glob".into(),
-        "qur <glob> [-s \"pattern\"] [-rp \"new\"] [-dp] [-d <n>] [-l <n>]".into(),
+        "qur [glob] [-s \"pattern\"] [-rp \"new\"] [-dp] [-d <n>] [-l <n>]  (glob ເລີ່ມຕົ້ນ *.*)"
+            .into(),
     );
 
     m.insert(
         "help.context.qur.next_depth".into(),
-        "qur <glob> -s \"<pattern>\" [-dp | -rp \"<new>\"] [-d <n>] [-l <n>]  (<cr> ເພື່ອລັນ)".into(),
+        "qur [glob] -s \"<pattern>\" [-dp | -rp \"<new>\"] [-d <n>] [-l <n>]  (<cr> ເພື່ອລັນ)".into(),
     );
 
     m.insert(
         "help.context.qur.next_display_replace".into(),
-        "qur <glob> -s \"<pattern>\" -dp | -rp \"<new>\" [-d <n>] [-l <n>]".into(),
+        "qur [glob] -s \"<pattern>\" -dp | -rp \"<new>\" [-d <n>] [-l <n>]".into(),
     );
 
     m.insert(
         "help.context.qur.next_select".into(),
-        "qur <glob> -s \"<pattern>\" | -d <n> | -l <n>".into(),
+        "qur [glob] -s \"<pattern>\" | -d <n> | -l <n>".into(),
     );
 
     m.insert(
@@ -40,6 +41,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.context.qur.select_value".into(),
-        "qur -s <pattern>  (pattern ເນື້ອໃນ, ບໍ່ສົນຕົວພິມນ້ອຍໃຫຍ່)".into(),
+        "qur -s <pattern>  (a|b=ຫຼື; -x ກົງຕົວ, -z ແຍກຕົວພິມ, -h/-g/-w ກຳນົດຕຳແໜ່ງ)".into(),
     );
 }

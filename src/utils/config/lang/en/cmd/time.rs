@@ -6,10 +6,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Usage: time --count <duration>".into(),
     );
 
-    m.insert(
-        "cmd.time.run_usage".into(),
-        "Usage: time <command>".into(),
-    );
+    m.insert("cmd.time.run_usage".into(), "Usage: time <command>".into());
 
     m.insert("cmd.time.executing".into(), "Executing: {}".into());
 

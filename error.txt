@@ -1,18 +1,14 @@
-this happen when i try to run cargo build --release in wsl arch linux
-error[E0599]: no associated function or constant named `from_mode` found for struct `std::fs::Permissions` in the current scope
-   --> src/shell/commands/builtin/ntpkg/ntpkg/pkgs/imagemagick.rs:196:49
-    |
-196 |     fs::set_permissions(&dest, fs::Permissions::from_mode(0o755))?;
-    |                                                 ^^^^^^^^^ associated function or constant not found in `std::fs::Permissions`
-    |
-    = help: items from traits can only be used if the trait is in scope
-help: trait `PermissionsExt` which provides `from_mode` is implemented but not in scope; perhaps you want to import it
-    |
-  3 + use std::os::unix::fs::PermissionsExt;
-    |
+warning: clang-sys@1.9.1: could not execute `llvm-config` one or more times, if the LLVM_CONFIG_PATH environment variable is set to a full path to valid `llvm-config` executable it will be used to try to find an instance of `libclang` on your system: "couldn't execute `llvm-config --prefix` (path=llvm-config) (error: No such file or directory (os error 2))"
+error: failed to run custom build command for `clang-sys v1.9.1`
 
-For more information about this error, try `rustc --explain E0599`.
-error: could not compile `ntc` (lib) due to 1 previous error
+Caused by:
+  process didn't exit successfully: `/mnt/c/Users/Trivico/Desktop/NTCLI/ntc/target/release/build/clang-sys/6e7dbc23f0f14cf7/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:warning=could not execute `llvm-config` one or more times, if the LLVM_CONFIG_PATH environment variable is set to a full path to valid `llvm-config` executable it will be used to try to find an instance of `libclang` on your system: "couldn't execute `llvm-config --prefix` (path=llvm-config) (error: No such file or directory (os error 2))"
 
-x Command exited with code: 101
-+ Target 'all2' completed successfully.
+  --- stderr
+
+  thread 'main' (11256) panicked at /home/nueng/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/clang-sys-1.9.1/build/dynamic.rs:229:45:
+  called `Result::unwrap()` on an `Err` value: "couldn't find any valid shared libraries matching: ['libclang.so', 'libclang-*.so'], set the `LIBCLANG_PATH` environment variable to a path where one of these files can be found (invalid: [])"
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...

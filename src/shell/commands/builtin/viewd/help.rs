@@ -7,6 +7,7 @@ pub(crate) fn print_viewd_help_section() {
         "help.viewd.title",
         &[
             "help.viewd.usage",
+            "help.viewd.ignore_dir",
             "help.viewd.depth",
             "help.viewd.size",
             "help.viewd.care",

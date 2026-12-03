@@ -257,6 +257,7 @@ fn lua_short_version(version: &str) -> String {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "lua",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("lua54"),
     description_key: "ntpkg.src_lua",
     versions: fetch_lua_versions,

@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.gs.usage".into(),
-        "gs <pattern> [-p <glob>] [-s [line|path|size]] [-d <n>] [-l <n>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] ## Search file contents (simple grep)".into(),
+        "gs <pattern> [-p <glob>] [-s [line|path|size]] [-d <n>] [-l <n>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [--ignore <files|dir/>] [-c|--care] ## Search file contents (simple grep)".into(),
     );
 
     m.insert(
@@ -28,6 +28,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.gs.filters".into(),
         "gs -x <literal> -h <starts> -g <ends> -w <whole> -z <case> ## -x searches the text literally (a\\|b is 'a|b', no OR); -h/-g/-w match the trimmed line and can't be combined; -z keeps case"
+            .into(),
+    );
+
+    m.insert(
+        "help.gs.ignore".into(),
+        "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## Skip matching files and directory subtrees; -i stays the legacy pager alias, so use --ignore; -c also searches normally ignored entries"
             .into(),
     );
 

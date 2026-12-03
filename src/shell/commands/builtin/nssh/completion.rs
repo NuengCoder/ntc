@@ -27,7 +27,7 @@ pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
             &["--cmd", "--trust", "--ask-pass", "--timeout"],
         ),
         CompletionNode::at(&[&["cp"]], &["--trust", "--ask-pass", "--timeout"]),
-        CompletionNode::at(&[&["scan"]], &["--ports", "--top", "--timeout"]),
+        CompletionNode::at(&[&["scan"]], &["--ports", "--top", "--timeout", "--json"]),
         CompletionNode::at(&[&["rm"]], &["--yes", "-y"]),
     ],
 };

@@ -46,7 +46,6 @@ ext
 files
 dir
 port
-ip
 pid
 waep
 web
@@ -54,9 +53,14 @@ help
 === scan ext ===
 scan ext <ext...> [-d|--depth <n>] [-s|--size] [--care]
 === qur ===
-qur <glob> [-s "pattern"] [-rp "new"] [-dp] [-d <n>] [-l <n>]
+qur [glob] [-s "pattern"] [-rp "new"] [-dp] [-d <n>] [-l <n>]  (glob defaults to *.*)
 -s
 --select
+-x
+-z
+-h
+-g
+-w
 -rp
 --replace
 -dp
@@ -65,10 +69,21 @@ qur <glob> [-s "pattern"] [-rp "new"] [-dp] [-d <n>] [-l <n>]
 --depth
 -l
 --limit
+-if
+--ignore-file
+-ie
+--ignore-ext
+-id
+--ignore-dir
+-i
+--ignore
+-c
+--care
+--help
 === qur *.* ===
-qur <glob> -s "<pattern>" | -d <n> | -l <n>
+qur [glob] -s "<pattern>" | -d <n> | -l <n>
 === qur *.* -s foo ===
-qur <glob> -s "<pattern>" -dp | -rp "<new>" [-d <n>] [-l <n>]
+qur [glob] -s "<pattern>" -dp | -rp "<new>" [-d <n>] [-l <n>]
 === time ===
 --count
 --bench

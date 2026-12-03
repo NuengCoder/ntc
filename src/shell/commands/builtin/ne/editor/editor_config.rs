@@ -135,12 +135,22 @@ impl EditorConfig {
                         if let Ok(raw) = toml::from_str::<toml::Value>(&content) {
                             cfg.migrate_legacy_tab_size(&raw);
                         }
+                        cfg.sync_color_from_shell();
                         return cfg;
                     }
                 }
             }
         }
-        Self::default()
+        let mut cfg = Self::default();
+        cfg.sync_color_from_shell();
+        cfg
+    }
+
+    /// The editor and the shell share one colour switch (`config color`), so
+    /// `:color on|off` in the editor and `setc ON|OFF` in the shell always
+    /// agree. The value in `editor.toml` is only a cached mirror.
+    fn sync_color_from_shell(&mut self) {
+        self.color_enabled = crate::config::Config::global_get_color_enabled();
     }
 
     /// Adopt the old single `tab_size` key when `tabs_other` is absent.
@@ -238,6 +248,25 @@ impl crate::shell::commands::builtin::ne::editor::Editor {
     /// swapped per tab, so each tab follows its own file type.
     pub(crate) fn indent_width(&self) -> usize {
         self.editor_cfg.indent_width_for(&self.path)
+    }
+
+    /// Whether the editor may paint colour: the shared shell/editor switch
+    /// plus a terminal that can actually render ANSI (legacy Win7/8 conhost
+    /// cannot, even if the preference is on).
+    pub(crate) fn use_color(&self) -> bool {
+        self.editor_cfg.color_enabled && crate::utils::terminal::detect().color
+    }
+
+    /// Theme to paint with: the active theme, or the terminal-default
+    /// (all-`Reset`) theme when colour is off. Returning plain colours here
+    /// keeps every background, border, cursor and highlight in one place, so
+    /// turning colour off can never leave a theme hue behind.
+    pub(crate) fn theme(&self) -> crate::utils::theme::Theme {
+        if self.use_color() {
+            crate::utils::theme::ThemeManager::current().clone()
+        } else {
+            crate::utils::theme::Theme::plain()
+        }
     }
 }
 

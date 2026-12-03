@@ -69,7 +69,7 @@ pub(crate) fn cmd_scr(args: &str, nav: &mut Navigator) -> Result<bool> {
         "check" => {
             let cwd = nav.current_path().to_path_buf();
             let target = tokens[i + 1..].join(" ");
-            check_common::run("scr", &target, &cwd, ".ntc", check_formats::script);
+            check_common::run("scr", &target, &cwd, &[".ntc"], check_formats::script);
         }
         file => {
             let script_args: Vec<String> = tokens[i + 1..].iter().map(|s| s.to_string()).collect();
@@ -177,8 +177,14 @@ fn cmd_scr_run(
     };
 
     print_info(&t!("scr.start", path.display()));
-    script::runner::run_script(&path, script_args, continue_on_err, &mut exec, &mut read_line)
-        .map(|_| ())
+    script::runner::run_script(
+        &path,
+        script_args,
+        continue_on_err,
+        &mut exec,
+        &mut read_line,
+    )
+    .map(|_| ())
 }
 
 /// Read one line for the script `input` statement.
@@ -201,7 +207,10 @@ fn read_line(prompt: &str) -> Option<String> {
 pub(crate) fn looks_like_script(line: &str, cwd: &Path) -> bool {
     let first = line.split_whitespace().next().unwrap_or("");
     let token = first.trim_matches('"').trim_matches('\'');
-    if !token.to_ascii_lowercase().ends_with(&format!(".{}", script::SCRIPT_EXT)) {
+    if !token
+        .to_ascii_lowercase()
+        .ends_with(&format!(".{}", script::SCRIPT_EXT))
+    {
         return false;
     }
     resolve_script_path(token, cwd).is_file()

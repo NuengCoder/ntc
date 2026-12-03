@@ -27,6 +27,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.mode.hp_enabled".into(),
+        "เปิดโหมดประสิทธิภาพสูงแล้ว ปิดข้อความต้อนรับและคำแนะนำขณะไม่ได้ใช้งาน".into(),
+    );
+
+    m.insert(
+        "cmd.mode.hp_already".into(),
+        "โหมดประสิทธิภาพสูงเปิดอยู่แล้ว".into(),
+    );
+
+    m.insert("cmd.mode.hp_disabled".into(), "ปิดโหมดประสิทธิภาพสูงแล้ว".into());
+
+    m.insert(
+        "cmd.mode.hp_already_disabled".into(),
+        "โหมดประสิทธิภาพสูงปิดอยู่แล้ว".into(),
+    );
+
+    m.insert(
         "cmd.mode.windows_only".into(),
         "mode เป็นคุณสมบัติเฉพาะของ Windows.".into(),
     );

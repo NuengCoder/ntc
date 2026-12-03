@@ -36,6 +36,9 @@ pub enum ThemeColor {
     BrightWhite,
     Rgb { r: u8, g: u8, b: u8 },
     Ansi { code: u8 },
+    /// Terminal default (no colour). The editor paints with this when colour
+    /// is switched off so no theme hue leaks through.
+    Reset,
 }
 
 const COLOR_NAMES: &[&str] = &[
@@ -83,6 +86,7 @@ impl Serialize for ThemeColor {
                 m.serialize_entry("b", b)?;
                 m.end()
             }
+            ThemeColor::Reset => serializer.serialize_str("reset"),
             ThemeColor::Ansi { code } => {
                 let mut m = serializer.serialize_map(Some(1))?;
                 m.serialize_entry("code", code)?;
@@ -121,6 +125,7 @@ impl<'de> Deserialize<'de> for ThemeColor {
                     "bright_magenta" => Ok(ThemeColor::BrightMagenta),
                     "bright_cyan" => Ok(ThemeColor::BrightCyan),
                     "bright_white" => Ok(ThemeColor::BrightWhite),
+                    "reset" => Ok(ThemeColor::Reset),
                     _ => Err(de::Error::unknown_variant(v, COLOR_NAMES)),
                 }
             }
@@ -184,6 +189,7 @@ impl ThemeColor {
             // colored 2.x has no ANSI 256-colour variant — fall back to White.
             // The editor (crossterm) path handles ANSI codes correctly via Color::AnsiValue.
             ThemeColor::Ansi { code: _ } => colored::Color::White,
+            ThemeColor::Reset => colored::Color::White,
         }
     }
 
@@ -211,6 +217,8 @@ impl ThemeColor {
             ThemeColor::BrightWhite => "\x1b[97m".to_string(),
             ThemeColor::Rgb { r, g, b } => format!("\x1b[38;2;{};{};{}m", r, g, b),
             ThemeColor::Ansi { code } => format!("\x1b[38;5;{}m", code),
+            // SGR 39 = the terminal's own default foreground.
+            ThemeColor::Reset => "\x1b[39m".to_string(),
         }
     }
 
@@ -304,6 +312,7 @@ impl ThemeColor {
                 b: *b,
             },
             ThemeColor::Ansi { code } => crossterm::style::Color::AnsiValue(*code),
+            ThemeColor::Reset => crossterm::style::Color::Reset,
         }
     }
 
@@ -751,7 +760,137 @@ pub struct Theme {
     pub editor: EditorTheme,
 }
 
+impl SyntaxTheme {
+    /// Every colour set to the terminal default.
+    pub fn plain() -> Self {
+        Self {
+            keyword: ThemeColor::Reset,
+            string: ThemeColor::Reset,
+            comment: ThemeColor::Reset,
+            number: ThemeColor::Reset,
+            r#type: ThemeColor::Reset,
+            builtin: ThemeColor::Reset,
+            function: ThemeColor::Reset,
+            operator: ThemeColor::Reset,
+            punctuation: ThemeColor::Reset,
+            attribute: ThemeColor::Reset,
+            macro_token: ThemeColor::Reset,
+            regex: ThemeColor::Reset,
+            tag: ThemeColor::Reset,
+            constant: ThemeColor::Reset,
+            normal: ThemeColor::Reset,
+            muted: ThemeColor::Reset,
+            table_header: ThemeColor::Reset,
+            table_border: ThemeColor::Reset,
+            line_number: ThemeColor::Reset,
+        }
+    }
+}
+
+impl ShellTheme {
+    /// Every colour set to the terminal default.
+    pub fn plain() -> Self {
+        Self {
+            prompt_bracket: ThemeColor::Reset,
+            prompt_path: ThemeColor::Reset,
+            prompt_watcher: ThemeColor::Reset,
+            prompt_arrow: ThemeColor::Reset,
+            ntc_command: ThemeColor::Reset,
+            txtf_file: ThemeColor::Reset,
+            ral_name: ThemeColor::Reset,
+            ral_command: ThemeColor::Reset,
+            ntc_sub_command: ThemeColor::Reset,
+            sub_sub_command: ThemeColor::Reset,
+            flag1: ThemeColor::Reset,
+            flag2: ThemeColor::Reset,
+            tp_name: ThemeColor::Reset,
+            tp_path: ThemeColor::Reset,
+            ral_ls_alias: ThemeColor::Reset,
+            tp_ls_tp_name: ThemeColor::Reset,
+            success: ThemeColor::Reset,
+            error: ThemeColor::Reset,
+            warning: ThemeColor::Reset,
+            info: ThemeColor::Reset,
+            muted: ThemeColor::Reset,
+            table_header: ThemeColor::Reset,
+            table_border: ThemeColor::Reset,
+            line_number: ThemeColor::Reset,
+            tree_branch: ThemeColor::Reset,
+            tree_dir: ThemeColor::Reset,
+            tree_file: ThemeColor::Reset,
+            tree_ignored: ThemeColor::Reset,
+            tree_size: ThemeColor::Reset,
+            command_output: ThemeColor::Reset,
+            separator: ThemeColor::Reset,
+            help_header: ThemeColor::Reset,
+            help_section: ThemeColor::Reset,
+            help_example: ThemeColor::Reset,
+            teleport_name: ThemeColor::Reset,
+            alias_name: ThemeColor::Reset,
+            alias_command: ThemeColor::Reset,
+            git_branch: ThemeColor::Reset,
+            git_added: ThemeColor::Reset,
+            git_modified: ThemeColor::Reset,
+            git_deleted: ThemeColor::Reset,
+            git_untracked: ThemeColor::Reset,
+            git_conflict: ThemeColor::Reset,
+        }
+    }
+}
+
+impl EditorTheme {
+    /// Every colour set to the terminal default.
+    pub fn plain() -> Self {
+        Self {
+            editor_bg: ThemeColor::Reset,
+            gutter_bg: ThemeColor::Reset,
+            status_bg: ThemeColor::Reset,
+            hint_bg: ThemeColor::Reset,
+            text_field_bg: ThemeColor::Reset,
+            sidebar_bg: ThemeColor::Reset,
+            sidebar_selected_bg: ThemeColor::Reset,
+            run_panel_bg: ThemeColor::Reset,
+            gutter_text: ThemeColor::Reset,
+            status_text: ThemeColor::Reset,
+            status_modified: ThemeColor::Reset,
+            hint_text: ThemeColor::Reset,
+            cursor_bg: ThemeColor::Reset,
+            cursor_text: ThemeColor::Reset,
+            extra_cursor_bg: ThemeColor::Reset,
+            selection_bg: ThemeColor::Reset,
+            search_match_bg: ThemeColor::Reset,
+            search_current_bg: ThemeColor::Reset,
+            border: ThemeColor::Reset,
+            scrollbar: ThemeColor::Reset,
+            scrollbar_thumb: ThemeColor::Reset,
+            indent_guide: ThemeColor::Reset,
+            sidebar_dir: ThemeColor::Reset,
+            sidebar_file: ThemeColor::Reset,
+            sidebar_current: ThemeColor::Reset,
+            sidebar_selected: ThemeColor::Reset,
+            run_header_fg: ThemeColor::Reset,
+            run_header_unfocused_fg: ThemeColor::Reset,
+            run_output_fg: ThemeColor::Reset,
+        }
+    }
+}
+
 impl Theme {
+    /// Terminal-default theme painted when colour is switched off: every
+    /// colour is [`ThemeColor::Reset`], so backgrounds, borders, cursors and
+    /// syntax highlights fall back to the user's own terminal palette
+    /// instead of keeping the active theme's hues.
+    pub fn plain() -> Self {
+        Self {
+            name: "plain".to_string(),
+            author: None,
+            description: Some("Terminal default colours (colour off)".to_string()),
+            syntax: SyntaxTheme::plain(),
+            shell: ShellTheme::plain(),
+            editor: EditorTheme::plain(),
+        }
+    }
+
     pub fn default_theme() -> Self {
         Self {
             name: "default".to_string(),
@@ -871,7 +1010,15 @@ mod tests {
 
     #[test]
     fn colours_convert_to_css_hex() {
-        assert_eq!(ThemeColor::Rgb { r: 30, g: 144, b: 255 }.to_hex(), "#1e90ff");
+        assert_eq!(
+            ThemeColor::Rgb {
+                r: 30,
+                g: 144,
+                b: 255
+            }
+            .to_hex(),
+            "#1e90ff"
+        );
         assert_eq!(ThemeColor::Black.to_hex(), "#000000");
         assert_eq!(ThemeColor::White.to_hex(), "#c0c0c0");
         assert_eq!(ThemeColor::BrightBlack.to_hex(), "#808080");

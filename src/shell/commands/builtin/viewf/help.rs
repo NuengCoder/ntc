@@ -11,6 +11,8 @@ pub(crate) fn print_viewf_help_section() {
             "help.viewf.size",
             "help.viewf.sort",
             "help.viewf.ext",
+            "help.viewf.ignore_file",
+            "help.viewf.ignore_ext",
             "help.viewf.care",
             "help.viewf.time",
             "help.viewf.copy",

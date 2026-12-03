@@ -146,6 +146,7 @@ pub(crate) fn install_docker_compose(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "docker-compose",
+    kind: super::PackageKind::DevOps,
     termux: Some("docker-compose"),
     description_key: "ntpkg.src_docker_compose",
     versions: fetch_docker_compose_versions,

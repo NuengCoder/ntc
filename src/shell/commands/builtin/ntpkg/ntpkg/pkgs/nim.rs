@@ -179,6 +179,7 @@ pub(crate) fn install_nim(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "nim",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("nim"),
     description_key: "ntpkg.src_nim",
     versions: fetch_nim_versions,

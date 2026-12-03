@@ -33,8 +33,31 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.views.ignore_file".into(),
+        "views -if, --ignore-file <name|glob,...> ## Hide files by name or glob (*.log, Makefile)"
+            .into(),
+    );
+
+    m.insert(
+        "help.views.ignore_ext".into(),
+        "views -ie, --ignore-ext <ext,...> ## Hide files by extension (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_dir".into(),
+        "views -id, --ignore-dir <name|glob,...> ## Hide directories by name or glob (node_*, build/)"
+            .into(),
+    );
+
+    m.insert(
+        "help.views.ignore".into(),
+        "views -i, --ignore <file|dir/> ## Hide files by name/glob; a trailing / marks a directory"
+            .into(),
+    );
+
+    m.insert(
         "help.views.note".into(),
-        "No [Directory]/[ignored] tags - colours show the kind. Depth is fixed at 1 and sizes are always computed with --care semantics. Use --size to display sizes.".into(),
+        "No [Dir]/[i] tags - colours show the kind. Depth is fixed at 1 and sizes are always computed with --care semantics. Use --size to display sizes.".into(),
     );
 
     m.insert(

@@ -157,7 +157,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.igcare_import".into(),
-        " --igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າຈາກໄຟລ໌ .ntc.igcare\n".into(),
+        " --igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າຈາກໄຟລ໌ .ntc.igcare / .ntc_igcare\n".into(),
     );
 
     m.insert(
@@ -222,7 +222,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.ral_import".into(),
-        " --ral-import <file> ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral".into(),
+        " --ral-import <file> ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -341,7 +341,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ການສົ່ງອອກ ALIAS / IGNORE/CARE:".into(),
     );
 
-    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> ສົ່ງອອກ run aliases ທັງໝົດໄປຍັງ <name>.ntc.ral\n --ral-export-select <name> ເລືອກ aliases ເພື່ອສົ່ງອອກ\n --ral-import <file> ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral\n --igcare-export-all <name> ສົ່ງອອກການຕັ້ງຄ່າ ignore/care ທັງໝົດ\n --igcare-export-select <name> ເລືອກໝວດໝູ່ເພື່ອສົ່ງອອກ\n --igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າຈາກໄຟລ໌ .ntc.igcare\n".into());
+    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> ສົ່ງອອກ run aliases ທັງໝົດໄປຍັງ <name>.ntc.ral\n --ral-export-select <name> ເລືອກ aliases ເພື່ອສົ່ງອອກ\n --ral-import <file> ນຳເຂົ້າ aliases ຈາກໄຟລ໌ .ntc.ral / .ntc_ral\n --igcare-export-all <name> ສົ່ງອອກການຕັ້ງຄ່າ ignore/care ທັງໝົດ\n --igcare-export-select <name> ເລືອກໝວດໝູ່ເພື່ອສົ່ງອອກ\n --igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າຈາກໄຟລ໌ .ntc.igcare / .ntc_igcare\n".into());
 
     m.insert("cli.helpers.igcare_options".into(), " --ignored ສະແດງລາຍການທີ່ຖືກບໍ່ສົນໃຈປັດຈຸບັນ\n --ignore <name> ບໍ່ສົນໃຈຊື່ໄດເຣັກທໍຣີ\n --cared <name> ຢຸດການບໍ່ສົນໃຈຊື່ໄດເຣັກທໍຣີ\n --ignoref <ext> ບໍ່ສົນໃຈນາມສະກຸນໄຟລ໌\n --caref <ext> ໃສ່ໃຈກັບນາມສະກຸນໄຟລ໌\n --ignoren <file> ບໍ່ສົນໃຈໄຟລ໌ສະເພາະ (ຕ.ຢ., Cargo.lock)\n --caren <file> ໃສ່ໃຈກັບໄຟລ໌ສະເພາະ\n".into());
 
@@ -391,6 +391,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cli.new.usage_command".into(),
+        "  ntc -c, --command <line>  ແລ່ນແຖວຄຳສັ່ງດຽວຕາມທີ່ພິມ ໂດຍບໍ່ປະກອບ argv ໃໝ່".into(),
+    );
+
+    m.insert("cli.command.missing".into(), "ບໍ່ມີຄ່າສຳລັບ -c/--command".into());
+
+    m.insert(
+        "cli.command.unexpected".into(),
+        "-c/--command ຮັບໄດ້ພຽງແຖວຄຳສັ່ງດຽວທີ່ໃສ່ເຄື່ອງໝາຍອ້າງອີງ".into(),
+    );
+
+    m.insert(
         "cli.new.usage_new".into(),
         "  ntc -n, --new [command]   ເປີດ terminal ໃໝ່ (ແລ່ນຄຳສັ່ງແລ້ວຄ້າງແບບໂຕ້ຕອບ)".into(),
     );
@@ -435,6 +447,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.ex_new_cmd".into(),
         "  ntc -n t                  ເປີດ terminal ໃໝ່ ແລ່ນ 't' ແລ້ວຄ້າງແບບໂຕ້ຕອບ".into(),
+    );
+
+    m.insert(
+        "cli.new.ex_command".into(),
+        "  ntc -c 'git commit -m \"fix [skip ci]\"'  ແລ່ນແຖວນັ້ນຕາມທີ່ຂຽນ".into(),
     );
 
     m.insert("cli.new.opened".into(), "ເປີດ terminal ໃໝ່ແລ້ວ".into());
@@ -516,7 +533,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.igcare_import".into(),
-        "--igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າ ignore/care ຈາກໄຟລ໌ .ntc.igcare".into(),
+        "--igcare-import <file> ນຳເຂົ້າການຕັ້ງຄ່າ ignore/care ຈາກໄຟລ໌ .ntc.igcare / .ntc_igcare".into(),
     );
 
     m.insert(
@@ -576,7 +593,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.ral_import".into(),
-        "--ral-import <file> ນຳເຂົ້າ run aliases ຈາກໄຟລ໌ .ntc.ral".into(),
+        "--ral-import <file> ນຳເຂົ້າ run aliases ຈາກໄຟລ໌ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -755,7 +772,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_igcare_import".into(),
-        "ນຳເຂົ້າການຕັ້ງຄ່າ ignore/care ຈາກໄຟລ໌ .ntc.igcare".into(),
+        "ນຳເຂົ້າການຕັ້ງຄ່າ ignore/care ຈາກໄຟລ໌ .ntc.igcare / .ntc_igcare".into(),
     );
 
     m.insert(
@@ -819,7 +836,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_ral_import".into(),
-        "ນຳເຂົ້າ run aliases ຈາກໄຟລ໌ .ntc.ral".into(),
+        "ນຳເຂົ້າ run aliases ຈາກໄຟລ໌ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert("cli.run.help_say".into(), "ພິມຂໍ້ຄວາມອອກ stdout".into());

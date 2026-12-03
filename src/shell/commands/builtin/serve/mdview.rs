@@ -607,7 +607,10 @@ fn serve_media(
         status, reason, mime, length
     );
     if status == 206 {
-        head.push_str(&format!("Content-Range: bytes {}-{}/{}\r\n", start, end, size));
+        head.push_str(&format!(
+            "Content-Range: bytes {}-{}/{}\r\n",
+            start, end, size
+        ));
     }
     head.push_str("\r\n");
     if stream.write_all(head.as_bytes()).is_err() {
@@ -699,7 +702,10 @@ fn walk(root: &Path, dir: &Path, depth: usize, out: &mut Vec<Value>) {
         if out.len() >= MAX_FILES {
             return;
         }
-        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("");
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("");
         if name.starts_with('.') {
             continue;
         }
@@ -1016,7 +1022,10 @@ mod tests {
             .expect("editor object");
         for key in ["bg", "fg", "selection"] {
             let colour = editor.get(key).and_then(Value::as_str).unwrap_or("");
-            assert!(colour.len() == 7 && colour.starts_with('#'), "{key} = {colour}");
+            assert!(
+                colour.len() == 7 && colour.starts_with('#'),
+                "{key} = {colour}"
+            );
         }
     }
 }

@@ -97,6 +97,7 @@ fn print_usage() {
     println!("  {}", t!("cmd.nssh.help_timeout"));
     println!("  {}", t!("cmd.nssh.help_top"));
     println!("  {}", t!("cmd.nssh.help_scan_ports"));
+    println!("  {}", t!("cmd.nssh.help_json"));
     println!("  {}", t!("cmd.nssh.help_yes"));
     println!();
     println!("{}", t!("cmd.nssh.examples_title").green());

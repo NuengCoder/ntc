@@ -85,7 +85,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.help_available".into(),
-        "    ntpkg available [language]             List languages or downloadable versions".into(),
+        "    ntpkg available [language]             List packages by type or downloadable versions"
+            .into(),
     );
 
     m.insert(
@@ -121,6 +122,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("ntpkg.available_title".into(), "Available packages".into());
+
+    m.insert(
+        "ntpkg.available_types".into(),
+        " Available packages by type:".into(),
+    );
+
+    m.insert("ntpkg.type_label".into(), "Type".into());
 
     m.insert("ntpkg.package_info_title".into(), "Package info: {}".into());
 
@@ -498,6 +506,63 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ntpkg.src_rust".into(),
         "Rust - Systems programming language".into(),
     );
+
+    m.insert(
+        "ntpkg.src_rockyou".into(),
+        "rockyou - SecLists leaked-password wordlist".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_hashcat".into(),
+        "hashcat - GPU-accelerated password cracker".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_sqlmap".into(),
+        "sqlmap - automatic SQL injection and database takeover".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_aircrack_ng".into(),
+        "aircrack-ng - Wi-Fi security auditing suite".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_nmap".into(),
+        "nmap - network discovery and port scanner".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_wireshark".into(),
+        "wireshark - network protocol analyzer".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_john_the_ripper".into(),
+        "john-the-ripper - offline password cracker".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_passwords".into(),
+        "100k most-used passwords - NCSC wordlist".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_common_dirs".into(),
+        "Common web paths - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_subdomains".into(),
+        "Top 5,000 subdomains - SecLists".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_usernames".into(),
+        "Top usernames shortlist - SecLists".into(),
+    );
+
+    m.insert("ntpkg.data_file_loc".into(), "Wordlist: {}".into());
 
     m.insert(
         "ntpkg.src_scala".into(),

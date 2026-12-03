@@ -1,6 +1,6 @@
-# ntc 2.4.9 — Complete Project and Command Documentation
+# ntc 2.5.0 — Complete Project and Command Documentation
 
-This document describes **ntc 2.4.9**: what the program is, why the code is
+This document describes **ntc 2.5.0**: what the program is, why the code is
 organised the way it is, and every command it ships — what each command does and
 which files implement it.
 
@@ -133,7 +133,7 @@ commands/
 │                       nfe/nfe, ntpkg/ntpkg, skill/skill, serve/*)
 ├── support/            shared engines used by several commands
 ├── registry_data.rs    process-wide `OnceLock<Registry>` built from BUILTIN_SPECS
-└── plugin/             the plugin seam (manifest, registry) — empty in 2.4.9
+└── plugin/             the plugin seam (manifest, registry) — empty in 2.5.0
 ```
 
 **`CommandSpec` is the single source of truth.** Each command module owns a
@@ -178,7 +178,7 @@ grow two copies of the same logic. Notable ones:
 
 **`commands/plugin/`** is a forward seam: manifest parsing, a registry type and
 collision rules, with an intentionally empty process-wide registry. Nothing
-loads a plugin in 2.4.9 and the `plugin` name is reserved. See
+loads a plugin in 2.5.0 and the `plugin` name is reserved. See
 `docs/architecture/plugins.md` for the out-of-process JSON-RPC contract.
 
 ### 3.4 `src/utils/` — engines without a shell dependency
@@ -213,7 +213,7 @@ public surface). Commands stay thin; engines stay shared.
 
 ---
 
-## 4. Command catalogue (113 built-in commands in 2.4.9)
+## 4. Command catalogue (113 built-in commands in 2.5.0)
 
 Every path below is relative to `src/shell/commands/builtin/`. Each directory
 contains `mod.rs` (the command body and its `SPEC`) and `help.rs` (its help
@@ -300,7 +300,7 @@ deeper inside the same command folder.
 | `rnmf` | — | Rename a file | `rnmf/` |
 | `run` | `r` | Execute an alias/command through the shell | `run/` |
 | `say` | — | Print text | `say/` |
-| `scan` | — | Scan extensions, ports, IPs and web paths (`scan waep`) | `scan/` |
+| `scan` | — | Scan extensions, ports and web paths (`scan waep`) | `scan/` |
 | `scr` | `script` | Run `.ntc` scripts: blocks, loops, functions, expressions | `scr/` |
 | `serve` | — | Serve files or an app: `files`, `http-server`, `chess`, `git`, `arc`, `theme`, `ndb`, `backup`, `fake`, `config`, `mdview` | `serve/` (one module per service + `serve/assets/`) |
 | `showcg` | — | Show the current configuration | `showcg/` (+ `support/config_display.rs`) |
@@ -462,7 +462,7 @@ browser assets live in `serve/assets/`. `--tunnel`, `--share`, `--qr`, `--port`,
 - `mod.rs` — the process-wide, deliberately empty registry.
 
 No plugin directory is read, no subprocess is spawned and no `plugin` command
-exists in 2.4.9. The full transport/trust contract is in
+exists in 2.5.0. The full transport/trust contract is in
 `docs/architecture/plugins.md`.
 
 ---

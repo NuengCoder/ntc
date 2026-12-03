@@ -62,7 +62,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "clap.arg.igcare_import.help".into(),
-        "从 .ntc.igcare 文件导入忽略/关注设置".into(),
+        "从 .ntc.igcare / .ntc_igcare 文件导入忽略/关注设置".into(),
     );
 
     m.insert(
@@ -119,7 +119,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "clap.arg.ral_import.help".into(),
-        "从 .ntc.ral 文件导入运行别名".into(),
+        "从 .ntc.ral / .ntc_ral 文件导入运行别名".into(),
     );
 
     m.insert("clap.arg.say.help".into(), "将文本输出到stdout".into());

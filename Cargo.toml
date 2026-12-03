@@ -1,6 +1,6 @@
 [package]
 name = "ntc"
-version = "2.4.9"
+version = "2.5.0"
 edition = "2021"
 description = "Navigate, Toolkit, Center - A Combine of Navigation , Project Toolkit Center hub"
 authors = ["NuengCoder"]
@@ -15,8 +15,10 @@ name = "ntc"
 path = "src/lib.rs"
 
 [features]
-default = ["image"]
+default = ["image", "os-login"]
 image = ["dep:image"]
+# Verify Unix passwords through PAM instead of a local mirror.
+os-login = ["dep:pam"]
 
 [dependencies]
 walkdir = "2.5"
@@ -34,6 +36,7 @@ notify = "7"
 ctrlc = "3.4"
 serde_json = "1.0"
 serde_yaml = "0.9"
+regex = "1.11"
 sha2 = "0.10"
 hex = "0.4"
 # deadlock password vault: AES-256-GCM with an Argon2id-derived key.
@@ -68,10 +71,18 @@ comrak = "0.56.0"
 quick-xml = "0.42.0"
 scraper = "0.27.0"
 ego-tree = "0.11.0"
-# Audio playback + decoding for `nms` (NTC Music).
-# Default features bring the symphonia decoders (mp3/wav/flac/m4a/aac/ogg/vorbis/mp4)
-# and cpal output, so no extra features are needed for the requested formats.
-rodio = "0.23"
+# Media metadata for `nms scan` (duration probing). Playback is deliberately
+# disabled: its `cpal` backend links against Windows audio APIs that Windows 7
+# does not provide (`ActivateAudioInterfaceAsync` / mmdevapi), and Linux would
+# need ALSA headers just to build ntc.
+rodio = { version = "0.23", default-features = false, features = [
+    "flac",
+    "mp3",
+    "mp4",
+    "vorbis",
+    "wav",
+] }
+sevenz-rust = "0.6"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
 version = "0.59"
@@ -80,9 +91,13 @@ features = [
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_Ndis",
     "Win32_Networking_WinSock",
+    "Win32_NetworkManagement_NetManagement",
+    "Win32_Security",
     "Win32_Security_Authorization",
     "Win32_Security_Credentials",
     "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Input_KeyboardAndMouse",
 ]
@@ -90,8 +105,11 @@ features = [
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = "0.13"
 
+[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
+pam = { version = "0.8", optional = true }
+
 [target.'cfg(not(target_os = "android"))'.dependencies]
-arboard = "3.4"
+arboard = { version = "3.4", features = ["wayland-data-control"] }
 printpdf = "0.5"
 docx-rs = "0.4"
 rust_xlsxwriter = "0.95"
@@ -117,3 +135,14 @@ depends = "$auto"  # Automatically detects if you need libc, etc.
 [patch.crates-io]
 termios = { path = "patches/termios" }
 
+[package.metadata.generate-rpm]
+summary = "Navigate, Toolkit, Center - A Combine of Navigation, Project Toolkit Center hub"
+license = "MIT"
+url = "https://github.com/NuengCoder/ntc"   # Replace with your actual repository address
+assets = [
+    { source = "target/release/ntc", dest = "/usr/bin/ntc", mode = "755" },
+    { source = "LICENSE", dest = "/usr/share/licenses/ntc/LICENSE", mode = "644" },
+]
+[package.metadata.appimage]
+assets = ["assets"]
+icon = "assets/ntc_image.png"

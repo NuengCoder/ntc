@@ -2,9 +2,11 @@ pub(crate) mod completion;
 pub(crate) mod help;
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use crate::navigator::Navigator;
+use crate::shell::commands::support::json as json_out;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::{Context, Result};
+use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
 #[derive(Default)]
@@ -22,6 +24,8 @@ struct RequestConfig {
     query: Vec<(String, String)>,
     timeout: u64,
     no_pretty: bool,
+    /// `--json-out`: emit the response envelope instead of the text view.
+    json_out: bool,
 }
 
 const KNOWN_METHODS: &[&str] = &["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "QUERY"];
@@ -56,9 +60,30 @@ pub fn cmd_http(args: &str, _nav: &mut Navigator) -> Result<bool> {
     }
 
     let (method, rest) = split_method(args);
-    let cfg = parse_request(&method, rest)?;
-    execute_request(&cfg)?;
-    Ok(false)
+    // `--json-out` must be detected before parsing so even a bad argument list
+    // reports a JSON envelope instead of a human error line.
+    let wants_json = json_out::requested_flag(args, "--json-out");
+    let cfg = match parse_request(&method, rest) {
+        Ok(cfg) => cfg,
+        Err(error) => {
+            if wants_json {
+                json_out::emit_error("http", "invalid_arguments", &format!("{error:#}"))?;
+                return Ok(false);
+            }
+            return Err(error);
+        }
+    };
+    match execute_request(&cfg) {
+        Ok(()) => Ok(false),
+        Err(error) => {
+            if cfg.json_out {
+                json_out::emit_error("http", "request_failed", &format!("{error:#}"))?;
+                Ok(false)
+            } else {
+                Err(error)
+            }
+        }
+    }
 }
 
 fn parse_request(method: &str, args: &str) -> Result<RequestConfig> {
@@ -106,6 +131,7 @@ fn parse_request(method: &str, args: &str) -> Result<RequestConfig> {
                 );
             }
             "-v" | "--verbose" => cfg.verbose = true,
+            "--json-out" => cfg.json_out = true,
             "--json" => {
                 i += 1;
                 cfg.json_body = Some(
@@ -359,6 +385,40 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
     let body = response.into_body().read_to_string().unwrap_or_default();
     let byte_count = body.len();
 
+    if cfg.json_out {
+        const MAX_JSON_BODY: usize = 1024 * 1024;
+        let (shown, truncated) = truncate_utf8(&body, MAX_JSON_BODY);
+        let body_json = if truncated {
+            Value::Null
+        } else {
+            serde_json::from_str::<Value>(&body).unwrap_or(Value::Null)
+        };
+        if let Some(path) = &cfg.output {
+            std::fs::write(path, &body)
+                .with_context(|| t!("cmd.http.write_fail", path).to_string())?;
+        }
+        // Deterministic order for machine consumers (the wire order is not a
+        // contract).
+        let mut sorted_headers = headers.clone();
+        sorted_headers.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+        let data = json!({
+            "method": &cfg.method,
+            "url": &url,
+            "status": status.as_u16(),
+            "status_text": status_text,
+            "elapsed_ms": elapsed.as_millis() as u64,
+            "headers": sorted_headers
+                .iter()
+                .map(|(name, value)| json!([name, value]))
+                .collect::<Vec<_>>(),
+            "body": shown,
+            "body_json": body_json,
+            "truncated": truncated,
+        });
+        json_out::emit("http", data)?;
+        return Ok(());
+    }
+
     if !cfg.silent {
         let status_line = t!(
             "cmd.http.status_line",
@@ -432,6 +492,19 @@ fn format_elapsed(d: Duration) -> String {
     }
 }
 
+/// Split `text` at `max` bytes without breaking a UTF-8 character.
+/// Returns the kept prefix and whether anything was dropped.
+fn truncate_utf8(text: &str, max: usize) -> (&str, bool) {
+    if text.len() <= max {
+        return (text, false);
+    }
+    let mut end = max;
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    (&text[..end], true)
+}
+
 fn highlight_json(text: &str) {
     for line in text.lines() {
         let trimmed = line.trim();
@@ -483,6 +556,7 @@ fn print_help() {
     println!("  {}", t!("cmd.http.help_header"));
     println!("  {}", t!("cmd.http.help_body"));
     println!("  {}", t!("cmd.http.help_json"));
+    println!("  {}", t!("cmd.http.help_json_out"));
     println!("  {}", t!("cmd.http.help_query"));
     println!("  {}", t!("cmd.http.help_auth"));
     println!("  {}", t!("cmd.http.help_bearer"));
@@ -661,5 +735,34 @@ mod tests {
         };
         assert!(has_header(&cfg, "content-type"));
         assert!(!has_header(&cfg, "accept"));
+    }
+
+    #[test]
+    fn test_parse_request_json_out() {
+        let cfg = parse_request("GET", "https://example.com --json-out").unwrap();
+        assert!(cfg.json_out);
+        assert!(cfg.json_body.is_none());
+    }
+
+    #[test]
+    fn test_json_out_does_not_consume_a_body() {
+        let cfg =
+            parse_request("POST", "https://example.com --json '{\"a\":1}' --json-out").unwrap();
+        assert_eq!(cfg.json_body.as_deref(), Some("{\"a\":1}"));
+        assert!(cfg.json_out);
+    }
+
+    #[test]
+    fn test_truncate_utf8_short_text_is_untouched() {
+        assert_eq!(truncate_utf8("hello", 10), ("hello", false));
+        assert_eq!(truncate_utf8("hello", 5), ("hello", false));
+    }
+
+    #[test]
+    fn test_truncate_utf8_stops_on_a_char_boundary() {
+        assert_eq!(truncate_utf8("hello", 3), ("hel", true));
+        // "é" is two bytes, so a 3-byte cut must fall back to 2.
+        assert_eq!(truncate_utf8("ééé", 3), ("é", true));
+        assert_eq!(truncate_utf8("ééé", 4), ("éé", true));
     }
 }

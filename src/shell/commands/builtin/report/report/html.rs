@@ -20,7 +20,8 @@ impl HtmlReportGenerator {
         // Generate tree. The HTML report renders it as a collapsible widget
         // (first level open, everything below folded away) instead of an
         // ASCII `<pre>` block.
-        let tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), depth, true, None);
+        super::prune_report_ignores(&mut tree);
         let tree_str = tree_widget(&tree, &dir_name);
 
         // Collect files
@@ -163,6 +164,7 @@ mod tests {
             path: name.to_string(),
             is_dir,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: if is_dir { None } else { Some(true) },
             children,
             depth,

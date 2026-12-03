@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.array_cmd".into(),
-        " ral add <名称>(x[],y) <命令> 创建带数组参数的别名（使用 $x[].ext 或 ${{x}}[].ext）"
+        " ral add <名称>(x[],y) <命令> 创建带数组参数的别名（使用 ${x[]}.ext 或 ${{x}}[].ext）"
             .into(),
     );
 
@@ -81,7 +81,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.import_cmd".into(),
-        " ral import <文件> 从 .ntc.ral 文件导入别名".into(),
+        " ral import <文件> 从 .ntc.ral / .ntc_ral 文件导入别名".into(),
     );
 
     m.insert(
@@ -212,7 +212,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_hint_array".into(),
-        "ral add runc \"gcc -o ${o}.exe $x[] && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
+        "ral add runc \"gcc -o ${o}.exe ${x[]} && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
             .into(),
     );
 
@@ -425,7 +425,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.export_example3".into(),
-        "  ral import myaliases.ntc.ral     # 导入到当前配置".into(),
+        "  ral import myaliases.ntc.ral     # .ntc_ral 与 .ntc.ral 相同".into(),
     );
 
     m.insert("alias.run.examples_header".into(), "示例：".into());

@@ -131,6 +131,9 @@ pub(crate) fn execute_single_command(
             crate::shell::help::print_topic_help(topic);
             return Ok(false);
         }
+        if plugin::print_command_help(&cmd) {
+            return Ok(false);
+        }
     }
 
     // The editor's embedded terminal already runs an ntc shell; starting a
@@ -142,6 +145,14 @@ pub(crate) fn execute_single_command(
 
     if let Some(spec) = registry_data::registry().resolve(&cmd) {
         return spec.run.run(args, nav);
+    }
+
+    // Trusted plugins can export top-level command names. Built-ins won
+    // above, so a plugin can never shadow one; the long `plugin <id>` form
+    // remains available for scripts and conflicts.
+    if let Some(direct) = plugin::direct(&cmd) {
+        let store = plugin::store::PluginStore::user();
+        return plugin::execute::run_command(&store, &direct.plugin_id, &direct.command, args, nav);
     }
 
     // A typed `*.ntc` file name runs the script, so a script is one word
@@ -231,24 +242,23 @@ mod tests {
     }
 
     #[test]
-    fn plugin_namespace_is_reserved_but_never_loaded() {
-        // 2.4.9 ships the seam empty: no plugin command is registered and
-        // the process-wide plugin registry holds nothing.
-        assert!(plugin::registry().is_empty());
-        assert!(!registry_data::registry().contains("plugin"));
-        // The namespace is reserved against alias shadowing in any case.
+    fn plugin_namespace_is_a_registered_builtin() {
+        let registry = registry_data::registry();
+        // `plugin` is a normal built-in command, so plugins are exposed only
+        // as `plugin <id> <command>` and can never shadow a built-in name.
+        assert!(registry.contains("plugin"));
+        assert_eq!(registry.help_topic("plugin"), Some("plugin"));
+        assert!(registry.is_contextual("plugin"));
+        // Aliases still cannot shadow the namespace in any case.
         assert!(!crate::config::validate_alias_name("plugin"));
         assert!(!crate::config::validate_alias_name("PLUGIN"));
+        assert!(!crate::config::validate_alias_name("Plugin"));
     }
 
     #[test]
-    fn unknown_and_plugin_commands_reach_fallback() {
+    fn unknown_commands_reach_fallback() {
         let registry = registry_data::registry();
-        // Neither the reserved namespace nor an arbitrary unknown token
-        // resolves to a built-in, so dispatch falls through to cmd_fallback.
-        assert!(registry.resolve("plugin").is_none());
         assert!(registry.resolve("no_such_command_xyz").is_none());
-        assert!(plugin::registry().is_empty());
         // The fallback is live: a math expression (not a built-in) is handled
         // without error and keeps the shell open.
         let mut nav = Navigator::for_test(std::path::Path::new("."));
@@ -256,19 +266,17 @@ mod tests {
     }
 
     #[test]
-    fn empty_plugin_registry_leaves_help_and_completion_unchanged() {
-        assert!(plugin::registry().is_empty());
+    fn empty_plugin_store_loads_nothing() {
+        let _home = crate::utils::test_support::IsolatedConfigHome::new();
+        assert!(plugin::direct("fetch").is_none());
+        assert_eq!(plugin::reload(), 0);
+        assert!(plugin::registry().read().unwrap().is_empty());
+        // Help and completion know the namespace even with no plugins.
         let registry = registry_data::registry();
-        // Help: the reserved namespace has no topic and is not a contextual
-        // root; a real built-in's help is untouched.
-        assert_eq!(registry.help_topic("plugin"), None);
-        assert!(!registry.is_contextual("plugin"));
-        assert_eq!(registry.help_topic("mv"), Some("mv"));
-        // Completion: the registry offers nothing for the plugin namespace
-        // and the root command set does not gain "plugin".
-        assert!(registry.subcommands(&["plugin"], &[]).is_empty());
+        assert_eq!(registry.help_topic("plugin"), Some("plugin"));
+        assert!(!registry.subcommands(&["plugin"], &[]).is_empty());
         crate::config::Config::with_test_config(crate::config::Config::new(), || {
-            assert!(!crate::shell::hinter::build_command_set().contains("plugin"));
+            assert!(crate::shell::hinter::build_command_set().contains("plugin"));
         });
     }
 }

@@ -88,7 +88,7 @@ pub fn run(input: &str) -> Result<()> {
                 "math",
                 rest.trim(),
                 &cwd,
-                ".ntc.math",
+                &[".ntc.math"],
                 crate::shell::commands::support::check::formats::math,
             );
             return Ok(());

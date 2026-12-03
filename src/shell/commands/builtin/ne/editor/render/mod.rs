@@ -13,7 +13,7 @@ use super::{
 
 impl Editor {
     pub(crate) fn render(&mut self, stdout: &mut impl std::io::Write) -> std::io::Result<()> {
-        let theme = crate::utils::theme::ThemeManager::current();
+        let theme = self.theme();
         let is_run = self.run_panel_open;
         let rows = self.visible_text_rows();
         let tab_bar_y = 0;
@@ -165,7 +165,7 @@ impl Editor {
                     let num = idx + 1;
 
                     let syntax_enabled = self.editor_cfg.syntax_enabled;
-                    let use_color = self.editor_cfg.color_enabled;
+                    let use_color = self.use_color();
                     if syntax_enabled && self.syntax.language.is_some() {
                         self.syntax.tokenize_line(idx, line);
                     }

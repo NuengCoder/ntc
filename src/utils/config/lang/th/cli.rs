@@ -157,7 +157,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.igcare_import".into(),
-        " --igcare-import <file> นำเข้าการตั้งค่าจากไฟล์ .ntc.igcare\n".into(),
+        " --igcare-import <file> นำเข้าการตั้งค่าจากไฟล์ .ntc.igcare / .ntc_igcare\n".into(),
     );
 
     m.insert(
@@ -222,7 +222,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.ral_import".into(),
-        " --ral-import <file> นำเข้า alias จากไฟล์ .ntc.ral".into(),
+        " --ral-import <file> นำเข้า alias จากไฟล์ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -347,7 +347,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "การส่งออก ALIAS / IGNORE/CARE:".into(),
     );
 
-    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> ส่งออก run alias ทั้งหมดไปยัง <name>.ntc.ral\n --ral-export-select <name> เลือก alias เพื่อส่งออก\n --ral-import <file> นำเข้า alias จากไฟล์ .ntc.ral\n --igcare-export-all <name> ส่งออกการตั้งค่า ignore/care ทั้งหมด\n --igcare-export-select <name> เลือกหมวดหมู่เพื่อส่งออก\n --igcare-import <file> นำเข้าการตั้งค่าจากไฟล์ .ntc.igcare\n".into());
+    m.insert("cli.helpers.export_options".into(), " --ral-export-all <name> ส่งออก run alias ทั้งหมดไปยัง <name>.ntc.ral\n --ral-export-select <name> เลือก alias เพื่อส่งออก\n --ral-import <file> นำเข้า alias จากไฟล์ .ntc.ral / .ntc_ral\n --igcare-export-all <name> ส่งออกการตั้งค่า ignore/care ทั้งหมด\n --igcare-export-select <name> เลือกหมวดหมู่เพื่อส่งออก\n --igcare-import <file> นำเข้าการตั้งค่าจากไฟล์ .ntc.igcare / .ntc_igcare\n".into());
 
     m.insert("cli.helpers.igcare_options".into(), " --ignored แสดงรายการที่ถูกละเว้นปัจจุบัน\n --ignore <name> ละเว้นชื่อไดเรกทอรี\n --cared <name> หยุดการละเว้นชื่อไดเรกทอรี\n --ignoref <ext> ละเว้นนามสกุลไฟล์\n --caref <ext> สนใจนามสกุลไฟล์\n --ignoren <file> ละเว้นไฟล์เฉพาะ (เช่น Cargo.lock)\n --caren <file> สนใจไฟล์เฉพาะ\n".into());
 
@@ -397,6 +397,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cli.new.usage_command".into(),
+        "  ntc -c, --command <line>  รันหนึ่งบรรทัดคำสั่งตามที่พิมพ์ โดยไม่ประกอบ argv ใหม่".into(),
+    );
+
+    m.insert(
+        "cli.command.missing".into(),
+        "ไม่มีค่าสำหรับ -c/--command".into(),
+    );
+
+    m.insert(
+        "cli.command.unexpected".into(),
+        "-c/--command รับได้เพียงหนึ่งบรรทัดคำสั่งที่ใส่เครื่องหมายคำพูด".into(),
+    );
+
+    m.insert(
         "cli.new.usage_new".into(),
         "  ntc -n, --new [command]   เปิดเทอร์มินัลใหม่ (รันคำสั่งแล้วค้างแบบโต้ตอบ)".into(),
     );
@@ -441,6 +456,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.ex_new_cmd".into(),
         "  ntc -n t                  เปิดเทอร์มินัลใหม่ รัน 't' แล้วค้างแบบโต้ตอบ".into(),
+    );
+
+    m.insert(
+        "cli.new.ex_command".into(),
+        "  ntc -c 'git commit -m \"fix [skip ci]\"'  รันบรรทัดนั้นตามที่เขียน".into(),
     );
 
     m.insert("cli.new.opened".into(), "เปิดเทอร์มินัลใหม่แล้ว".into());
@@ -522,7 +542,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.igcare_import".into(),
-        "--igcare-import <file> นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare".into(),
+        "--igcare-import <file> นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare / .ntc_igcare".into(),
     );
 
     m.insert(
@@ -582,7 +602,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.ral_import".into(),
-        "--ral-import <file> นำเข้า run alias จากไฟล์ .ntc.ral".into(),
+        "--ral-import <file> นำเข้า run alias จากไฟล์ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert(
@@ -761,7 +781,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_igcare_import".into(),
-        "นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare".into(),
+        "นำเข้าการตั้งค่า ignore/care จากไฟล์ .ntc.igcare / .ntc_igcare".into(),
     );
 
     m.insert(
@@ -825,7 +845,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_ral_import".into(),
-        "นำเข้า run alias จากไฟล์ .ntc.ral".into(),
+        "นำเข้า run alias จากไฟล์ .ntc.ral / .ntc_ral".into(),
     );
 
     m.insert("cli.run.help_say".into(), "พิมพ์ข้อความไปยัง stdout".into());

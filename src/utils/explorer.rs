@@ -73,6 +73,24 @@ fn get_cached_tree(key: &(String, usize, bool, bool, bool)) -> Option<TreeNode> 
     None
 }
 
+/// True when a fresh tree for these parameters is cached, without cloning it.
+/// Used by the prompt-time cache warmer to skip a redundant walk.
+pub(crate) fn tree_cache_is_fresh(root_path: &str, max_depth: usize, include_files: bool) -> bool {
+    let key = (
+        root_path.to_string(),
+        max_depth,
+        include_files,
+        false,
+        false,
+    );
+    if let Ok(cache) = TREE_CACHE.lock() {
+        if let Some((ts, _)) = cache.get(&key) {
+            return ts.elapsed() < TREE_CACHE_TTL;
+        }
+    }
+    false
+}
+
 /// Store a tree in the cache, dropping stale and surplus entries first.
 fn set_cached_tree(key: (String, usize, bool, bool, bool), tree: TreeNode) {
     if let Ok(mut cache) = TREE_CACHE.lock() {
@@ -90,6 +108,8 @@ pub struct TreeNode {
     pub path: String,
     pub is_dir: bool,
     pub is_ignored: bool,
+    /// Ignored by git (`.gitignore`), annotated just before rendering.
+    pub is_git_ignored: bool,
     pub is_supported: Option<bool>,
     pub children: Vec<TreeNode>,
     pub depth: usize,
@@ -111,6 +131,13 @@ fn file_matches_ignore(
             .unwrap_or(false)
 }
 
+/// Tree-render phase timings go to stderr when `config debug ON` is set.
+/// `NTC_TREE_TIMING=1` forces them on for a single run without changing the
+/// saved config. Off by default, so normal output is unchanged.
+pub(crate) fn tree_timing_enabled() -> bool {
+    Config::global_get_debug_enabled() || std::env::var("NTC_TREE_TIMING").as_deref() == Ok("1")
+}
+
 /// Generate a hierarchical tree.
 /// Previously this used a `HashMap<PathBuf, *mut TreeNode>` to build the tree
 /// in a single pass. That caused undefined behaviour: pushing to a child's
@@ -128,6 +155,8 @@ pub fn generate_tree(
 ) -> TreeNode {
     let max_depth = max_depth_override.unwrap_or(Config::global_get_max_depth());
     let root = Path::new(root_path);
+    let timing = tree_timing_enabled();
+    let t_call = Instant::now();
 
     // Check tree cache
     let cache_key = (
@@ -137,7 +166,15 @@ pub fn generate_tree(
         false,
         false,
     );
+    let t_cache = Instant::now();
     if let Some(cached) = get_cached_tree(&cache_key) {
+        if timing {
+            eprintln!(
+                "[tree-timing] generate_tree cache=hit lookup={:?} total={:?}",
+                t_cache.elapsed(),
+                t_call.elapsed()
+            );
+        }
         return cached;
     }
 
@@ -175,6 +212,7 @@ pub fn generate_tree(
     let mut path_to_idx: HashMap<PathBuf, usize> = HashMap::new();
     path_to_idx.insert(root.to_path_buf(), 0);
 
+    let t_walk = Instant::now();
     let walker = WalkDir::new(root)
         .max_depth(max_depth)
         .sort_by(|a, b| a.file_name().cmp(b.file_name()))
@@ -238,9 +276,12 @@ pub fn generate_tree(
         }
     }
 
+    let walk_elapsed = t_walk.elapsed();
+
     // The path index is only needed while walking: free its PathBufs before
     // the tree (and its cache copy) is assembled.
     drop(path_to_idx);
+    let t_assemble = Instant::now();
 
     // ---- Phase 2: assemble owned TreeNode tree from the flat list ----
     //
@@ -261,6 +302,7 @@ pub fn generate_tree(
                 path: f.path,
                 is_dir: f.is_dir,
                 is_ignored: f.is_ignored,
+                is_git_ignored: false,
                 is_supported: f.is_supported,
                 children: Vec::new(),
                 depth: f.depth,
@@ -286,6 +328,7 @@ pub fn generate_tree(
             path: String::new(),
             is_dir: false,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             depth: 0,
             size: None,
@@ -293,7 +336,10 @@ pub fn generate_tree(
         };
     };
 
+    let assemble_elapsed = t_assemble.elapsed();
+
     // ---- Phase 3: sort children (dirs, files, ignored dirs, ignored files) ----
+    let t_sort = Instant::now();
     fn sort_children(nodes: &mut [TreeNode]) {
         nodes.par_sort_by(|a, b| {
             tree_group_rank(a)
@@ -318,6 +364,7 @@ pub fn generate_tree(
                             path: entry.path().to_string_lossy().to_string(),
                             is_dir: true,
                             is_ignored: true,
+                            is_git_ignored: false,
                             is_supported: None,
                             children: Vec::new(),
                             depth: 1,
@@ -332,11 +379,24 @@ pub fn generate_tree(
     // Sort after injection so the groups stay ordered as dirs, files,
     // ignored dirs, ignored files.
     sort_children(&mut root_node.children);
+    let sort_elapsed = t_sort.elapsed();
 
     // Cache the result for fast repeated lookups. Huge trees are skipped so
     // the cache never holds a second full copy of them.
+    let t_store = Instant::now();
     if n <= TREE_CACHE_NODE_LIMIT {
         set_cached_tree(cache_key, root_node.clone());
+    }
+    if timing {
+        eprintln!(
+            "[tree-timing] generate_tree cache=miss entries={} walk={:?} assemble={:?} sort={:?} cache_store={:?} total={:?}",
+            n,
+            walk_elapsed,
+            assemble_elapsed,
+            sort_elapsed,
+            t_store.elapsed(),
+            t_call.elapsed()
+        );
     }
 
     // Return the root node of the assembled tree
@@ -556,6 +616,40 @@ pub fn calculate_target_size(path: &Path, care: bool) -> u64 {
     } else {
         calculate_dir_size(path)
     }
+}
+
+/// [`calculate_target_size`] with the `view*` ignore rules applied:
+/// matching files and directory subtrees are not counted. `care` still
+/// selects whether the configured ignore lists are skipped, but explicit
+/// ignore flags always apply.
+pub fn calculate_target_size_filtered(path: &Path, care: bool, rules: &IgnoreRules) -> u64 {
+    if path.is_file() {
+        return calculate_file_size(path);
+    }
+    let ignored_dirs = Config::get_ignored_dirs_combined();
+    par_size_sum(
+        WalkDir::new(path)
+            .into_iter()
+            .filter_entry(move |e| {
+                if e.depth() == 0 {
+                    return true;
+                }
+                let name = e.file_name().to_string_lossy();
+                if e.file_type().is_dir() {
+                    if rules.matches(&name, true) {
+                        return false;
+                    }
+                    if !care {
+                        return !ignored_dirs.contains(&name.to_lowercase());
+                    }
+                    true
+                } else {
+                    !rules.matches(&name, false)
+                }
+            })
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_type().is_file()),
+    )
 }
 
 /// Calculate total size with progress bar (parallel)
@@ -784,6 +878,42 @@ pub fn format_duration(d: std::time::Duration) -> String {
 // Tree formatting (uses cached sizes when available)
 // =========================================================================
 
+/// Directory/ignored markers for a rendered tree.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TreeLabels {
+    /// Report exports: `[Directory]` / `[ignored]`.
+    Long,
+    /// Normal shell output: `[Dir]` / `[i]`.
+    Compact,
+    /// High-performance shell output: `src/` / `[i]`.
+    Slash,
+}
+
+impl TreeLabels {
+    fn for_shell() -> Self {
+        if crate::utils::performance::high_performance() {
+            Self::Slash
+        } else {
+            Self::Compact
+        }
+    }
+
+    fn dir_tag(self) -> &'static str {
+        match self {
+            Self::Long => " [Directory]",
+            Self::Compact => " [Dir]",
+            Self::Slash => "/",
+        }
+    }
+
+    fn ignored_tag(self) -> &'static str {
+        match self {
+            Self::Long => " [ignored]",
+            Self::Compact | Self::Slash => " [i]",
+        }
+    }
+}
+
 fn format_tree_inner(
     node: &TreeNode,
     prefix: &str,
@@ -792,6 +922,7 @@ fn format_tree_inner(
     show_dirsize: bool,
     care: bool,
     pb: Option<&ProgressBar>,
+    labels: TreeLabels,
 ) -> String {
     let mut output = String::new();
     let connector = match node.depth {
@@ -799,12 +930,20 @@ fn format_tree_inner(
         _ if is_last => "└── ",
         _ => "├── ",
     };
-    let mut suffix = String::new();
+    let mut name = node.name.clone();
     if node.is_dir && node.depth > 0 {
-        suffix.push_str(" [Directory]");
+        name.push_str(labels.dir_tag());
     }
-    if node.depth > 0 && node.is_ignored {
-        suffix.push_str(" [ignored]");
+    let mut suffix = String::new();
+    if node.depth > 0 {
+        // Git and ntc ignore markers share one tag: `i`, `[i]`, or `[ii]`
+        // when both apply.
+        match (node.is_git_ignored, node.is_ignored) {
+            (true, true) => suffix.push_str(" [ii]"),
+            (true, false) => suffix.push_str(" i"),
+            (false, true) => suffix.push_str(labels.ignored_tag()),
+            (false, false) => {}
+        }
     }
     if node.is_dir && node.depth > 0 && show_dirsize {
         let size_str = if let Some(size) = node.size {
@@ -837,7 +976,7 @@ fn format_tree_inner(
         suffix.push_str(&format!(" ({})", size_str));
     }
 
-    output.push_str(&format!("{}{}{}{}\n", prefix, connector, node.name, suffix));
+    output.push_str(&format!("{}{}{}{}\n", prefix, connector, name, suffix));
 
     for (i, child) in node.children.iter().enumerate() {
         let is_last_child = i == node.children.len() - 1;
@@ -854,6 +993,7 @@ fn format_tree_inner(
             show_dirsize,
             care,
             pb,
+            labels,
         ));
     }
     output
@@ -861,7 +1001,32 @@ fn format_tree_inner(
 
 /// Format tree as string (no sizes)
 pub fn format_tree(node: &TreeNode, prefix: &str, is_last: bool) -> String {
-    format_tree_inner(node, prefix, is_last, false, false, false, None)
+    format_tree_inner(
+        node,
+        prefix,
+        is_last,
+        false,
+        false,
+        false,
+        None,
+        TreeLabels::for_shell(),
+    )
+}
+
+/// Format with the long `[Directory]` / `[ignored]` labels regardless of HP.
+/// Reports use this: HP is a shell display mode, so exported documents stay
+/// stable.
+pub fn format_tree_standard(node: &TreeNode, prefix: &str, is_last: bool) -> String {
+    format_tree_inner(
+        node,
+        prefix,
+        is_last,
+        false,
+        false,
+        false,
+        None,
+        TreeLabels::Long,
+    )
 }
 
 /// Format tree with optional file and/or directory sizes.
@@ -874,7 +1039,48 @@ pub fn format_tree_with_sizes(
     care: bool,
     pb: Option<&ProgressBar>,
 ) -> String {
-    format_tree_inner(node, prefix, is_last, show_filesize, show_dirsize, care, pb)
+    format_tree_inner(
+        node,
+        prefix,
+        is_last,
+        show_filesize,
+        show_dirsize,
+        care,
+        pb,
+        TreeLabels::for_shell(),
+    )
+}
+
+/// What a rendered tree line represents, recognizing both normal and HP tags.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TreeLineKind {
+    Ignored,
+    Directory,
+    Branch,
+    Normal,
+}
+
+/// Classify a rendered tree line for colouring. All label sets are accepted
+/// (`[Directory]`/`[ignored]` from reports, `[Dir]`/`[i]` from normal output,
+/// and HP's trailing slash), so callers keep working across modes.
+pub fn tree_line_kind(line: &str) -> TreeLineKind {
+    if line.contains("[ignored]") || line.contains("[i]") || line.contains("[ii]") {
+        TreeLineKind::Ignored
+    } else if line.contains("[Directory]") || line.contains("[Dir]") || ends_with_slash(line) {
+        TreeLineKind::Directory
+    } else if line.trim().starts_with("├──") || line.trim().starts_with("└──") {
+        TreeLineKind::Branch
+    } else {
+        TreeLineKind::Normal
+    }
+}
+
+/// HP marks directories with a trailing `/` instead of a tag. The name part
+/// ends before an optional ` (size)` suffix.
+fn ends_with_slash(line: &str) -> bool {
+    let trimmed = line.trim_end();
+    let name_end = trimmed.find(" (").unwrap_or(trimmed.len());
+    trimmed[..name_end].ends_with('/')
 }
 
 /// Append a git status letter (M/A/D/?/U) to file node names for any path
@@ -890,6 +1096,18 @@ pub fn annotate_git_status(node: &mut TreeNode, status: &HashMap<PathBuf, char>)
     }
 }
 
+/// Mark files and directories git ignores. `paths` holds absolute paths from
+/// [`crate::utils::git::ignored_paths`]. The root is never marked; the tree
+/// formatter turns this into an `i`/`[i]`/`[ii]` suffix.
+pub fn annotate_git_ignored(node: &mut TreeNode, paths: &HashSet<PathBuf>) {
+    if node.depth > 0 && paths.contains(Path::new(&node.path)) {
+        node.is_git_ignored = true;
+    }
+    for child in &mut node.children {
+        annotate_git_ignored(child, paths);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -900,6 +1118,7 @@ mod tests {
             path: format!("/root/{}", name),
             is_dir: false,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: Vec::new(),
             depth: 1,
@@ -913,11 +1132,43 @@ mod tests {
             path: format!("/root/{}", name),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children,
             depth: 1,
             size: None,
         }
+    }
+
+    #[test]
+    fn annotate_git_ignored_marks_files_and_dirs_once() {
+        let mut ignored_dir = dir("cache", vec![]);
+        ignored_dir.path = "/root/cache".to_string();
+        let mut ignored_file = file("with space.log");
+        ignored_file.path = "/root/with space.log".to_string();
+        let mut root = dir("root", vec![ignored_dir, ignored_file, file("keep.rs")]);
+        root.depth = 0;
+        root.path = "/root".to_string();
+
+        let ignored: HashSet<PathBuf> = [
+            PathBuf::from("/root/cache"),
+            PathBuf::from("/root/with space.log"),
+        ]
+        .into_iter()
+        .collect();
+        annotate_git_ignored(&mut root, &ignored);
+
+        assert_eq!(root.name, "root");
+        assert!(root.children[0].is_git_ignored);
+        assert!(root.children[1].is_git_ignored);
+        assert!(!root.children[2].is_git_ignored);
+        // Annotation no longer mutates names; the formatter adds the marker.
+        assert_eq!(root.children[0].name, "cache");
+        assert_eq!(root.children[1].name, "with space.log");
+
+        // Re-annotating is idempotent.
+        annotate_git_ignored(&mut root, &ignored);
+        assert!(root.children[1].is_git_ignored);
     }
 
     #[test]
@@ -927,6 +1178,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 dir("src", vec![file("main.rs"), file("notes.txt")]),
@@ -953,6 +1205,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 dir("src", vec![file("main.rs")]),
@@ -975,6 +1228,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 dir(
@@ -1033,6 +1287,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 sized_dir(
@@ -1062,6 +1317,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 sized_dir("big", 5000, vec![sized_file("a.bin", 5000)]),
@@ -1082,6 +1338,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![file("a.txt")],
             depth: 0,
@@ -1099,6 +1356,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 sized_file("b.txt", 300),
@@ -1128,6 +1386,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![file("a.txt")],
             depth: 0,
@@ -1194,6 +1453,7 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![
                 sized_file("small.rs", 10),
@@ -1228,6 +1488,7 @@ mod tests {
             path: "/root/.git".to_string(),
             is_dir: true,
             is_ignored: true,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![],
             depth: 1,
@@ -1238,6 +1499,7 @@ mod tests {
             path: "/root/secret.env".to_string(),
             is_dir: false,
             is_ignored: true,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![],
             depth: 1,
@@ -1248,6 +1510,7 @@ mod tests {
             path: "/root/src".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![],
             depth: 1,
@@ -1258,15 +1521,432 @@ mod tests {
             path: "/root".to_string(),
             is_dir: true,
             is_ignored: false,
+            is_git_ignored: false,
             is_supported: None,
             children: vec![normal_dir, ignored_dir, ignored_file],
             depth: 0,
             size: None,
         };
 
-        let out = format_tree_with_sizes(&root, "", true, true, true, true, None);
-        assert!(out.contains(".git [Directory] [ignored] ("));
-        assert!(out.contains("secret.env [ignored] ("));
-        assert!(out.contains("src [Directory] ("));
+        let out = format_tree_inner(&root, "", true, true, true, true, None, TreeLabels::Compact);
+        assert!(out.contains(".git [Dir] [i] ("));
+        assert!(out.contains("secret.env [i] ("));
+        assert!(out.contains("src [Dir] ("));
+    }
+
+    #[test]
+    fn format_tree_hp_uses_compact_labels() {
+        let ignored_dir = TreeNode {
+            is_ignored: true,
+            is_git_ignored: false,
+            ..dir("cache", vec![])
+        };
+        let ignored_file = TreeNode {
+            is_ignored: true,
+            is_git_ignored: false,
+            ..file("secret.env")
+        };
+        let root = TreeNode {
+            name: "root".to_string(),
+            path: "/root".to_string(),
+            is_dir: true,
+            is_ignored: false,
+            is_git_ignored: false,
+            is_supported: None,
+            children: vec![dir("src", vec![]), ignored_dir, ignored_file],
+            depth: 0,
+            size: None,
+        };
+
+        let out = format_tree_inner(
+            &root,
+            "",
+            true,
+            false,
+            false,
+            false,
+            None,
+            TreeLabels::Slash,
+        );
+        assert!(out.contains("src/"), "tree:\n{out}");
+        assert!(out.contains("cache/ [i]"), "tree:\n{out}");
+        assert!(out.contains("secret.env [i]"), "tree:\n{out}");
+        assert!(!out.contains("[Dir]"), "tree:\n{out}");
+        assert!(!out.contains("[Directory]"), "tree:\n{out}");
+        assert!(!out.contains("[ignored]"), "tree:\n{out}");
+        // The root never gets a tag.
+        assert!(out.starts_with("root\n"), "tree:\n{out}");
+
+        // Normal mode keeps the compact labels but still uses the slash-free
+        // directory tag.
+        let compact = format_tree_inner(
+            &root,
+            "",
+            true,
+            false,
+            false,
+            false,
+            None,
+            TreeLabels::Compact,
+        );
+        assert!(compact.contains("src [Dir]"), "tree:\n{compact}");
+        assert!(compact.contains("secret.env [i]"), "tree:\n{compact}");
+        assert!(!compact.contains("[Directory]"), "tree:\n{compact}");
+
+        // Reports keep the standard labels even while HP is active.
+        let standard = format_tree_standard(&root, "", true);
+        assert!(standard.contains("src [Directory]"), "tree:\n{standard}");
+        assert!(
+            standard.contains("secret.env [ignored]"),
+            "tree:\n{standard}"
+        );
+    }
+
+    #[test]
+    fn format_tree_merges_git_and_ntc_ignore_markers() {
+        let node = |name: &str, is_dir: bool, is_ignored: bool, is_git_ignored: bool| TreeNode {
+            name: name.to_string(),
+            path: format!("/root/{name}"),
+            is_dir,
+            is_ignored,
+            is_git_ignored,
+            is_supported: None,
+            children: vec![],
+            depth: 1,
+            size: None,
+        };
+        let root = TreeNode {
+            name: "root".to_string(),
+            path: "/root".to_string(),
+            is_dir: true,
+            is_ignored: false,
+            is_git_ignored: false,
+            is_supported: None,
+            children: vec![
+                node("vendor", true, false, true),
+                node("logs", true, true, false),
+                node("node_modules", true, true, true),
+                node("debug.log", false, false, true),
+                node("secret.env", false, true, true),
+            ],
+            depth: 0,
+            size: None,
+        };
+
+        let compact = format_tree_inner(
+            &root,
+            "",
+            true,
+            false,
+            false,
+            false,
+            None,
+            TreeLabels::Compact,
+        );
+        assert!(compact.contains("vendor [Dir] i\n"), "tree:\n{compact}");
+        assert!(compact.contains("logs [Dir] [i]\n"), "tree:\n{compact}");
+        assert!(
+            compact.contains("node_modules [Dir] [ii]\n"),
+            "tree:\n{compact}"
+        );
+        assert!(compact.contains("debug.log i\n"), "tree:\n{compact}");
+        assert!(compact.contains("secret.env [ii]\n"), "tree:\n{compact}");
+
+        let hp = format_tree_inner(
+            &root,
+            "",
+            true,
+            false,
+            false,
+            false,
+            None,
+            TreeLabels::Slash,
+        );
+        assert!(hp.contains("vendor/ i\n"), "tree:\n{hp}");
+        assert!(hp.contains("logs/ [i]\n"), "tree:\n{hp}");
+        assert!(hp.contains("node_modules/ [ii]\n"), "tree:\n{hp}");
+    }
+
+    #[test]
+    fn tree_line_kind_recognizes_both_label_sets() {
+        assert_eq!(
+            tree_line_kind("├── src [Directory]"),
+            TreeLineKind::Directory
+        );
+        assert_eq!(tree_line_kind("├── src [Dir]"), TreeLineKind::Directory);
+        assert_eq!(tree_line_kind("├── src/"), TreeLineKind::Directory);
+        assert_eq!(
+            tree_line_kind("├── src/ (6.20 MB)"),
+            TreeLineKind::Directory
+        );
+        assert_eq!(
+            tree_line_kind("├── cache [Directory] [ignored]"),
+            TreeLineKind::Ignored
+        );
+        assert_eq!(tree_line_kind("├── cache [Dir] [i]"), TreeLineKind::Ignored);
+        assert_eq!(tree_line_kind("├── cache/ [i]"), TreeLineKind::Ignored);
+        assert_eq!(tree_line_kind("├── cache/ [ii]"), TreeLineKind::Ignored);
+        assert_eq!(tree_line_kind("├── cache [Dir] i"), TreeLineKind::Directory);
+        assert_eq!(tree_line_kind("├── README.md i"), TreeLineKind::Branch);
+        assert_eq!(tree_line_kind("├── README.md"), TreeLineKind::Branch);
+        assert_eq!(tree_line_kind("root"), TreeLineKind::Normal);
+    }
+}
+
+// =========================================================================
+// View ignore rules (`view* -if / -ie / -id / -i`)
+// =========================================================================
+
+/// Name, extension and directory rules for the `view*` ignore flags.
+/// Matching is case-insensitive, and file/directory patterns support the
+/// `*` and `?` glob wildcards.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct IgnoreRules {
+    files: Vec<String>,
+    exts: Vec<String>,
+    dirs: Vec<String>,
+}
+
+impl IgnoreRules {
+    pub fn is_empty(&self) -> bool {
+        self.files.is_empty() && self.exts.is_empty() && self.dirs.is_empty()
+    }
+
+    /// `-if` patterns (file names/globs).
+    pub fn files(&self) -> &[String] {
+        &self.files
+    }
+
+    /// `-ie` patterns (extensions, no leading dot).
+    pub fn exts(&self) -> &[String] {
+        &self.exts
+    }
+
+    /// `-id` patterns (directory names/globs).
+    pub fn dirs(&self) -> &[String] {
+        &self.dirs
+    }
+
+    /// `-if`: one file name or glob (`Makefile`, `*.log`).
+    pub fn add_file(&mut self, pattern: &str) {
+        push_ignore_pattern(&mut self.files, pattern);
+    }
+
+    /// `-ie`: one extension, written `log`, `.log` or `*.log`.
+    pub fn add_ext(&mut self, pattern: &str) {
+        let ext = pattern
+            .trim()
+            .trim_start_matches('*')
+            .trim_start_matches('.');
+        push_ignore_pattern(&mut self.exts, ext);
+    }
+
+    /// `-id`: one directory name or glob; a trailing `/` is allowed.
+    pub fn add_dir(&mut self, pattern: &str) {
+        let name = pattern.trim().trim_end_matches(|c| c == '/' || c == '\\');
+        push_ignore_pattern(&mut self.dirs, name);
+    }
+
+    /// `-i`: a file pattern, or a directory when the value ends with `/`.
+    /// `file`, `makefile` and `*.env` are file patterns; `dir/` is a
+    /// directory pattern.
+    pub fn add_auto(&mut self, pattern: &str) {
+        let value = pattern.trim();
+        if value.ends_with('/') || value.ends_with('\\') {
+            self.add_dir(value);
+        } else {
+            self.add_file(value);
+        }
+    }
+
+    pub fn add_file_list(&mut self, value: &str) {
+        for pattern in value.split(',') {
+            self.add_file(pattern);
+        }
+    }
+
+    pub fn add_ext_list(&mut self, value: &str) {
+        for pattern in value.split(',') {
+            self.add_ext(pattern);
+        }
+    }
+
+    pub fn add_dir_list(&mut self, value: &str) {
+        for pattern in value.split(',') {
+            self.add_dir(pattern);
+        }
+    }
+
+    pub fn add_auto_list(&mut self, value: &str) {
+        for pattern in value.split(',') {
+            self.add_auto(pattern);
+        }
+    }
+
+    /// True when `name` is hidden by these rules.
+    pub fn matches(&self, name: &str, is_dir: bool) -> bool {
+        if is_dir {
+            let lower = name.to_lowercase();
+            return self.dirs.iter().any(|pattern| glob_match(pattern, &lower));
+        }
+        let lower = name.to_lowercase();
+        if self.files.iter().any(|pattern| glob_match(pattern, &lower)) {
+            return true;
+        }
+        match name.rsplit_once('.') {
+            Some((_, ext)) => self.exts.iter().any(|e| e == &ext.to_lowercase()),
+            None => false,
+        }
+    }
+}
+
+fn push_ignore_pattern(list: &mut Vec<String>, pattern: &str) {
+    let pattern = pattern.trim().to_lowercase();
+    if !pattern.is_empty() && !list.contains(&pattern) {
+        list.push(pattern);
+    }
+}
+
+/// Case-insensitive `*` / `?` match; `*` spans any run, including empty.
+fn glob_match(pattern: &str, text: &str) -> bool {
+    let pattern: Vec<char> = pattern.chars().flat_map(char::to_lowercase).collect();
+    let text: Vec<char> = text.chars().flat_map(char::to_lowercase).collect();
+    let (mut pi, mut ti) = (0usize, 0usize);
+    let (mut star, mut mark) = (None::<usize>, 0usize);
+    while ti < text.len() {
+        if pi < pattern.len() && (pattern[pi] == '?' || pattern[pi] == text[ti]) {
+            pi += 1;
+            ti += 1;
+        } else if pi < pattern.len() && pattern[pi] == '*' {
+            star = Some(pi);
+            mark = ti;
+            pi += 1;
+        } else if let Some(start) = star {
+            pi = start + 1;
+            mark += 1;
+            ti = mark;
+        } else {
+            return false;
+        }
+    }
+    while pi < pattern.len() && pattern[pi] == '*' {
+        pi += 1;
+    }
+    pi == pattern.len()
+}
+
+/// Drop nodes matched by `rules`: an ignored directory disappears with its
+/// whole subtree and an ignored file is removed. The root itself is kept.
+pub fn prune_tree_by_ignores(root: &mut TreeNode, rules: &IgnoreRules) {
+    if rules.is_empty() {
+        return;
+    }
+    fn keep(node: &mut TreeNode, rules: &IgnoreRules) -> bool {
+        if rules.matches(&node.name, node.is_dir) {
+            return false;
+        }
+        if node.is_dir {
+            node.children.retain_mut(|child| keep(child, rules));
+        }
+        true
+    }
+    root.children.retain_mut(|child| keep(child, rules));
+}
+
+#[cfg(test)]
+mod ignore_rules_tests {
+    use super::*;
+
+    fn rules(spec: &[&str]) -> IgnoreRules {
+        let mut r = IgnoreRules::default();
+        for value in spec {
+            r.add_auto(value);
+        }
+        r
+    }
+
+    #[test]
+    fn auto_classifies_files_and_directories() {
+        let r = rules(&["file", "makefile", "dockerfile", "*.env", "*.lock", "dir/"]);
+        assert!(r.matches("file", false));
+        assert!(r.matches("Makefile", false));
+        assert!(r.matches("Dockerfile", false));
+        assert!(r.matches(".env", false));
+        assert!(r.matches("app.lock", false));
+        assert!(r.matches("dir", true));
+        // A trailing slash marks a directory, not a file.
+        assert!(!r.matches("dir", false));
+        // Extension-less names are files, so they never hide a directory.
+        assert!(!r.matches("file", true));
+    }
+
+    #[test]
+    fn ext_rules_accept_bare_dotted_and_globbed_extensions() {
+        let mut r = IgnoreRules::default();
+        r.add_ext_list("log, .tmp, *.bak");
+        assert!(r.matches("server.log", false));
+        assert!(r.matches("state.tmp", false));
+        assert!(r.matches("old.bak", false));
+        assert!(!r.matches("main.rs", false));
+        assert!(!r.matches("log", true));
+    }
+
+    #[test]
+    fn dir_globs_and_case_insensitive_names() {
+        let mut r = IgnoreRules::default();
+        r.add_dir_list("node_*, Build/");
+        assert!(r.matches("node_modules", true));
+        assert!(r.matches("BUILD", true));
+        assert!(!r.matches("node_modules", false));
+    }
+
+    #[test]
+    fn filtered_target_size_skips_ignored_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("keep.txt"), vec![b'x'; 10]).unwrap();
+        std::fs::write(dir.path().join("skip.log"), vec![b'x'; 100]).unwrap();
+        std::fs::create_dir(dir.path().join("node_modules")).unwrap();
+        std::fs::write(dir.path().join("node_modules/dep.txt"), vec![b'x'; 1000]).unwrap();
+
+        assert_eq!(calculate_target_size(dir.path(), true), 1110);
+        let mut rules = IgnoreRules::default();
+        rules.add_file("*.log");
+        rules.add_dir("node_modules/");
+        assert_eq!(calculate_target_size_filtered(dir.path(), true, &rules), 10);
+        // An explicit file target is always measured.
+        assert_eq!(
+            calculate_target_size_filtered(&dir.path().join("skip.log"), true, &rules),
+            100
+        );
+    }
+
+    #[test]
+    fn prune_removes_ignored_files_and_directory_subtrees() {
+        let node = |name: &str, is_dir: bool, children: Vec<TreeNode>| TreeNode {
+            name: name.to_string(),
+            path: name.to_string(),
+            is_dir,
+            is_ignored: false,
+            is_git_ignored: false,
+            is_supported: None,
+            children,
+            depth: 0,
+            size: None,
+        };
+        let mut root = node(
+            "root",
+            true,
+            vec![
+                node("keep.txt", false, vec![]),
+                node("skip.log", false, vec![]),
+                node("target", true, vec![node("deep.txt", false, vec![])]),
+            ],
+        );
+        let mut r = IgnoreRules::default();
+        r.add_auto("target/");
+        r.add_file("*.log");
+        prune_tree_by_ignores(&mut root, &r);
+        let names: Vec<&str> = root.children.iter().map(|n| n.name.as_str()).collect();
+        assert_eq!(names, vec!["keep.txt"]);
     }
 }

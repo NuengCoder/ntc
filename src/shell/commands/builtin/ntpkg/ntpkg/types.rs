@@ -84,6 +84,7 @@ pub enum ArchiveType {
     TarGz,
     #[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
     TarXz,
+    SevenZ,
     Zip,
     #[allow(dead_code)]
     Msi,

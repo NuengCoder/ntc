@@ -148,6 +148,16 @@ pub fn ascii_fallback_needed() -> bool {
     !caps.is_terminal || !caps.color
 }
 
+/// Platform default for the colour preference.
+///
+/// On for every terminal that can render ANSI (Windows 10/11 conhost,
+/// Windows Terminal, macOS, Linux, Termux) and off only for legacy
+/// Windows 7/8 conhost, where escape codes would print as garbage.
+/// `NO_COLOR` / `TERM=dumb` still win at load time.
+pub fn color_default() -> bool {
+    ansi_supported()
+}
+
 /// Check ANSI color support.
 ///
 /// On Windows this now means: VT processing could actually be enabled

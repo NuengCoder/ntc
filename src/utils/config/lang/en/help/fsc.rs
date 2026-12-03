@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.fsc.usage".into(),
-        "fsc <pattern> [-d <n>] [--no-fuzzy] ## Search files, pick one to display & optionally copy".into(),
+        "fsc <pattern> [-d <n>] [-c|--care] [--no-fuzzy] ## Search files, pick one to display & optionally copy".into(),
     );
 
     m.insert(

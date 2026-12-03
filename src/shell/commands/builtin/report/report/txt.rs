@@ -1,6 +1,6 @@
 // src/report/txt.rs
 use crate::config::Config;
-use crate::explorer::{format_tree, generate_tree, TreeNode};
+use crate::explorer::{format_tree_standard, generate_tree, TreeNode};
 use crate::output::{cat_file_with_line_numbers, format_separator, write_file};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
@@ -9,7 +9,8 @@ pub fn generate_txt_report(dir_path: &Path, output_path: &Path) -> Result<()> {
     let dir_name = dir_path.file_name().unwrap_or_default().to_string_lossy();
     let show_lines = Config::global_get_show_line_numbers();
     let max_depth = Config::global_get_max_depth();
-    let tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    let mut tree = generate_tree(dir_path.to_string_lossy().as_ref(), None, true, None);
+    super::prune_report_ignores(&mut tree);
 
     let content = build_txt_content(&dir_name, &tree, dir_path, show_lines, max_depth)?;
     write_file(output_path, &content)?;
@@ -38,7 +39,7 @@ fn build_txt_content(
     content.push_str("\n\n");
 
     // Directory tree
-    let tree_str = format_tree(tree, "", true);
+    let tree_str = format_tree_standard(tree, "", true);
     content.push_str(&tree_str);
     content.push('\n');
 

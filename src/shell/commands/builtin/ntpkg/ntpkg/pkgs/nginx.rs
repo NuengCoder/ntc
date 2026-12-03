@@ -322,6 +322,7 @@ fn run_in_dir(dir: &Path, program: &str, args: &[String]) -> Result<()> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "nginx",
+    kind: super::PackageKind::DevOps,
     termux: Some("nginx"),
     description_key: "ntpkg.src_nginx",
     versions: fetch_nginx_versions,

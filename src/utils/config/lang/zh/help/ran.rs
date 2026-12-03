@@ -41,6 +41,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.info".into(),
+        "ran info <目标> ## 显示目标的依赖、命令和执行顺序".into(),
+    );
+
+    m.insert(
         "help.ran.list".into(),
         "ran list ## 列出 NTCRANFILE.toml 中的所有目标".into(),
     );

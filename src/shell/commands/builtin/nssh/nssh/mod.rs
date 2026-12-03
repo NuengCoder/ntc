@@ -22,11 +22,9 @@ pub use keys::{
 };
 
 #[allow(unused_imports)]
-pub use scan::{parse_ports, resolve_host, scan_ports, service_name, ScanHit, TOP_PORTS};
+pub use scan::{parse_ports, resolve_host, scan_ports_with_ip, service_name, ScanHit, TOP_PORTS};
 #[allow(unused_imports)]
-pub use ssh::{
-    connect, exec, exec_capture, sftp, shell, Captured, Connected, NsshHandler, ShellEnd, SshAuth,
-};
+pub use ssh::{connect, exec, sftp, shell, Connected, NsshHandler, ShellEnd, SshAuth};
 #[allow(unused_imports)]
 pub use store::{
     delete_profile, expand_home, get_profile, list_profiles, save_profile, store_path,

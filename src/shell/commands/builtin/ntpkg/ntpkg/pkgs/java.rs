@@ -281,6 +281,7 @@ pub(crate) fn install_java(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "java",
+    kind: super::PackageKind::ProgramLang,
     termux: Some("openjdk-17"),
     description_key: "ntpkg.src_java",
     versions: fetch_java_versions,

@@ -43,7 +43,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.scan.example5".into(),
-        "scan ip 192.168.1.0/24 ## sweep ຫາ hosts ທີ່ alive".into(),
+        "scan pid --sort memory --limit 10 ## ສະແດງ 10 ໂປຣເຊສທີ່ໃຊ້ໜ່ວຍຄວາມຈຳຫຼາຍທີ່ສຸດ".into(),
     );
 
     m.insert(
@@ -77,13 +77,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.scan.ip".into(),
-        "scan ip [cidr] [--top N | --ports <spec>] ## sweep ຫາ hosts + ARP".into(),
-    );
-
-    m.insert(
         "help.scan.port".into(),
-        "scan port [host] [--top N | --ports <spec> | --all] ## ສະແກນ TCP port".into(),
+        "scan port [host] [--top N | --ports <spec> | --all] [--json] ## ສະແກນ TCP port".into(),
     );
 
     m.insert(

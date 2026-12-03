@@ -36,6 +36,6 @@ pub(crate) fn print_betw_help_section() {
         "help.betw.title",
         &["help.betw.usage"],
         &[],
-        &["help.betw.example1"],
+        &["help.betw.example1", "help.betw.example2"],
     );
 }

@@ -215,9 +215,7 @@ fn cmd_restore(args: &str, nav: &mut Navigator) -> Result<bool> {
             println!();
             let labels: Vec<String> = backups
                 .iter()
-                .map(|(num, date, size, count)| {
-                    format!("#{} {} {} {}", num, date, size, count)
-                })
+                .map(|(num, date, size, count)| format!("#{} {} {} {}", num, date, size, count))
                 .collect();
             let Some(input) = crate::utils::interactive::read_number_with_hint(
                 &t!("backup.select_prompt", backups.len()),

@@ -45,14 +45,32 @@ const DIFF_JS: &str = include_str!("assets/git/diff.js");
 /// Allowlist of tab modules. Every `tabs.register` call in the page has an
 /// entry here, and nothing else is reachable.
 const TAB_ASSETS: &[(&str, &str)] = &[
-    ("tabs/repository.js", include_str!("assets/git/tabs/repository.js")),
-    ("tabs/changes.js", include_str!("assets/git/tabs/changes.js")),
-    ("tabs/history.js", include_str!("assets/git/tabs/history.js")),
-    ("tabs/branches.js", include_str!("assets/git/tabs/branches.js")),
-    ("tabs/remotes.js", include_str!("assets/git/tabs/remotes.js")),
+    (
+        "tabs/repository.js",
+        include_str!("assets/git/tabs/repository.js"),
+    ),
+    (
+        "tabs/changes.js",
+        include_str!("assets/git/tabs/changes.js"),
+    ),
+    (
+        "tabs/history.js",
+        include_str!("assets/git/tabs/history.js"),
+    ),
+    (
+        "tabs/branches.js",
+        include_str!("assets/git/tabs/branches.js"),
+    ),
+    (
+        "tabs/remotes.js",
+        include_str!("assets/git/tabs/remotes.js"),
+    ),
     ("tabs/stash.js", include_str!("assets/git/tabs/stash.js")),
     ("tabs/tags.js", include_str!("assets/git/tabs/tags.js")),
-    ("tabs/actions.js", include_str!("assets/git/tabs/actions.js")),
+    (
+        "tabs/actions.js",
+        include_str!("assets/git/tabs/actions.js"),
+    ),
 ];
 
 const JS_TYPE: &str = "text/javascript; charset=utf-8";
@@ -223,7 +241,9 @@ fn route(
         ("GET", "/") | ("GET", "/index.html") => {
             respond(stream, 200, "text/html; charset=utf-8", PAGE.as_bytes());
         }
-        ("GET", "/app.css") => respond_no_store(stream, "text/css; charset=utf-8", APP_CSS.as_bytes()),
+        ("GET", "/app.css") => {
+            respond_no_store(stream, "text/css; charset=utf-8", APP_CSS.as_bytes())
+        }
         ("GET", "/app.js") => respond_no_store(stream, JS_TYPE, APP_JS.as_bytes()),
         ("GET", "/diff.js") => respond_no_store(stream, JS_TYPE, DIFF_JS.as_bytes()),
         ("GET", asset) if asset.starts_with("/tabs/") => {
@@ -2059,7 +2079,11 @@ mod tests {
             ids.push(id.to_string());
         }
         for expected in ["changes", "history", "branches", "remotes", "stash", "tags"] {
-            assert!(ids.contains(&expected.to_string()), "missing tab {}", expected);
+            assert!(
+                ids.contains(&expected.to_string()),
+                "missing tab {}",
+                expected
+            );
         }
     }
 

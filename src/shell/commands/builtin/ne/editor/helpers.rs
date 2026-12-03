@@ -18,12 +18,23 @@ pub(crate) fn term_size() -> (usize, usize) {
         .unwrap_or((80, 24))
 }
 
+/// Whether the one-off save/error prompts may use colour. Shares the
+/// shell/editor switch, so `:color off` (or `setc OFF`) keeps them plain.
+fn status_color_enabled() -> bool {
+    crate::config::Config::global_get_color_enabled() && crate::utils::terminal::detect().color
+}
+
 pub(crate) fn set_status_bar(
     stdout: &mut std::io::Stdout,
     bg: Color,
     fg: Color,
     msg: &str,
 ) -> std::io::Result<()> {
+    let (bg, fg) = if status_color_enabled() {
+        (bg, fg)
+    } else {
+        (Color::Reset, Color::Reset)
+    };
     let h = term_size().1;
     queue!(
         stdout,
@@ -43,12 +54,17 @@ pub(crate) fn prompt_yes_no(
     bg: Color,
     msg: &str,
 ) -> std::io::Result<Option<bool>> {
+    let (bg, fg) = if status_color_enabled() {
+        (bg, Color::White)
+    } else {
+        (Color::Reset, Color::Reset)
+    };
     let h = term_size().1;
     queue!(
         stdout,
         MoveTo(0, h.saturating_sub(1) as u16),
         SetBackgroundColor(bg),
-        SetForegroundColor(Color::White),
+        SetForegroundColor(fg),
         Print(&format!(" {} : ", msg)),
         ResetColor,
         Clear(ClearType::UntilNewLine),

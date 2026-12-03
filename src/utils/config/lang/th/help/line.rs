@@ -5,8 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.line.usage".into(),
-        "line [-A <คำนำหน้า>] [-B <ตัวคั่น>] [ไฟล์] ## ใส่เลขทุกบรรทัด (ค่าเริ่มต้น '1: บรรทัด')"
-            .into(),
+        "line [-A <คำนำหน้า>] [-B <ตัวคั่น>] [ไฟล์] ## ใส่เลขทุกบรรทัด (ค่าเริ่มต้น '1: บรรทัด')".into(),
     );
 
     m.insert(

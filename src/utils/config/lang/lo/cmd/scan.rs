@@ -26,22 +26,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
             .into(),
     );
 
-    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  ສະແກນ TCP port (ຄ່າເລີ່ມຕົ້ນ localhost, 20 ports ແລກ)".into());
-
-    m.insert("cmd.scan.help_ip".into(), "  scan ip [cidr] [--top N | --ports <spec>] [--timeout MS]  sweep ຫາ hosts ທີ່ alive (ຄ່າເລີ່ມຕົ້ນ /24 ອັດຕະໂນມັດ)".into());
-
-    m.insert("cmd.scan.ip_arp_only".into(), "(arp)".into());
-
-    m.insert("cmd.scan.ip_done".into(), "alive: {} ຈາກ {} ທີ່ sweep".into());
-
-    m.insert("cmd.scan.ip_none".into(), "ບໍ່ພົບ hosts ທີ່ alive ໃນ {}".into());
-
-    m.insert(
-        "cmd.scan.ip_start".into(),
-        "ກຳລັງ sweep {} ({} ports/host)...".into(),
-    );
-
-    m.insert("cmd.scan.ip_title".into(), "hosts ທີ່ alive ໃນ {}:".into());
+    m.insert("cmd.scan.help_port".into(), "  scan port [host] [--top N | --ports <spec> | --all] [--timeout MS]  ສະແກນ TCP port (ຄ່າເລີ່ມຕົ້ນ localhost, ທຸກ ports)".into());
 
     m.insert("cmd.scan.missing_ports".into(), "ຂາດຄ່າຫຼັງ '--ports'.".into());
 
@@ -208,7 +193,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.scan.waep_options".into(),
-        "target        host, host:port, url ຫຼື url/base (scheme ເລີ່ມຕົ້ນ http)\n  paths         ສະແດງທຽບກັບ base: .../api ຈະສະແດງ /files ບໍ່ແມ່ນ /api/files\n  ສະຖານະ 405  ຖືວ່າພົບ (ເສັ້ນທາງມີຢູ່ ແຕ່ method ນີ້ບໍ່ຮອງຮັບ)\n  recursion     ລົງໄປສະເພາະທີ່ເບິ່ງຄືໂຟນເດີ (ບໍ່ມີຈຸດ)".into(),
+        "target        host, host:port, url ຫຼື url/base (scheme ເລີ່ມຕົ້ນ http)\n  paths         ເສັ້ນທາງເຕັມທີ່ເປີດໃນບຣາວເຊີໄດ້: .../api ຈະສະແດງ /api/files\n  ສະຖານະ 405  ຖືວ່າພົບ (ເສັ້ນທາງມີຢູ່ ແຕ່ method ນີ້ບໍ່ຮອງຮັບ)\n  recursion     ລົງໄປສະເພາະທີ່ເບິ່ງຄືໂຟນເດີ (ບໍ່ມີຈຸດ)".into(),
     );
 
     m.insert(

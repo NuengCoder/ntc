@@ -10,6 +10,7 @@ pub(crate) mod file_picker;
 pub(crate) mod fmt;
 pub(crate) mod igcare;
 pub(crate) mod init_scope;
+pub(crate) mod json;
 pub(crate) mod local_config;
 pub(crate) mod net;
 pub(crate) mod opencode;

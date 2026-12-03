@@ -105,6 +105,11 @@ pub(crate) fn cmd_showcg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     );
     println!(
         "│ {:<20} {:<42}",
+        t!("msg.showcg.label_snip_name"),
+        Config::global_get_snip_name()
+    );
+    println!(
+        "│ {:<20} {:<42}",
         t!("msg.showcg.label_update_check"),
         if Config::global_get_update_check_enabled() {
             t!("status.on").green()

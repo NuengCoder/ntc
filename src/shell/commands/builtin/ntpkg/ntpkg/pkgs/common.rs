@@ -8,8 +8,14 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(windows)]
+use super::super::download::{download_with_progress, extract_archive};
 use super::super::types::{ArchiveType, PackageSource};
 use crate::output::print_error;
+#[cfg(windows)]
+use crate::output::print_info;
+#[cfg(windows)]
+use crate::t;
 
 /// `os-arch` key used by every `PackageSource.urls` map.
 pub(crate) fn platform_key() -> String {
@@ -45,7 +51,13 @@ pub(crate) fn copy_recursive(src: &Path, dst: &Path) -> Result<()> {
         if src_path.is_dir() {
             copy_recursive(&src_path, &dst_path)?;
         } else {
-            let _ = fs::copy(&src_path, &dst_path);
+            fs::copy(&src_path, &dst_path).with_context(|| {
+                format!(
+                    "Failed to copy {} to {}",
+                    src_path.display(),
+                    dst_path.display()
+                )
+            })?;
         }
     }
     Ok(())
@@ -108,6 +120,48 @@ pub(crate) fn fetch_github_releases(owner: &str, repo: &str) -> Result<Vec<Strin
     }
 
     Ok(versions)
+}
+
+/// Download the current platform's asset for a package into a fresh temp
+/// directory and extract it. The caller owns the returned directory.
+#[cfg(windows)]
+pub(crate) fn download_and_extract_asset(
+    name: &str,
+    version: &str,
+    source: &PackageSource,
+) -> Result<(std::path::PathBuf, std::path::PathBuf)> {
+    let key = platform_key();
+    let url = source
+        .urls
+        .get(&key)
+        .ok_or_else(|| anyhow::anyhow!("No download URL for platform '{key}'"))?;
+
+    let tmp_dir = std::env::temp_dir().join(format!("ntc-install-{name}-{version}"));
+    if tmp_dir.exists() {
+        let _ = fs::remove_dir_all(&tmp_dir);
+    }
+    fs::create_dir_all(&tmp_dir)?;
+
+    let fname = url.rsplit('/').next().unwrap_or("archive");
+    let archive_path = tmp_dir.join(fname);
+    print_info(&format!("Downloading {name} {version}..."));
+    download_with_progress(url, &archive_path)?;
+
+    print_info(&t!("ntpkg.extracting"));
+    let extract_dir = tmp_dir.join("unpacked");
+    extract_archive(&archive_path, &extract_dir, source.archive_type)?;
+
+    Ok((tmp_dir, extract_dir))
+}
+
+/// Register a completed install in the package manifest.
+#[cfg(windows)]
+pub(crate) fn record_install(name: &str, version: &str) -> Result<()> {
+    let mut manifest = super::super::manager::load_manifest()?;
+    manifest.add_version(name, version);
+    manifest.activate(name, version);
+    super::super::manager::save_manifest(&manifest)?;
+    Ok(())
 }
 
 /// A source for packages that are installed by an external tool (npm) or that

@@ -55,46 +55,81 @@ pub(super) fn display_single(tasks: &[Task], n: usize) {
     );
 }
 
+/// Parse `name` or `"name"`, optionally followed by `-> N`.
+///
+/// Quotes are optional because an OS shell strips them before ntc sees the
+/// argv (`ntc todo add "tasks"` arrives as `todo add tasks`). Quote a name
+/// that itself ends in `-> N`; otherwise that suffix is read as a position.
 pub(super) fn parse_add_args(args: &str) -> Result<(Task, Option<usize>)> {
     let args = args.trim();
-    if !args.starts_with('"') {
-        bail!("{}", t!("cmd.todo.must_be_quoted"));
-    }
-    let end_quote = args[1..]
-        .find('"')
-        .map(|i| i + 1)
-        .ok_or_else(|| anyhow!("{}", t!("cmd.todo.missing_quote")))?;
-    let raw_name = args[1..end_quote].trim().to_string();
+    let (raw_name, position) = if let Some(after_quote) = args.strip_prefix('"') {
+        let end_quote = after_quote
+            .find('"')
+            .ok_or_else(|| anyhow!("{}", t!("cmd.todo.missing_quote")))?;
+        let trailing = after_quote[end_quote + 1..].trim();
+        (
+            after_quote[..end_quote].trim(),
+            parse_trailing_position(trailing)?,
+        )
+    } else {
+        parse_unquoted_add(args)?
+    };
+
     if raw_name.is_empty() {
         bail!("{}", t!("cmd.todo.empty_name"));
     }
-    let (text, priority) = strip_priority_suffix(&raw_name);
+    let (text, priority) = strip_priority_suffix(raw_name);
     if text.is_empty() {
         bail!("{}", t!("cmd.todo.empty_name"));
     }
-    let task = Task {
-        done: false,
-        priority,
-        text,
-    };
-    let rest = args[end_quote + 1..].trim();
+    Ok((
+        Task {
+            done: false,
+            priority,
+            text,
+        },
+        position,
+    ))
+}
+
+fn parse_trailing_position(rest: &str) -> Result<Option<usize>> {
     if rest.is_empty() {
-        return Ok((task, None));
+        return Ok(None);
     }
-    if let Some(pos) = rest.find("->") {
-        let num_str = rest[pos + 2..].trim();
-        if num_str.is_empty() {
-            bail!("{}", t!("cmd.todo.missing_position"));
-        }
-        let n: usize = num_str
-            .parse()
-            .map_err(|_| anyhow!("{}", t!("cmd.todo.invalid_position", num_str)))?;
-        if n == 0 {
-            bail!("{}", t!("cmd.todo.position_one_based"));
-        }
-        return Ok((task, Some(n)));
+    let Some(num_str) = rest.strip_prefix("->") else {
+        bail!("{}", t!("cmd.todo.unexpected_text", rest));
+    };
+    parse_position_number(num_str).map(Some)
+}
+
+fn parse_unquoted_add(args: &str) -> Result<(&str, Option<usize>)> {
+    let Some((name, num_str)) = args.rsplit_once("->") else {
+        return Ok((args, None));
+    };
+    // Only a numeric suffix is a position; otherwise `->` is part of the
+    // task text.
+    if num_str.trim().parse::<usize>().is_err() {
+        return Ok((args, None));
     }
-    bail!("{}", t!("cmd.todo.unexpected_text", rest));
+    let name = name.trim();
+    if name.is_empty() {
+        bail!("{}", t!("cmd.todo.empty_name"));
+    }
+    Ok((name, Some(parse_position_number(num_str)?)))
+}
+
+fn parse_position_number(raw: &str) -> Result<usize> {
+    let num_str = raw.trim();
+    if num_str.is_empty() {
+        bail!("{}", t!("cmd.todo.missing_position"));
+    }
+    let n: usize = num_str
+        .parse()
+        .map_err(|_| anyhow!("{}", t!("cmd.todo.invalid_position", num_str)))?;
+    if n == 0 {
+        bail!("{}", t!("cmd.todo.position_one_based"));
+    }
+    Ok(n)
 }
 
 pub(super) fn parse_index(args: &str, usage_key: &str) -> Result<usize> {
@@ -291,23 +326,26 @@ pub(super) fn cmd_edit(args: &str, cwd: &Path) -> Result<bool> {
         print_error(&t!("cmd.todo.one_based"));
         return Ok(false);
     }
-    if !rest.starts_with('"') {
-        print_error(&t!("cmd.todo.must_be_quoted"));
-        return Ok(false);
-    }
-    let end_quote = match rest[1..].find('"').map(|i| i + 1) {
-        Some(i) => i,
-        None => {
-            print_error(&t!("cmd.todo.missing_quote"));
-            return Ok(false);
+    // Quotes are optional here too: an OS shell may have already removed
+    // them before ntc receives `ntc todo edit 1 "new name"`.
+    let (raw_name, trailing) = if let Some(after_quote) = rest.strip_prefix('"') {
+        match after_quote.find('"') {
+            Some(end_quote) => (
+                after_quote[..end_quote].trim(),
+                after_quote[end_quote + 1..].trim(),
+            ),
+            None => {
+                print_error(&t!("cmd.todo.missing_quote"));
+                return Ok(false);
+            }
         }
+    } else {
+        (rest, "")
     };
-    let raw_name = rest[1..end_quote].trim();
     if raw_name.is_empty() {
         print_error(&t!("cmd.todo.empty_name"));
         return Ok(false);
     }
-    let trailing = rest[end_quote + 1..].trim();
     if !trailing.is_empty() {
         print_error(&t!("cmd.todo.unexpected_text", trailing));
         return Ok(false);

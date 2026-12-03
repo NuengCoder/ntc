@@ -168,14 +168,6 @@ fn load_key(path: &Path) -> Result<russh::keys::PrivateKey> {
     load_secret_key(path, None).with_context(|| format!("cannot load key '{}'", path.display()))
 }
 
-/// Captured result of a remote command (for callers that parse output
-/// instead of streaming it to the terminal).
-pub struct Captured {
-    pub status: u32,
-    pub stdout: String,
-    pub stderr: String,
-}
-
 /// Run one remote command; streams stdout/stderr; returns the exit status.
 pub async fn exec(conn: &Connected, command: &str) -> Result<u32> {
     let mut channel = conn
@@ -207,37 +199,6 @@ pub async fn exec(conn: &Connected, command: &str) -> Result<u32> {
     }
     let _ = channel.eof().await;
     Ok(code)
-}
-
-/// Run one remote command and capture its output instead of printing it.
-pub async fn exec_capture(conn: &Connected, command: &str) -> Result<Captured> {
-    let mut channel = conn
-        .handle
-        .channel_open_session()
-        .await
-        .map_err(|e| anyhow!("cannot open channel: {}", e))?;
-    channel
-        .exec(true, command.as_bytes())
-        .await
-        .map_err(|e| anyhow!("exec failed: {}", e))?;
-    let mut status = 0u32;
-    let mut stdout = Vec::new();
-    let mut stderr = Vec::new();
-    loop {
-        match channel.wait().await {
-            Some(russh::ChannelMsg::Data { data }) => stdout.extend_from_slice(&data),
-            Some(russh::ChannelMsg::ExtendedData { data, .. }) => stderr.extend_from_slice(&data),
-            Some(russh::ChannelMsg::ExitStatus { exit_status }) => status = exit_status,
-            Some(russh::ChannelMsg::Eof) | None => break,
-            _ => {}
-        }
-    }
-    let _ = channel.eof().await;
-    Ok(Captured {
-        status,
-        stdout: String::from_utf8_lossy(&stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&stderr).into_owned(),
-    })
 }
 
 /// How an interactive shell ended.

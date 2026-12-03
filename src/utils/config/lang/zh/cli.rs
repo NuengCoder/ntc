@@ -147,7 +147,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.igcare_import".into(),
-        " --igcare-import <文件> 从 .ntc.igcare 文件导入设置\n".into(),
+        " --igcare-import <文件> 从 .ntc.igcare / .ntc_igcare 文件导入设置\n".into(),
     );
 
     m.insert(
@@ -212,7 +212,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.flag.ral_import".into(),
-        " --ral-import <文件> 从 .ntc.ral 文件导入别名".into(),
+        " --ral-import <文件> 从 .ntc.ral / .ntc_ral 文件导入别名".into(),
     );
 
     m.insert(
@@ -328,7 +328,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "别名 / 忽略/关注导出：".into(),
     );
 
-    m.insert("cli.helpers.export_options".into(), " --ral-export-all <名称> 导出所有运行别名为 <名称>.ntc.ral\n --ral-export-select <名称> 选择要导出的别名\n --ral-import <文件> 从 .ntc.ral 文件导入别名\n --igcare-export-all <名称> 导出所有忽略/关注设置\n --igcare-export-select <名称> 选择要导出的类别\n --igcare-import <文件> 从 .ntc.igcare 文件导入设置\n".into());
+    m.insert("cli.helpers.export_options".into(), " --ral-export-all <名称> 导出所有运行别名为 <名称>.ntc.ral\n --ral-export-select <名称> 选择要导出的别名\n --ral-import <文件> 从 .ntc.ral / .ntc_ral 文件导入别名\n --igcare-export-all <名称> 导出所有忽略/关注设置\n --igcare-export-select <名称> 选择要导出的类别\n --igcare-import <文件> 从 .ntc.igcare / .ntc_igcare 文件导入设置\n".into());
 
     m.insert("cli.helpers.igcare_options".into(), " --ignored 显示当前忽略的项目\n --ignore <名称> 忽略一个目录名称\n --cared <名称> 停止忽略一个目录名称\n --ignoref <扩展名> 忽略一个文件扩展名\n --caref <扩展名> 关注一个文件扩展名\n --ignoren <文件> 忽略一个特定文件（例如 Cargo.lock）\n --caren <文件> 关注一个特定文件\n".into());
 
@@ -372,6 +372,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.usage_cmd".into(),
         "  ntc <command> [args...]   非交互运行 shell 命令".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_command".into(),
+        "  ntc -c, --command <行>    按原样运行一条命令行，不重新拼接参数".into(),
+    );
+
+    m.insert(
+        "cli.command.missing".into(),
+        "缺少 -c/--command 的值".into(),
+    );
+
+    m.insert(
+        "cli.command.unexpected".into(),
+        "-c/--command 只接受一条带引号的完整命令行".into(),
     );
 
     m.insert(
@@ -419,6 +434,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cli.new.ex_new_cmd".into(),
         "  ntc -n t                  打开新终端，运行 't' 并保持交互".into(),
+    );
+
+    m.insert(
+        "cli.new.ex_command".into(),
+        "  ntc -c 'git commit -m \"fix [skip ci]\"'  按原样运行该命令行".into(),
     );
 
     m.insert("cli.new.opened".into(), "已打开新终端。".into());
@@ -491,7 +511,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.igcare_import".into(),
-        "--igcare-import <文件> 从 .ntc.igcare 文件导入忽略/关注设置".into(),
+        "--igcare-import <文件> 从 .ntc.igcare / .ntc_igcare 文件导入忽略/关注设置".into(),
     );
 
     m.insert(
@@ -551,7 +571,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.known_flag.ral_import".into(),
-        "--ral-import <文件> 从 .ntc.ral 文件导入运行别名".into(),
+        "--ral-import <文件> 从 .ntc.ral / .ntc_ral 文件导入运行别名".into(),
     );
 
     m.insert(
@@ -730,7 +750,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_igcare_import".into(),
-        "从 .ntc.igcare 文件导入忽略/关注设置".into(),
+        "从 .ntc.igcare / .ntc_igcare 文件导入忽略/关注设置".into(),
     );
 
     m.insert(
@@ -788,7 +808,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cli.run.help_ral_import".into(),
-        "从 .ntc.ral 文件导入运行别名".into(),
+        "从 .ntc.ral / .ntc_ral 文件导入运行别名".into(),
     );
 
     m.insert("cli.run.help_say".into(), "向标准输出打印文本".into());

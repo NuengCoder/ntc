@@ -5,7 +5,7 @@ use crate::navigator::Navigator;
 use crate::output::{print_error, print_success};
 use crate::shell::alias::expand_command_line_interactive;
 use crate::shell::commands::builtin::ran::ranfile::parser;
-use crate::shell::commands::builtin::ran::ranfile::runner::run_target;
+use crate::shell::commands::builtin::ran::ranfile::runner::{print_target_info, run_target};
 use crate::shell::commands::builtin::ran::ranfile::types::RanFormat;
 use crate::t;
 
@@ -72,6 +72,7 @@ pub(crate) fn cmd_ran(args: &str, nav: &mut Navigator) -> Result<bool> {
             Ok(false)
         }
         "list" | "ls" => cmd_ran_list(nav),
+        "info" => cmd_ran_info(rest, nav),
         "check" => cmd_ran_check(nav),
         "fmt" => cmd_ran_fmt(rest, nav),
         target => {
@@ -311,6 +312,20 @@ fn confirm(prompt: &str) -> Result<bool> {
     Ok(matches!(line.trim().to_lowercase().as_str(), "y" | "yes"))
 }
 
+fn cmd_ran_info(args: &str, nav: &mut Navigator) -> Result<bool> {
+    let target = args.split_whitespace().next().unwrap_or("");
+    if target.is_empty() {
+        print_error(&t!("ran.info_usage"));
+        return Ok(false);
+    }
+    let cwd = nav.current_path().to_path_buf();
+    let ok = print_target_info(target, &cwd)?;
+    if !ok {
+        crate::shell::pipeline::mark_failed();
+    }
+    Ok(false)
+}
+
 fn cmd_ran_list(nav: &mut Navigator) -> Result<bool> {
     let cwd = nav.current_path();
     match parser::parse(cwd) {
@@ -360,6 +375,7 @@ fn print_ran_usage() {
     println!("{}", t!("ran.help_init_fmt", preferred.file_name()));
     println!("{}", t!("ran.help_deinit_fmt", parser::ranfile_names()));
     println!("{}", t!("ran.help_list"));
+    println!("{}", t!("ran.help_info"));
     println!("{}", t!("ran.help_check_fmt", parser::ranfile_names()));
     println!("{}", t!("ran.help_fmt"));
     println!("{}", t!("ran.help_help"));

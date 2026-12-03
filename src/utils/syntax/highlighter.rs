@@ -1133,7 +1133,10 @@ mod tests {
             "exit",
             "end",
         ] {
-            assert!(has_type(line, TokenType::Keyword), "{line} lost its keyword");
+            assert!(
+                has_type(line, TokenType::Keyword),
+                "{line} lost its keyword"
+            );
         }
     }
 

@@ -8,6 +8,7 @@ pub(crate) mod help;
 mod completion;
 mod logging;
 mod monitor;
+mod no_tui;
 mod render;
 #[cfg(test)]
 mod tests;
@@ -42,7 +43,13 @@ impl Drop for TerminalGuard {
 }
 
 pub fn cmd_sys(args: &str, nav: &mut crate::navigator::Navigator) -> Result<bool> {
+    let json = no_tui::json_requested(args);
+    let no_tui = json || no_tui::requested(args);
     let log_interval = parse_log_flags(args)?;
+    if no_tui {
+        no_tui::print_report(json)?;
+        return Ok(false);
+    }
     let mut sm = SysMon::new();
     if let Some(interval) = log_interval {
         let cwd = nav.current_path().to_path_buf();
@@ -133,7 +140,7 @@ pub fn cmd_sys(args: &str, nav: &mut crate::navigator::Navigator) -> Result<bool
     Ok(false)
 }
 
-/// Parse `sys [-l|--log] [-d|--delay [seconds]]`.
+/// Parse `sys [-l|--log] [-d|--delay [seconds]] [--no-tui] [--json]`.
 ///
 /// `--log` is a switch and takes no value; the write interval comes from
 /// `--delay`, whose own value defaults to -1 (the built-in interval) when it is

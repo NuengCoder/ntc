@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (e.g. v2.4.9). Only used for manual runs.'
+        description: 'Version to publish (e.g. v2.5.0). Only used for manual runs.'
         required: false
         default: ''
 
@@ -144,19 +144,18 @@ jobs:
           before-script-linux: |
             set -e
             if command -v dnf >/dev/null 2>&1; then
-              dnf install -y alsa-lib-devel openssl-devel pkgconf-pkg-config
+              dnf install -y openssl-devel pkgconf-pkg-config
             elif command -v yum >/dev/null 2>&1; then
-              yum install -y alsa-lib-devel openssl-devel pkgconfig
+              yum install -y openssl-devel pkgconfig
             elif command -v apt-get >/dev/null 2>&1; then
               apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y libasound2-dev libssl-dev pkg-config
+              DEBIAN_FRONTEND=noninteractive apt-get install -y libssl-dev pkg-config
             elif command -v apk >/dev/null 2>&1; then
-              apk add --no-cache alsa-lib-dev openssl-dev pkgconf
+              apk add --no-cache openssl-dev pkgconf
             else
               echo "::error::No supported package manager found for native deps"
               exit 1
             fi
-            pkg-config --exists alsa || { echo "::error::alsa.pc still missing"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.artifact }}
@@ -177,6 +176,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: wheels/
+          attestations: true
           # skip-existing: true
 
   publish-npm:
@@ -184,6 +184,9 @@ jobs:
     # Only auto-publish on tag pushes; manual dispatches still build/test above.
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # npm provenance attestation
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -206,6 +209,6 @@ jobs:
           node --check npm-package/scripts/install.js
           node --check npm-package/bin/ntc.js
           node npm-package/scripts/selftest.js
-      - run: npm publish ./npm-package --access public
+      - run: npm publish ./npm-package --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

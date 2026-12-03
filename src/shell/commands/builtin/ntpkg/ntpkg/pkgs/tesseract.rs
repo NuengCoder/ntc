@@ -213,6 +213,7 @@ fn install_macos() -> Result<()> {
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "tesseract",
+    kind: super::PackageKind::Media,
     termux: Some("tesseract"),
     description_key: "ntpkg.src_tesseract",
     versions: latest_versions,

@@ -48,14 +48,16 @@ rem this the build dies with "failed to find tool \"clang\"".
 call "%~dp0find_clang.cmd"
 if errorlevel 1 exit /b 1
 
-rem Compose LIB for the two links sharing this shell (lld ignores LIB
-rem entirely — the target link uses build.rs search paths — so order only
-rem matters for the x64 host links of build scripts / proc-macros):
-rem repo-local libs, x64 CRT, SDK x64, then the vcvars ARM64 dirs.
+rem Compose LIB for the two links sharing this shell: repo-local libs,
+rem x64 CRT, SDK x64, then the vcvars ARM64 dirs.
 rem Without this, host x64 links pick up the ARM64 msvcrt.lib and fail
 rem with LNK4272 + unresolved externals (memcpy, __CxxFrameHandler3,
 rem mainCRTStartup, ...). A pinned toolset can ship no x64 libs,
 rem so find any installed toolset that has them (newest wins).
+rem NOTE: rust-lld does read LIB (an earlier comment here claimed it does
+rem not) - it just searches it *after* every /LIBPATH dir. Because LIB has
+rem to stay x64-first for the host links, the ARM64 dirs are handed to
+rem every target link as /LIBPATH further down (see ARM64RSP).
 set "ARM64LIB=%LIB%"
 set "X64MSVCLIB="
 for /d %%d in ("%VSROOT%\VC\Tools\MSVC\*") do if exist "%%d\lib\x64\msvcrt.lib" set "X64MSVCLIB=%%d\lib\x64"
@@ -64,6 +66,34 @@ set "LIB=%~dp0arm64-libs"
 if defined X64MSVCLIB set "LIB=%LIB%;%X64MSVCLIB%"
 if defined WindowsSdkDir if defined WindowsSDKVersion set "LIB=%LIB%;%WindowsSdkDir%lib\%WindowsSDKVersion%ucrt\x64;%WindowsSdkDir%lib\%WindowsSDKVersion%um\x64"
 set "LIB=%LIB%;%ARM64LIB%"
+
+rem Give *every* aarch64 link the ARM64 lib dirs as /LIBPATH, which lld-link
+rem searches before LIB. build.rs already emits them for ntc itself, but a
+rem dependency that declares a cdylib (cargo links it even though ntc only
+rem uses the rlib) has no build script of its own, so it fell back to LIB
+rem and resolved kernel32.lib / ntdll.lib / ws2_32.lib to the x64 SDK
+rem copies: "machine type x64 conflicts with arm64". sevenz-rust is such a
+rem crate.
+rem A response file is required because cargo splits RUSTFLAGS on
+rem whitespace and the SDK path contains spaces (quotes are not honoured).
+if not defined WindowsSdkDir (
+  echo ERROR: vcvars did not set WindowsSdkDir - the Windows SDK was not found.
+  echo Install the Windows SDK, or run this from a normal shell rather than a
+  echo sandbox that blocks reg.exe ^(vcvarsall.bat locates the SDK with it^).
+  exit /b 1
+)
+set "ARM64RSP=%TEMP%\ntc-arm64-link.rsp"
+if not "%ARM64RSP: =%"=="%ARM64RSP%" (
+  echo ERROR: TEMP contains a space: %TEMP%
+  echo Point TEMP at a space-free directory and retry.
+  exit /b 1
+)
+> "%ARM64RSP%" echo /LIBPATH:"%VCToolsInstallDir%lib\ARM64"
+>> "%ARM64RSP%" echo /LIBPATH:"%WindowsSdkDir%lib\%WindowsSDKVersion%ucrt\arm64"
+>> "%ARM64RSP%" echo /LIBPATH:"%WindowsSdkDir%lib\%WindowsSDKVersion%um\arm64"
+rem Target-specific RUSTFLAGS *replace* .cargo\config.toml's target flags
+rem instead of merging, so the lld flavor has to be repeated here.
+set "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_RUSTFLAGS=-Clinker-flavor=lld-link -Clink-arg=@%ARM64RSP%"
 
 rem Pin the C compiler to the selected toolset's ARM64 cl: cc would
 rem otherwise pick the

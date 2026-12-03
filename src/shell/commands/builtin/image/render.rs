@@ -1,3 +1,4 @@
+use super::is_image_file;
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_warning, raw_ansi_allowed};
 use crate::t;
@@ -6,19 +7,6 @@ use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 use std::io::{self, Write};
 use std::path::Path;
-
-const IMAGE_EXTENSIONS: &[&str] = &[
-    "png", "jpg", "jpeg", "gif", "bmp", "ico", "tiff", "tif", "webp",
-];
-
-fn is_image_file(path: &Path) -> bool {
-    path.is_file()
-        && path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(|e| IMAGE_EXTENSIONS.contains(&e.to_lowercase().as_str()))
-            .unwrap_or(false)
-}
 
 fn find_image_files(nav: &Navigator) -> Result<Vec<(String, std::path::PathBuf)>> {
     let mut files = Vec::new();

@@ -1,9 +1,15 @@
 //! `qur` — query files by glob, select content, display like `gs`, replace.
 //!
 //! Syntax:
-//!   qur <file-glob> [-s "<pattern>"] [-rp "<replacement>"] [-dp] [-d <depth>] [-l <limit>]
+//!   qur [glob] [-s "<pattern>"] [-rp "<replacement>"] [-dp] [-d <depth>] [-l <limit>]
+//!              [-x] [-z] [-h|-g|-w]
+//!
+//! The glob defaults to `*.*`. `-s a|b` means `a` OR `b`; `-x` makes the
+//! pattern literal, `-z` keeps case, and `-h` / `-g` / `-w` anchor the match.
+//! Combined select flags are accepted, so `-sxzg a|b` == `-x -z -g -s a|b`.
 //!
 //! Modes:
+//!   qur                         → list files matching `*.*`
 //!   qur <glob>                  → list matching files (single existing file → cat it)
 //!   qur <glob> -s "<pat>"       → summary per file (match counts)
 //!   qur <glob> -s "<pat>" -dp   → detailed gs-style lines
@@ -17,6 +23,7 @@ use crate::filetype::FormatConfig;
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info, print_success, print_warning};
 use crate::search;
+use crate::search::{MatchMode, MatchOptions};
 use crate::shell::helpers::run_with_spinner;
 use crate::t;
 
@@ -46,6 +53,10 @@ pub(crate) struct QurArgs {
     pub max_depth: usize,
     pub limit: Option<usize>,
     pub help: bool,
+    pub options: MatchOptions,
+    pub ignore: crate::explorer::IgnoreRules,
+    /// `-c` / `--care`: search normally ignored directories and files too.
+    pub care: bool,
 }
 
 /// Tokenize respecting both double and single quotes.
@@ -83,10 +94,70 @@ fn parse_usize_value(v: Option<&String>) -> Option<usize> {
     v.and_then(|s| s.parse::<usize>().ok())
 }
 
+/// `-sxzg` style combinations: `-s` followed by any of `x z h g w`.
+fn is_select_combo(flag: &str) -> bool {
+    flag.strip_prefix("-s")
+        .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|c| "xzhgw".contains(c)))
+}
+
+fn set_match_mode(opts: &mut MatchOptions, mode: MatchMode) -> std::result::Result<(), String> {
+    if opts.mode != MatchMode::Contains && opts.mode != mode {
+        return Err("mode_conflict".into());
+    }
+    opts.mode = mode;
+    Ok(())
+}
+
+fn apply_match_flags(flags: &str, opts: &mut MatchOptions) -> std::result::Result<(), String> {
+    for ch in flags.chars() {
+        match ch {
+            'x' => opts.literal = true,
+            'z' => opts.case_sensitive = true,
+            'h' => set_match_mode(opts, MatchMode::StartsWith)?,
+            'g' => set_match_mode(opts, MatchMode::EndsWith)?,
+            'w' => set_match_mode(opts, MatchMode::Whole)?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// True when a token is a valid `qur` flag, so a value-taking flag never
+/// consumes it as its value.
+fn is_known_flag(token: &str) -> bool {
+    let base = token.split_once('=').map(|(f, _)| f).unwrap_or(token);
+    matches!(
+        base,
+        "-s" | "--select"
+            | "-rp"
+            | "--replace"
+            | "-dp"
+            | "--display"
+            | "-d"
+            | "--depth"
+            | "-l"
+            | "--limit"
+            | "-c"
+            | "--care"
+            | "--help"
+            | "-x"
+            | "-z"
+            | "-h"
+            | "-g"
+            | "-w"
+    ) || is_select_combo(base)
+}
+
 /// Parse `qur` args in any flag order. Returns Err(usage_key) on error.
 pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String> {
+    use crate::shell::commands::support::report_view::{extract_ignore_filters, ViewMode};
+
     let default_depth = Config::global_get_max_depth();
-    let parts = tokenize_qur_args(args);
+    // Ignore flags take a name value, so they are removed before the globs
+    // and the other value-taking flags are read.
+    let (ignore, cleaned) =
+        extract_ignore_filters(args, ViewMode::All).map_err(|_| "empty_ignore".to_string())?;
+    let parts = tokenize_qur_args(&cleaned);
     let mut globs: Vec<String> = Vec::new();
     let mut select: Option<String> = None;
     let mut replace: Option<String> = None;
@@ -94,6 +165,8 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
     let mut max_depth = default_depth;
     let mut limit: Option<usize> = None;
     let mut help = false;
+    let mut care = false;
+    let mut options = MatchOptions::default();
 
     let mut i = 0;
     while i < parts.len() {
@@ -104,27 +177,14 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
             None => (p, None),
         };
         match flag {
-            "-s" | "--select" => {
+            f if f == "-s" || f == "--select" || is_select_combo(f) => {
+                if is_select_combo(f) {
+                    apply_match_flags(&f[2..], &mut options)?;
+                }
                 let has_inline = inline_val.is_some();
-                let val = inline_val.clone().or_else(|| {
-                    parts.get(i + 1).cloned().filter(|nxt| {
-                        // Next token is a value unless it is a known flag.
-                        !matches!(
-                            nxt.as_str(),
-                            "-s" | "--select"
-                                | "-rp"
-                                | "--replace"
-                                | "-dp"
-                                | "--display"
-                                | "-d"
-                                | "--depth"
-                                | "-l"
-                                | "--limit"
-                                | "-h"
-                                | "--help"
-                        ) && !nxt.starts_with("--limit=")
-                    })
-                });
+                let val = inline_val
+                    .clone()
+                    .or_else(|| parts.get(i + 1).cloned().filter(|nxt| !is_known_flag(nxt)));
                 match val {
                     Some(v) => {
                         select = Some(v);
@@ -137,24 +197,9 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
             }
             "-rp" | "--replace" => {
                 let has_inline = inline_val.is_some();
-                let val = inline_val.clone().or_else(|| {
-                    parts.get(i + 1).cloned().filter(|nxt| {
-                        !matches!(
-                            nxt.as_str(),
-                            "-s" | "--select"
-                                | "-rp"
-                                | "--replace"
-                                | "-dp"
-                                | "--display"
-                                | "-d"
-                                | "--depth"
-                                | "-l"
-                                | "--limit"
-                                | "-h"
-                                | "--help"
-                        ) && !nxt.starts_with("--limit=")
-                    })
-                });
+                let val = inline_val
+                    .clone()
+                    .or_else(|| parts.get(i + 1).cloned().filter(|nxt| !is_known_flag(nxt)));
                 match val {
                     Some(v) => {
                         replace = Some(v);
@@ -166,6 +211,12 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
                 }
             }
             "-dp" | "--display" => display = true,
+            "-c" | "--care" => care = true,
+            "-x" => options.literal = true,
+            "-z" => options.case_sensitive = true,
+            "-h" => set_match_mode(&mut options, MatchMode::StartsWith)?,
+            "-g" => set_match_mode(&mut options, MatchMode::EndsWith)?,
+            "-w" => set_match_mode(&mut options, MatchMode::Whole)?,
             "-d" | "--depth" => {
                 let has_inline = inline_val.is_some();
                 let raw = inline_val.clone().or_else(|| parts.get(i + 1).cloned());
@@ -206,14 +257,14 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
                     globs.push(parts[i].clone());
                 }
             }
-            "-h" | "--help" => help = true,
+            "--help" => help = true,
             other => globs.push(other.to_string()),
         }
         i += 1;
     }
 
     if !help && globs.is_empty() {
-        return Err("missing_glob".into());
+        globs.push("*.*".to_string());
     }
     if replace.is_some() && select.is_none() {
         return Err("replace_needs_select".into());
@@ -230,6 +281,9 @@ pub(crate) fn parse_qur_args(args: &str) -> std::result::Result<QurArgs, String>
         max_depth,
         limit,
         help,
+        options,
+        ignore,
+        care,
     })
 }
 
@@ -267,9 +321,25 @@ pub(crate) fn file_matches_glob(file_name: &str, rel: &str, glob: &str) -> bool 
 /// Handles: direct file path, existing dir (search inside it), and
 /// filename / relative-path glob patterns. Binary exts are skipped here;
 /// size / UTF-8 checks happen at read time.
-pub(crate) fn resolve_qur_files(root: &Path, globs: &[String], max_depth: usize) -> Vec<PathBuf> {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    let fmt_cfg = FormatConfig::from_both();
+/// Resolve globs with `qur`'s `-if/-ie/-id/-i` ignore rules applied while
+/// walking; an explicitly named file is still searched.
+pub(crate) fn resolve_qur_files_filtered(
+    root: &Path,
+    globs: &[String],
+    max_depth: usize,
+    ignore: &crate::explorer::IgnoreRules,
+    care: bool,
+) -> Vec<PathBuf> {
+    let ignored_dirs = if care {
+        std::collections::HashSet::new()
+    } else {
+        Config::get_ignored_dirs_combined()
+    };
+    let fmt_cfg = if care {
+        FormatConfig::without_ignores()
+    } else {
+        FormatConfig::from_both()
+    };
     let mut out: Vec<PathBuf> = Vec::new();
     let mut seen: HashSet<PathBuf> = HashSet::new();
 
@@ -288,7 +358,13 @@ pub(crate) fn resolve_qur_files(root: &Path, globs: &[String], max_depth: usize)
         } else {
             (root.to_path_buf(), glob.clone())
         };
-        for (_name, path) in search::walk_files(&walk_root, max_depth, &ignored_dirs, &fmt_cfg) {
+        for (_name, path) in search::walk_files_filtered(
+            &walk_root,
+            max_depth,
+            &ignored_dirs,
+            &fmt_cfg,
+            Some(ignore),
+        ) {
             if is_qur_skipped_ext(&path) {
                 continue;
             }
@@ -311,56 +387,31 @@ pub(crate) fn resolve_qur_files(root: &Path, globs: &[String], max_depth: usize)
     out
 }
 
-/// Count literal (case-insensitive) occurrences of `pat` in `line`.
-pub(crate) fn count_occurrences(line: &str, pat_lower: &str, pat_len: usize) -> usize {
-    if pat_lower.is_empty() {
-        return 0;
-    }
-    let lower = line.to_lowercase();
-    let mut count = 0;
-    let mut start = 0;
-    while start + pat_len <= lower.len() {
-        match lower[start..].find(pat_lower) {
-            Some(off) => {
-                count += 1;
-                start += off + pat_len.max(1);
-            }
-            None => break,
-        }
-    }
-    count
+/// Count matching occurrences in `line` under the same rules as the search
+/// (`OR` alternatives, `-x` literal, `-z` case, and anchored modes).
+pub(crate) fn count_line_matches(line: &str, pattern: &str, opts: MatchOptions) -> usize {
+    search::highlight_segments_opts(line, pattern, opts)
+        .iter()
+        .filter(|(_, is_match)| *is_match)
+        .count()
 }
 
-/// Replace all literal (case-insensitive) occurrences of `pat` with `rep`.
+/// Replace the matches selected by `opts` with `rep`.
 /// Returns `(new_line, replacements)`.
-pub(crate) fn replace_line_case_insensitive(line: &str, pat: &str, rep: &str) -> (String, usize) {
-    if pat.is_empty() {
-        return (line.to_string(), 0);
-    }
-    let pat_lower = pat.to_lowercase();
-    let pat_len = pat.len();
-    let lower = line.to_lowercase();
-    let mut out = String::with_capacity(line.len() + 16);
+pub(crate) fn replace_line_opts(
+    line: &str,
+    pattern: &str,
+    rep: &str,
+    opts: MatchOptions,
+) -> (String, usize) {
+    let mut out = String::with_capacity(line.len() + rep.len());
     let mut count = 0;
-    let mut i = 0;
-    while i < line.len() {
-        if i + pat_len <= lower.len() && lower[i..].starts_with(&pat_lower) {
-            // Char-boundary safety for non-ASCII text.
-            let mut end = (i + pat_len).min(line.len());
-            while end < line.len() && !line.is_char_boundary(end) {
-                end += 1;
-            }
-            let mut start = i;
-            while start < end && !line.is_char_boundary(start) {
-                start += 1;
-            }
+    for (segment, is_match) in search::highlight_segments_opts(line, pattern, opts) {
+        if is_match {
             out.push_str(rep);
             count += 1;
-            i = end;
         } else {
-            let ch = line[i..].chars().next().unwrap();
-            out.push(ch);
-            i += ch.len_utf8();
+            out.push_str(segment);
         }
     }
     (out, count)
@@ -389,16 +440,17 @@ fn file_size_label(path: &Path) -> String {
     }
 }
 
-/// Extract only `-s/--select`, `-rp/--replace` and `-l/--limit` from `qur` args for the
-/// piped-input mode. Globs, `-dp`, `-d` and `-h` are ignored; the select
-/// pattern is required (returns `Err` otherwise).
+/// Extract `-s/--select`, `-rp/--replace`, `-l/--limit` and match flags from
+/// `qur` args for the piped-input mode. Globs, `-dp` and `-d` are ignored; the
+/// select pattern is required (returns `Err` otherwise).
 pub(crate) fn parse_qur_stdin_args(
     args: &str,
-) -> std::result::Result<(String, Option<String>, Option<usize>), String> {
+) -> std::result::Result<(String, Option<String>, Option<usize>, MatchOptions), String> {
     let parts = tokenize_qur_args(args);
     let mut select: Option<String> = None;
     let mut replace: Option<String> = None;
     let mut limit: Option<usize> = None;
+    let mut options = MatchOptions::default();
 
     let mut i = 0;
     while i < parts.len() {
@@ -408,27 +460,14 @@ pub(crate) fn parse_qur_stdin_args(
             None => (p, None),
         };
         match flag {
-            "-s" | "--select" => {
+            f if f == "-s" || f == "--select" || is_select_combo(f) => {
+                if is_select_combo(f) {
+                    apply_match_flags(&f[2..], &mut options)?;
+                }
                 let has_inline = inline_val.is_some();
-                let val = inline_val.clone().or_else(|| {
-                    parts.get(i + 1).cloned().filter(|nxt| {
-                        !matches!(
-                            nxt.as_str(),
-                            "-s" | "--select"
-                                | "-rp"
-                                | "--replace"
-                                | "-dp"
-                                | "--display"
-                                | "-d"
-                                | "--depth"
-                                | "-l"
-                                | "--limit"
-                                | "-h"
-                                | "--help"
-                        ) && !nxt.starts_with("--limit=")
-                            && !nxt.starts_with("--select=")
-                    })
-                });
+                let val = inline_val
+                    .clone()
+                    .or_else(|| parts.get(i + 1).cloned().filter(|nxt| !is_known_flag(nxt)));
                 match val {
                     Some(v) => {
                         select = Some(v);
@@ -441,24 +480,9 @@ pub(crate) fn parse_qur_stdin_args(
             }
             "-rp" | "--replace" => {
                 let has_inline = inline_val.is_some();
-                let val = inline_val.clone().or_else(|| {
-                    parts.get(i + 1).cloned().filter(|nxt| {
-                        !matches!(
-                            nxt.as_str(),
-                            "-s" | "--select"
-                                | "-rp"
-                                | "--replace"
-                                | "-dp"
-                                | "--display"
-                                | "-d"
-                                | "--depth"
-                                | "-l"
-                                | "--limit"
-                                | "-h"
-                                | "--help"
-                        )
-                    })
-                });
+                let val = inline_val
+                    .clone()
+                    .or_else(|| parts.get(i + 1).cloned().filter(|nxt| !is_known_flag(nxt)));
                 match val {
                     Some(v) => {
                         replace = Some(expand_escapes(&v));
@@ -479,22 +503,18 @@ pub(crate) fn parse_qur_stdin_args(
                     }
                 }
             }
-            s if s.starts_with("--limit=") => {
-                if let Some(v) = s["--limit=".len()..]
-                    .parse::<usize>()
-                    .ok()
-                    .filter(|v| *v > 0)
-                {
-                    limit = Some(v);
-                }
-            }
+            "-x" => options.literal = true,
+            "-z" => options.case_sensitive = true,
+            "-h" => set_match_mode(&mut options, MatchMode::StartsWith)?,
+            "-g" => set_match_mode(&mut options, MatchMode::EndsWith)?,
+            "-w" => set_match_mode(&mut options, MatchMode::Whole)?,
             _ => {}
         }
         i += 1;
     }
 
     match select {
-        Some(s) if !s.trim().is_empty() => Ok((expand_escapes(&s), replace, limit)),
+        Some(s) if !s.trim().is_empty() => Ok((expand_escapes(&s), replace, limit, options)),
         _ => Err("stdin_needs_select".into()),
     }
 }
@@ -526,14 +546,16 @@ fn expand_escapes(s: &str) -> String {
 }
 
 /// Handle piped / redirected text in stdin mode. `-s <pattern>` filters the
-/// text case-insensitively like `gs`; with `-rp <replacement>` the piped text
-/// is rewritten instead (escapes like `\n` and `\t` are expanded in both).
+/// text with the same default OR / case rules as file search; with
+/// `-rp <replacement>` the piped text is rewritten instead (escapes like `\n`
+/// and `\t` are expanded in both).
 fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
-    let (pattern, replace, limit) = match parse_qur_stdin_args(args) {
+    let (pattern, replace, limit, options) = match parse_qur_stdin_args(args) {
         Ok(v) => v,
         Err(e) => {
             let key = match e.as_str() {
                 "empty_replace" => "misc.qur.empty_replace",
+                "mode_conflict" => "misc.qur.mode_conflict",
                 _ => "misc.qur.stdin_needs_select",
             };
             print_error(&t!(key));
@@ -548,7 +570,7 @@ fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
             if i > 0 {
                 out.push('\n');
             }
-            let (new_line, _) = replace_line_case_insensitive(line, &pattern, &rep);
+            let (new_line, _) = replace_line_opts(line, &pattern, &rep, options);
             out.push_str(&new_line);
         }
         if text.ends_with('\n') {
@@ -556,7 +578,8 @@ fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
         }
         let out = match limit {
             Some(lim) => {
-                let mut limited: String = out.lines().take(lim).map(|l| format!("{}\n", l)).collect();
+                let mut limited: String =
+                    out.lines().take(lim).map(|l| format!("{}\n", l)).collect();
                 if !out.ends_with('\n') {
                     limited.truncate(limited.trim_end_matches('\n').len());
                 }
@@ -568,7 +591,7 @@ fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
         return Ok(false);
     }
 
-    let mut matches = search::search_text_lines(text, &pattern);
+    let mut matches = search::search_text_lines_opts(text, &pattern, options);
     if let Some(lim) = limit {
         if matches.len() > lim {
             matches.truncate(lim);
@@ -577,21 +600,14 @@ fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
     if matches.len() > 20_000 {
         matches.truncate(20_000);
     }
-    print!("{}", search::format_text_matches(&matches, &pattern));
+    print!(
+        "{}",
+        search::format_text_matches_opts(&matches, &pattern, options)
+    );
     Ok(false)
 }
 
 pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
-    if args.trim().is_empty() {
-        // Keep stdout clean when piped (usage text would land in the pipe).
-        if crate::shell::stdin::read_to_string().is_some() {
-            print_error(&t!("misc.qur.stdin_needs_select"));
-        } else {
-            print_qur_usage();
-        }
-        return Ok(false);
-    }
-
     // Piped / redirected input (including an external `... | ntc qur -s pat`):
     // `qur -s <pattern>` filters the provided text. `None` means stdin is a
     // terminal or an empty pipe, so the normal filename search runs.
@@ -607,6 +623,11 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
                 "display_needs_select" => print_error(&t!("misc.qur.display_needs_select")),
                 "empty_select" => print_error(&t!("misc.qur.empty_select")),
                 "empty_replace" => print_error(&t!("misc.qur.empty_replace")),
+                "mode_conflict" => print_error(&t!("misc.qur.mode_conflict")),
+                "empty_ignore" => {
+                    print_error(&t!("cmd.report.missing_value", "-if/-ie/-id/-i"));
+                    print_qur_usage();
+                }
                 _ => print_qur_usage(),
             }
             return Ok(false);
@@ -619,7 +640,13 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
 
     let root = nav.current_path().to_path_buf();
     let files = run_with_spinner(&t!("misc.qur.searching"), || {
-        resolve_qur_files(&root, &parsed.globs, parsed.max_depth)
+        resolve_qur_files_filtered(
+            &root,
+            &parsed.globs,
+            parsed.max_depth,
+            &parsed.ignore,
+            parsed.care,
+        )
     });
 
     if files.is_empty() {
@@ -660,7 +687,7 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
     let matches = run_with_spinner(&t!("misc.qur.searching"), || {
-        search::search_content_in_files(&files, &pattern)
+        search::search_content_in_files_opts(&files, &pattern, parsed.options)
     });
     if matches.is_empty() {
         print_warning(&t!("misc.qur.no_matches", pattern));
@@ -671,8 +698,6 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
     // ── replace mode: preview → confirm → write ──
     if let Some(ref replacement) = parsed.replace {
         // Per-file occurrence counts (match lines may hold several hits).
-        let pat_lower = pattern.to_lowercase();
-        let pat_len = pattern.len();
         let mut per_file: Vec<(PathBuf, usize)> = Vec::new();
         let mut total_occ = 0usize;
         {
@@ -680,7 +705,7 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
             let mut map: BTreeMap<PathBuf, usize> = BTreeMap::new();
             for m in &matches {
                 *map.entry(m.file_path.clone()).or_insert(0) +=
-                    count_occurrences(&m.line, &pat_lower, pat_len).max(1);
+                    count_line_matches(&m.line, &pattern, parsed.options).max(1);
             }
             for (p, c) in map {
                 total_occ += c;
@@ -703,7 +728,8 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
         let preview_n = matches.len().min(20);
         for (i, m) in matches.iter().take(preview_n).enumerate() {
             let rel = search::display_content_path(&m.file_path, &root);
-            let highlighted = search::highlight_pattern(m.line.trim(), &pattern);
+            let highlighted =
+                search::highlight_pattern_opts(m.line.trim(), &pattern, parsed.options);
             println!("  {}. {}:{}: {}", i + 1, rel, m.line_number, highlighted);
         }
         if matches.len() > preview_n {
@@ -745,7 +771,7 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
             let mut new_lines: Vec<String> = Vec::new();
             let mut file_occ = 0usize;
             for line in content.lines() {
-                let (nl, c) = replace_line_case_insensitive(line, &pattern, replacement);
+                let (nl, c) = replace_line_opts(line, &pattern, replacement, parsed.options);
                 file_occ += c;
                 new_lines.push(nl);
             }
@@ -783,8 +809,14 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
                 shown.truncate(lim);
             }
         }
-        let output =
-            search::format_content_results(&shown, &pattern, parsed.max_depth, &root, total_found);
+        let output = search::format_content_results_opts(
+            &shown,
+            &pattern,
+            parsed.max_depth,
+            &root,
+            total_found,
+            parsed.options,
+        );
         print!("{}", output);
         return Ok(false);
     }
@@ -837,7 +869,8 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
     name: "qur",
     aliases: &[],
     help_topic: Some("qur"),
-    flags: FlagPolicy::HelpIsHelp,
+    // `-h` is starts-with, so only `--help` is the help form.
+    flags: FlagPolicy::CommandOwnsHelp,
     contextual: true,
     non_contextual_aliases: &[],
     complete: &completion::COMPLETION,
@@ -856,6 +889,39 @@ mod tests {
         assert_eq!(a.globs, vec!["*.*".to_string()]);
         assert!(a.select.is_none());
         assert!(!a.display);
+
+        // The glob is optional and defaults to `*.*`.
+        let b = parse_qur_args("").unwrap();
+        assert_eq!(b.globs, vec!["*.*".to_string()]);
+        let c = parse_qur_args("-s foo").unwrap();
+        assert_eq!(c.globs, vec!["*.*".to_string()]);
+        assert_eq!(c.select.as_deref(), Some("foo"));
+    }
+
+    #[test]
+    fn parse_match_flags_and_combined_select() {
+        let a = parse_qur_args("-sxzg a|b").unwrap();
+        assert_eq!(a.select.as_deref(), Some("a|b"));
+        assert!(a.options.literal);
+        assert!(a.options.case_sensitive);
+        assert_eq!(a.options.mode, MatchMode::EndsWith);
+
+        let b = parse_qur_args("*.rs -x -z -g -s a|b").unwrap();
+        assert_eq!(b.select.as_deref(), Some("a|b"));
+        assert!(b.options.literal);
+        assert!(b.options.case_sensitive);
+        assert_eq!(b.options.mode, MatchMode::EndsWith);
+
+        assert_eq!(
+            parse_qur_args("-sh foo").unwrap().options.mode,
+            MatchMode::StartsWith
+        );
+        assert_eq!(
+            parse_qur_args("-sw foo").unwrap().options.mode,
+            MatchMode::Whole
+        );
+        assert!(parse_qur_args("-h -g -s foo").is_err());
+        assert!(parse_qur_args("-shg foo").is_err());
     }
 
     #[test]
@@ -873,41 +939,48 @@ mod tests {
     fn parse_rejects_replace_without_select() {
         assert!(parse_qur_args("*.* -rp new").is_err());
         assert!(parse_qur_args("*.* -dp").is_err());
-        assert!(parse_qur_args("").is_err());
     }
 
     #[test]
     fn parse_stdin_args_extracts_select_and_limit() {
-        let (p, r, l) = parse_qur_stdin_args("-s foo").unwrap();
+        let (p, r, l, o) = parse_qur_stdin_args("-s foo").unwrap();
         assert_eq!(p, "foo");
         assert_eq!(r, None);
         assert_eq!(l, None);
+        assert!(!o.literal && !o.case_sensitive);
 
-        let (p, r, l) = parse_qur_stdin_args("-s \"foo bar\" -l 5").unwrap();
+        let (p, r, l, _) = parse_qur_stdin_args("-s \"foo bar\" -l 5").unwrap();
         assert_eq!(p, "foo bar");
         assert_eq!(r, None);
         assert_eq!(l, Some(5));
 
-        let (p, r, l) = parse_qur_stdin_args("--select=old --limit=3").unwrap();
+        let (p, r, l, _) = parse_qur_stdin_args("--select=old --limit=3").unwrap();
         assert_eq!(p, "old");
         assert_eq!(r, None);
         assert_eq!(l, Some(3));
 
         // Globs and display flags are ignored in stdin mode.
-        let (p, r, l) = parse_qur_stdin_args("*.rs -s needle -l 1 -dp").unwrap();
+        let (p, r, l, _) = parse_qur_stdin_args("*.rs -s needle -l 1 -dp").unwrap();
         assert_eq!(p, "needle");
         assert_eq!(r, None);
         assert_eq!(l, Some(1));
+
+        let (p, _, _, o) = parse_qur_stdin_args("-sxzh a|b").unwrap();
+        assert_eq!(p, "a|b");
+        assert!(o.literal);
+        assert!(o.case_sensitive);
+        assert_eq!(o.mode, MatchMode::StartsWith);
+        assert!(parse_qur_stdin_args("-h -g -s foo").is_err());
     }
 
     #[test]
     fn parse_stdin_args_extracts_replace_with_escapes() {
-        let (p, r, l) = parse_qur_stdin_args("-s ; -rp \"\\n\"").unwrap();
+        let (p, r, l, _) = parse_qur_stdin_args("-s ; -rp \"\\n\"").unwrap();
         assert_eq!(p, ";");
         assert_eq!(r.as_deref(), Some("\n"));
         assert_eq!(l, None);
 
-        let (p, r, _) = parse_qur_stdin_args("--select=\\t --replace=a\\tb").unwrap();
+        let (p, r, _, _) = parse_qur_stdin_args("--select=\\t --replace=a\\tb").unwrap();
         assert_eq!(p, "\t");
         assert_eq!(r.as_deref(), Some("a\tb"));
     }
@@ -922,14 +995,14 @@ mod tests {
     #[test]
     fn stdin_replace_turns_semicolons_into_newlines() {
         let text = "one;two;three\nfour;five\n";
-        let (pattern, replace, limit) = parse_qur_stdin_args("-s ; -rp \"\\n\"").unwrap();
+        let (pattern, replace, limit, options) = parse_qur_stdin_args("-s ; -rp \"\\n\"").unwrap();
         let rep = replace.expect("replacement");
         let mut out = String::new();
         for (i, line) in text.lines().enumerate() {
             if i > 0 {
                 out.push('\n');
             }
-            out.push_str(&replace_line_case_insensitive(line, &pattern, &rep).0);
+            out.push_str(&replace_line_opts(line, &pattern, &rep, options).0);
         }
         assert_eq!(out, "one\ntwo\nthree\nfour\nfive");
         assert_eq!(limit, None);
@@ -951,13 +1024,75 @@ mod tests {
     }
 
     #[test]
-    fn replace_is_case_insensitive() {
-        let (s, c) = replace_line_case_insensitive("Foo foo FOO", "foo", "bar");
+    fn replace_follows_match_options() {
+        let d = MatchOptions::default();
+        let (s, c) = replace_line_opts("Foo foo FOO", "foo", "bar", d);
         assert_eq!(s, "bar bar bar");
         assert_eq!(c, 3);
-        let (s2, c2) = replace_line_case_insensitive("no hit", "zzz", "bar");
+        let (s2, c2) = replace_line_opts("no hit", "zzz", "bar", d);
         assert_eq!(s2, "no hit");
         assert_eq!(c2, 0);
+
+        // Default search treats `a|b` as alternatives.
+        let (s, c) = replace_line_opts("a or b", "a|b", "X", d);
+        assert_eq!((s.as_str(), c), ("X or X", 2));
+
+        // `-x` makes the same pattern one literal string.
+        let literal = MatchOptions {
+            literal: true,
+            ..MatchOptions::default()
+        };
+        let (s, c) = replace_line_opts("a or b", "a|b", "X", literal);
+        assert_eq!((s.as_str(), c), ("a or b", 0));
+
+        // `-z` keeps case.
+        let cased = MatchOptions {
+            case_sensitive: true,
+            ..MatchOptions::default()
+        };
+        let (s, c) = replace_line_opts("Foo foo FOO", "foo", "bar", cased);
+        assert_eq!((s.as_str(), c), ("Foo bar FOO", 1));
+
+        // Anchored modes replace only the selected span.
+        let starts = MatchOptions {
+            mode: MatchMode::StartsWith,
+            ..MatchOptions::default()
+        };
+        assert_eq!(
+            replace_line_opts("  foo bar", "foo", "X", starts),
+            ("  X bar".to_string(), 1)
+        );
+        let whole = MatchOptions {
+            mode: MatchMode::Whole,
+            ..MatchOptions::default()
+        };
+        assert_eq!(
+            replace_line_opts("  foo  ", "foo", "X", whole),
+            ("  X  ".to_string(), 1)
+        );
+    }
+
+    #[test]
+    fn ignore_flags_skip_files_and_dirs() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("keep.txt"), "x").unwrap();
+        std::fs::write(dir.path().join("skip.log"), "x").unwrap();
+        std::fs::create_dir(dir.path().join("vendor")).unwrap();
+        std::fs::write(dir.path().join("vendor/dep.txt"), "x").unwrap();
+
+        let parsed = parse_qur_args("-c -if \"*.log\" -id vendor/").unwrap();
+        assert!(parsed.care);
+        assert!(parsed.ignore.matches("skip.log", false));
+        assert!(parsed.ignore.matches("vendor", true));
+        let files =
+            resolve_qur_files_filtered(dir.path(), &["*".to_string()], 10, &parsed.ignore, false);
+        let names: Vec<String> = files
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().to_string())
+            .collect();
+        assert!(names.contains(&"keep.txt".to_string()));
+        assert!(!names.contains(&"skip.log".to_string()));
+        assert!(!names.contains(&"dep.txt".to_string()));
     }
 
     #[test]
@@ -966,7 +1101,13 @@ mod tests {
         std::fs::write(dir.path().join("a.rs"), "hello foo\nsecond\n").unwrap();
         std::fs::write(dir.path().join("b.md"), "nothing here\n").unwrap();
         std::fs::write(dir.path().join("c.exe"), "foo binary\n").unwrap();
-        let files = resolve_qur_files(dir.path(), &["*.*".to_string()], 0);
+        let files = resolve_qur_files_filtered(
+            dir.path(),
+            &["*.*".to_string()],
+            0,
+            &crate::explorer::IgnoreRules::default(),
+            false,
+        );
         let names: Vec<String> = files
             .iter()
             .map(|p| p.file_name().unwrap().to_string_lossy().to_string())
@@ -974,7 +1115,7 @@ mod tests {
         assert!(names.contains(&"a.rs".to_string()));
         assert!(names.contains(&"b.md".to_string()));
         assert!(!names.contains(&"c.exe".to_string()));
-        let hits = search::search_content_in_files(&files, "foo");
+        let hits = search::search_content_in_files_opts(&files, "foo", MatchOptions::default());
         assert_eq!(hits.len(), 1);
         assert!(hits[0].file_path.ends_with("a.rs"));
     }

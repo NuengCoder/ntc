@@ -23,22 +23,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
             .into(),
     );
 
-    m.insert("cmd.scan.help_port".into(), "  scan port [主机] [--top N | --ports <范围> | --all] [--timeout MS]  TCP 端口扫描（默认本机，前 20 个端口）".into());
-
-    m.insert("cmd.scan.help_ip".into(), "  scan ip [网段] [--top N | --ports <范围>] [--timeout MS]  存活主机扫描（默认自动本地 /24）".into());
-
-    m.insert("cmd.scan.ip_arp_only".into(), "(arp)".into());
-
-    m.insert("cmd.scan.ip_done".into(), "存活：{} / 已扫 {}".into());
-
-    m.insert("cmd.scan.ip_none".into(), "{} 中没有存活主机".into());
-
-    m.insert(
-        "cmd.scan.ip_start".into(),
-        "正在扫描 {}（每主机 {} 个端口）...".into(),
-    );
-
-    m.insert("cmd.scan.ip_title".into(), "{} 中的存活主机：".into());
+    m.insert("cmd.scan.help_port".into(), "  scan port [主机] [--top N | --ports <范围> | --all] [--timeout MS]  TCP 端口扫描（默认本机，全部端口）".into());
 
     m.insert(
         "cmd.scan.missing_ports".into(),
@@ -202,7 +187,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.scan.waep_options".into(),
-        "target        host、host:port、url 或 url/base（默认 scheme http）\n  paths         相对 base 显示：.../api 显示 /files 而不是 /api/files\n  状态 405      视为命中（路径存在，但不支持该方法）\n  recursion     只深入看起来是目录（无点号）的命中".into(),
+        "target        host、host:port、url 或 url/base（默认 scheme http）\n  paths         完整可访问路径：.../api 显示 /api/files\n  状态 405      视为命中（路径存在，但不支持该方法）\n  recursion     只深入看起来是目录（无点号）的命中".into(),
     );
 
     m.insert(

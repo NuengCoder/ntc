@@ -132,10 +132,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " func NAME(ພາລາມິເຕີ) / end ປະກາດຟັງຊັນ".into(),
     );
 
-    m.insert(
-        "scr.desc_call".into(),
-        " call NAME(ອາກິວເມັນ) ເອີ້ນຟັງຊັນ".into(),
-    );
+    m.insert("scr.desc_call".into(), " call NAME(ອາກິວເມັນ) ເອີ້ນຟັງຊັນ".into());
 
     m.insert(
         "scr.desc_return".into(),
@@ -161,10 +158,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " len / upper / lower / trim / str ຟັງຊັນຂໍ້ຄວາມ".into(),
     );
 
-    m.insert(
-        "scr.desc_fn_math".into(),
-        " int / abs ຟັງຊັນຕົວເລກ".into(),
-    );
+    m.insert("scr.desc_fn_math".into(), " int / abs ຟັງຊັນຕົວເລກ".into());
 
     m.insert(
         "scr.desc_fn_env".into(),
@@ -173,10 +167,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("scr.input_prompt".into(), "> ".into());
 
-    m.insert(
-        "scr.input_eof".into(),
-        "ບໍ່ມີຂໍ້ມູນສຳລັບ '{}' — ຢຸດສະຄຣິບ".into(),
-    );
+    m.insert("scr.input_eof".into(), "ບໍ່ມີຂໍ້ມູນສຳລັບ '{}' — ຢຸດສະຄຣິບ".into());
 
     m.insert("scr.parse_error".into(), "{}:{} — {}".into());
 
@@ -189,20 +180,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("scr.err_loop_limit".into(), "ວົນເກີນ {} ຮອບ ຈຶ່ງຢຸດ".into());
 
-    m.insert(
-        "scr.err_func_missing".into(),
-        "ບໍ່ຮູ້ຈັກຟັງຊັນ '{}'".into(),
-    );
+    m.insert("scr.err_func_missing".into(), "ບໍ່ຮູ້ຈັກຟັງຊັນ '{}'".into());
 
     m.insert(
         "scr.err_func_args".into(),
         "'{}' ຕ້ອງການ {} ອາກິວເມັນ ແຕ່ໄດ້ {}".into(),
     );
 
-    m.insert(
-        "scr.err_recursion".into(),
-        "'{}' ເອີ້ນຊ້ອນເກີນ {} ຊັ້ນ".into(),
-    );
+    m.insert("scr.err_recursion".into(), "'{}' ເອີ້ນຊ້ອນເກີນ {} ຊັ້ນ".into());
 
     m.insert(
         "scr.err_break_outside_loop".into(),
@@ -228,5 +213,4 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off ສະແດງແຖວ [n] Executing: ຫຼືບໍ່".into(),
     );
-
 }

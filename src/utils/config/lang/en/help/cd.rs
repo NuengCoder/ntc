@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.cd.usage".into(),
-        "cd <path> ## Navigate to a directory".into(),
+        "cd <path|file> ## Navigate to a directory (a file opens its parent)".into(),
     );
 
     m.insert(

@@ -305,7 +305,8 @@ pub(crate) fn decode_utf16(input: &str) -> Result<Vec<u8>> {
 
 /// ASCII as printable text; any character above U+007F is rejected.
 pub(crate) fn encode_ascii(input: &[u8]) -> Result<String> {
-    let text = std::str::from_utf8(input).map_err(|_| anyhow!("{}", t!("encode.input_must_be_text")))?;
+    let text =
+        std::str::from_utf8(input).map_err(|_| anyhow!("{}", t!("encode.input_must_be_text")))?;
     let mut out = String::with_capacity(input.len());
     for ch in text.chars() {
         if !ch.is_ascii() {
@@ -319,7 +320,10 @@ pub(crate) fn encode_ascii(input: &[u8]) -> Result<String> {
 pub(crate) fn decode_ascii(input: &str) -> Result<Vec<u8>> {
     let bytes = parse_escaped_bytes(input)?;
     if let Some(b) = bytes.iter().find(|b| !b.is_ascii()) {
-        return Err(anyhow!("{}", t!("encode.not_ascii_byte", format!("\\x{:02x}", b))));
+        return Err(anyhow!(
+            "{}",
+            t!("encode.not_ascii_byte", format!("\\x{:02x}", b))
+        ));
     }
     Ok(bytes)
 }
@@ -383,8 +387,11 @@ mod tests {
     fn utf16_uses_four_digit_escapes_and_surrogate_pairs() {
         assert_eq!(encode_utf16("Hi"), "\\u0048\\u0069");
         assert_eq!(decode_utf16("\\u0048\\u0069").unwrap(), b"Hi");
-        assert_eq!(encode_utf16("😀"), "\\uD83D\\uDE00");
-        assert_eq!(decode_utf16("\\uD83D\\uDE00").unwrap(), "😀".as_bytes());
+        assert_eq!(encode_utf16("\u{1F600}"), "\\uD83D\\uDE00");
+        assert_eq!(
+            decode_utf16("\\uD83D\\uDE00").unwrap(),
+            "\u{1F600}".as_bytes()
+        );
     }
 
     #[test]
@@ -409,7 +416,10 @@ mod tests {
     fn format_dispatch_handles_the_new_types() {
         assert_eq!(encode_by_format(b"Hi", "utf16").unwrap(), "\\u0048\\u0069");
         assert_eq!(decode_by_format("\\u0048\\u0069", "utf16").unwrap(), b"Hi");
-        assert_eq!(decode_by_format("\\xc3\\xa9", "utf8").unwrap(), "é".as_bytes());
+        assert_eq!(
+            decode_by_format("\\xc3\\xa9", "utf8").unwrap(),
+            "é".as_bytes()
+        );
         assert_eq!(decode_by_format("plain", "plaintext").unwrap(), b"plain");
         assert_eq!(decode_by_format("plain", "pt").unwrap(), b"plain");
         assert!(is_plaintext_type("pt") && is_plaintext_type("plaintext"));

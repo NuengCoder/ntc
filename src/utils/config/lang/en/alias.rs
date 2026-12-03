@@ -13,7 +13,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("alias.ral.and_more".into(), "... and {} more".into());
 
-    m.insert("alias.ral.array_cmd".into(), " ral add <name>(x[],y) <cmd> Create alias with array params (use $x[].ext or ${{x}}[].ext)".into());
+    m.insert("alias.ral.array_cmd".into(), " ral add <name>(x[],y) <cmd> Create alias with array params (use ${x[]}.ext or ${{x}}[].ext)".into());
 
     m.insert("alias.ral.cls_cancelled".into(), "Clear cancelled.".into());
 
@@ -83,7 +83,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.import_cmd".into(),
-        " ral import <file> Import aliases from a .ntc.ral file".into(),
+        " ral import <file> Import aliases from a .ntc.ral / .ntc_ral file".into(),
     );
 
     m.insert(
@@ -251,7 +251,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_hint_array".into(),
-        "ral add runc \"gcc -o ${o}.exe $x[] && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
+        "ral add runc \"gcc -o ${o}.exe ${x[]} && .\\${o}.exe && rmf ${o}.exe\" #x[] --hint-ext c"
             .into(),
     );
 
@@ -468,7 +468,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.export_example3".into(),
-        "  ral import myaliases.ntc.ral     # Import into current config".into(),
+        "  ral import myaliases.ntc.ral     # .ntc_ral is the same as .ntc.ral".into(),
     );
 
     m.insert("alias.run.examples_header".into(), "Examples:".into());
@@ -490,13 +490,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.run.example_real".into(),
-        "  run python --version        # Run real command".into(),
+        "  run 'gs TODO | count'       # Run a full command line".into(),
     );
 
-    m.insert(
-        "alias.run.usage".into(),
-        "Usage: run <command|alias> [args...]".into(),
-    );
+    m.insert("alias.run.usage".into(), "Usage: run <command line>".into());
 
     m.insert("alias.ral.section_global".into(), "[global]".into());
 

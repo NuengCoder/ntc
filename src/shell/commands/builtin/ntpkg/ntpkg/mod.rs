@@ -34,7 +34,7 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
             }
             // Linux, macOS and Android have an official package manager for
             // these runtimes; only install a standalone copy on request.
-            if !force && !cfg!(windows) {
+            if !force && !cfg!(windows) && !pkgs::is_data_package(name) {
                 manager::print_system_recommendation(name);
                 return Ok(false);
             }
@@ -42,9 +42,13 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
                 || (name == "java" && !version.is_empty() && !version.contains('-'))
             {
                 let initial = if version.is_empty() {
-                    match pick_version_interactive(name) {
-                        Some(v) => v,
-                        None => return Ok(false),
+                    if let Some(fixed) = pkgs::fixed_version(name) {
+                        fixed.to_string()
+                    } else {
+                        match pick_version_interactive(name) {
+                            Some(v) => v,
+                            None => return Ok(false),
+                        }
                     }
                 } else {
                     version.to_string()
@@ -68,27 +72,32 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
             match manager::install_package(name, &ver) {
                 Ok(()) => {
                     print_success(&t!("ntpkg.installed_msg", name, ver));
-                    let install_dir = types::version_dir(name, &ver);
                     println!();
-                    print_info(&t!("ntpkg.install_loc", install_dir.display()));
-                    print_info(&format!("cd {}", install_dir.display()));
-                    #[cfg(windows)]
-                    {
-                        let bin_path = types::version_dir(name, &ver);
-                        println!();
-                        print_info(&t!("ntpkg.add_to_user_path"));
-                        println!("  usrpath add {}", bin_path.display());
-                        println!();
-                        print_info(&t!("ntpkg.add_to_sys_path"));
-                        println!("  mode admin");
-                        println!("  syspath add {}", bin_path.display());
-                    }
-                    #[cfg(not(windows))]
-                    {
-                        let bin_path = types::bin_dir(name, &ver);
-                        println!();
-                        print_info(&t!("ntpkg.add_to_path"));
-                        println!("  export PATH=\"{}$PATH\"", bin_path.display());
+                    if let Some(file) = pkgs::data_file(name) {
+                        let path = types::bin_dir(name, &ver).join(file);
+                        print_info(&t!("ntpkg.data_file_loc", path.display()));
+                    } else {
+                        let install_dir = types::version_dir(name, &ver);
+                        print_info(&t!("ntpkg.install_loc", install_dir.display()));
+                        print_info(&format!("cd {}", install_dir.display()));
+                        #[cfg(windows)]
+                        {
+                            let bin_path = types::version_dir(name, &ver);
+                            println!();
+                            print_info(&t!("ntpkg.add_to_user_path"));
+                            println!("  usrpath add {}", bin_path.display());
+                            println!();
+                            print_info(&t!("ntpkg.add_to_sys_path"));
+                            println!("  mode admin");
+                            println!("  syspath add {}", bin_path.display());
+                        }
+                        #[cfg(not(windows))]
+                        {
+                            let bin_path = types::bin_dir(name, &ver);
+                            println!();
+                            print_info(&t!("ntpkg.add_to_path"));
+                            println!("  export PATH=\"{}$PATH\"", bin_path.display());
+                        }
                     }
                 }
                 Err(e) => print_error(&t!("ntpkg.install_failed", e)),
@@ -124,15 +133,25 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
                         print_info(&t!("ntpkg.no_packages"));
                     } else {
                         println!();
-                        for (name, version, active) in &packages {
-                            let marker = if *active {
-                                t!("ntpkg.active_marker")
-                            } else {
-                                String::new()
-                            };
-                            println!("  {} {}{}", name, version, marker);
+                        for kind in pkgs::PackageKind::ALL {
+                            let rows: Vec<_> = packages
+                                .iter()
+                                .filter(|(name, _, _)| pkgs::kind(name) == Some(kind))
+                                .collect();
+                            if rows.is_empty() {
+                                continue;
+                            }
+                            println!("  {}", kind.label().cyan().bold());
+                            for (name, version, active) in rows {
+                                let marker = if *active {
+                                    t!("ntpkg.active_marker")
+                                } else {
+                                    String::new()
+                                };
+                                println!("    {} {}{}", name, version, marker);
+                            }
+                            println!();
                         }
-                        println!();
                     }
                 }
                 Err(e) => print_error(&format!("{:#}", e)),
@@ -168,10 +187,23 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
         "available" | "avail" => {
             let name = parts.get(1).unwrap_or(&"");
             if name.is_empty() {
-                println!("{}", t!("ntpkg.supported_langs"));
-                for lang in registry::names() {
-                    println!("    {}", lang);
+                println!("{}", t!("ntpkg.available_types"));
+                for kind in pkgs::PackageKind::ALL {
+                    let names: Vec<&str> = pkgs::PACKAGES
+                        .iter()
+                        .filter(|pkg| pkg.kind == kind)
+                        .map(|pkg| pkg.name)
+                        .collect();
+                    if names.is_empty() {
+                        continue;
+                    }
+                    println!();
+                    println!("  {}", kind.label().cyan().bold());
+                    for name in names {
+                        println!("    {}", name);
+                    }
                 }
+                println!();
                 println!("{}", t!("ntpkg.available_hint"));
                 return Ok(false);
             }
@@ -180,6 +212,10 @@ pub fn cmd_ntpkg(args: &str, _nav: &mut crate::navigator::Navigator) -> Result<b
                 print_info(&t!("ntpkg.no_versions", name));
             } else {
                 println!();
+                if let Some(kind) = pkgs::kind(name) {
+                    println!("  {}: {}", t!("ntpkg.type_label"), kind.label().cyan());
+                    println!();
+                }
                 for v in &versions {
                     println!("  {}", v);
                 }

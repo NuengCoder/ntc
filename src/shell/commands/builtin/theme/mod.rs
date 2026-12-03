@@ -450,7 +450,7 @@ pub fn cmd_theme(args: &str, nav: &mut Navigator) -> Result<bool> {
                     "theme",
                     target,
                     &cwd,
-                    ".ntc_theme",
+                    &[".ntc_theme"],
                     super::super::support::check::formats::theme,
                 );
             }

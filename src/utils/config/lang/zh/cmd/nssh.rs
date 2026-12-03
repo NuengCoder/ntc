@@ -97,6 +97,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.nssh.help_json".into(),
+        "  --json                以单个 JSON 对象输出扫描结果".into(),
+    );
+
+    m.insert(
         "cmd.nssh.help_yes".into(),
         "  --yes, -y             跳过删除确认".into(),
     );

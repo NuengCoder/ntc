@@ -11,7 +11,7 @@
 #   NTC_VERSION      install a specific version (default: latest release)
 #   NTC_INSTALL_DIR  install location (default: ~/.local/bin, /usr/local/bin as root,
 #                    $PREFIX/bin on Termux)
-#   NTC_MIN_GLIBC    minimum glibc version (default: 2.39)
+#   NTC_MIN_GLIBC    minimum glibc version (default: 2.35)
 #   NTC_SKIP_DEPS    set to 1 to skip the runtime dependency checks
 #
 # This script never uses sudo and never modifies shell profiles.
@@ -21,7 +21,7 @@ set -euo pipefail
 REPO="NuengCoder/ntc"
 VERSION="${NTC_VERSION:-}"
 INSTALL_DIR="${NTC_INSTALL_DIR:-}"
-MIN_GLIBC="${NTC_MIN_GLIBC:-2.39}"
+MIN_GLIBC="${NTC_MIN_GLIBC:-2.35}"
 SKIP_DEPS="${NTC_SKIP_DEPS:-0}"
 
 info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
@@ -70,7 +70,7 @@ detect_latest_version() {
         head -n1)"
     if [ -z "$VERSION" ]; then
         # Offline fallback: the version this script ships with.
-        VERSION="2.4.9"
+        VERSION="2.5.0"
         warn "Could not read the latest release; trying v${VERSION}."
     fi
 }
@@ -94,7 +94,7 @@ ntc installer
 
 Options:
   -h, --help             Show this help
-      --version <ver>    Install a specific version (e.g. 2.4.9)
+      --version <ver>    Install a specific version (e.g. 2.5.0)
       --dir <path>       Install into this directory
 EOF
 }
@@ -200,19 +200,19 @@ check_glibc() {
 
 runtime_hint() {
     if is_termux; then
-        echo "  pkg install pulseaudio"
+        echo "  pkg install bzip2 xz-utils"
     elif have apt-get; then
-        echo "  sudo apt-get install libasound2 libbz2-1.0 liblzma5"
+        echo "  sudo apt-get install libpam0g libbz2-1.0 liblzma5"
     elif have dnf; then
-        echo "  sudo dnf install alsa-lib bzip2-libs xz-libs"
+        echo "  sudo dnf install pam bzip2-libs xz-libs"
     elif have yum; then
-        echo "  sudo yum install alsa-lib bzip2-libs xz-libs"
+        echo "  sudo yum install pam bzip2-libs xz-libs"
     elif have pacman; then
-        echo "  sudo pacman -S alsa-lib bzip2 xz"
+        echo "  sudo pacman -S pam bzip2 xz"
     elif have apk; then
-        echo "  sudo apk add alsa-lib bzip2 xz"
+        echo "  sudo apk add linux-pam bzip2 xz"
     else
-        echo "  Install ALSA (libasound.so.2), bzip2 (libbz2.so.1.0) and xz (liblzma.so.5) with your package manager."
+        echo "  Install PAM (libpam.so.0), bzip2 (libbz2.so.1.0) and xz (liblzma.so.5) with your package manager."
     fi
 }
 
@@ -232,19 +232,19 @@ check_runtime_deps() {
 
     local missing=""
     local lib
-    for lib in libasound.so.2 libbz2.so.1.0 liblzma.so.5; do
+    for lib in libpam.so.0 libbz2.so.1.0 liblzma.so.5; do
         if ! runtime_lib_present "$lib"; then
             missing="${missing} ${lib}"
         fi
     done
     if [ -n "$missing" ]; then
         printf '\033[31merror:\033[0m missing runtime libraries:%s\n' "$missing" >&2
-        echo "  ntc uses ALSA for audio, bzip2 for .bz2 archives and xz for .xz archives." >&2
+        echo "  ntc uses PAM for 'user login', bzip2 for .bz2 archives and xz for .xz archives." >&2
         runtime_hint >&2
         echo "  Then re-run this installer. To skip this check: NTC_SKIP_DEPS=1 bash install" >&2
         exit 1
     fi
-    info "ALSA, bzip2 and xz runtime libraries found"
+    info "PAM, bzip2 and xz runtime libraries found"
 }
 
 install_dir() {

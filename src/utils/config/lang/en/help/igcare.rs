@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.igcare.import".into(),
-        "igcare import <file> ## Import settings from .ntc.igcare file".into(),
+        "igcare import <file> ## Import settings from .ntc.igcare / .ntc_igcare file".into(),
     );
 
     m.insert(

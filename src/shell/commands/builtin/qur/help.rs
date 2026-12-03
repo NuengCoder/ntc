@@ -16,7 +16,7 @@ pub(crate) fn print_qur_help_section() {
 
 pub(crate) fn print_qur_context_help(parts: &[&str], lowers: &[String]) -> bool {
     use crate::shell::hinter::subcommands_for;
-    // Bare `qur`: needs a file glob first.
+    // Bare `qur`: the glob is optional and defaults to `*.*`.
     if parts.len() == 1 {
         outln!("{}", t!("help.context.qur.needs_glob"));
         for s in subcommands_for(&[parts[0]]) {
@@ -25,17 +25,30 @@ pub(crate) fn print_qur_context_help(parts: &[&str], lowers: &[String]) -> bool 
         return true;
     }
     let has = |flags: &[&str]| {
-        lowers
-            .iter()
-            .any(|t| flags.contains(&t.as_str()) || t.starts_with("--limit="))
+        lowers.iter().any(|t| {
+            let base = t.split('=').next().unwrap_or(t.as_str());
+            flags.contains(&base)
+        })
     };
-    let has_select = has(&["-s", "--select"]);
+    let has_select = lowers.iter().any(|t| {
+        let base = t.split('=').next().unwrap_or(t.as_str());
+        base == "-s"
+            || base == "--select"
+            || (base.starts_with("-s") && base[2..].chars().all(|c| "xzhgw".contains(c)))
+    });
     let has_replace = has(&["-rp", "--replace"]);
     let has_display = has(&["-dp", "--display"]);
     // Value-taking flag awaiting its value (`-s`, `-rp`, `-d`, `-l`) → show slot.
     if let Some(last) = lowers.last().map(|s| s.as_str()) {
-        match last {
+        let base = last.split('=').next().unwrap_or(last);
+        let combined_select =
+            base.starts_with("-s") && base[2..].chars().all(|c| "xzhgw".contains(c));
+        match base {
             "-s" | "--select" => {
+                outln!("{}", t!("help.context.qur.select_value"));
+                return true;
+            }
+            _ if combined_select => {
                 outln!("{}", t!("help.context.qur.select_value"));
                 return true;
             }
@@ -49,6 +62,11 @@ pub(crate) fn print_qur_context_help(parts: &[&str], lowers: &[String]) -> bool 
             }
             "-l" | "--limit" => {
                 outln!("{}", t!("help.context.qur.limit_value"));
+                return true;
+            }
+            "-if" | "--ignore-file" | "-ie" | "--ignore-ext" | "-id" | "--ignore-dir" | "-i"
+            | "--ignore" => {
+                outln!("{}", t!("help.context.qur.ignore_value"));
                 return true;
             }
             _ => {}

@@ -200,6 +200,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("msg.setL.success".into(), "Line numbers: {}".into());
 
+    m.insert(
+        "msg.setDebug.error".into(),
+        "ຄ່າ debug ບໍ່ຖືກຕ້ອງ: {} ໃຊ້ ON ຫຼື OFF.".into(),
+    );
+
+    m.insert("msg.setDebug.status".into(), "Debug timing: {}".into());
+
+    m.insert("msg.setDebug.success".into(), "Debug timing: {}".into());
+
     m.insert("msg.setO.status".into(), "Output path ປັດຈຸບັນ: {}".into());
 
     m.insert("msg.setO.success".into(), "ຕັ້ງ Output path ເປັນ: {}".into());
@@ -477,6 +486,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ຕັ້ງຮູບແບບ todo ເປັນ {} ແລ້ວ (ໄຟລ໌: future_todo.{}).".into(),
     );
     m.insert("msg.setTD.status".into(), "ຮູບແບບ todo: {}".into());
+    m.insert("msg.setSN.status".into(), "ຄຳນຳໜ້າຊື່ຮູບພາບ: {}".into());
+    m.insert("msg.setSN.set".into(), "ຮູບພາບຈະຖືກບັນທຶກເປັນ {}_<n>.png".into());
+    m.insert(
+        "msg.setSN.error".into(),
+        "ຄຳນຳໜ້າຊື່ຮູບ '{}' ບໍ່ຖືກຕ້ອງ ໃຊ້ຕົວອັກສອນ ຕົວເລກ '-' ຫຼື '_' 1-32 ໂຕ".into(),
+    );
+    m.insert("msg.showcg.label_snip_name".into(), "ຊື່ຮູບພາບ:".into());
     m.insert("msg.showcg.label_intro_view".into(), "ມຸມມອງເລີ່ມຕົ້ນ:".into());
     m.insert(
         "msg.showcg.label_serve_mdview".into(),

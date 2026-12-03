@@ -168,6 +168,7 @@ pub(crate) fn install_act(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "act",
+    kind: super::PackageKind::DevOps,
     termux: Some("act"),
     description_key: "ntpkg.src_act",
     versions: fetch_act_versions,

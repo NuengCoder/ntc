@@ -176,7 +176,12 @@ impl Interp<'_> {
             return Some(self.args.join(" "));
         }
         if let Ok(index) = name.parse::<usize>() {
-            return Some(self.args.get(index.wrapping_sub(1)).cloned().unwrap_or_default());
+            return Some(
+                self.args
+                    .get(index.wrapping_sub(1))
+                    .cloned()
+                    .unwrap_or_default(),
+            );
         }
         self.lookup(name)
     }
@@ -221,12 +226,7 @@ impl Interp<'_> {
             Ok(Flow::Normal)
         } else {
             print_error(&t!("scr.error_at", self.display, line, message));
-            print_error(&t!(
-                "scr.failed_abort",
-                self.display,
-                line,
-                self.errors
-            ));
+            print_error(&t!("scr.failed_abort", self.display, line, self.errors));
             // The abort message already said everything; no summary follows.
             self.aborted = true;
             Ok(Flow::Exit)
@@ -455,12 +455,7 @@ impl Interp<'_> {
         if def.params.len() != arg_srcs.len() {
             return self.fail(
                 line,
-                t!(
-                    "scr.err_func_args",
-                    name,
-                    def.params.len(),
-                    arg_srcs.len()
-                ),
+                t!("scr.err_func_args", name, def.params.len(), arg_srcs.len()),
             );
         }
         if self.depth >= MAX_CALL_DEPTH {
@@ -487,9 +482,7 @@ impl Interp<'_> {
             Flow::Return(value) => Ok(Flow::Return(value)),
             Flow::Exit => Ok(Flow::Exit),
             // `break` / `continue` cannot cross a function boundary.
-            Flow::Break | Flow::Continue => {
-                self.fail(line, t!("scr.err_break_outside_loop", name))
-            }
+            Flow::Break | Flow::Continue => self.fail(line, t!("scr.err_break_outside_loop", name)),
             Flow::Normal => Ok(Flow::Return(expr::Value::Text(String::new()))),
         }
     }
@@ -625,7 +618,8 @@ mod tests {
 
     #[test]
     fn if_picks_the_first_true_branch() {
-        let script = "set n = 2\nif $n == 1\n say one\nelse if $n == 2\n say two\nelse\n say other\nend";
+        let script =
+            "set n = 2\nif $n == 1\n say one\nelse if $n == 2\n say two\nelse\n say other\nend";
         let outcome = run(script, &[], false);
         assert_eq!(cmds(&outcome), vec!["say two"]);
     }
@@ -651,7 +645,11 @@ mod tests {
 
     #[test]
     fn for_loop_walks_an_expression() {
-        let outcome = run("set list = \"x y\"\nfor f in $list\n say $f\nend", &[], false);
+        let outcome = run(
+            "set list = \"x y\"\nfor f in $list\n say $f\nend",
+            &[],
+            false,
+        );
         assert_eq!(cmds(&outcome), vec!["say x", "say y"]);
     }
 

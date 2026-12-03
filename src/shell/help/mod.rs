@@ -24,13 +24,38 @@ pub(crate) fn write_help_line(args: std::fmt::Arguments<'_>) {
     });
 }
 
+/// Serializes help captures. The language pack is process-wide, so captures
+/// (and tests that install another pack on purpose) must not overlap.
+#[cfg(test)]
+static CAPTURE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
+fn lock_help_captures() -> std::sync::MutexGuard<'static, ()> {
+    CAPTURE_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 /// Render help through the same code path as the shell, keeping the bytes in
 /// a `String`. Used by the golden tests in [`tests`].
+///
+/// Help text comes from the process-wide language pack, and the goldens are
+/// English text. A capture pins the built-in English pack and puts the
+/// previous pack back afterwards, so a test that switched language earlier in
+/// the run cannot change what a golden test renders.
 #[cfg(test)]
 fn capture_help<T>(f: impl FnOnce() -> T) -> (T, String) {
+    let _guard = lock_help_captures();
+    capture_help_pinned(f)
+}
+
+/// The capture itself; the caller already holds [`lock_help_captures`].
+#[cfg(test)]
+fn capture_help_pinned<T>(f: impl FnOnce() -> T) -> (T, String) {
+    let previous = crate::utils::config::lang::snapshot();
+    crate::utils::config::lang::set_map(crate::utils::config::lang::en::build_map());
     HELP_SINK.with(|sink| *sink.borrow_mut() = Some(String::new()));
     let result = f();
     let out = HELP_SINK.with(|sink| sink.borrow_mut().take().unwrap_or_default());
+    crate::utils::config::lang::set_map(previous);
     (result, out)
 }
 

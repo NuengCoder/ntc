@@ -14,7 +14,7 @@ use anyhow::Result;
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use super::super::support::report_txtf::display_txtf_file;
 use super::super::support::report_view::{
-    extract_ext_filter, parse_view_flags, split_view_file_args, ViewMode,
+    extract_ext_filter, extract_ignore_filters, parse_view_flags, split_view_file_args, ViewMode,
 };
 
 pub fn cmd_view(args: &str, nav: &mut Navigator) -> Result<bool> {
@@ -67,6 +67,17 @@ pub(super) fn cmd_view_impl(mode: ViewMode, args: &str, nav: &mut Navigator) -> 
         print_error(&t!("cmd.report.ext_usage"));
         return Ok(false);
     }
+
+    // Ignore flags carry a name value, so they are removed before target
+    // parsing; `viewf`/`viewd` reject the flags that do not apply to them.
+    let (ignore, cleaned) = match extract_ignore_filters(&cleaned, mode) {
+        Ok(v) => v,
+        Err((key, arg)) => {
+            print_error(&t!(key.as_str(), arg));
+            println!("{}", t!(view_tree_usage_key(mode)));
+            return Ok(false);
+        }
+    };
 
     // `<view|viewf> <file>` displays the file like `txtf` (only
     // display-range flags allowed). Extension filters never apply to files.
@@ -181,6 +192,7 @@ pub(super) fn cmd_view_impl(mode: ViewMode, args: &str, nav: &mut Navigator) -> 
         entry_filter,
         sort_dirs_by_size: false,
         sort_files_by_size: false,
+        ignore,
     };
     let target = parsed
         .path

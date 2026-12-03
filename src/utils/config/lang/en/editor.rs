@@ -29,6 +29,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.clipboard_empty".into(), "Clipboard is empty".into());
 
+    m.insert(
+        "editor.image_saved".into(),
+        "i successfully pasted {}".into(),
+    );
+
+    m.insert(
+        "editor.image_paste_failed".into(),
+        "Could not save clipboard image: {}".into(),
+    );
+
+    m.insert(
+        "editor.nfe_image_empty".into(),
+        "Clipboard does not contain an image".into(),
+    );
+
     m.insert("editor.close_btn".into(), "x".into());
 
     m.insert(
@@ -79,7 +94,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.lsp_on".into(), "Language service: on".into());
     m.insert("editor.lsp_off".into(), "Language service: off".into());
-    m.insert("editor.lsp_usage".into(), "lsp [on|off] — toggle completion, signature help and hover".into());
+    m.insert(
+        "editor.lsp_usage".into(),
+        "lsp [on|off] — toggle completion, signature help and hover".into(),
+    );
 
     m.insert("editor.cmd_jumped_to_line".into(), "Jumped to line".into());
 
@@ -404,7 +422,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.gs_loading".into(), " finding... {} pls wait".into());
 
-    m.insert("editor.help_screen".into(), " NORMAL MODE (vim-style verbs + motion)\n i=insert v=visual q=query x=save n=file m=dir c=copy e=nfe f=find b=files t=term u=encoding g=gmode :=cmd ?=help 0=exit(dirty-checked)\n hjkl/awsd/arrows move \u{B7} Home/End line \u{B7} PgUp/PgDn page \u{B7} ^J=jump\n\n GMODE (press g, type, Enter)\n t/T=next/prev tab qt=close tab aqt=close all N=goto line q=exit u=undo r=redo n=file m=dir i=insert v=visual e=nfe Esc=cancel\n\n NFE SIDEBAR (press e)\n hjkl/arrows/wasd move \u{B7} Enter=dir-cd/file-open(stay) \u{B7} i=insert v=visual \u{B7} Esc=back\n\n INSERT MODE (editing)\n type to insert \u{B7} arrows move \u{B7} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^P=paste ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End line \u{B7} PgUp/PgDn page \u{B7} F3/Sh+F3 find next/prev\n\n VISUAL MODE (selection)\n hjkl/arrows move (Shift selects) \u{B7} Alt+hjkl/arrows moves selection (j/k) or indents it (h/l) \u{B7} s=save ^L=select line d=next match (keeps the old one lit) w=clear those q=query i=insert u=undo r=redo a=select-all toggle c=copy x=cut p=paste :=cmd e=nfe f=find g=gmode \u{B7} Esc=exit\n\n COMMAND MODE\n :<number> go to line number\n :l N or :line N go to line N\n :q or :quit quit editor (with save prompt)\n :wq save and quit\n :w or :write save file\n :auto on enable auto-save\n :auto off disable auto-save\n :syntax on enable syntax highlighting\n :syntax off disable syntax highlighting\n :color on|off toggle color output\n :cd <path> change directory (Navigator)\n :back [N] go to parent directory (N levels)\n :gos <N> navigate to Nth subdirectory\n :gosc list numbered subdirectories\n :mkdir <dir> create directory\n :mkd <dir> create directory (alias for :mkdir)\n :touch <file> create new file\n :mkf <file> create new file (alias for :touch)\n :rmd <target> recursively delete directory\n :rmf <target> force delete file or directory\n :rnmf <src> <dst> rename file\n :rnmd <src> <dst> rename directory\n :ne <file> navigate & edit (create if missing)\n :ne . show CWD in sidebar\n :e open file explorer (nfe)\n :theme <name> switch to theme by name\n :theme list list available themes\n :theme show current theme\n :git diff or :gd show git diff of current file\n :git blame or :blame show blame of current line\n :tp <name> jump to teleport savepoint\n :tp-add <name> save CWD as teleport\n :gs <pattern> search file contents across project\n :run run current file via nerun.toml in terminal (extension-mapped, editable)\n :u undo last op\n :r redo last op\n :! <cmd> run command in terminal\n Esc cancel\n\n QUERY MODE (q in Normal, Ctrl+Alt+Q in Insert, :x in Command — leading / optional)\n /s 'text' select next occurrence after cursor (wraps); bare /s selects word under cursor\n /l N go to line N (cursor to line start)\n /sa 'text' select all occurrences in buffer\n /sal select all lines\n /sl N select line N; /sl A B range A..B (any order); /sl A , B , … discrete lines\n /rp <find> <replace> replace in selection (selection required; quote multi-word: /rp 'a b' 'c')\n /add <text> to #end|#start|#hm append/prepend on selected lines\n /rm <text> from #end|#start|#hm strip prefix/suffix on selected lines (selection required)\n /set <pat> to #end|#start|#hm align first occurrence of pat (selection required)\n /c | /cs clear selection\n /z [#hm|#end|#start] add cursor per selected line, then Insert (default #hm)\n /up uppercase selection (alias /upper)\n /low lowercase selection (alias /lower)\n /qal add <n> <q> add query alias (e.g. /qal sw /rp ${1} ${2})\n /qal rm <n> remove alias\n /qal info <n> show alias\n /qal edit <n> <q> update alias\n /qal rnm <a> to <b> rename alias\n /qal list list aliases\n <name> [args] run alias directly (no / needed)\n /undo undo\n /redo redo\n /exit /quit /Esc exit Query Mode\n ; chain multiple commands\n ${1} ${2} alias positional params\n ${1:-default} alias param with default\n ${1[]} alias array param (all remaining args)\n\n TERMINAL / RUN PANEL\n Ctrl+T toggle terminal panel\n :run <command> execute command, opens persistent run panel\n mouse click panel to focus, click editor to return\n Esc (in panel) run: close | terminal: return to editor\n drag \u{2500}\u{2500}\u{2500} row resize panel height".into());
+    m.insert("editor.help_screen".into(), " NORMAL MODE (vim-style verbs + motion)\n i=insert v=visual q=query x=save n=file m=dir c=copy e=nfe f=find b=files t=term u=encoding g=gmode :=cmd ?=help 0=exit(dirty-checked)\n hjkl/awsd/arrows move \u{B7} Home/End line \u{B7} PgUp/PgDn page \u{B7} ^J=jump\n\n GMODE (press g, type, Enter)\n t/T=next/prev tab qt=close tab aqt=close all N=goto line q=exit u=undo r=redo n=file m=dir i=insert v=visual e=nfe Esc=cancel\n\n NFE SIDEBAR (press e)\n hjkl/arrows/wasd move \u{B7} Enter=dir-cd/file-open(stay) \u{B7} i=insert v=visual \u{B7} ^P/Alt+V=paste image · Esc=back\n\n INSERT MODE (editing)\n type to insert \u{B7} arrows move \u{B7} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^V=text paste ^P/Alt+V=image ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End line \u{B7} PgUp/PgDn page \u{B7} F3/Sh+F3 find next/prev\n\n VISUAL MODE (selection)\n hjkl/arrows move (Shift selects) \u{B7} Alt+hjkl/arrows moves selection (j/k) or indents it (h/l) \u{B7} s=save ^L=select line d=next match (keeps the old one lit) w=clear those q=query i=insert u=undo r=redo a=select-all toggle c=copy x=cut p=paste :=cmd e=nfe f=find g=gmode \u{B7} Esc=exit\n\n COMMAND MODE\n :<number> go to line number\n :l N or :line N go to line N\n :q or :quit quit editor (with save prompt)\n :wq save and quit\n :w or :write save file\n :auto on enable auto-save\n :auto off disable auto-save\n :syntax on enable syntax highlighting\n :syntax off disable syntax highlighting\n :color on|off toggle color output\n :cd <path> change directory (Navigator)\n :back [N] go to parent directory (N levels)\n :gos <N> navigate to Nth subdirectory\n :gosc list numbered subdirectories\n :mkdir <dir> create directory\n :mkd <dir> create directory (alias for :mkdir)\n :touch <file> create new file\n :mkf <file> create new file (alias for :touch)\n :rmd <target> recursively delete directory\n :rmf <target> force delete file or directory\n :rnmf <src> <dst> rename file\n :rnmd <src> <dst> rename directory\n :ne <file> navigate & edit (create if missing)\n :ne . show CWD in sidebar\n :e open file explorer (nfe)\n :theme <name> switch to theme by name\n :theme list list available themes\n :theme show current theme\n :git diff or :gd show git diff of current file\n :git blame or :blame show blame of current line\n :tp <name> jump to teleport savepoint\n :tp-add <name> save CWD as teleport\n :gs <pattern> search file contents across project\n :run run current file via nerun.toml in terminal (extension-mapped, editable)\n :u undo last op\n :r redo last op\n :! <cmd> run command in terminal\n Esc cancel\n\n QUERY MODE (q in Normal, Ctrl+Alt+Q in Insert, :x in Command — leading / optional)\n /s 'text' select next occurrence after cursor (wraps); bare /s selects word under cursor\n /l N go to line N (cursor to line start)\n /sa 'text' select all occurrences in buffer\n /sal select all lines\n /sl N select line N; /sl A B range A..B (any order); /sl A , B , … discrete lines\n /rp <find> <replace> replace in selection (selection required; quote multi-word: /rp 'a b' 'c')\n /add <text> to #end|#start|#hm append/prepend on selected lines\n /rm <text> from #end|#start|#hm strip prefix/suffix on selected lines (selection required)\n /set <pat> to #end|#start|#hm align first occurrence of pat (selection required)\n /c | /cs clear selection\n /z [#hm|#end|#start] add cursor per selected line, then Insert (default #hm)\n /up uppercase selection (alias /upper)\n /low lowercase selection (alias /lower)\n /qal add <n> <q> add query alias (e.g. /qal sw /rp ${1} ${2})\n /qal rm <n> remove alias\n /qal info <n> show alias\n /qal edit <n> <q> update alias\n /qal rnm <a> to <b> rename alias\n /qal list list aliases\n <name> [args] run alias directly (no / needed)\n /undo undo\n /redo redo\n /exit /quit /Esc exit Query Mode\n ; chain multiple commands\n ${1} ${2} alias positional params\n ${1:-default} alias param with default\n ${1[]} alias array param (all remaining args)\n\n TERMINAL / RUN PANEL\n Ctrl+T toggle terminal panel\n :run <command> execute command, opens persistent run panel\n mouse click panel to focus, click editor to return\n Esc (in panel) run: close | terminal: return to editor\n drag \u{2500}\u{2500}\u{2500} row resize panel height".into());
 
     m.insert(
         "editor.hex_cannot_read".into(),
@@ -484,7 +502,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Hex edit — type hex bytes".into(),
     );
 
-    m.insert("editor.hint_insert".into(), " Insert mode \u{2014} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^P=paste ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
+    m.insert("editor.hint_insert".into(), " Insert mode \u{2014} Esc=normal ^S=save ^Z=undo ^R=redo ^D=multi ^F=find ^N=files ^V=text paste ^P/Alt+V=image ^T=term ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
 
     m.insert("editor.hint_insert_msg".into(), " Esc=normal".into());
 
@@ -728,7 +746,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.mode_nfe".into(), "[Nfe]".into());
 
-    m.insert("editor.hint_nfe".into(), " hjkl/wasd/arrows move · Enter open · g/: file|dir|line · n new file · m new dir · r rename · d delete · i/v edit · Esc back".into());
+    m.insert("editor.hint_nfe".into(), " hjkl/wasd/arrows move · Enter open · g/: file|dir|line · n new file · m new dir · r rename · d delete · i/v edit · ^P/Alt+V=paste image · Esc back".into());
 
     m.insert("editor.hint_nfe_cmd_actions".into(), "Enter=apply Tab=next hint \u{2192}=accept \u{2190}\u{2192}=caret Esc=cancel \u{00B7} :i/:v edit".into());
 

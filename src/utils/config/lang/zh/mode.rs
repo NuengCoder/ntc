@@ -13,11 +13,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("mode.help_example_normal".into(), "  mode normal".into());
 
+    m.insert("mode.help_example_hp".into(), "  mode hp".into());
+
     m.insert("mode.help_examples".into(), "示例：".into());
 
     m.insert(
+        "mode.help_hp".into(),
+        "  mode hp                  启用高性能模式".into(),
+    );
+
+    m.insert(
         "mode.help_normal".into(),
-        "  mode normal             退出并以普通身份重新启动".into(),
+        "  mode normal              关闭高性能模式".into(),
     );
 
     m.insert("mode.help_usage".into(), "用法：".into());

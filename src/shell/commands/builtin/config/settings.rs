@@ -134,6 +134,31 @@ pub(super) fn config_idle_hint(args: &str) -> Result<bool> {
     Ok(false)
 }
 
+/// `config debug [on|off]` (also `dbg`): print per-phase tree-render timings
+/// to stderr. Same switch as `NTC_TREE_TIMING=1`, but persisted in config.
+pub(super) fn config_debug(args: &str) -> Result<bool> {
+    if args.is_empty() {
+        let state = if Config::global_get_debug_enabled() {
+            "ON"
+        } else {
+            "OFF"
+        };
+        println!("{}", t!("msg.setDebug.status", state));
+    } else {
+        match Config::parse_on_off(args) {
+            Some(state) => {
+                Config::global_set_debug_enabled(state);
+                print_success(&t!(
+                    "msg.setDebug.success",
+                    if state { "ON" } else { "OFF" }
+                ));
+            }
+            None => print_error(&t!("msg.setDebug.error", args)),
+        }
+    }
+    Ok(false)
+}
+
 pub(super) fn config_integration_shell(args: &str) -> Result<bool> {
     if args.is_empty() {
         let state = if Config::global_get_integration_shell_enabled() {
@@ -330,6 +355,23 @@ pub(super) fn config_file_view(args: &str) -> Result<bool> {
             }
             None => print_error(&t!("msg.setFV.error")),
         }
+    }
+    Ok(false)
+}
+
+/// `config snip_name [prefix]`: filename prefix for screenshot paste
+/// (`image` -> `image_1.png`).
+pub(super) fn config_snip_name(args: &str) -> Result<bool> {
+    let args = args.trim();
+    if args.is_empty() {
+        println!("{}", t!("msg.setSN.status", Config::global_get_snip_name()));
+    } else {
+        let Some(prefix) = Config::normalize_snip_name(args) else {
+            print_error(&t!("msg.setSN.error", args));
+            return Ok(false);
+        };
+        Config::global_set_snip_name(&prefix);
+        print_success(&t!("msg.setSN.set", prefix));
     }
     Ok(false)
 }

@@ -44,6 +44,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.info".into(),
+        "ran info <target> ## Show one target's deps, command and run order".into(),
+    );
+
+    m.insert(
         "help.ran.list".into(),
         "ran list ## List all targets in NTCRANFILE.toml".into(),
     );

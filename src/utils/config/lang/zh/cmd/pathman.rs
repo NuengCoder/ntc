@@ -15,10 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.pathman.empty_path".into(), "（空）".into());
 
-    m.insert(
-        "cmd.pathman.example_add".into(),
-        "  {} add ~/bin".into()
-    );
+    m.insert("cmd.pathman.example_add".into(), "  {} add ~/bin".into());
 
     m.insert(
         "cmd.pathman.example_add_cwd".into(),
@@ -37,7 +34,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.pathman.example_rm_path".into(),
-        "  {} rm ~/old-tools".into()
+        "  {} rm ~/old-tools".into(),
     );
 
     m.insert("cmd.pathman.example_show".into(), "  {} show".into());

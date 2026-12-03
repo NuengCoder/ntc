@@ -2,9 +2,8 @@
 
 pub(crate) mod help;
 
-use crate::config::Config;
 use crate::navigator::{clear_screen, Navigator};
-use crate::shell::helpers::{show_nav_view, suppress_watch_refresh};
+use crate::shell::helpers::{show_nav_view, show_startup_header, suppress_watch_refresh};
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
@@ -17,8 +16,7 @@ pub(crate) fn cmd_clear(_args: &str, nav: &mut Navigator) -> Result<bool> {
     suppress_watch_refresh();
     clear_screen();
     println!();
-    let show_header =
-        Config::global_get_dir_view_enabled() || Config::global_get_file_view_enabled();
+    let show_header = show_startup_header();
     if show_header {
         #[cfg(not(target_os = "android"))]
         {
@@ -86,6 +84,7 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::Config;
 
     #[test]
     fn cmd_clear_suppresses_watch_refresh() {

@@ -28,6 +28,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.nav.cd.navigated".into(), "已导航至：{}".into());
 
     m.insert(
+        "cmd.nav.cd.file_parent".into(),
+        "'{}' 是文件；正在导航到其目录：{}".into(),
+    );
+
+    m.insert(
         "cmd.nav.cd.home_unavailable".into(),
         "无法确定主目录（未设置 HOME / USERPROFILE）。".into(),
     );
@@ -42,7 +47,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "未找到传送点：'{}'".into(),
     );
 
-    m.insert("cmd.nav.cd.usage1".into(), "用法：cd <目录路径>".into());
+    m.insert(
+        "cmd.nav.cd.usage1".into(),
+        "用法：cd <目录路径|文件路径>".into(),
+    );
 
     m.insert(
         "cmd.nav.cd.usage2".into(),
@@ -65,7 +73,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo.example2".into(),
-        " fgo main.rs -d 5 # 最多搜索 5 层深度".into(),
+        " fgo main.rs -c # 同时搜索被忽略的路径".into(),
     );
 
     m.insert(
@@ -80,7 +88,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo_usage".into(),
-        "用法：fgo <模式> [-d <深度>]".into(),
+        "用法：fgo <模式> [-d <深度>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert("cmd.nav.gos.empty".into(), "（无子目录）".into());

@@ -491,7 +491,7 @@ fn print_up_help() {
 
 pub(crate) static SPEC: CommandSpec = CommandSpec {
     name: "up",
-    aliases: &[],
+    aliases: &["upload"],
     help_topic: None,
     flags: FlagPolicy::CommandOwnsHelp,
     contextual: true,

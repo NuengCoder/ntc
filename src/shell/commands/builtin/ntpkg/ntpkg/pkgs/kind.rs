@@ -142,6 +142,7 @@ pub(crate) fn install_kind(
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "kind",
+    kind: super::PackageKind::DevOps,
     termux: Some("kind"),
     description_key: "ntpkg.src_kind",
     versions: fetch_kind_versions,

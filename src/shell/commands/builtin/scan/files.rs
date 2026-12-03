@@ -1,7 +1,7 @@
 //! `scan` filesystem scans: extensions, files, and directories.
 
 use crate::config::Config;
-use crate::explorer::human_readable_size;
+use crate::explorer::{human_readable_size, IgnoreRules};
 use crate::filetype::{
     format_ext_list, make_ignored_dir_filter, matches_any_extension, split_extensions,
 };
@@ -126,6 +126,8 @@ pub(super) struct ScanNameArgs {
     pub(super) max_depth: Option<usize>,
     pub(super) show_size: bool,
     pub(super) care: bool,
+    /// `-if` / `-ie` / `-id` / `-i` filters applied during the walk.
+    pub(super) ignore: IgnoreRules,
 }
 
 /// Parse `scan files` / `scan dir` arguments: at most one bare pattern
@@ -140,6 +142,7 @@ pub(super) fn parse_scan_name_args(
     let mut max_depth: Option<usize> = None;
     let mut show_size = false;
     let mut care = false;
+    let mut ignore = IgnoreRules::default();
     let mut i = 0;
     while i < tokens.len() {
         let tok = tokens[i].as_str();
@@ -161,6 +164,34 @@ pub(super) fn parse_scan_name_args(
             "--care" => {
                 care = true;
                 i += 1;
+            }
+            "-if" | "--ignore-file" => {
+                let val = tokens
+                    .get(i + 1)
+                    .ok_or_else(|| t!("cmd.report.missing_value", tok))?;
+                ignore.add_file_list(val);
+                i += 2;
+            }
+            "-ie" | "--ignore-ext" => {
+                let val = tokens
+                    .get(i + 1)
+                    .ok_or_else(|| t!("cmd.report.missing_value", tok))?;
+                ignore.add_ext_list(val);
+                i += 2;
+            }
+            "-id" | "--ignore-dir" => {
+                let val = tokens
+                    .get(i + 1)
+                    .ok_or_else(|| t!("cmd.report.missing_value", tok))?;
+                ignore.add_dir_list(val);
+                i += 2;
+            }
+            "-i" | "--ignore" => {
+                let val = tokens
+                    .get(i + 1)
+                    .ok_or_else(|| t!("cmd.report.missing_value", tok))?;
+                ignore.add_auto_list(val);
+                i += 2;
             }
             _ => {
                 if tok.starts_with('-') {
@@ -189,6 +220,7 @@ pub(super) fn parse_scan_name_args(
         max_depth,
         show_size,
         care,
+        ignore,
     })
 }
 
@@ -293,20 +325,28 @@ pub(super) fn walk_matching(
     max_depth: usize,
     care: bool,
     want_dir: bool,
+    ignore: &IgnoreRules,
     matches: &dyn Fn(&str) -> bool,
 ) -> Vec<(String, u64)> {
     let mut files: Vec<(String, u64)> = Vec::new();
     let mut dirs: Vec<String> = Vec::new();
     if care {
-        for entry in WalkDir::new(root)
+        let walker = WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()
-            .filter_map(|e| e.ok())
-        {
+            .filter_entry(|e| {
+                e.depth() == 0
+                    || !(e.file_type().is_dir()
+                        && ignore.matches(&e.file_name().to_string_lossy(), true))
+            });
+        for entry in walker.filter_map(|e| e.ok()) {
             if entry.path() == root {
                 continue;
             }
             let name = entry.file_name().to_string_lossy().to_string();
+            if entry.file_type().is_file() && ignore.matches(&name, false) {
+                continue;
+            }
             if !matches(&name) {
                 continue;
             }
@@ -327,15 +367,24 @@ pub(super) fn walk_matching(
         }
     } else {
         let ignored_dirs = Config::get_ignored_dirs_combined();
+        let dir_filter = make_ignored_dir_filter(&ignored_dirs);
         let walker = WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()
-            .filter_entry(|e| (make_ignored_dir_filter(&ignored_dirs))(e));
+            .filter_entry(|e| {
+                dir_filter(e)
+                    && (e.depth() == 0
+                        || !(e.file_type().is_dir()
+                            && ignore.matches(&e.file_name().to_string_lossy(), true)))
+            });
         for entry in walker.filter_map(|e| e.ok()) {
             if entry.path() == root {
                 continue;
             }
             let name = entry.file_name().to_string_lossy().to_string();
+            if entry.file_type().is_file() && ignore.matches(&name, false) {
+                continue;
+            }
             if !matches(&name) {
                 continue;
             }
@@ -364,7 +413,7 @@ pub(super) fn walk_matching(
     // Aggregate over ALL files (not just name-matched ones) so dir
     // sizes stay truthful regardless of the name pattern.
     let mut dir_sizes: std::collections::HashMap<String, u64> = std::collections::HashMap::new();
-    let all_files = walk_all_files(root, max_depth, care);
+    let all_files = walk_all_files(root, max_depth, care, ignore);
     for (rel, size) in &all_files {
         let mut parent = rel.as_str();
         while let Some(pos) = parent.rfind('/') {
@@ -388,6 +437,7 @@ pub(super) fn walk_all_files(
     root: &std::path::Path,
     max_depth: usize,
     care: bool,
+    ignore: &IgnoreRules,
 ) -> Vec<(String, u64)> {
     let mut files: Vec<(String, u64)> = Vec::new();
     if care {
@@ -396,7 +446,9 @@ pub(super) fn walk_all_files(
             .into_iter()
             .filter_map(|e| e.ok())
         {
-            if !entry.file_type().is_file() {
+            if !entry.file_type().is_file()
+                || ignore.matches(&entry.file_name().to_string_lossy(), false)
+            {
                 continue;
             }
             let size = std::fs::metadata(entry.path())
@@ -410,12 +462,20 @@ pub(super) fn walk_all_files(
         }
     } else {
         let ignored_dirs = Config::get_ignored_dirs_combined();
+        let dir_filter = make_ignored_dir_filter(&ignored_dirs);
         let walker = WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()
-            .filter_entry(|e| (make_ignored_dir_filter(&ignored_dirs))(e));
+            .filter_entry(|e| {
+                dir_filter(e)
+                    && (e.depth() == 0
+                        || !(e.file_type().is_dir()
+                            && ignore.matches(&e.file_name().to_string_lossy(), true)))
+            });
         for entry in walker.filter_map(|e| e.ok()) {
-            if !entry.file_type().is_file() {
+            if !entry.file_type().is_file()
+                || ignore.matches(&entry.file_name().to_string_lossy(), false)
+            {
                 continue;
             }
             let size = std::fs::metadata(entry.path())
@@ -449,7 +509,14 @@ pub(super) fn cmd_scan_files(tokens: &[String], nav: &mut Navigator) -> Result<b
 
     let root = nav.current_path().to_path_buf();
     let max_depth = parsed.max_depth.unwrap_or(Config::global_get_max_depth());
-    let entries = walk_matching(&root, max_depth, parsed.care, false, &matches);
+    let entries = walk_matching(
+        &root,
+        max_depth,
+        parsed.care,
+        false,
+        &parsed.ignore,
+        &matches,
+    );
 
     if entries.is_empty() {
         print_info(&t!("cmd.scan.no_files", label));
@@ -496,7 +563,14 @@ pub(super) fn cmd_scan_dir(tokens: &[String], nav: &mut Navigator) -> Result<boo
 
     let root = nav.current_path().to_path_buf();
     let max_depth = parsed.max_depth.unwrap_or(Config::global_get_max_depth());
-    let entries = walk_matching(&root, max_depth, parsed.care, true, &matches);
+    let entries = walk_matching(
+        &root,
+        max_depth,
+        parsed.care,
+        true,
+        &parsed.ignore,
+        &matches,
+    );
 
     if entries.is_empty() {
         print_info(&t!("cmd.scan.no_dirs", label));

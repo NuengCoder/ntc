@@ -40,6 +40,11 @@ pub fn mode_on(root: &Path) {
 }
 
 pub fn menu() {
+    println!(
+        "  {}",
+        t!("tutorial.menu_recommend").color(info_style()).bold()
+    );
+    println!();
     for (i, lesson) in LESSONS.iter().enumerate() {
         println!(
             "  {}. {}  {}  {}",

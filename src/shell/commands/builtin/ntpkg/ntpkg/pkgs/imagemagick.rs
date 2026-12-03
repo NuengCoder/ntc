@@ -235,6 +235,7 @@ fn install_platform(_name: &str, _version: &str, _installer: &Path, _vdir: &Path
 
 pub(crate) static PKG: Pkg = Pkg {
     name: "imagemagick",
+    kind: super::PackageKind::Media,
     termux: Some("imagemagick"),
     description_key: "ntpkg.src_imagemagick",
     versions: latest_versions,

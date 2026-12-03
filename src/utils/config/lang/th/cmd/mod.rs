@@ -33,6 +33,8 @@ pub(crate) mod tl;
 pub(crate) mod tmprt;
 pub(crate) mod todo;
 pub(crate) mod upgrade;
+pub(crate) mod uptimi;
+pub(crate) mod user;
 pub(crate) mod views;
 
 pub fn fill(m: &mut HashMap<String, String>) {

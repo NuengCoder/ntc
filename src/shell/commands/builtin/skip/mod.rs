@@ -180,7 +180,11 @@ pub(crate) static SPEC: CommandSpec = CommandSpec {
     flags: FlagPolicy::HelpIsHelp,
     contextual: false,
     non_contextual_aliases: &[],
-    complete: &crate::shell::commands::core::completion::EMPTY,
+    complete: &super::super::core::completion::CompletionSpec {
+        root: &["-x", "--exclude"],
+        flat: false,
+        nodes: &[],
+    },
     subcommand_highlight: false,
     source: CommandSource::Builtin,
     run: Handler::Legacy(cmd_skip),

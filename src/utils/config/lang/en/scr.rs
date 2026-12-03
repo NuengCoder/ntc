@@ -209,17 +209,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Script '{}' has {} syntax error(s); nothing was run".into(),
     );
 
-    m.insert(
-        "scr.err_expr".into(),
-        "invalid expression '{}': {}".into(),
-    );
+    m.insert("scr.err_expr".into(), "invalid expression '{}': {}".into());
 
     m.insert(
         "scr.err_loop_limit".into(),
         "loop exceeded {} iterations and was stopped".into(),
     );
 
-    m.insert("scr.err_func_missing".into(), "unknown function '{}'".into());
+    m.insert(
+        "scr.err_func_missing".into(),
+        "unknown function '{}'".into(),
+    );
 
     m.insert(
         "scr.err_func_args".into(),
@@ -255,5 +255,4 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off Show the [n] Executing: trace".into(),
     );
-
 }

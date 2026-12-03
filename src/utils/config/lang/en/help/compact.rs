@@ -189,7 +189,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.mkf".into(), "Create files".into());
 
-    m.insert("help.compact.mode".into(), "Admin / normal mode".into());
+    m.insert(
+        "help.compact.mode".into(),
+        "Admin / normal / high-performance mode".into(),
+    );
 
     m.insert(
         "help.compact.mv".into(),
@@ -237,6 +240,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.compact.plugin".into(),
+        "Install, trust and run plugins".into(),
+    );
+
+    m.insert(
         "help.compact.py_activate".into(),
         "Activate a Python venv".into(),
     );
@@ -244,6 +252,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.compact.py_deactivate".into(),
         "Deactivate the Python venv".into(),
+    );
+
+    m.insert(
+        "help.compact.qel".into(),
+        "Query Eco Line: awk-style records and fields".into(),
     );
 
     m.insert("help.compact.qr".into(), "Make and read QR codes".into());
@@ -406,10 +419,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.up".into(), "Upload a file".into());
 
-    m.insert(
-        "help.compact.usrpath".into(),
-        "Manage the user PATH".into(),
-    );
+    m.insert("help.compact.uptimi".into(), "Show system uptime".into());
+
+    m.insert("help.compact.user".into(), "Manage local users".into());
+
+    m.insert("help.compact.usrpath".into(), "Manage the user PATH".into());
 
     m.insert("help.compact.version".into(), "Show version".into());
 
@@ -434,8 +448,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.wi".into(), "Live file-change feed".into());
 
-    m.insert(
-        "help.compact.line".into(),
-        "Number each line".into(),
-    );
+    m.insert("help.compact.line".into(), "Number each line".into());
 }

@@ -105,10 +105,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.git".into(), "แสดงสถานะ repo แบบอ่านง่าย".into());
 
-    m.insert(
-        "help.compact.godrive".into(),
-        "สลับไดรฟ์หรือเมานต์ /mnt".into(),
-    );
+    m.insert("help.compact.godrive".into(), "สลับไดรฟ์หรือเมานต์ /mnt".into());
 
     m.insert(
         "help.compact.gos".into(),
@@ -167,7 +164,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.mode".into(),
-        "ออกและเปิด ntc ใหม่ในฐานะ Administrator".into(),
+        "โหมดผู้ดูแล / ปกติ / ประสิทธิภาพสูง".into(),
     );
 
     m.insert("help.compact.mv".into(), "ย้าย/เปลี่ยนชื่อไฟล์หรือไดเรกทอรี".into());
@@ -223,6 +220,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.compact.py_deactivate".into(),
         "ปิดใช้งานสภาพแวดล้อม virtual ปัจจุบัน".into(),
+    );
+    m.insert(
+        "help.compact.qel".into(),
+        "Query Eco Line: ประมวลผลบันทึกและฟิลด์แบบ awk".into(),
     );
 
     m.insert(
@@ -307,7 +308,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.skill".into(), "ดาวน์โหลดสกิลจาก GitHub".into());
 
-    m.insert("help.compact.skip".into(), "ข้ามบรรทัดแรกหรือบรรทัดที่เลือก".into());
+    m.insert(
+        "help.compact.skip".into(),
+        "ข้ามบรรทัดแรกหรือบรรทัดที่เลือก".into(),
+    );
 
     m.insert("help.compact.smtp".into(), "ส่งอีเมล (ไคลเอนต์ SMTP)".into());
 
@@ -379,6 +383,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.up".into(), "อัปโหลดไฟล์".into());
 
+    m.insert("help.compact.uptimi".into(), "แสดงเวลาทำงานของระบบ".into());
+
+    m.insert("help.compact.user".into(), "จัดการผู้ใช้ภายใน".into());
+
     m.insert(
         "help.compact.usrpath".into(),
         "แสดงรายการ PATH ระดับผู้ใช้".into(),
@@ -410,8 +418,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ฟีดการเปลี่ยนแปลงไฟล์แบบสด (q=ออก)".into(),
     );
 
-    m.insert(
-        "help.compact.line".into(),
-        "ใส่เลขทุกบรรทัด".into(),
-    );
+    m.insert("help.compact.line".into(), "ใส่เลขทุกบรรทัด".into());
 }

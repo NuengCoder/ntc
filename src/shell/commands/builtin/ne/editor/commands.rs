@@ -281,6 +281,8 @@ impl Editor {
         }
 
         if cmd == "color on" {
+            // One switch for shell and editor.
+            crate::config::Config::global_set_color_enabled(true);
             self.editor_cfg.color_enabled = true;
             self.editor_cfg.save();
             self.mark_all_dirty();
@@ -288,6 +290,7 @@ impl Editor {
             return Ok(false);
         }
         if cmd == "color off" {
+            crate::config::Config::global_set_color_enabled(false);
             self.editor_cfg.color_enabled = false;
             self.editor_cfg.save();
             self.mark_all_dirty();

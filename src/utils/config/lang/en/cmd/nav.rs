@@ -28,6 +28,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.nav.cd.navigated".into(), "Navigated to: {}".into());
 
     m.insert(
+        "cmd.nav.cd.file_parent".into(),
+        "'{}' is a file; navigating to its directory: {}".into(),
+    );
+
+    m.insert(
         "cmd.nav.cd.home_unavailable".into(),
         "Cannot determine your home directory (HOME / USERPROFILE is not set).".into(),
     );
@@ -44,7 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.cd.usage1".into(),
-        "Usage: cd <directory_path>".into(),
+        "Usage: cd <directory_path|file_path>".into(),
     );
 
     m.insert(
@@ -68,7 +73,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo.example2".into(),
-        " fgo main.rs -d 5 # search up to 5 levels deep".into(),
+        " fgo main.rs -c # search ignored files/directories too".into(),
     );
 
     m.insert(
@@ -83,7 +88,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.nav.fgo_usage".into(),
-        "Usage: fgo <pattern> [-d <depth>]".into(),
+        "Usage: fgo <pattern> [-d <depth>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
     );
 
     m.insert("cmd.nav.gos.empty".into(), "(no subdirectories)".into());

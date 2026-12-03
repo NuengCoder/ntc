@@ -8,16 +8,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.mode.example1".into(),
+        "mode hp ## เปิดโหมดประสิทธิภาพสูง".into(),
+    );
+
+    m.insert(
+        "help.mode.example2".into(),
         "mode admin ## เปิดใหม่ในฐานะ Administrator".into(),
     );
 
     m.insert(
-        "help.mode.normal".into(),
-        "mode normal ## ออกและเปิด ntc ใหม่โดยไม่ยกระดับสิทธิ์".into(),
+        "help.mode.hp".into(),
+        "mode hp ## เปิดโหมดประสิทธิภาพสูง (ไม่มีข้อความต้อนรับ ป้ายสั้น ไม่มีคำแนะนำขณะไม่ได้ใช้งาน)".into(),
     );
 
     m.insert(
-        "help.mode.title".into(),
-        "โหมด Windows (WINDOWS MODE):".into(),
+        "help.mode.normal".into(),
+        "mode normal ## ปิดโหมดประสิทธิภาพสูง (Windows: เปิดใหม่โดยไม่ยกระดับสิทธิ์)".into(),
     );
+
+    m.insert("help.mode.title".into(), "โหมด:".into());
 }

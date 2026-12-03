@@ -5,6 +5,8 @@ pub mod ansi_text;
 pub mod backup;
 pub mod backup_diff;
 pub mod backup_manifest;
+#[cfg(not(target_os = "android"))]
+pub mod clipboard_image;
 pub mod config;
 pub mod explorer;
 pub mod filetype;
@@ -16,6 +18,7 @@ pub mod navigator;
 pub mod os_env;
 pub mod output;
 pub mod paths;
+pub mod performance;
 pub mod qsc;
 pub mod search;
 pub mod serve_info;

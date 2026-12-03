@@ -29,6 +29,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.clipboard_empty".into(), "คลิปบอร์ดว่างเปล่า".into());
 
+    m.insert("editor.image_saved".into(), "วางสำเร็จแล้ว: {}".into());
+
+    m.insert(
+        "editor.image_paste_failed".into(),
+        "ไม่สามารถบันทึกภาพจากคลิปบอร์ด: {}".into(),
+    );
+
+    m.insert("editor.nfe_image_empty".into(), "คลิปบอร์ดไม่มีรูปภาพ".into());
+
     m.insert("editor.close_btn".into(), "x".into());
 
     m.insert("editor.cmd_already_at_root".into(), "อยู่ที่รากอยู่แล้ว".into());
@@ -313,7 +322,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.gs_loading".into(), " กำลังค้นหา... {} โปรดรอ".into());
 
-    m.insert("editor.help_screen".into(), " โหมดปกติ (verbs + motion)\n i=insert v=visual q=query x=บันทึก n=ไฟล์ m=dir c=copy e=nfe f=ค้นหา b=files t=term u=encoding g=gmode :=cmd ?=ช่วยเหลือ 0=ออก(ถามถ้าไม่เซฟ)\n hjkl/awsd/ลูกศร เลื่อน \u{B7} Home/End ต้น/ท้ายบรรทัด \u{B7} PgUp/PgDn เลื่อนหน้า \u{B7} ^J=ข้าม\n\n GMODE (กด g พิมพ์ Enter)\n t/T=แท็บถัดไป/ก่อนหน้า qt=ปิดแท็บ aqt=ปิดทั้งหมด ตัวเลข=ข้าม q=ออก i=insert v=visual e=nfe Esc=ยกเลิก\n\n NFE SIDEBAR (กด e)\n hjkl/ลูกศร/wasd เลื่อน \u{B7} Enter=เข้าdir/เปิดไฟล์(อยู่ต่อ) \u{B7} i=insert v=visual \u{B7} Esc=กลับ\n\n โหมด INSERT (แก้ไข)\n พิมพ์เพื่อแทรก \u{B7} ลูกศรเลื่อน \u{B7} Esc=ปกติ ^S=บันทึก ^Z=เลิกทำ ^R=ทำซ้ำ ^D=หลายเคอร์เซอร์ ^F=ค้นหา ^N=ไฟล์ ^P=วาง ^T=เทอร์มินัล ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End ต้น/ท้าย \u{B7} PgUp/PgDn เลื่อนหน้า \u{B7} F3/Sh+F3 ค้นหาถัดไป/ก่อนหน้า\n\n โหมด VISUAL (เลือก)\n hjkl/ลูกศร เลื่อน (Shift เลือก) \u{B7} Alt+hjkl/ลูกศร ย้าย selection (j/k) หรือ indent (h/l) \u{B7} a=เลือกทั้งหมดสลับ c=copy x=cut y=yank p=paste :=คำสั่ง e=nfe f=ค้นหา g=gmode \u{B7} Esc=ออก\n\n โหมด COMMAND\n :<number> ไปที่หมายเลขบรรทัด\n :l N หรือ :line N ไปที่บรรทัด N\n :q หรือ :quit ออกจากตัวแก้ไข (พร้อมถามบันทึก)\n :wq บันทึกและออก\n :w หรือ :write บันทึกไฟล์\n :auto on เปิดบันทึกอัตโนมัติ\n :auto off ปิดบันทึกอัตโนมัติ\n :syntax on เปิดไฮไลต์ไวยากรณ์\n :syntax off ปิดไฮไลต์ไวยากรณ์\n :color on|off เปิด/ปิดสี\n :cd <path> เปลี่ยนไดเรกทอรี (Navigator)\n :back [N] ไปยังไดเรกทอรีหลัก (N ระดับ)\n :gos <N> ไปยังไดเรกทอรีย่อยที่ N\n :gosc แสดงรายการไดเรกทอรีย่อยแบบมีเลข\n :mkdir <dir> สร้างไดเรกทอรี\n :mkd <dir> สร้างไดเรกทอรี (ชื่อย่อของ :mkdir)\n :e เปิด file explorer (nfe)\n :git diff หรือ :gd แสดง git diff ของไฟล์ปัจจุบัน\n :git blame หรือ :blame แสดง blame ของบรรทัดปัจจุบัน\n\n โหมด QUERY (q ใน Normal, Ctrl+Alt+Q ใน Insert, :x ใน Command — ไม่ต้องใส่ / นำหน้าก็ได้)\n /s 'ข้อความ' เลือกการเกิดถัดไปหลังเคอร์เซอร์ (วนรอบ); /s เปล่า เลือกคำใต้เคอร์เซอร์\n /l N ไปที่บรรทัด N (เคอร์เซอร์ไปต้นบรรทัด)\n /sa 'ข้อความ' เลือกทุกการเกิดในบัฟเฟอร์\n /sal เลือกทุกบรรทัด\n /sl N เลือกบรรทัด N; /sl A B ช่วง A..B (สลับกันได้); /sl A , B , … เลือกบรรทัดแบบแยก\n /rp <ค้นหา> <แทนที่> แทนที่ในการเลือก (ต้องเลือกก่อน; หลายคำใส่ '...' : /rp 'a b' 'c')\n /add <ข้อความ> to #end|#start|#hm เพิ่มข้อความในบรรทัดที่เลือก (ต้องเลือกก่อน)\n /rm <ข้อความ> from #end|#start|#hm ลบ prefix/suffix ในบรรทัดที่เลือก (ต้องเลือกก่อน)\n /set <รูปแบบ> to #end|#start|#hm จัดแนวการเกิดครั้งแรก (ต้องเลือกก่อน)\n /c | /cs ล้างการเลือก\n /up แปลงส่วนที่เลือกเป็นตัวพิมพ์ใหญ่ (/upper alias ต้องเลือกก่อน)\n /low แปลงส่วนที่เลือกเป็นตัวพิมพ์เล็ก (/lower alias ต้องเลือกก่อน)\n /qal add <n> <q> เพิ่ม query alias (ต.ย. /qal sw /rp ${1} ${2}; s/l/sa/sal/sl/rp/c เป็นชื่อสงวน)\n /qal rm <n> ลบ alias\n /qal info <n> แสดง alias\n /qal edit <n> <q> อัปเดต alias\n /qal rnm <a> to <b> เปลี่ยนชื่อ alias\n /qal list แสดงรายการ alias\n <name> [args] เรียก alias โดยตรง (ไม่ต้องมี /)\n /undo เลิกทำ\n /redo ทำซ้ำ\n /exit /quit /Esc ออกจาก Query Mode\n ; เชื่อมหลายคำสั่ง\n ${1} ${2} พารามิเตอร์ alias ตามตำแหน่ง\n ${1:-default} พารามิเตอร์ alias พร้อมค่าเริ่มต้น\n ${1[]} พารามิเตอร์ alias แบบอาร์เรย์ (อาร์กิวเมนต์ที่เหลือทั้งหมด)".into());
+    m.insert("editor.help_screen".into(), " โหมดปกติ (verbs + motion)\n i=insert v=visual q=query x=บันทึก n=ไฟล์ m=dir c=copy e=nfe f=ค้นหา b=files t=term u=encoding g=gmode :=cmd ?=ช่วยเหลือ 0=ออก(ถามถ้าไม่เซฟ)\n hjkl/awsd/ลูกศร เลื่อน \u{B7} Home/End ต้น/ท้ายบรรทัด \u{B7} PgUp/PgDn เลื่อนหน้า \u{B7} ^J=ข้าม\n\n GMODE (กด g พิมพ์ Enter)\n t/T=แท็บถัดไป/ก่อนหน้า qt=ปิดแท็บ aqt=ปิดทั้งหมด ตัวเลข=ข้าม q=ออก i=insert v=visual e=nfe Esc=ยกเลิก\n\n NFE SIDEBAR (กด e)\n hjkl/ลูกศร/wasd เลื่อน \u{B7} Enter=เข้าdir/เปิดไฟล์(อยู่ต่อ) \u{B7} i=insert v=visual \u{B7} ^P/Alt+V=วางรูปภาพ · Esc=กลับ\n\n โหมด INSERT (แก้ไข)\n พิมพ์เพื่อแทรก \u{B7} ลูกศรเลื่อน \u{B7} Esc=ปกติ ^S=บันทึก ^Z=เลิกทำ ^R=ทำซ้ำ ^D=หลายเคอร์เซอร์ ^F=ค้นหา ^N=ไฟล์ ^V=วางข้อความ ^P/Alt+V=วางภาพ ^T=เทอร์มินัล ^G=gmode ^E=nfe ^W=visual ^:=cmd \u{B7} Home/End ต้น/ท้าย \u{B7} PgUp/PgDn เลื่อนหน้า \u{B7} F3/Sh+F3 ค้นหาถัดไป/ก่อนหน้า\n\n โหมด VISUAL (เลือก)\n hjkl/ลูกศร เลื่อน (Shift เลือก) \u{B7} Alt+hjkl/ลูกศร ย้าย selection (j/k) หรือ indent (h/l) \u{B7} a=เลือกทั้งหมดสลับ c=copy x=cut y=yank p=paste :=คำสั่ง e=nfe f=ค้นหา g=gmode \u{B7} Esc=ออก\n\n โหมด COMMAND\n :<number> ไปที่หมายเลขบรรทัด\n :l N หรือ :line N ไปที่บรรทัด N\n :q หรือ :quit ออกจากตัวแก้ไข (พร้อมถามบันทึก)\n :wq บันทึกและออก\n :w หรือ :write บันทึกไฟล์\n :auto on เปิดบันทึกอัตโนมัติ\n :auto off ปิดบันทึกอัตโนมัติ\n :syntax on เปิดไฮไลต์ไวยากรณ์\n :syntax off ปิดไฮไลต์ไวยากรณ์\n :color on|off เปิด/ปิดสี\n :cd <path> เปลี่ยนไดเรกทอรี (Navigator)\n :back [N] ไปยังไดเรกทอรีหลัก (N ระดับ)\n :gos <N> ไปยังไดเรกทอรีย่อยที่ N\n :gosc แสดงรายการไดเรกทอรีย่อยแบบมีเลข\n :mkdir <dir> สร้างไดเรกทอรี\n :mkd <dir> สร้างไดเรกทอรี (ชื่อย่อของ :mkdir)\n :e เปิด file explorer (nfe)\n :git diff หรือ :gd แสดง git diff ของไฟล์ปัจจุบัน\n :git blame หรือ :blame แสดง blame ของบรรทัดปัจจุบัน\n\n โหมด QUERY (q ใน Normal, Ctrl+Alt+Q ใน Insert, :x ใน Command — ไม่ต้องใส่ / นำหน้าก็ได้)\n /s 'ข้อความ' เลือกการเกิดถัดไปหลังเคอร์เซอร์ (วนรอบ); /s เปล่า เลือกคำใต้เคอร์เซอร์\n /l N ไปที่บรรทัด N (เคอร์เซอร์ไปต้นบรรทัด)\n /sa 'ข้อความ' เลือกทุกการเกิดในบัฟเฟอร์\n /sal เลือกทุกบรรทัด\n /sl N เลือกบรรทัด N; /sl A B ช่วง A..B (สลับกันได้); /sl A , B , … เลือกบรรทัดแบบแยก\n /rp <ค้นหา> <แทนที่> แทนที่ในการเลือก (ต้องเลือกก่อน; หลายคำใส่ '...' : /rp 'a b' 'c')\n /add <ข้อความ> to #end|#start|#hm เพิ่มข้อความในบรรทัดที่เลือก (ต้องเลือกก่อน)\n /rm <ข้อความ> from #end|#start|#hm ลบ prefix/suffix ในบรรทัดที่เลือก (ต้องเลือกก่อน)\n /set <รูปแบบ> to #end|#start|#hm จัดแนวการเกิดครั้งแรก (ต้องเลือกก่อน)\n /c | /cs ล้างการเลือก\n /up แปลงส่วนที่เลือกเป็นตัวพิมพ์ใหญ่ (/upper alias ต้องเลือกก่อน)\n /low แปลงส่วนที่เลือกเป็นตัวพิมพ์เล็ก (/lower alias ต้องเลือกก่อน)\n /qal add <n> <q> เพิ่ม query alias (ต.ย. /qal sw /rp ${1} ${2}; s/l/sa/sal/sl/rp/c เป็นชื่อสงวน)\n /qal rm <n> ลบ alias\n /qal info <n> แสดง alias\n /qal edit <n> <q> อัปเดต alias\n /qal rnm <a> to <b> เปลี่ยนชื่อ alias\n /qal list แสดงรายการ alias\n <name> [args] เรียก alias โดยตรง (ไม่ต้องมี /)\n /undo เลิกทำ\n /redo ทำซ้ำ\n /exit /quit /Esc ออกจาก Query Mode\n ; เชื่อมหลายคำสั่ง\n ${1} ${2} พารามิเตอร์ alias ตามตำแหน่ง\n ${1:-default} พารามิเตอร์ alias พร้อมค่าเริ่มต้น\n ${1[]} พารามิเตอร์ alias แบบอาร์เรย์ (อาร์กิวเมนต์ที่เหลือทั้งหมด)".into());
 
     m.insert(
         "editor.hex_cannot_read".into(),
@@ -393,7 +402,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "แก้ไข Hex — พิมพ์ไบต์ hex".into(),
     );
 
-    m.insert("editor.hint_insert".into(), " โหมด Insert — Esc=ปกติ ^S=บันทึก ^Z=เลิกทำ ^R=ทำซ้ำ ^D=หลายเคอร์เซอร์ ^F=ค้นหา ^N=ไฟล์ ^P=วาง ^T=เทอร์มินัล ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
+    m.insert("editor.hint_insert".into(), " โหมด Insert — Esc=ปกติ ^S=บันทึก ^Z=เลิกทำ ^R=ทำซ้ำ ^D=หลายเคอร์เซอร์ ^F=ค้นหา ^N=ไฟล์ ^V=วางข้อความ ^P/Alt+V=วางภาพ ^T=เทอร์มินัล ^G=gmode ^E=nfe ^W=visual ^:=cmd".into());
 
     m.insert("editor.hint_insert_msg".into(), " Esc=ปกติ".into());
 
@@ -635,7 +644,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.mode_nfe".into(), "[Nfe]".into());
 
-    m.insert("editor.hint_nfe".into(), " hjkl/wasd/ลูกศร เลื่อน · Enter เปิด · g/: file|dir|line · n สร้างไฟล์ · m สร้างไดเรกทอรี · r เปลี่ยนชื่อ · d ล้าง · i/v แก้ไข · :=ขนาด/Tabs · Esc กลับ".into());
+    m.insert("editor.hint_nfe".into(), " hjkl/wasd/ลูกศร เลื่อน · Enter เปิด · g/: file|dir|line · n สร้างไฟล์ · m สร้างไดเรกทอรี · r เปลี่ยนชื่อ · d ล้าง · i/v แก้ไข · ^P/Alt+V=วางรูปภาพ · :=ขนาด/Tabs · Esc กลับ".into());
 
     m.insert(
         "editor.hint_nfe_cmd_actions".into(),
@@ -1203,5 +1212,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert("editor.lsp_on".into(), "บริการภาษา: เปิด".into());
     m.insert("editor.lsp_off".into(), "บริการภาษา: ปิด".into());
-    m.insert("editor.lsp_usage".into(), "lsp [on|off] — สลับการเติมคำ ช่วยลายเซ็น และข้อความลอย".into());
+    m.insert(
+        "editor.lsp_usage".into(),
+        "lsp [on|off] — สลับการเติมคำ ช่วยลายเซ็น และข้อความลอย".into(),
+    );
 }

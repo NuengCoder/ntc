@@ -31,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: sigstore/cosign-installer@v3
+      # `gh release download/upload` needs a checkout to resolve the repo.
+      - uses: actions/checkout@v4
 
       - name: Download release assets
         env:

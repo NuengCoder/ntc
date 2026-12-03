@@ -456,7 +456,8 @@ fn default_max_depth() -> usize {
     2
 }
 fn default_num_threads() -> usize {
-    2
+    // Documented default for `config threads` (see docs/ntc_250_sd_and_sa.md).
+    4
 }
 fn default_watch_limit() -> usize {
     10
@@ -534,7 +535,9 @@ fn default_serve_port() -> u16 {
 }
 
 fn default_serve_bind() -> String {
-    "127.0.0.1".to_string()
+    // Read-only content (files, http-server, chess, git, arc, theme) is
+    // reachable on the LAN by default; mutating services pin loopback below.
+    "0.0.0.0".to_string()
 }
 
 fn default_serve_service_config() -> ServeServiceConfig {

@@ -130,9 +130,10 @@ tempfile = "3.15"
 # build script against libclang and dies at startup (`Library not loaded:
 # @rpath/libclang.dylib` on macOS). Declaring bindgen ourselves with the
 # `runtime` feature unifies features for the whole build-script graph, so
-# bindgen dlopen()s libclang through LIBCLANG_PATH instead. Same cfg as
-# the `pam` dependency above.
-[target.'cfg(all(unix, not(target_os = "android")))'.build-dependencies]
+# bindgen dlopen()s libclang through LIBCLANG_PATH instead. Restricted to
+# Linux because the `pam` crate only compiles there; macOS builds with
+# `--no-default-features --features image`.
+[target.'cfg(target_os = "linux")'.build-dependencies]
 bindgen = { version = "0.69", default-features = false, features = ["runtime"] }
 
 [target.'cfg(windows)'.build-dependencies]

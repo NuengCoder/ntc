@@ -38,16 +38,8 @@ jobs:
           - x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
-      - name: Install libclang (macOS, pam-sys -> bindgen)
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm
-          llvm_prefix="$(brew --prefix llvm)"
-          test -f "$llvm_prefix/lib/libclang.dylib"
-          echo "LIBCLANG_PATH=$llvm_prefix/lib" >> "$GITHUB_ENV"
-          # clang-sys dlopen()s libclang, but keep a loader fallback in
-          # case anything still resolves it through @rpath.
-          echo "DYLD_FALLBACK_LIBRARY_PATH=$llvm_prefix/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      # The `pam` crate (default `os-login` feature) only compiles on Linux,
+      # so macOS is built with `--no-default-features --features image`.
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -65,7 +57,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - run: cargo build --release --target ${{ matrix.target }}
+      - run: cargo build --release --no-default-features --features image --target ${{ matrix.target }}
       - name: Create archive
         run: |
           set -euo pipefail
@@ -121,27 +113,23 @@ jobs:
             target: x86_64-unknown-linux-gnu
             manylinux: "2_28"
             artifact: linux-x64
+            args: ''
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact: win-x64
+            args: ''
           - os: macos-15
             target: x86_64-apple-darwin
             artifact: macos-x64
+            args: --no-default-features --features image
           - os: macos-latest
             target: aarch64-apple-darwin
             artifact: macos-arm64
+            args: --no-default-features --features image
     steps:
       - uses: actions/checkout@v4
-      - name: Install libclang (macOS, pam-sys -> bindgen)
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm
-          llvm_prefix="$(brew --prefix llvm)"
-          test -f "$llvm_prefix/lib/libclang.dylib"
-          echo "LIBCLANG_PATH=$llvm_prefix/lib" >> "$GITHUB_ENV"
-          # clang-sys dlopen()s libclang, but keep a loader fallback in
-          # case anything still resolves it through @rpath.
-          echo "DYLD_FALLBACK_LIBRARY_PATH=$llvm_prefix/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      # The `pam` crate (default `os-login` feature) only compiles on Linux,
+      # so macOS is built with `--no-default-features --features image`.
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -156,7 +144,7 @@ jobs:
           command: build
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
-          args: --release --out dist
+          args: --release ${{ matrix.args }} --out dist
           # ALSA + other native libs for rodio / printpdf on Linux.
           # The manylinux images are AlmaLinux-based (dnf/yum, *-devel package
           # names); only the cross images for some arches are Debian-based, so

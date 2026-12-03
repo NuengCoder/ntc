@@ -17,6 +17,16 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      # The default `os-login` feature enables `pam`, whose `pam-sys` build
+      # script runs bindgen. bindgen needs libclang (via clang-sys) and the
+      # PAM headers, neither of which is on the runner image.
+      - name: Install libclang + PAM headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev libpam0g-dev
+          libclang_dir="$(dirname "$(find /usr/lib/llvm-* -maxdepth 2 -name 'libclang.so*' -print -quit)")"
+          test -n "$libclang_dir" || { echo "::error::libclang not found after install"; exit 1; }
+          echo "LIBCLANG_PATH=$libclang_dir" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -50,7 +60,12 @@ jobs:
           sudo apt-get install -y \
             build-essential pkg-config libssl-dev \
             libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
-            libxkbcommon-dev
+            libxkbcommon-dev \
+            libclang-dev libpam0g-dev
+          # libclang-dev is for pam-sys -> bindgen; point clang-sys at it.
+          libclang_dir="$(dirname "$(find /usr/lib/llvm-* -maxdepth 2 -name 'libclang.so*' -print -quit)")"
+          test -n "$libclang_dir" || { echo "::error::libclang not found after install"; exit 1; }
+          echo "LIBCLANG_PATH=$libclang_dir" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -75,6 +90,18 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      # Runner images ship Xcode's libclang, but clang-sys needs a predictable
+      # one: the build script used to hard-link libclang and then die with
+      # `Library not loaded: @rpath/libclang.dylib`.
+      - name: Install libclang (pam-sys -> bindgen -> clang-sys)
+        run: |
+          brew install llvm
+          llvm_prefix="$(brew --prefix llvm)"
+          test -f "$llvm_prefix/lib/libclang.dylib"
+          echo "LIBCLANG_PATH=$llvm_prefix/lib" >> "$GITHUB_ENV"
+          # clang-sys dlopen()s libclang, but keep a loader fallback in case
+          # anything still resolves it through @rpath.
+          echo "DYLD_FALLBACK_LIBRARY_PATH=$llvm_prefix/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 20

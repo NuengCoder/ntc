@@ -121,6 +121,19 @@ rust_xlsxwriter = "0.95"
 [dev-dependencies]
 tempfile = "3.15"
 
+# The default `os-login` feature pulls in `pam-sys`, whose only build
+# dependency is `bindgen 0.69` with `default-features = false`. That turns
+# off bindgen's `runtime` feature, so `clang-sys` falls back to link-time
+# loading and its build script either panics while probing for libclang
+# (Linux: "couldn't find any valid shared libraries matching: ['libclang.so',
+# 'libclang-*.so']") or hard-links the build script against libclang and
+# dies at startup (`Library not loaded: @rpath/libclang.dylib` on macOS).
+# Declaring `clang-sys` with the `runtime` feature unifies features for the
+# whole build-script graph, so libclang is dlopen'ed via LIBCLANG_PATH
+# instead of being linked. Same cfg as the `pam` dependency above.
+[target.'cfg(all(unix, not(target_os = "android")))'.build-dependencies]
+clang-sys = { version = "1.9", features = ["runtime"] }
+
 [target.'cfg(windows)'.build-dependencies]
 winres = "0.1"
 

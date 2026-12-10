@@ -37,8 +37,8 @@ pub(crate) fn subcommands_for(parts: &[&str]) -> Vec<&'static str> {
 /// order. Only these are completed after a pipe — no other command falls
 /// back to generic completion.
 pub(crate) const PIPE_FILTER_COMMANDS: &[&str] = &[
-    "head", "tail", "betw", "skip", "gs", "sort", "rev", "count", "trim", "line", "encode", "qel",
-    "qur", "clip",
+    "head", "tail", "betw", "skip", "gs", "sort", "rev", "count", "trim", "line", "encode",
+    "enhash", "qel", "qur", "clip",
 ];
 
 /// Pipe-stage command completion. `Some` means the stage is still in its

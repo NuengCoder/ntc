@@ -47,7 +47,7 @@ pub fn cmd_group(rest: &str) -> Result<()> {
 ///
 /// A trailing `!` marks the column unique (`contract as phone_number !`).
 /// `type` may be a built-in type or a `ref:<group>.<column>` reference.
-fn parse_columns(spec: &str) -> Result<Vec<FakeColumn>, String> {
+pub(crate) fn parse_columns(spec: &str) -> Result<Vec<FakeColumn>, String> {
     let spec = spec.trim();
     let spec = spec
         .strip_prefix('[')

@@ -1,6 +1,6 @@
-use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use super::{display_col_to_byte, gutter_width, Editor, Focus};
+use super::{display_col_to_byte, gutter_width, Editor, Focus, Mode};
 use crate::t;
 
 impl Editor {
@@ -169,6 +169,15 @@ impl Editor {
         zones
     }
 
+    /// Modes that take part in the Alt+click multi-cursor gesture. Overlay
+    /// modes (finder, search, command, query, help, …) own their clicks.
+    pub(crate) fn mouse_multi_cursor_mode(&self) -> bool {
+        matches!(
+            self.mode,
+            Mode::Normal | Mode::Visual | Mode::Insert | Mode::InsertMulti | Mode::Nfe
+        )
+    }
+
     pub(crate) fn handle_mouse(&mut self, m: MouseEvent) {
         // Mouse is optional and covers the text field, sidebar and tab
         // bar (tab click switches, X closes); panel borders ignore it.
@@ -193,6 +202,32 @@ impl Editor {
                         self.focus = Focus::Terminal;
                     }
                 }
+
+                // Alt+click splits a cursor at the click — and takes it away
+                // again when one is already there — switching Normal, Visual,
+                // Insert and Nfe to multi-cursor insert the way VSCode does.
+                // Overlay modes keep their own gestures, and a click outside
+                // the text area (sidebar, tab bar) still does its own job.
+                if m.modifiers.contains(KeyModifiers::ALT)
+                    && self.mouse_multi_cursor_mode()
+                    && col >= eo
+                    && (m.row as usize) >= tab_bar_h
+                {
+                    if let Some((y, byte)) = self.screen_to_pos(m.column, m.row) {
+                        self.clear_selection();
+                        if self.toggle_cursor_at(y, byte) {
+                            self.mode = Mode::InsertMulti;
+                        }
+                        return;
+                    }
+                }
+
+                // Every other click is a single-cursor gesture, so it leaves
+                // multi-cursor insert (VSCode-style) wherever it lands: text,
+                // gutter, sidebar, scrollbar, tab bar or a panel. Doing this
+                // before the hit-tests below is what keeps the mode honest —
+                // a click the text never sees must still collapse the extras.
+                self.leave_multi_cursor();
 
                 // Tab bar: far-right X closes all tabs, per-tab closes
                 // that tab, and clicking the rest of a tab switches to it
@@ -286,12 +321,31 @@ impl Editor {
                     return;
                 }
 
-                // Text-field click moves the cursor
-                if self.has_multiple_cursors() {
-                    self.clear_extra_cursors();
-                }
+                // Text-field click moves the cursor. With a modifier held it
+                // selects from where the cursor was to the click: the old
+                // cursor is the anchor, even when an earlier range is still
+                // active.
+                //
+                // Shift is the usual gesture, but most terminals reserve
+                // Shift+click for their own text selection and never deliver
+                // the event (Windows Terminal and conhost both do this, ARM
+                // and xterm-derived emulators too). Ctrl is accepted as an
+                // equivalent so the gesture stays usable there; Alt became
+                // multi-cursor above, and only still extends in the modes
+                // that do not take part in multi-cursor.
+                let extend = m
+                    .modifiers
+                    .intersects(KeyModifiers::SHIFT | KeyModifiers::CONTROL | KeyModifiers::ALT);
                 if let Some((y, byte)) = self.screen_to_pos(m.column, m.row) {
-                    if y != self.cursor.y || byte != self.cursor.byte {
+                    let moved = y != self.cursor.y || byte != self.cursor.byte;
+                    if extend {
+                        if moved {
+                            self.clear_selection();
+                            self.start_or_extend_selection();
+                            self.cursor.y = y;
+                            self.cursor.byte = byte;
+                        }
+                    } else if moved {
                         self.cursor.y = y;
                         self.cursor.byte = byte;
                         self.clear_selection();
@@ -320,9 +374,10 @@ impl Editor {
                     return;
                 }
                 if self.cursor.selection_anchor.is_none() {
-                    if self.has_multiple_cursors() {
-                        self.clear_extra_cursors();
-                    }
+                    // A drag is a single-cursor gesture too: it starts a
+                    // selection and ends multi-cursor insert, exactly like
+                    // the click that opened it.
+                    self.leave_multi_cursor();
                     self.cursor.selection_anchor = Some((self.cursor.y, self.cursor.byte));
                 }
                 if let Some((y, byte)) = self.screen_to_pos(m.column, m.row) {

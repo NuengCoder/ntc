@@ -17,7 +17,7 @@ use super::render;
 
 /// Commands a learner may run inside the workspace. Everything else needs
 /// `tutorial` or a real shell, which keeps the lab (and their machine) safe.
-const ALLOWED_IN_LAB: &[&str] = &[
+pub(crate) const ALLOWED_IN_LAB: &[&str] = &[
     // shell + navigation
     "tutorial",
     "guide",
@@ -170,6 +170,29 @@ fn lock() -> MutexGuard<'static, Option<State>> {
 
 pub fn is_active() -> bool {
     lock().is_some()
+}
+
+/// Where the learner stands, for callers outside the shell loop (the
+/// `serve tutorial` lab reads it from the embed marker).
+pub(crate) struct Progress {
+    pub lesson: &'static str,
+    pub step: usize,
+    pub steps: usize,
+    pub done: bool,
+}
+
+/// The active lesson and its step, or `None` while no lesson is open.
+pub(crate) fn progress() -> Option<Progress> {
+    let guard = lock();
+    let state = guard.as_ref()?;
+    let index = state.lesson?;
+    let lesson = &LESSONS[index];
+    Some(Progress {
+        lesson: lesson.key,
+        step: state.step,
+        steps: lesson.steps.len(),
+        done: state.step >= lesson.steps.len(),
+    })
 }
 
 /// Prefix shown in the shell prompt while tutorial mode is on.

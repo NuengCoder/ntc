@@ -8,6 +8,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ranfile.depends_on".into(), " ─> depends on: ".into());
 
+    m.insert("ranfile.on_good".into(), "    on success: {}".into());
+
+    m.insert("ranfile.on_bad".into(), "    on failure: {}".into());
+
     m.insert("ranfile.env_title".into(), "Environment variables:".into());
 
     m.insert(

@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_default".into(),
-        "  serve files            HTTP on port 8080".into(),
+        "  serve files            HTTP on the files default port".into(),
     );
 
     m.insert(
@@ -42,7 +42,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.help_port".into(),
-        "  --port, -p <port>     Port to listen on (default: 8080)".into(),
+        "  --port, -p <port>     Port to listen on (default: per service, see `serve config`)"
+            .into(),
     );
 
     m.insert(
@@ -70,6 +71,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.help_no_qr".into(),
         "  --no-qr               Suppress QR display".into(),
+    );
+
+    m.insert(
+        "cmd.serve.help_quiet".into(),
+        "  --quiet, --no-log     Disable transfer/file-operation access log".into(),
     );
 
     m.insert(
@@ -227,6 +233,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "serve <service> [options]  (bare `serve` runs nothing)".into(),
     );
 
+    m.insert(
+        "cmd.serve.services_help_usage".into(),
+        "serve <service> help  Show every flag and example for one service".into(),
+    );
+
     m.insert("cmd.serve.services_header".into(), "Services:".into());
 
     m.insert(
@@ -276,8 +287,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "cmd.serve.services_example_config".into(),
-        "  serve config files --port-default 9000".into(),
+        "cmd.serve.services_example_network".into(),
+        "  serve network".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_calmath".into(),
+        "  serve calmath".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_ndb".into(),
+        "  serve ndb --write".into(),
     );
 
     m.insert(
@@ -292,7 +313,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_http_default".into(),
-        "  serve http-server            Serve CWD on port 8080".into(),
+        "  serve http-server            Serve CWD on the http-server default port".into(),
     );
 
     m.insert(
@@ -341,7 +362,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_chess_default".into(),
-        "  serve chess              Chess on port 8080".into(),
+        "  serve chess              Chess on the chess default port".into(),
     );
 
     m.insert(
@@ -716,5 +737,654 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.mdview_local_warning".into(),
         "Bound to loopback: only this machine can edit these files (use --bind 0.0.0.0 to share)"
             .into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           Alias studio: list aliases, inspect hints, preview expansions".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           Task dashboard: inspect NTCRANFILE targets, deps and dry-run plans".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "Run aliases (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_usage".into(),
+        "serve ral [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  Open the alias inspector on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_serving".into(),
+        "Alias inspector on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "Bound to loopback: only this machine can inspect aliases (use --bind 0.0.0.0 to share)"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "Non-loopback bind: edits are disabled; restart on 127.0.0.1 to change aliases".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "Task dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_usage".into(),
+        "serve ran [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       Enable running targets from the dashboard (loopback only)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  Open the task dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  Open the dashboard with target execution enabled".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "Target execution is enabled (loopback only); runs are unauthenticated — keep the tab private"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run requires a loopback bind (127.0.0.1, localhost or ::1)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_serving".into(),
+        "Task dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "Bound to loopback: only this machine can inspect the ranfile (use --bind 0.0.0.0 to share)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         Machine dashboard: CPU, memory, disks, processes, spec and env".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "Machine dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_usage".into(),
+        "serve mycom [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  Open the machine dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_serving".into(),
+        "Machine dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "Bound to a non-loopback address: anyone who can reach it sees this machine's processes and environment".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_help_allow_edit".into(),
+        "  --allow-edit, -e      Enable the user/system PATH and startup editors".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_all".into(),
+        "  --all                 Also probe GPU and Wi-Fi hardware".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_disabled".into(),
+        "Editing is disabled: restart the dashboard with --allow-edit".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_needs_admin".into(),
+        "Editing PATH requires an elevated shell (administrator or root)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_bad_level".into(),
+        "Unknown PATH level: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_unknown_action".into(),
+        "Unknown action: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_required".into(),
+        "A directory is required".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_invalid".into(),
+        "Directory is too long or contains a line break".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_index_required".into(),
+        "Path positions are required".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_name_required".into(),
+        "Startup entry name is required (max 128 characters)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_command_invalid".into(),
+        "Startup command is too long or contains a line break".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       Calculator: math, encode, decode and convert".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_title".into(),
+        "Calculator (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_usage".into(),
+        "serve calmath [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_example".into(),
+        "  serve calmath --port 9000  Open the calculator on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_serving".into(),
+        "Calculator on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_empty_expression".into(),
+        "Expression is required".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_expression_too_long".into(),
+        "Expression is too long (max {} characters)".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_unknown_mode".into(),
+        "Unknown mode: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_igcare".into(),
+        "  igcare        Ignore/care lists: the global and local stores, editable".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_title".into(),
+        "Ignore/care lists (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_usage".into(),
+        "serve igcare [--port 8000] [--bind addr] [--allow-edit]".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_allow_edit".into(),
+        "  --allow-edit, -e      Allow adding and removing entries (loopback only)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_example".into(),
+        "  serve igcare --allow-edit  Open the dashboard with the list editors enabled".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_serving".into(),
+        "Ignore/care dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_loopback_warning".into(),
+        "--allow-edit needs a loopback bind: the lists stay read-only on this address".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_edit_disabled".into(),
+        "Editing is disabled: restart the dashboard with --allow-edit on loopback".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_store".into(),
+        "Unknown store: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_list".into(),
+        "Unknown list: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_action".into(),
+        "Unknown action: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_value_required".into(),
+        "A value is required".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_value_invalid".into(),
+        "Value is too long (max {} characters) or contains a line break".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_no_local_config".into(),
+        "No ntconfig.toml in this directory: run `local init` to create the local store".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_import_empty".into(),
+        "The file is empty".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_import_too_large".into(),
+        "File is too large (max {} KiB)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_import_failed".into(),
+        "Could not read the .ntc.igcare file: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_deadlock".into(),
+        "  deadlock      Encrypted password vault, unlocked with the master password".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_title".into(),
+        "Password vault (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_usage".into(),
+        "serve deadlock [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_bind".into(),
+        "  --bind, -b <addr>     Bind address; loopback only (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_example".into(),
+        "  serve deadlock  Open the vault and unlock it with the master password".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_serving".into(),
+        "Password vault on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_loopback_only".into(),
+        "--bind must be a loopback address (127.0.0.1, localhost or ::1): the vault API carries secrets".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_master_required".into(),
+        "The master password is required".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_wrong_master".into(),
+        "Wrong master password".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_no_vault".into(),
+        "No vault yet: run `deadlock` in a terminal once to create it".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_vault_error".into(),
+        "Could not read the vault: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_required".into(),
+        "A pass-env name is required".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_invalid".into(),
+        "Names use letters, digits, `_`, `-` and `.` (max 64 characters)".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_required".into(),
+        "The password is required".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_invalid".into(),
+        "Password is too long (max {} characters) or contains a line break".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_secret_missing".into(),
+        "No secret named {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_tutorial".into(),
+        "  tutorial      Guided lessons: every step, hint and command, readable here".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_title".into(),
+        "Tutorial (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_usage".into(),
+        "serve tutorial [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example".into(),
+        "  serve tutorial  Read the lessons here, then run `tutorial <lesson>` to practise".into(),
+    );
+    m.insert("cmd.serve.tutorial_serving".into(), "Tutorial on {}".into());
+    m.insert(
+        "cmd.serve.tutorial_workspace_error".into(),
+        "Could not prepare the tutorial workspace: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_network".into(),
+        "  network       HTTP, DNS, port and web scans, ping/trace, transfers, mail, external tools".into(),
+    );
+    m.insert(
+        "cmd.serve.network_title".into(),
+        "Network bench (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_usage".into(),
+        "serve network [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_example".into(),
+        "  serve network  Build requests, scan, probe, transfer and mail from the browser".into(),
+    );
+    m.insert(
+        "cmd.serve.network_serving".into(),
+        "Network toolkit on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_invalid_payload".into(),
+        "The request body must be JSON".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_method".into(),
+        "Unsupported method: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_required".into(),
+        "A URL is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_too_long".into(),
+        "URL is too long (max {} bytes)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_scheme".into(),
+        "Only http:// and https:// URLs are supported".into(),
+    );
+    m.insert(
+        "cmd.serve.network_body_too_large".into(),
+        "Body is too large (max {} bytes)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_headers_invalid".into(),
+        "Headers must be plain name/value pairs (max 100, 8 KB each, no line breaks)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_token_required".into(),
+        "A bearer token is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_user_required".into(),
+        "A user name is required for basic auth".into(),
+    );
+    m.insert(
+        "cmd.serve.network_request_failed".into(),
+        "Request failed: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_host_required".into(),
+        "A host is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_record".into(),
+        "Unsupported record type: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_ports".into(),
+        "Invalid port range: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_too_many_ports".into(),
+        "Too many ports in one sweep (max {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_resolve_failed".into(),
+        "Could not resolve the host: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_only".into(),
+        "This tool runs on this machine: start the service on a loopback address to use it".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_off".into(),
+        "Bound to a network address: the probes, the transfer tools and the external tools are off"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.network_target_required".into(),
+        "A target is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_target".into(),
+        "Invalid target: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_path_required".into(),
+        "A destination path is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_path_is_dir".into(),
+        "{} is a folder: name a file".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_required".into(),
+        "Choose a file to upload".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_missing".into(),
+        "No such file: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_write_failed".into(),
+        "Could not write {}: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_failed".into(),
+        "Transfer failed: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_status".into(),
+        "The server answered {} for {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_server".into(),
+        "An SMTP server is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_user".into(),
+        "A user name (the From address) is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_to".into(),
+        "At least one recipient is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_subject".into(),
+        "A subject is required".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_failed".into(),
+        "Send failed: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_unknown".into(),
+        "Unknown tool: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_args".into(),
+        "Too many arguments (max {} bytes)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_target".into(),
+        "Give the tool a target or some arguments".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_missing".into(),
+        "{} is not installed on this machine".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_failed".into(),
+        "Could not run {}: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.tutorial_help_full".into(),
+        "  --full                Run the step commands in the browser lab (loopback only)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example_full".into(),
+        "  serve tutorial --full  Practise the steps right in the page".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_on".into(),
+        "Lab mode on: the page runs the step commands in the tutorial workspace".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_loopback".into(),
+        "--full runs commands on this machine, so --bind must be loopback (127.0.0.1, localhost or ::1)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_off".into(),
+        "The browser lab is off: restart the service with `serve tutorial --full`".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_unknown_lesson".into(),
+        "Unknown lesson: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_required".into(),
+        "Type a command first".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_too_long".into(),
+        "That line is too long (max {} characters)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_no_lesson".into(),
+        "Open a lesson in the lab first".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_lesson_done".into(),
+        "This lesson is already complete".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_blocked".into(),
+        "`{}` is not available in the tutorial lab".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_terminal_only".into(),
+        "`{}` needs a terminal: run it in ntc itself".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_timeout".into(),
+        "Timed out after {}s".into(),
+    );
+    m.insert("cmd.serve.tutorial_no_output".into(), "(no output)".into());
+    m.insert(
+        "cmd.serve.tutorial_reset_failed".into(),
+        "Could not reset the lesson fixtures: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_no_dir".into(),
+        "No such folder: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_outside".into(),
+        "The lab stays inside the tutorial workspace".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_skipped".into(),
+        "Skipped a step.".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_failed".into(),
+        "Could not start the lab shell: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone".into(),
+        "The lab shell is gone: restart the lesson".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone_err".into(),
+        "The lab shell stopped reading: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_confused".into(),
+        "The lab shell lost its lesson: restart the lesson".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_kept".into(),
+        "`{}` would end the lab shell; open another lesson instead".into(),
     );
 }

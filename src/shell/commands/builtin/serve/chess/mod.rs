@@ -79,7 +79,9 @@ fn ensure_chess_db_at(path: &Path) -> Result<rusqlite::Connection> {
         "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
          -- Reserved for the online phase (unused by hotseat v1).
          CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')));
-         CREATE TABLE IF NOT EXISTS room_players (room_id INTEGER NOT NULL, color TEXT NOT NULL, name TEXT NOT NULL DEFAULT '')",
+         CREATE TABLE IF NOT EXISTS room_players (room_id INTEGER NOT NULL, color TEXT NOT NULL, name TEXT NOT NULL DEFAULT '');
+         -- Saved player-vs-player game, resumable from the home screen.
+         CREATE TABLE IF NOT EXISTS saved_games (key TEXT PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT DEFAULT (datetime('now')))",
     )?;
     for (k, v) in SETTING_DEFAULTS {
         conn.execute(
@@ -116,6 +118,48 @@ fn db_set_setting(db: &rusqlite::Connection, key: &str, value: &str) -> Result<(
         rusqlite::params![key, value],
     )?;
     Ok(())
+}
+
+const SAVED_PVP_KEY: &str = "pvp";
+
+fn db_save_pvp(db: &rusqlite::Connection, state: &str) -> Result<()> {
+    db.execute(
+        "INSERT INTO saved_games (key, state, updated_at) VALUES (?1, ?2, datetime('now'))
+         ON CONFLICT(key) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at",
+        rusqlite::params![SAVED_PVP_KEY, state],
+    )?;
+    Ok(())
+}
+
+fn db_clear_pvp(db: &rusqlite::Connection) -> Result<()> {
+    db.execute(
+        "DELETE FROM saved_games WHERE key = ?1",
+        rusqlite::params![SAVED_PVP_KEY],
+    )?;
+    Ok(())
+}
+
+fn db_load_pvp(db: &rusqlite::Connection) -> Option<String> {
+    db.query_row(
+        "SELECT state FROM saved_games WHERE key = ?1",
+        rusqlite::params![SAVED_PVP_KEY],
+        |row| row.get(0),
+    )
+    .ok()
+}
+
+/// Keep the resumable PvP slot in sync with the live hotseat game. Bot and
+/// AI games never touch the saved PvP game.
+fn persist_pvp_game(db: &Arc<Mutex<rusqlite::Connection>>, game: &Game) {
+    if !matches!(game.mode, GameMode::Human) {
+        return;
+    }
+    let conn = lock_db(db);
+    if game.moves.is_empty() {
+        let _ = db_clear_pvp(&conn);
+    } else if let Ok(state) = serde_json::to_string(&game.saved_json()) {
+        let _ = db_save_pvp(&conn, &state);
+    }
 }
 
 fn is_setting_key(key: &str) -> bool {
@@ -869,6 +913,125 @@ impl Game {
         }))
         .unwrap_or_default()
     }
+
+    /// Compact, replayable snapshot for the resumable PvP slot.
+    fn saved_json(&self) -> serde_json::Value {
+        let moves: Vec<String> = self
+            .moves
+            .iter()
+            .enumerate()
+            .map(|(i, m)| {
+                let prev = self.history.get(i).map(|s| &s.pos);
+                let after = self.history.get(i + 1).map(|s| &s.pos).unwrap_or(&self.pos);
+                let mut uci = format!("{}{}", m.from, m.to);
+                if let (Some(prev), Some(from), Some(to)) =
+                    (prev, engine::parse_sq(&m.from), engine::parse_sq(&m.to))
+                {
+                    if let (Some(mover), Some(arrived)) =
+                        (prev.board[from as usize], after.board[to as usize])
+                    {
+                        if mover.kind == Kind::Pawn && arrived.kind != Kind::Pawn {
+                            uci.push_str(&arrived.kind.code().to_ascii_lowercase());
+                        }
+                    }
+                }
+                uci
+            })
+            .collect();
+        serde_json::json!({
+            "tc": self.tc_label,
+            "moves": moves,
+            "white_ms": self.white_ms,
+            "black_ms": self.black_ms,
+            "over": self.over.as_ref().map(|end| serde_json::json!({
+                "reason": end.reason(),
+                "winner": end.winner().map(color_name),
+            })),
+        })
+    }
+
+    /// Rebuild a game from [`saved_json`]. Moves are replayed through the
+    /// rules engine, then the saved clocks and terminal state are restored.
+    fn from_saved_json(value: &serde_json::Value) -> Result<Game, String> {
+        let tc = value.get("tc").and_then(|x| x.as_str()).unwrap_or("10+0");
+        let mut game = Game::new(tc).map_err(|e| format!("{:#}", e))?;
+        if let Some(moves) = value.get("moves").and_then(|x| x.as_array()) {
+            for uci in moves.iter().filter_map(|x| x.as_str()) {
+                let mv = engine::move_from_uci(&game.pos, uci)
+                    .ok_or_else(|| format!("bad saved move '{}'", uci))?;
+                game.do_move(mv.from, mv.to, mv.promo)?;
+            }
+        }
+        game.white_ms = value.get("white_ms").and_then(|x| x.as_i64());
+        game.black_ms = value.get("black_ms").and_then(|x| x.as_i64());
+        game.last_tick = Some(Instant::now());
+        if let Some(over) = value.get("over").filter(|x| !x.is_null()) {
+            let reason = over.get("reason").and_then(|x| x.as_str()).unwrap_or("");
+            let winner = over
+                .get("winner")
+                .and_then(|x| x.as_str())
+                .and_then(parse_color);
+            if let Some(end) = end_from_reason(reason, winner) {
+                game.last_result = Some((end.winner(), end.reason().to_string()));
+                game.over = Some(end);
+            }
+        }
+        Ok(game)
+    }
+
+    /// Freeze the position after exactly `ply` moves for analysis, including
+    /// the previous position and last move so the coach can grade it.
+    pub fn analysis_snapshot(&mut self, ply: usize) -> Option<CoachSnapshot> {
+        if ply > self.moves.len() {
+            return None;
+        }
+        if ply == self.moves.len() {
+            return Some(coach_snapshot(self));
+        }
+        let pos = self.history.get(ply)?.pos.clone();
+        let prev = if ply == 0 {
+            None
+        } else {
+            Some(self.history.get(ply - 1)?.pos.clone())
+        };
+        let last = prev.as_ref().and_then(|before| {
+            let record = self.moves.get(ply - 1)?;
+            let mut uci = format!("{}{}", record.from, record.to);
+            let from = engine::parse_sq(&record.from)?;
+            let to = engine::parse_sq(&record.to)?;
+            if let (Some(mover), Some(arrived)) =
+                (before.board[from as usize], pos.board[to as usize])
+            {
+                if mover.kind == Kind::Pawn && arrived.kind != Kind::Pawn {
+                    uci.push_str(&arrived.kind.code().to_ascii_lowercase());
+                }
+            }
+            engine::move_from_uci(before, &uci)
+        });
+        let turn = pos.turn;
+        Some(CoachSnapshot {
+            pos,
+            turn,
+            ply,
+            prev,
+            last,
+        })
+    }
+}
+
+fn end_from_reason(reason: &str, winner: Option<Color>) -> Option<EndState> {
+    match reason {
+        "stalemate" => Some(EndState::Stalemate),
+        "fifty-move" => Some(EndState::DrawFifty),
+        "repetition" => Some(EndState::DrawRepetition),
+        "insufficient-material" => Some(EndState::DrawMaterial),
+        "agreement" => Some(EndState::DrawAgreement),
+        "checkmate" => Some(EndState::Checkmate { winner: winner? }),
+        "resign" => Some(EndState::Resigned { winner: winner? }),
+        "timeout" => Some(EndState::Timeout { winner: winner? }),
+        "abandoned" => Some(EndState::Abandoned { winner: winner? }),
+        _ => None,
+    }
 }
 
 // ── Coach ─────────────────────────────────────────────────────────────────
@@ -1044,6 +1207,7 @@ pub fn coach_suggestion(
         "available": true,
         "ply": snapshot.ply,
         "turn": color_short(snapshot.turn),
+        "eval_cp": current_score.unwrap_or(0),
         "suggestion": suggestion,
         "best_move": suggestion,
         "grade": grade,
@@ -1563,6 +1727,66 @@ fn route_chess_api(
             let bytes = lock_game(game).state_json();
             json_ok(bytes)
         }
+        ("GET", "/api/chess/saved") => {
+            let conn = lock_db(db);
+            let exists = db_load_pvp(&conn).is_some();
+            json_ok(serde_json::to_vec(&serde_json::json!({"exists": exists})).unwrap())
+        }
+        ("POST", "/api/chess/resume") => {
+            let saved = {
+                let conn = lock_db(db);
+                db_load_pvp(&conn)
+            };
+            let Some(saved) = saved else {
+                return json_ok(
+                    serde_json::to_vec(&serde_json::json!({"error": "no_saved_game"})).unwrap(),
+                );
+            };
+            let value: serde_json::Value = match serde_json::from_str(&saved) {
+                Ok(v) => v,
+                Err(_) => {
+                    return json_ok(
+                        serde_json::to_vec(&serde_json::json!({"error": "bad_saved_game"}))
+                            .unwrap(),
+                    )
+                }
+            };
+            match Game::from_saved_json(&value) {
+                Ok(mut restored) => {
+                    let state = restored.state_json();
+                    *lock_game(game) = restored;
+                    json_ok(state)
+                }
+                Err(_) => json_ok(
+                    serde_json::to_vec(&serde_json::json!({"error": "bad_saved_game"})).unwrap(),
+                ),
+            }
+        }
+        ("POST", "/api/chess/analysis") => {
+            let v: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+            let ply = v.get("ply").and_then(|x| x.as_u64()).map(|x| x as usize);
+            let snapshot = {
+                let mut g = lock_game(game);
+                match ply {
+                    Some(p) => g.analysis_snapshot(p),
+                    None => Some(coach_snapshot(&mut g)),
+                }
+            };
+            match snapshot {
+                None => json_error(400),
+                Some(snapshot) => match coach_suggestion(&snapshot, coach, bots) {
+                    Ok(payload) => json_ok(serde_json::to_vec(&payload).unwrap()),
+                    Err(code) => json_ok(
+                        serde_json::to_vec(&serde_json::json!({
+                            "enabled": true,
+                            "available": false,
+                            "error": code,
+                        }))
+                        .unwrap(),
+                    ),
+                },
+            }
+        }
         ("GET", "/api/chess/moves") => {
             let q = parse_query(query);
             let sq = q.get("sq").and_then(|s| parse_sq(s));
@@ -1623,6 +1847,7 @@ fn route_chess_api(
                     }
                     match g.do_move(f, t, promo) {
                         Ok((san, sfx)) => {
+                            persist_pvp_game(db, &g);
                             let mut state: serde_json::Value =
                                 serde_json::from_slice(&g.state_json()).unwrap_or_default();
                             state["san"] = serde_json::Value::String(san);
@@ -1731,6 +1956,7 @@ fn route_chess_api(
             let mut g = lock_game(game);
             match g.reset_with(&tc, mode) {
                 Ok(abandoned) => {
+                    persist_pvp_game(db, &g);
                     let mut state: serde_json::Value =
                         serde_json::from_slice(&g.state_json()).unwrap_or_default();
                     state["abandoned"] = serde_json::Value::Bool(abandoned);
@@ -1963,7 +2189,10 @@ fn route_chess_api(
             let mut g = lock_game(game);
             match color {
                 Some(c) => match g.resign(c) {
-                    Ok(()) => json_ok(g.state_json()),
+                    Ok(()) => {
+                        persist_pvp_game(db, &g);
+                        json_ok(g.state_json())
+                    }
                     Err(code) => {
                         json_ok(serde_json::to_vec(&serde_json::json!({"error": code})).unwrap())
                     }
@@ -1974,7 +2203,10 @@ fn route_chess_api(
         ("POST", "/api/chess/draw") => {
             let mut g = lock_game(game);
             match g.draw_agree() {
-                Ok(()) => json_ok(g.state_json()),
+                Ok(()) => {
+                    persist_pvp_game(db, &g);
+                    json_ok(g.state_json())
+                }
                 Err(code) => {
                     json_ok(serde_json::to_vec(&serde_json::json!({"error": code})).unwrap())
                 }
@@ -1984,6 +2216,7 @@ fn route_chess_api(
             let mut g = lock_game(game);
             match g.undo() {
                 Ok(undone) => {
+                    persist_pvp_game(db, &g);
                     let mut state: serde_json::Value =
                         serde_json::from_slice(&g.state_json()).unwrap_or_default();
                     state["undone"] = serde_json::json!({
@@ -2018,6 +2251,7 @@ fn route_chess_api(
             let mut g = lock_game(game);
             match g.reset(&tc) {
                 Ok(abandoned) => {
+                    persist_pvp_game(db, &g);
                     let mut state: serde_json::Value =
                         serde_json::from_slice(&g.state_json()).unwrap_or_default();
                     state["abandoned"] = serde_json::Value::Bool(abandoned);
@@ -2199,6 +2433,39 @@ mod tests {
         assert!(g
             .do_move(parse_sq("e3").unwrap(), parse_sq("e4").unwrap(), None)
             .is_err());
+    }
+
+    #[test]
+    fn saved_game_round_trips_moves_and_clocks() {
+        let mut g = game();
+        for (f, t) in [("e2", "e4"), ("e7", "e5"), ("g1", "f3")] {
+            g.do_move(parse_sq(f).unwrap(), parse_sq(t).unwrap(), None)
+                .unwrap();
+        }
+        g.white_ms = Some(123_000);
+        g.black_ms = Some(45_000);
+        let saved = g.saved_json();
+        let mut restored = Game::from_saved_json(&saved).unwrap();
+        let before: serde_json::Value = serde_json::from_slice(&g.state_json()).unwrap();
+        let after: serde_json::Value = serde_json::from_slice(&restored.state_json()).unwrap();
+        assert_eq!(after["moves"], before["moves"]);
+        assert_eq!(after["board"], before["board"]);
+        assert_eq!(after["clocks"]["w"], 123_000);
+        assert_eq!(after["clocks"]["b"], 45_000);
+    }
+
+    #[test]
+    fn analysis_snapshot_can_target_an_earlier_ply() {
+        let mut g = game();
+        g.do_move(parse_sq("e2").unwrap(), parse_sq("e4").unwrap(), None)
+            .unwrap();
+        g.do_move(parse_sq("e7").unwrap(), parse_sq("e5").unwrap(), None)
+            .unwrap();
+        let snap = g.analysis_snapshot(1).unwrap();
+        assert_eq!(snap.ply, 1);
+        assert!(snap.prev.is_some());
+        assert!(snap.last.is_some());
+        assert!(g.analysis_snapshot(3).is_none());
     }
 
     #[test]

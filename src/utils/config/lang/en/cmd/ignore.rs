@@ -30,17 +30,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.ignore.dir_desc".into(),
-        "ignore dir <name>[, ...] Ignore directories".into(),
+        "ignore dir <name|pattern>[, ...] Ignore directories".into(),
     );
 
     m.insert(
         "cmd.ignore.dir_usage".into(),
-        "Usage: ignore dir <name>[, <name>, ...]".into(),
+        "Usage: ignore dir <name|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(
         "cmd.ignore.example_dir".into(),
-        "  ignore dir temp,logs".into(),
+        "  ignore dir temp,logs,.release*".into(),
     );
 
     m.insert(
@@ -57,22 +57,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.ignore.ext_desc".into(),
-        "ignore ext <ext>[, ...] Ignore file extensions".into(),
+        "ignore ext <ext|pattern>[, ...] Ignore file extensions".into(),
     );
 
     m.insert(
         "cmd.ignore.ext_usage".into(),
-        "Usage: ignore ext <ext>[, <ext>, ...]".into(),
+        "Usage: ignore ext <ext|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(
         "cmd.ignore.file_desc".into(),
-        "ignore file <name>[, ...] Ignore specific files".into(),
+        "ignore file <name|pattern>[, ...] Ignore specific files".into(),
     );
 
     m.insert(
         "cmd.ignore.file_usage".into(),
-        "Usage: ignore file <name>[, <name>, ...]".into(),
+        "Usage: ignore file <name|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(

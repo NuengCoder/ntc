@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ntc 2.5.0 — System Design &amp; System Architecture</title>
+<title>ntc 2.5.1 — System Design &amp; System Architecture</title>
 <style>
   :root{
     --bg:#ffffff; --bg-soft:#f7f8fa; --bg-code:#f4f5f7; --fg:#1c1f24; --fg-soft:#5a6270;
@@ -136,7 +136,7 @@
 <div class="shell">
 
 <aside>
-  <div class="brand">ntc 2.5.0<span>System Design &amp; Architecture</span></div>
+  <div class="brand">ntc 2.5.1<span>System Design &amp; Architecture</span></div>
   <nav>
     <div class="part">Orientation</div>
     <a href="#about">0 · About this document</a>
@@ -182,10 +182,10 @@
 <main>
 
 <header class="doc">
-  <h1>ntc 2.5.0 — System Design &amp; System Architecture</h1>
+  <h1>ntc 2.5.1 — System Design &amp; System Architecture</h1>
   <div class="meta">
     <span>project: ntc</span>
-    <span>version: 2.5.0</span>
+    <span>version: 2.5.1</span>
     <span>1,600 Rust files</span>
     <span>26,347 LOC</span>
     <span>118 commands</span>
@@ -214,7 +214,7 @@ For “how do I land a patch”, see <code>CONTRIBUTING.md</code>.</p>
   <p><strong>Note on accuracy.</strong> Every claim here was read out of the code, not out of an
   earlier document. Two previously published documents are now stale and should not be trusted
   where they disagree with this one: <code>docs/complete_ntc_v_2_4_9_doc.md</code> says
-  “113 built-in commands” (it is 118) and says <code>commands/plugin/</code> is “empty in 2.5.0”
+  “113 built-in commands” (it is 118) and says <code>commands/plugin/</code> is “empty in 2.5.1”
   (it is 2,413 lines of working out-of-process plugin host).</p>
 </div>
 
@@ -232,7 +232,7 @@ the shell.</p>
                     │                                              │
   terminal ────────►│  shell    → prompt loop, editor, pipeline    │
                     │                                              │
-  TCP ─────────────►│  serve    → 11 HTTP services                 │
+  TCP ─────────────►│  serve    → 13 HTTP services                 │
                     │                                              │
                     │  utils    → config, nav, session, search, …  │
                     └──────────────────────────────────────────────┘</code></pre>
@@ -1028,29 +1028,41 @@ pluggable services.</p>
     pub label_key: &amp;'static str,                             // showcg label key
     pub run: fn(&amp;str, &amp;mut Navigator) -&gt; Result&lt;bool&gt;,
 }
-pub(crate) static SERVICES: &amp;[ServeServiceSpec] = &amp;[ … 11 … ];</code></pre>
+pub(crate) static SERVICES: &amp;[ServeServiceSpec] = &amp;[ … 19 … ];</code></pre>
 
 <div class="tablewrap">
 <table>
 <thead><tr><th>Service</th><th>What it serves</th><th>Default bind</th></tr></thead>
 <tbody>
-<tr><td><code>files</code></td><td>File browser + upload/download, SQLite index, React frontend</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>http-server</code></td><td>Static directory server</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>chess</code></td><td>Playable chess, with an engine and an <code>--online</code> lobby</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>git</code></td><td>Repository browser</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>arc</code></td><td>Browse/extract archives</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>theme</code></td><td>Theme preview</td><td><code>0.0.0.0:8080</code></td></tr>
-<tr><td><code>ndb</code></td><td>SQLite browser (<code>--write</code> to enable mutation)</td><td><code>127.0.0.1:8080</code></td></tr>
-<tr><td><code>backup</code></td><td>Backup browser</td><td><code>127.0.0.1:8080</code></td></tr>
-<tr><td><code>fake</code></td><td>Fake-data generator</td><td><code>127.0.0.1:8080</code></td></tr>
-<tr><td><code>config</code></td><td>Config viewer</td><td><code>127.0.0.1:8080</code></td></tr>
-<tr><td><code>mdview</code></td><td>Markdown viewer</td><td><code>127.0.0.1:8080</code></td></tr>
+<tr><td><code>http-server</code></td><td>Static directory server</td><td><code>127.0.0.1:5080</code></td></tr>
+<tr><td><code>files</code></td><td>File browser + upload/download, SQLite index, React frontend</td><td><code>127.0.0.1:5555</code></td></tr>
+<tr><td><code>fake</code></td><td>Fake-data generator</td><td><code>127.0.0.1:6115</code></td></tr>
+<tr><td><code>git</code></td><td>Repository browser</td><td><code>127.0.0.1:7124</code></td></tr>
+<tr><td><code>igcare</code></td><td>Care log</td><td><code>127.0.0.1:9730</code></td></tr>
+<tr><td><code>arc</code></td><td>Browse/extract archives</td><td><code>127.0.0.1:10103</code></td></tr>
+<tr><td><code>tutorial</code></td><td>Guided tutorial</td><td><code>127.0.0.1:12345</code></td></tr>
+<tr><td><code>backup</code></td><td>Backup browser</td><td><code>127.0.0.1:21315</code></td></tr>
+<tr><td><code>mdview</code></td><td>Markdown viewer</td><td><code>127.0.0.1:24149</code></td></tr>
+<tr><td><code>theme</code></td><td>Theme preview</td><td><code>127.0.0.1:24855</code></td></tr>
+<tr><td><code>mycom</code></td><td>Machine dashboard (Sys, Pid, This machine, PATH, startup, env)</td><td><code>127.0.0.1:27342</code></td></tr>
+<tr><td><code>ral</code></td><td>Run-alias editor</td><td><code>127.0.0.1:30132</code></td></tr>
+<tr><td><code>ran</code></td><td>Target inspector / dry-run (<code>--allow-run</code> on loopback)</td><td><code>127.0.0.1:30134</code></td></tr>
+<tr><td><code>calmath</code></td><td>Calculator</td><td><code>127.0.0.1:31239</code></td></tr>
+<tr><td><code>config</code></td><td>Config viewer</td><td><code>127.0.0.1:34366</code></td></tr>
+<tr><td><code>chess</code></td><td>Playable chess, with an engine and an <code>--online</code> lobby</td><td><code>127.0.0.1:38533</code></td></tr>
+<tr><td><code>ndb</code></td><td>SQLite browser (<code>--write</code> to enable mutation)</td><td><code>127.0.0.1:44200</code></td></tr>
+<tr><td><code>deadlock</code></td><td>Encrypted vault</td><td><code>127.0.0.1:44444</code></td></tr>
+<tr><td><code>network</code></td><td>HTTP probes, DNS, scans and external tools</td><td><code>127.0.0.1:45559</code></td></tr>
 </tbody>
 </table>
 </div>
 
-<p>The split of defaults is a deliberate safety decision: <strong>content services bind to all
-interfaces; mutating and private ones bind to loopback.</strong></p>
+<p>Every service binds to loopback until the user passes <code>--bind</code>, and <strong>each one
+has its own port</strong> (<code>serve_service_defaults!</code> generates a serde default per service,
+so an old config file that predates a service still gets that service's port). Distinct
+ports keep two dashboards, or two shells, from colliding on a bind. Ports and binds live
+in the per-service <code>ServeServiceConfig</code> slots (<code>serve config</code>,
+<code>config serve &lt;service&gt;</code>).</p>
 
 <p>There is <strong>no <code>Service</code> trait</strong> — each row is a <code>fn</code> pointer.
 Consequently every service module repeats the same loop:</p>
@@ -1074,8 +1086,13 @@ page cannot echo injected markup).</p>
 stays public so the login page can load. Because <code>&lt;a href&gt;</code> downloads cannot attach
 headers, <code>serve files</code> mints short-lived (300 s) single-file download tokens.</p>
 
-<p><strong><code>--tunnel</code></strong> shells out to <code>cloudflared</code> — ntc does not implement
-the tunnel protocol. <strong><code>--share</code></strong> is advertisement only: it probes internet
+<p><strong>Access logging.</strong> <code>serve files</code> prints one line per transfer and mutation,
+prefixed with the client IP (<code>UPLOAD</code>/<code>DOWNLOAD</code>/<code>MKDIR</code>/<code>RENAME</code>/<code>DELETE</code>),
+gated by a <code>log_transfers</code> flag threaded through the handlers so <code>--quiet</code> /
+<code>--no-log</code> silences it. <code>serve git</code> logs <code>IP - METHOD /api/...</code> for API calls
+only, keeping the static-asset noise out.</p>
+
+<p><strong><code>--tunnel</code></strong> shells out to <code>cloudflared</code> — ntc does not implement the tunnel protocol. <strong><code>--share</code></strong> is advertisement only: it probes internet
 reachability, discovers the LAN IPv4 with the default-route UDP trick (no packet sent), and prints the
 URL with a loopback and non-RFC1918 warning. <strong><code>--qr</code></strong> implies
 <code>--share</code> and renders the URL with <code>qrcode</code>.</p>
@@ -1233,8 +1250,8 @@ Android.</p>
 
 <ol>
   <li><strong><code>CommandSource</code> contradicts the plugin implementation.</strong>
-  <code>core/spec.rs</code> says “The <code>Plugin</code> variant arrives in 2.5.0” — both clauses say
-  2.5.0, and the variant does not exist. <code>Registry::new</code> asserts
+  <code>core/spec.rs</code> says “The <code>Plugin</code> variant arrives in 2.5.1” — both clauses say
+  2.5.1, and the variant does not exist. <code>Registry::new</code> asserts
   <code>source == Builtin</code>. Plugins ship anyway, in a parallel registry. <strong>Any architecture
   doc must state the two-registry design, not the comment.</strong></li>
   <li><strong>Ten copies of the HTTP accept loop.</strong> <code>SERVICES</code> is a
@@ -1269,7 +1286,7 @@ Android.</p>
   <li><strong>Feature-flag coverage is thin but wide.</strong> Only <code>image</code> and
   <code>os-login</code>; CI runs <code>--all-features</code>, so the no-image path is untested.</li>
   <li><strong><code>src/lib.rs</code> version comment says v2.3.0</strong> while
-  <code>Cargo.toml</code> says 2.5.0.</li>
+  <code>Cargo.toml</code> says 2.5.1.</li>
 </ol>
 
 <h2 id="quality">4 · Quality attributes</h2>
@@ -1333,7 +1350,7 @@ Android.</p>
 <tr><td><strong><code>pass-env</code></strong></td><td>A named secret resolved from the vault by <code>nssh</code>/<code>smtp</code></td></tr>
 <tr><td><strong><code>ntconfig.toml</code></strong></td><td>The per-directory config; never merged into the global one</td></tr>
 <tr><td><strong>Capture</strong></td><td>Swapping stdout to a temp file to collect a pipeline stage’s output</td></tr>
-<tr><td><strong>Service</strong></td><td>One of the 11 HTTP backends behind <code>serve</code></td></tr>
+<tr><td><strong>Service</strong></td><td>One of the 13 HTTP backends behind <code>serve</code></td></tr>
 <tr><td><strong>Effect</strong></td><td>The only mutation a plugin may request (<code>Chdir</code>, <code>SetEnv</code>, <code>UnsetEnv</code>)</td></tr>
 <tr><td><strong><code>ntpkg</code></strong></td><td>The bundled language-runtime installer</td></tr>
 </tbody>
@@ -1341,7 +1358,7 @@ Android.</p>
 </div>
 
 <footer>
-  Generated for ntc 2.5.0. If the code and this document disagree, the code is right —
+  Generated for ntc 2.5.1. If the code and this document disagree, the code is right —
   please send a patch. See <code>CONTRIBUTING.md</code>.
 </footer>
 

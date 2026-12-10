@@ -107,11 +107,31 @@ impl Editor {
         !self.cursor.extra_cursors.is_empty()
     }
 
+    /// Drop every cursor but the primary. Multi-cursor insert only exists
+    /// while more than one cursor is live, so the mode falls back to plain
+    /// Insert with them: a gesture that collapses to a single caret (Shift
+    /// arrows, Ctrl+A, a drag, an undo, …) must never leave the status bar
+    /// claiming `[Insert *]` while one caret is on screen.
     pub(crate) fn clear_extra_cursors(&mut self) {
         if !self.cursor.extra_cursors.is_empty() {
             self.cursor.extra_cursors.clear();
             self.cursor.last_added_cursor_idx = None;
+            if self.mode == Mode::InsertMulti {
+                self.mode = Mode::Insert;
+            }
             self.mark_all_dirty();
+        }
+    }
+
+    /// Leave multi-cursor insert the way a plain click does (VSCode): the
+    /// extras go, the primary caret stays where it is, the editor continues
+    /// in Insert and the status bar says what happened.
+    pub(crate) fn leave_multi_cursor(&mut self) {
+        if self.has_multiple_cursors() {
+            self.clear_extra_cursors();
+            self.status_msg = Some(t!("editor.mode_exited_multi"));
+        } else if self.mode == Mode::InsertMulti {
+            self.mode = Mode::Insert;
         }
     }
 
@@ -267,10 +287,9 @@ impl Editor {
     }
 
     pub(crate) fn open_scratch_tab(&mut self) {
-        let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-        let welcome_path = cwd.join("welcome.ntcEditor");
-        // Create when missing, refresh when generated-but-stale; a
-        // user-edited copy never matches and is left alone.
+        // One shared welcome file in ntc's config directory, refreshed so the
+        // buffer always matches this build's help text.
+        let welcome_path = crate::shell::commands::builtin::ne::editor::welcome_file_path();
         let _ = crate::shell::commands::builtin::ne::editor::template::refresh_welcome_file(
             &welcome_path,
         );

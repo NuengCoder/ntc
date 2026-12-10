@@ -179,6 +179,11 @@ pub fn cmd_serve_git(args: &str, nav: &mut Navigator) -> Result<bool> {
 
 fn handle(mut stream: TcpStream, root: &Path) {
     let _ = stream.set_nonblocking(false);
+    // Socket peer for the access log; forwarded headers override it below.
+    let peer = stream
+        .peer_addr()
+        .map(|a| a.ip().to_string())
+        .unwrap_or_else(|_| "-".to_string());
     let mut reader = BufReader::new(&mut stream);
     let mut request_line = String::new();
     if reader.read_line(&mut request_line).is_err() {
@@ -195,6 +200,8 @@ fn handle(mut stream: TcpStream, root: &Path) {
     let (raw_path, query) = target.split_once('?').unwrap_or((&target, ""));
 
     let mut content_length = 0usize;
+    let mut forwarded_for = String::new();
+    let mut cf_connecting_ip = String::new();
     loop {
         let mut line = String::new();
         if reader.read_line(&mut line).is_err() {
@@ -205,8 +212,16 @@ fn handle(mut stream: TcpStream, root: &Path) {
             break;
         }
         if let Some((k, v)) = line.split_once(':') {
-            if k.trim().eq_ignore_ascii_case("content-length") {
-                content_length = v.trim().parse().unwrap_or(0);
+            let key = k.trim();
+            let value = v.trim();
+            if key.eq_ignore_ascii_case("content-length") {
+                content_length = value.parse().unwrap_or(0);
+            }
+            if key.eq_ignore_ascii_case("x-forwarded-for") {
+                forwarded_for = value.to_string();
+            }
+            if key.eq_ignore_ascii_case("cf-connecting-ip") {
+                cf_connecting_ip = value.to_string();
             }
         }
     }
@@ -224,6 +239,13 @@ fn handle(mut stream: TcpStream, root: &Path) {
         return;
     }
     drop(reader);
+
+    // One access-log line per API call so the operator can see who asked for
+    // what: `127.0.0.1 - POST /api/commit`. Static assets stay quiet.
+    if raw_path.starts_with("/api/") {
+        let client = client_ip(&peer, &forwarded_for, &cf_connecting_ip);
+        println!("{} - {} {}", client, method, raw_path);
+    }
 
     route(&mut stream, &method, raw_path, query, &body, root);
 }
@@ -266,6 +288,8 @@ fn route(
         ("POST", "/api/branch/rebase") => api_branch_rebase(stream, body, root),
         ("POST", "/api/branch/rebase/continue") => api_branch_rebase_continue(stream, root),
         ("POST", "/api/fetch") => api_fetch(stream, body, root),
+        ("POST", "/api/remote/add") => api_remote_add(stream, body, root),
+        ("POST", "/api/remote/remove") => api_remote_remove(stream, body, root),
         ("GET", "/api/incoming") => api_incoming(stream, query, root),
         ("POST", "/api/push") => api_push(stream, root),
         ("POST", "/api/pull") => api_pull(stream, root),
@@ -817,6 +841,72 @@ fn api_fetch(stream: &mut TcpStream, body: &[u8], root: &Path) {
                 json!({
                     "ok": true,
                     "command": format!("git fetch {}", shell_quote(&remote)),
+                }),
+            )
+        }
+        Err(e) => json_resp(stream, 400, json!({ "error": e })),
+    }
+}
+
+/// Add a remote (`git remote add <name> <url>`). Re-adding an existing name is
+/// a conflict rather than a silent rewrite — use the terminal for `set-url`.
+fn api_remote_add(stream: &mut TcpStream, body: &[u8], root: &Path) {
+    let Some((name, url)) = parse_remote_add(body) else {
+        return json_resp(
+            stream,
+            400,
+            json!({ "error": "a valid remote name and URL are required" }),
+        );
+    };
+    if remotes(root).iter().any(|r| r == &name) {
+        return json_resp(
+            stream,
+            409,
+            json!({ "error": format!("remote already exists: {}", name) }),
+        );
+    }
+    match git::run_git(root, &["remote", "add", &name, &url]) {
+        Ok(_) => {
+            git::invalidate();
+            json_resp(
+                stream,
+                200,
+                json!({
+                    "ok": true,
+                    "command": format!(
+                        "git remote add {} {}",
+                        shell_quote(&name),
+                        shell_quote(&url)
+                    ),
+                }),
+            )
+        }
+        Err(e) => json_resp(stream, 400, json!({ "error": e })),
+    }
+}
+
+/// Forget a remote (`git remote remove <name>`). Branch history and commits
+/// are untouched; only the URL (and its remote-tracking refs) go away.
+fn api_remote_remove(stream: &mut TcpStream, body: &[u8], root: &Path) {
+    let Some(remote) = parse_remote(body) else {
+        return json_resp(stream, 400, json!({ "error": "remote is required" }));
+    };
+    if !remotes(root).iter().any(|r| r == &remote) {
+        return json_resp(
+            stream,
+            400,
+            json!({ "error": format!("unknown remote: {}", remote) }),
+        );
+    }
+    match git::run_git(root, &["remote", "remove", &remote]) {
+        Ok(_) => {
+            git::invalidate();
+            json_resp(
+                stream,
+                200,
+                json!({
+                    "ok": true,
+                    "command": format!("git remote remove {}", shell_quote(&remote)),
                 }),
             )
         }
@@ -1687,6 +1777,24 @@ fn parse_name(body: &[u8]) -> Option<String> {
     }
 }
 
+/// `{ name, url }` for `git remote add`. The name must be a plain ref-ish
+/// token and the URL must not look like an option.
+fn parse_remote_add(body: &[u8]) -> Option<(String, String)> {
+    let value = parse_body(body)?;
+    let name = value.get("name")?.as_str()?.trim();
+    let url = value.get("url")?.as_str()?.trim();
+    let name_ok = !name.is_empty()
+        && name.len() <= 100
+        && !name.starts_with('-')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+    if !name_ok || url.is_empty() || url.starts_with('-') {
+        return None;
+    }
+    Some((name.to_string(), url.to_string()))
+}
+
 fn parse_remote(body: &[u8]) -> Option<String> {
     let value = parse_body(body)?;
     let remote = value.get("remote")?.as_str()?.trim();
@@ -1756,6 +1864,36 @@ fn shell_quote(value: &str) -> String {
 
 fn is_loopback(bind: &str) -> bool {
     bind == "localhost" || bind == "::1" || bind.starts_with("127.")
+}
+
+/// Access-log client address: socket peer unless a proxy forwarded the real
+/// client (`CF-Connecting-IP` first, then the first `X-Forwarded-For` entry).
+/// Control characters are stripped so a crafted header cannot forge lines.
+fn client_ip(peer: &str, forwarded_for: &str, cf_connecting_ip: &str) -> String {
+    let first = |value: &str| -> String {
+        value
+            .split(',')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .trim_matches('"')
+            .chars()
+            .filter(|c| !c.is_control())
+            .collect()
+    };
+    let cf = first(cf_connecting_ip);
+    if !cf.is_empty() {
+        return cf;
+    }
+    let forwarded = first(forwarded_for);
+    if !forwarded.is_empty() {
+        return forwarded;
+    }
+    if peer.is_empty() {
+        "-".to_string()
+    } else {
+        peer.to_string()
+    }
 }
 
 /// Canonical Windows paths carry a `\\?\` verbatim prefix; strip it for display.
@@ -1982,6 +2120,20 @@ mod tests {
         assert!(parse_remote(br#"{"remote":"--upload-pack=x"}"#).is_none());
         assert!(parse_remote(br#"{"name":"origin"}"#).is_none());
         assert!(parse_remote(b"nope").is_none());
+    }
+
+    #[test]
+    fn remote_add_payload_requires_a_safe_name_and_url() {
+        assert_eq!(
+            parse_remote_add(br#"{"name":" upstream ","url":" https://host/r.git "}"#),
+            Some(("upstream".to_string(), "https://host/r.git".to_string()))
+        );
+        assert!(parse_remote_add(br#"{"name":"upstream"}"#).is_none());
+        assert!(parse_remote_add(br#"{"name":"  ","url":"https://h"}"#).is_none());
+        assert!(parse_remote_add(br#"{"name":"-x","url":"https://h"}"#).is_none());
+        assert!(parse_remote_add(br#"{"name":"a b","url":"https://h"}"#).is_none());
+        assert!(parse_remote_add(br#"{"name":"ok","url":"--upload-pack=x"}"#).is_none());
+        assert!(parse_remote_add(b"nope").is_none());
     }
 
     #[test]

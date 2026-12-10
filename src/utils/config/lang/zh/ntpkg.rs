@@ -355,11 +355,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Azure DevOps CLI 工具".into(),
     );
 
-    m.insert("ntpkg.src_docker".into(), "Docker - 容器运行时".into());
+    m.insert(
+        "ntpkg.src_docker".into(),
+        "Docker Desktop - 容器引擎 + 图形界面（engine、compose、Kubernetes）".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_docker_cli".into(),
+        "Docker CLI - 独立的 docker/dockerd 二进制（迷你 Docker）".into(),
+    );
 
     m.insert(
         "ntpkg.src_docker_compose".into(),
         "Docker Compose - 多容器编排".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_postman".into(),
+        "Postman - 用于构建和测试 HTTP API 的 API 客户端".into(),
     );
 
     m.insert("ntpkg.src_dotnet".into(), ".NET SDK - 跨平台开发".into());

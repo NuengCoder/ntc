@@ -18,7 +18,7 @@ use crate::shell::commands::support::net::http::{
     auth_matches, basic_expectation, json_error, json_ok, parse_auth, parse_query,
     request_base_url, respond, respond_unauthorized, response_bytes, write_all_retry,
 };
-use crate::shell::commands::support::net::tokenize;
+use crate::shell::commands::support::net::{format_size, tokenize};
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::{Context, Result};
@@ -118,6 +118,9 @@ pub fn cmd_serve_files(args: &str, _nav: &mut Navigator) -> Result<bool> {
     let mut no_qr = false;
     let mut want_qr = false;
     let mut locked = false;
+    // One access-log line per transfer; `--quiet` / `--no-log` silences those
+    // lines (scripted runs, tunnels pumping noisy traffic).
+    let mut log_transfers = true;
 
     let mut i = 0;
     while i < tokens.len() {
@@ -162,6 +165,9 @@ pub fn cmd_serve_files(args: &str, _nav: &mut Navigator) -> Result<bool> {
             }
             "--lock" => {
                 locked = true;
+            }
+            "--quiet" | "--no-log" => {
+                log_transfers = false;
             }
             "--auth" => {
                 i += 1;
@@ -251,7 +257,7 @@ pub fn cmd_serve_files(args: &str, _nav: &mut Navigator) -> Result<bool> {
                 let auth = auth.clone();
                 let base_url = base_url.clone();
                 std::thread::spawn(move || {
-                    handle_connection(stream, db, spa, web, auth, locked, base_url)
+                    handle_connection(stream, db, spa, web, auth, locked, base_url, log_transfers)
                 });
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -372,10 +378,17 @@ fn handle_connection(
     auth: Option<std::sync::Arc<(String, String)>>,
     locked: bool,
     base_url: std::sync::Arc<String>,
+    log_transfers: bool,
 ) {
     // The accepted socket may inherit non-blocking mode from the listener;
     // restore blocking semantics so reads/writes behave predictably.
     let _ = stream.set_nonblocking(false);
+    // Socket peer for the access log; proxied requests override it below with
+    // the real client address from the forwarding headers.
+    let peer = stream
+        .peer_addr()
+        .map(|a| a.ip().to_string())
+        .unwrap_or_else(|_| "-".to_string());
     let mut reader = std::io::BufReader::new(&mut stream);
 
     // Read request line
@@ -405,6 +418,8 @@ fn handle_connection(
     let mut host_header = String::new();
     let mut forwarded_host = String::new();
     let mut forwarded_proto = String::new();
+    let mut forwarded_for = String::new();
+    let mut cf_connecting_ip = String::new();
     loop {
         let mut line = String::new();
         if reader.read_line(&mut line).is_err() {
@@ -441,10 +456,19 @@ fn handle_connection(
                 forwarded_host = val.clone();
             }
             if key == "x-forwarded-proto" {
-                forwarded_proto = val;
+                forwarded_proto = val.clone();
+            }
+            if key == "x-forwarded-for" {
+                forwarded_for = val.clone();
+            }
+            if key == "cf-connecting-ip" {
+                cf_connecting_ip = val;
             }
         }
     }
+    // Tunnel/proxy requests arrive from 127.0.0.1; prefer the forwarded client
+    // address so the log names the actual uploader/downloader.
+    let client = client_ip(&peer, &forwarded_for, &cf_connecting_ip);
 
     // Auth gate: every `/api/*` route needs valid Basic credentials when
     // `--auth` was given. Static files stay public so the login page loads;
@@ -570,6 +594,8 @@ fn handle_connection(
             upload_file.as_deref(),
             db,
             locked,
+            &client,
+            log_transfers,
         ),
         // Everything lives under `/root/`: entering the bare URL walks the
         // user into it so every later link is root-relative.
@@ -585,7 +611,14 @@ fn handle_connection(
             auth.is_some(),
             locked,
         )),
-        Route::Download(target) => serve_download(&target, &range_header, method == "HEAD", &db),
+        Route::Download(target) => serve_download(
+            &target,
+            &range_header,
+            method == "HEAD",
+            &db,
+            &client,
+            log_transfers,
+        ),
         Route::Static => {
             // `/root/<dir>` is a client-side route: hand back the SPA shell so
             // a reload (or a copied folder link) lands on the same directory.
@@ -836,6 +869,8 @@ fn serve_download(
     range_header: &str,
     head_only: bool,
     db: &Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
 ) -> ApiResponse {
     let (dir_path, filename) = match split_path(target) {
         Ok(p) => p,
@@ -871,6 +906,9 @@ fn serve_download(
     };
 
     let resolved = parse_range(range_header, total);
+    if !head_only && log_transfers {
+        log_transfer(peer, "DOWNLOAD", target, total);
+    }
     let (status, len, extra) = match resolved {
         Some((start, end)) => (
             206u16,
@@ -986,6 +1024,8 @@ fn handle_api(
     upload_path: Option<&Path>,
     db: Arc<Mutex<rusqlite::Connection>>,
     locked: bool,
+    peer: &str,
+    log_transfers: bool,
 ) -> ApiResponse {
     // `--lock`: read-only server — list + download only. Mutations return 403.
     if locked {
@@ -1002,21 +1042,25 @@ fn handle_api(
     }
     match (method, path) {
         ("GET", "/api/files") => ApiResponse::Bytes(api_list_files(query, db, locked)),
-        ("GET", "/api/download") => api_download(query, db),
+        ("GET", "/api/download") => api_download(query, db, peer, log_transfers),
         ("POST", "/api/download-token") => ApiResponse::Bytes(api_download_token(body, db)),
         ("POST", "/api/upload") => match upload_path {
-            Some(p) => api_upload(p, boundary, db),
+            Some(p) => api_upload(p, boundary, db, peer, log_transfers),
             None => ApiResponse::Bytes(json_error(400)),
         },
         ("POST", "/api/upload-chunk") => match upload_path {
             Some(p) => api_upload_chunk(p, boundary, db),
             None => ApiResponse::Bytes(json_error(400)),
         },
-        ("POST", "/api/upload-finalize") => ApiResponse::Bytes(api_upload_finalize(body, db)),
+        ("POST", "/api/upload-finalize") => {
+            ApiResponse::Bytes(api_upload_finalize(body, db, peer, log_transfers))
+        }
         ("DELETE", "/api/upload-cancel") => ApiResponse::Bytes(api_upload_cancel(query, db)),
-        ("POST", "/api/create-folder") => ApiResponse::Bytes(api_create_folder(body, db)),
-        ("DELETE", "/api/delete") => ApiResponse::Bytes(api_delete(query, db)),
-        ("PATCH", "/api/rename") => ApiResponse::Bytes(api_rename(body, db)),
+        ("POST", "/api/create-folder") => {
+            ApiResponse::Bytes(api_create_folder(body, db, peer, log_transfers))
+        }
+        ("DELETE", "/api/delete") => ApiResponse::Bytes(api_delete(query, db, peer, log_transfers)),
+        ("PATCH", "/api/rename") => ApiResponse::Bytes(api_rename(body, db, peer, log_transfers)),
         // A known endpoint reached with the wrong verb: answer 405 (not 404)
         // so endpoint discovery (`scan waep`) can tell it exists.
         _ if is_known_api_path(path) => ApiResponse::Bytes(json_error(405)),
@@ -1105,23 +1149,29 @@ fn api_download_token(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<
 
 // ── API: Download ─────────────────────────────────────────────────────────
 
-fn api_download(query: &str, db: Arc<Mutex<rusqlite::Connection>>) -> ApiResponse {
+fn api_download(
+    query: &str,
+    db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
+) -> ApiResponse {
     let q = parse_query(query);
     let id: i64 = match q.get("id").and_then(|s| s.parse().ok()) {
         Some(i) => i,
         None => return ApiResponse::Bytes(json_error(400)),
     };
-    let (filename, disk_name, blob): (String, Option<String>, Option<Vec<u8>>) = {
+    let (filename, dir_path, disk_name, blob): (String, String, Option<String>, Option<Vec<u8>>) = {
         let db = lock(&db);
         match db.query_row(
-            "SELECT filename, disk_name, data FROM files WHERE id = ?1 AND is_dir = 0",
+            "SELECT filename, path, disk_name, data FROM files WHERE id = ?1 AND is_dir = 0",
             params![id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         ) {
             Ok(r) => r,
             Err(_) => return ApiResponse::Bytes(json_error(404)),
         }
     };
+    let share = join_share(&dir_path, &filename);
     let ct = mime_guess::from_path(&filename)
         .first_or_octet_stream()
         .to_string();
@@ -1130,7 +1180,15 @@ fn api_download(query: &str, db: Arc<Mutex<rusqlite::Connection>>) -> ApiRespons
             let path = files_dir().join(&d);
             match std::fs::metadata(&path) {
                 Ok(m) => {
-                    let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Disposition: attachment; filename=\"{}\"\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n", ct, filename, m.len());
+                    if log_transfers {
+                        log_transfer(peer, "DOWNLOAD", &share, m.len());
+                    }
+                    let head = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Disposition: attachment; filename=\"{}\"\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n",
+                        ct,
+                        filename,
+                        m.len()
+                    );
                     ApiResponse::Stream {
                         head: head.into_bytes(),
                         path,
@@ -1140,7 +1198,15 @@ fn api_download(query: &str, db: Arc<Mutex<rusqlite::Connection>>) -> ApiRespons
             }
         }
         (_, Some(b)) => {
-            let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Disposition: attachment; filename=\"{}\"\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n", ct, filename, b.len());
+            if log_transfers {
+                log_transfer(peer, "DOWNLOAD", &share, b.len() as u64);
+            }
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Disposition: attachment; filename=\"{}\"\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n",
+                ct,
+                filename,
+                b.len()
+            );
             let mut r = head.into_bytes();
             r.extend(b);
             ApiResponse::Bytes(r)
@@ -1155,6 +1221,8 @@ fn api_upload(
     upload_path: &Path,
     boundary: &str,
     db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
 ) -> ApiResponse {
     if boundary.is_empty() {
         return ApiResponse::Bytes(json_error(400));
@@ -1179,6 +1247,9 @@ fn api_upload(
             {
                 let _ = std::fs::remove_file(files_dir().join(disk));
                 return ApiResponse::Bytes(json_error(500));
+            }
+            if log_transfers {
+                log_transfer(peer, "UPLOAD", &join_share(&dest_path, filename), *size);
             }
         }
     }
@@ -1336,7 +1407,12 @@ fn api_upload_chunk(
     ))
 }
 
-fn api_upload_finalize(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
+fn api_upload_finalize(
+    body: &[u8],
+    db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
+) -> Vec<u8> {
     let j: serde_json::Value = match serde_json::from_slice(body) {
         Ok(v) => v,
         Err(_) => return json_error(400),
@@ -1407,6 +1483,10 @@ fn api_upload_finalize(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec
             let _ = std::fs::remove_file(&final_path);
             return json_error(500);
         }
+    }
+
+    if log_transfers {
+        log_transfer(peer, "UPLOAD", &join_share(&dest_path, &filename), size);
     }
 
     json_ok(serde_json::to_vec(&serde_json::json!({"path": dest_path, "uploaded": 1})).unwrap())
@@ -1674,7 +1754,12 @@ fn parse_multipart_stream(file_path: &Path, boundary: &str, base: &Path) -> Mult
 
 // ── API: Create folder ────────────────────────────────────────────────────
 
-fn api_create_folder(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
+fn api_create_folder(
+    body: &[u8],
+    db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
+) -> Vec<u8> {
     let j: serde_json::Value = match serde_json::from_slice(body) {
         Ok(v) => v,
         Err(_) => return json_error(400),
@@ -1712,6 +1797,9 @@ fn api_create_folder(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u
     {
         return json_error(500);
     }
+    if log_transfers {
+        log_operation(peer, "MKDIR", &join_share(&req_path, name));
+    }
     json_ok(
         serde_json::to_vec(
             &serde_json::json!({"path": format!("{}/{}", req_path.trim_end_matches('/'), name)}),
@@ -1722,7 +1810,12 @@ fn api_create_folder(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u
 
 // ── API: Delete ───────────────────────────────────────────────────────────
 
-fn api_delete(query: &str, db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
+fn api_delete(
+    query: &str,
+    db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
+) -> Vec<u8> {
     let q = parse_query(query);
     let target = q.get("path").map(|s| s.as_str()).unwrap_or("").to_string();
     let (dir_path, filename) = match split_path(&target) {
@@ -1794,12 +1887,20 @@ fn api_delete(query: &str, db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
             params![dir_path, filename],
         );
     }
+    if log_transfers {
+        log_operation(peer, "DELETE", &join_share(&dir_path, &filename));
+    }
     json_ok(serde_json::to_vec(&serde_json::json!({"path": target})).unwrap())
 }
 
 // ── API: Rename ───────────────────────────────────────────────────────────
 
-fn api_rename(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
+fn api_rename(
+    body: &[u8],
+    db: Arc<Mutex<rusqlite::Connection>>,
+    peer: &str,
+    log_transfers: bool,
+) -> Vec<u8> {
     let j: serde_json::Value = match serde_json::from_slice(body) {
         Ok(v) => v,
         Err(_) => return json_error(400),
@@ -1876,10 +1977,76 @@ fn api_rename(body: &[u8], db: Arc<Mutex<rusqlite::Connection>>) -> Vec<u8> {
             }
         }
     }
+    if log_transfers {
+        log_operation(
+            peer,
+            "RENAME",
+            &format!(
+                "{} -> {}",
+                join_share(&dir_path, &old_name),
+                join_share(&dir_path, &new_name)
+            ),
+        );
+    }
     json_ok(serde_json::to_vec(&serde_json::json!({"path": old_path})).unwrap())
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
+
+/// Best-effort client address for the access log. A direct connection uses
+/// the socket peer; requests through cloudflared/another proxy carry the real
+/// client in `CF-Connecting-IP` or `X-Forwarded-For` (first entry), which is
+/// preferred so a tunnelled upload doesn't log as `127.0.0.1`.
+fn client_ip(peer: &str, forwarded_for: &str, cf_connecting_ip: &str) -> String {
+    // Trim a proxy list to its first entry and drop control characters so a
+    // crafted header can't inject extra log lines.
+    let first = |value: &str| -> String {
+        value
+            .split(',')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .trim_matches('"')
+            .chars()
+            .filter(|c| !c.is_control())
+            .collect()
+    };
+    let cf = first(cf_connecting_ip);
+    if !cf.is_empty() {
+        return cf;
+    }
+    let forwarded = first(forwarded_for);
+    if !forwarded.is_empty() {
+        return forwarded;
+    }
+    if peer.is_empty() {
+        "-".to_string()
+    } else {
+        peer.to_string()
+    }
+}
+
+/// One raw access-log line per transfer so the operator can see who moved
+/// what: `1.2.3.4 - UPLOAD /docs/report.pdf (2.4 MB)`. Unprefixed and
+/// uncoloured, matching `serve http`'s access log.
+fn log_transfer(peer: &str, action: &str, target: &str, size: u64) {
+    println!("{} - {} {} ({})", peer, action, target, format_size(size));
+}
+
+/// Same shape for non-transfer changes: `1.2.3.4 - DELETE /docs/old.pdf`,
+/// `1.2.3.4 - MKDIR /docs/new`, `1.2.3.4 - RENAME /a.txt -> /b.txt`.
+fn log_operation(peer: &str, action: &str, target: &str) {
+    println!("{} - {} {}", peer, action, target);
+}
+
+/// Share-relative path of a file (`/docs/report.pdf`).
+fn join_share(dir: &str, name: &str) -> String {
+    if dir == "/" || dir.is_empty() {
+        format!("/{}", name)
+    } else {
+        format!("{}/{}", dir.trim_end_matches('/'), name)
+    }
+}
 
 fn clean_path(p: &str) -> String {
     let p = p.trim().trim_start_matches('/');
@@ -1936,6 +2103,7 @@ fn print_serve_help() {
     println!("  {}", t!("cmd.serve.help_share"));
     println!("  {}", t!("cmd.serve.help_qr"));
     println!("  {}", t!("cmd.serve.help_no_qr"));
+    println!("  {}", t!("cmd.serve.help_quiet"));
     println!("  {}", t!("cmd.serve.help_spa"));
     println!("  {}", t!("cmd.serve.help_web_dir"));
     println!("  {}", t!("cmd.serve.help_help"));
@@ -2051,6 +2219,34 @@ mod tests {
             "id=43&token={}",
             t1
         )));
+    }
+
+    #[test]
+    fn client_ip_prefers_the_forwarded_client() {
+        // Direct connection: the socket peer is the client.
+        assert_eq!(client_ip("192.168.1.5", "", ""), "192.168.1.5");
+        // Cloudflare's header wins over a socket peer of 127.0.0.1.
+        assert_eq!(client_ip("127.0.0.1", "", "203.0.113.9"), "203.0.113.9");
+        // X-Forwarded-For may be a list; the first entry is the client.
+        assert_eq!(
+            client_ip("127.0.0.1", "203.0.113.9, 10.0.0.1", ""),
+            "203.0.113.9"
+        );
+        // Control characters are stripped so a header can't forge log lines.
+        assert_eq!(
+            client_ip("127.0.0.1", "1.2.3.4\r\nINJECT", ""),
+            "1.2.3.4INJECT"
+        );
+        // Nothing known falls back to a dash instead of an empty field.
+        assert_eq!(client_ip("", "", ""), "-");
+    }
+
+    #[test]
+    fn share_paths_join_without_double_slashes() {
+        assert_eq!(join_share("/", "a.txt"), "/a.txt");
+        assert_eq!(join_share("/docs", "a.txt"), "/docs/a.txt");
+        assert_eq!(join_share("/docs/", "a.txt"), "/docs/a.txt");
+        assert_eq!(join_share("/a/b", "c.txt"), "/a/b/c.txt");
     }
 
     #[test]
@@ -2203,7 +2399,7 @@ mod tests {
         // so an empty in-memory DB is enough to observe the 403 gate.
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         let db = Arc::new(Mutex::new(conn));
-        let resp = handle_api(method, path, "", b"", "", None, db, true);
+        let resp = handle_api(method, path, "", b"", "", None, db, true, "127.0.0.1", true);
         match resp {
             ApiResponse::Bytes(b) => {
                 let head = String::from_utf8_lossy(&b);
@@ -2239,7 +2435,18 @@ mod tests {
         // Reads stay open (empty DB lists fine / download-token validates body).
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         let db = Arc::new(Mutex::new(conn));
-        let resp = handle_api("GET", "/api/files", "", b"", "", None, db, true);
+        let resp = handle_api(
+            "GET",
+            "/api/files",
+            "",
+            b"",
+            "",
+            None,
+            db,
+            true,
+            "127.0.0.1",
+            true,
+        );
         assert!(matches!(resp, ApiResponse::Bytes(_)));
     }
 
@@ -2249,7 +2456,18 @@ mod tests {
         // the real handler — upload without a multipart path yields 400, not 403).
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         let db = Arc::new(Mutex::new(conn));
-        let resp = handle_api("POST", "/api/upload", "", b"", "", None, db, false);
+        let resp = handle_api(
+            "POST",
+            "/api/upload",
+            "",
+            b"",
+            "",
+            None,
+            db,
+            false,
+            "127.0.0.1",
+            true,
+        );
         match resp {
             ApiResponse::Bytes(b) => {
                 let head = String::from_utf8_lossy(&b);

@@ -68,6 +68,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.encode".into(), "二进制编码（0101...）".into());
 
+    m.insert(
+        "help.compact.enhash".into(),
+        "计算文本、文件或管道输入的哈希".into(),
+    );
+
     m.insert("help.compact.exit".into(), "退出ntc".into());
 
     m.insert(
@@ -197,6 +202,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.ping".into(), "Ping 主机".into());
+
+    m.insert(
+        "help.compact.expansion".into(),
+        "Shell expansions and readline shortcuts".into(),
+    );
 
     m.insert(
         "help.compact.pipe".into(),

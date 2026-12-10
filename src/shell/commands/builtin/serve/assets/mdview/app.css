@@ -11,8 +11,8 @@
   --line: #2a2f3a;
   --text: #e6e9ef;
   --muted: #8b93a3;
-  --accent: #5aa9ff;
-  --accent-2: #2f7ed8;
+  --accent: #f472b6;
+  --accent-2: #db2777;
   --ok: #57d38c;
   --warn: #ffb454;
   --err: #ff6b6b;
@@ -31,8 +31,8 @@
   --line: #d9dee6;
   --text: #1b2027;
   --muted: #5b6574;
-  --accent: #1f6fd0;
-  --accent-2: #1a5fb4;
+  --accent: #be185d;
+  --accent-2: #9d174d;
   --ok: #1a7f4b;
   --warn: #8a5a00;
   --err: #c0392b;
@@ -58,7 +58,7 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16.5px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* ── rail ─────────────────────────────────────────────────────────────── */

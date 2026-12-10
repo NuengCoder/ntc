@@ -130,7 +130,18 @@ pub fn cat_file_range(
     range: Option<FileLineRange>,
 ) -> Result<()> {
     let content = read_file_as_string(file_path)?;
+    cat_content_range(file_path, &content, show_lines, range)
+}
 
+/// Display already-loaded content exactly like [`cat_file_range`] (headers and
+/// line numbers come from `file_path`). Lets callers show a transformed view —
+/// `txtf` masks dotenv secrets this way — without writing a temp file.
+pub fn cat_content_range(
+    file_path: &Path,
+    content: &str,
+    show_lines: bool,
+    range: Option<FileLineRange>,
+) -> Result<()> {
     let theme = ThemeManager::current();
     println!(
         "{}",
@@ -236,13 +247,23 @@ pub fn cat_file_with_syntax_range(
     range: Option<FileLineRange>,
 ) -> Result<()> {
     let content = read_file_as_string(file_path)?;
+    cat_content_with_syntax_range(file_path, &content, show_lines, range)
+}
 
+/// Syntax-highlighted display of already-loaded content. Same rendering as
+/// [`cat_file_with_syntax_range`], for callers that transform the text first.
+pub fn cat_content_with_syntax_range(
+    file_path: &Path,
+    content: &str,
+    show_lines: bool,
+    range: Option<FileLineRange>,
+) -> Result<()> {
     let color_enabled = Config::global_get_color_enabled();
     let _ = color_enabled;
     // On legacy conhost (VT unavailable) raw ANSI prints as `[91m` garbage.
     // Fall back to plain cat — readability beats broken colors.
     if !raw_ansi_allowed() {
-        return cat_file_range(file_path, show_lines, range);
+        return cat_content_range(file_path, content, show_lines, range);
     }
     // Name first (`.vimrc`, `.bashrc`, `.env`, …), then the extension.
     let mut syntax = SyntaxHighlighter::for_path(file_path);

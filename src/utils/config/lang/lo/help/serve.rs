@@ -9,6 +9,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.service_help".into(),
+        "serve <service> help ## ສະແດງ flag ແລະ ຕົວຢ່າງທັງໝົດຂອງບໍລິການນັ້ນ".into(),
+    );
+
+    m.insert(
         "help.serve.chess".into(),
         "serve chess [--online] ## ໝາກຮຸກ hotseat/AI/coach (--online: lobby + ຫ້ອງ)".into(),
     );
@@ -26,7 +31,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## ເບິ່ງ SQLite: ເລືອກຖານຂໍ້ມູນໃນໂຟນເດີນີ້, ເບິ່ງໂຄງສ້າງ/ຂໍ້ມູນ, ເລືອກ --write".into(),
+        "serve ndb ## ເບິ່ງ SQLite: ເລືອກຖານຂໍ້ມູນໃນໂຟນເດີນີ້, ເບິ່ງໂຄງສ້າງ/ຂໍ້ມູນ, ແຜນວາດ ER, ເລືອກ --write"
+            .into(),
     );
 
     m.insert(
@@ -50,7 +56,77 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.ral".into(),
+        "serve ral ## Inspect run aliases, hints and expansion previews (read-only)".into(),
+    );
+
+    m.insert(
+        "help.serve.ran".into(),
+        "serve ran ## Inspect NTCRANFILE targets, dependencies and dry-run plans".into(),
+    );
+
+    m.insert(
+        "help.serve.files".into(),
+        "serve files [--share] ## ໄດຣຟ໌: ອັບ/ດາວໂຫຼດໃນເບຣົາເຊີ, --share ສະແດງ LAN URL + QR".into(),
+    );
+
+    m.insert(
+        "help.serve.http_server".into(),
+        "serve http-server [dir] ## ເສີບໂຟນເດີແບບ static (CWD ເລີ່ມຕົ້ນ)".into(),
+    );
+
+    m.insert(
+        "help.serve.mdview".into(),
+        "serve mdview [dir] ## ເບິ່ງ/ແກ້ໄຂ Markdown ແລ້ວບັນທຶກຂ້າງໄຟລ໌".into(),
+    );
+
+    m.insert(
+        "help.serve.mycom".into(),
+        "serve mycom [--all] ## ໂປຣເຊສ, ພອດ ແລະ ແຜງລະບົບ (--all: Wi-Fi + GPU)".into(),
+    );
+
+    m.insert(
+        "help.serve.calmath".into(),
+        "serve calmath ## ເຄື່ອງຄິດເລກໃນເບຣົາເຊີ: ຄະນິດ, ຫົວໜ່ວຍ ແລະ hash".into(),
+    );
+
+    m.insert(
+        "help.serve.igcare".into(),
+        "serve igcare ## ແກ້ກົດ ignore/care ພ້ອມ import/export JSON".into(),
+    );
+
+    m.insert(
+        "help.serve.deadlock".into(),
+        "serve deadlock ## ຄັງບັນທຶກເຂົ້າລະຫັດ (ປົດລັອກດ້ວຍລະຫັດຜ່ານ)".into(),
+    );
+
+    m.insert(
+        "help.serve.tutorial".into(),
+        "serve tutorial ## ລາຍການບົດຮຽນແລະຫ້ອງທົດລອງ".into(),
+    );
+
+    m.insert(
+        "help.serve.network".into(),
+        "serve network ## ເວີກເບນ HTTP request".into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
-        "serve files --port 8080 ## ເລີ່ມ file-drive server ເທິງ port 8080".into(),
+        "serve files --share ## ໄດຣຟ໌ເທິງ port ເລີ່ມຕົ້ນ ພ້ອມ QR ໃນ LAN".into(),
+    );
+
+    m.insert(
+        "help.serve.example2".into(),
+        "serve backup . ## ປຽບທຽບແລະກູ້ຄືນໂຟນເດີນີ້".into(),
+    );
+
+    m.insert(
+        "help.serve.example3".into(),
+        "serve git ## Git GUI ສຳລັບ repo ນີ້".into(),
+    );
+
+    m.insert(
+        "help.serve.example4".into(),
+        "serve config ## ການຕັ້ງຄ່າ ແລະ port/bind ຂອງແຕ່ລະບໍລິການ".into(),
     );
 }

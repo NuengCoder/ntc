@@ -344,12 +344,12 @@ impl Editor {
             .map(|(ts, _)| ts.elapsed().as_secs() < 10)
             .unwrap_or(false);
         if !cache_fresh {
-            let ignored_dirs = crate::config::Config::get_ignored_dirs_combined();
+            let eff = crate::config::Config::effective_igcare();
             let fmt_cfg = FormatConfig::from_both();
             // Hide binaries: known-binary extensions plus extensionless
             // files that fail the text sniff (compiled outputs).
             let files: Vec<(String, std::path::PathBuf)> =
-                crate::search::walk_files(&root, 10, &ignored_dirs, &fmt_cfg)
+                crate::search::walk_files(&root, 10, &eff, &fmt_cfg)
                     .filter(|(_, path)| !crate::filetype::is_finder_hidden(path))
                     .collect();
             self.file_index = Some((std::time::Instant::now(), files));

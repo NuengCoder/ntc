@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc igcare</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b7cf6'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='18' font-weight='700' fill='%23fff' text-anchor='middle'%3Ei%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #11161d; --panel-2: #151c25; --line: #1f2733;
+    --text: #e6edf3; --dim: #8b98a5; --accent: #8b7cf6; --accent-2: #5eead4;
+    --green: #34d399; --red: #f87171; --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  /* align-content:start keeps auto rows from stretching apart when the page
+     is shorter than the viewport. */
+  .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; align-content: start; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #0b0f14; }
+  .name { font-weight: 650; letter-spacing: .2px; }
+  .sub { font-size: 12px; color: var(--dim); }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-group { margin-bottom: 8px; }
+  .nav-group > span { display: block; font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: #64707d; margin: 0 0 6px 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    padding: 8px 10px; border: 1px solid transparent; border-radius: 9px;
+    background: none; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .nav-item .ico { width: 15px; color: var(--dim); text-align: center; }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.on { background: #1b2230; border-color: #2a3547; }
+  .nav-item.on .ico { color: var(--accent-2); }
+  .nav-item .count { margin-left: auto; font-size: 11px; color: #64707d; font-variant-numeric: tabular-nums; }
+  .side-foot { margin-top: auto; font-size: 11.5px; color: #64707d; border-top: 1px solid var(--line);
+    padding-top: 10px; display: flex; gap: 7px; align-items: flex-start; }
+  main { padding: 22px 26px 48px; min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  h2 { margin: 0; font-size: 21px; letter-spacing: .2px; }
+  .top p { margin: 4px 0 0; color: var(--dim); font-size: 12.5px; }
+  .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .scope { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+  .scope button { border: 0; background: none; color: var(--dim); font: inherit; font-size: 12.5px;
+    padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+  .scope button.on { background: #1b2230; color: var(--text); }
+  .status { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .dot.off { background: var(--amber); }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h3 { margin: 0; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #8b98a5; }
+  .card .path { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #6b7785;
+    overflow-wrap: anywhere; margin: 6px 0 0; }
+  .card .note { color: var(--dim); font-size: 12.5px; margin: 8px 0 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #18202b; font-size: 12.5px; }
+  th { color: #64707d; font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; color: #9fb0c0; width: 56px; }
+  tr:last-child td { border-bottom: 0; }
+  a.jump { color: var(--accent-2); text-decoration: none; font-size: 12px; }
+  a.jump:hover { text-decoration: underline; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    border-bottom: 1px solid var(--line); font-size: 11.5px; letter-spacing: .1em;
+    text-transform: uppercase; color: #93a1af; }
+  .chip { border: 1px solid #2a3547; border-radius: 999px; padding: 1px 8px; font-size: 11px;
+    color: #9fb0c0; letter-spacing: 0; text-transform: none; }
+  .add-row { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .add-row input { flex: 1; min-width: 0; background: #0d1319; border: 1px solid #26303d;
+    border-radius: 8px; color: var(--text); font: inherit; font-size: 13px; padding: 8px 10px; }
+  .add-row input:focus { outline: none; border-color: var(--accent); }
+  .btn { border: 1px solid #2a3547; background: #172130; color: var(--text); font: inherit;
+    font-size: 12.5px; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid #18202b; }
+  .row:last-child { border-bottom: 0; }
+  .row .idx { width: 30px; color: #55636f; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .row .value { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+    overflow-wrap: anywhere; flex: 1; }
+  .row .del { border: 1px solid transparent; background: none; color: #64707d; cursor: pointer;
+    border-radius: 7px; padding: 3px 8px; font-size: 13px; }
+  .row .del:hover { color: var(--red); border-color: #3a2630; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .actions .btn { flex: 0 1 auto; }
+  input[type=file] { width: 100%; color: var(--dim); font: inherit; font-size: 12.5px;
+    background: #0d1319; border: 1px dashed #2a3547; border-radius: 8px; padding: 10px; }
+  input[type=file]::file-selector-button { background: #172130; color: var(--text);
+    border: 1px solid #2a3547; border-radius: 7px; font: inherit; font-size: 12px;
+    padding: 5px 10px; margin-right: 10px; cursor: pointer; }
+  .empty { padding: 16px; color: #64707d; font-size: 12.5px; }
+  .hint { padding: 0 16px 12px; color: #64707d; font-size: 12px; }
+  .toast { position: fixed; right: 18px; bottom: 18px; background: #172130; border: 1px solid #2a3547;
+    border-radius: 10px; padding: 10px 14px; font-size: 12.5px; max-width: 380px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .toast.err { border-color: #4a2733; color: #fecaca; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside { position: static; height: auto; overflow: visible; border-right: 0;
+      border-bottom: 1px solid var(--line); padding: 12px 12px 8px; min-width: 0; }
+    .nav-group { display: contents; }
+    .nav-group > span { display: none; }
+    aside .nav { display: flex; flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 4px; min-width: 0; }
+    .nav-item { width: auto; white-space: nowrap; }
+    .nav-item .count { display: none; }
+    .side-foot { display: none; }
+    main { padding: 16px 14px 48px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">i</div>
+      <div>
+        <div class="name">ntc igcare</div>
+        <div class="sub">ignore / care lists</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <span>Store</span>
+        <button class="nav-item" data-view="overview"><span class="ico">◫</span> Overview</button>
+        <button class="nav-item" data-view="files"><span class="ico">⇅</span> Files</button>
+      </div>
+      <div class="nav-group">
+        <span>Ignore</span>
+        <button class="nav-item" data-view="ignored_dirs"><span class="ico">▤</span> Directories<span class="count" data-count="ignored_dirs"></span></button>
+        <button class="nav-item" data-view="ignored_exts"><span class="ico">▤</span> Extensions<span class="count" data-count="ignored_exts"></span></button>
+        <button class="nav-item" data-view="ignored_files"><span class="ico">▤</span> Files<span class="count" data-count="ignored_files"></span></button>
+      </div>
+      <div class="nav-group">
+        <span>Care</span>
+        <button class="nav-item" data-view="cared_dirs"><span class="ico">♡</span> Directories<span class="count" data-count="cared_dirs"></span></button>
+        <button class="nav-item" data-view="cared_exts"><span class="ico">♡</span> Extensions<span class="count" data-count="cared_exts"></span></button>
+        <button class="nav-item" data-view="cared_files"><span class="ico">♡</span> Files<span class="count" data-count="cared_files"></span></button>
+      </div>
+      <div class="nav-group">
+        <span>Supported</span>
+        <button class="nav-item" data-view="supported_exts"><span class="ico">⧉</span> Extensions<span class="count" data-count="supported_exts"></span></button>
+        <button class="nav-item" data-view="supported_files"><span class="ico">⧉</span> Files<span class="count" data-count="supported_files"></span></button>
+      </div>
+    </nav>
+    <div class="side-foot"><span class="dot"></span><span id="foot-note">read-only</span></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h2 id="title">Overview</h2>
+        <p id="subtitle">the two stores and what each list does</p>
+      </div>
+      <div class="right">
+        <div class="scope">
+          <button data-scope="global">Global</button>
+          <button data-scope="local">Local</button>
+        </div>
+        <div class="status"><span class="dot"></span><span id="status-text">live</span></div>
+      </div>
+    </div>
+
+    <section id="view-overview">
+      <div class="grid">
+        <div class="card">
+          <h3>Global store</h3>
+          <p class="path" id="global-path">—</p>
+          <table><thead><tr><th>List</th><th class="num">Items</th><th></th></tr></thead>
+            <tbody id="global-counts"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Local store</h3>
+          <p class="path" id="local-path">—</p>
+          <p class="note" id="local-note"></p>
+          <table><thead><tr><th>List</th><th class="num">Items</th><th></th></tr></thead>
+            <tbody id="local-counts"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>How it works</h3>
+          <p class="note">Ignoring wins over caring inside one store: adding a name to an ignore
+            list drops it from the matching care list, and caring drops it from the ignore list.</p>
+          <p class="note">The local <code>ntconfig.toml</code> is applied on top of the global
+            <code>config.toml</code>, so a local “cared” entry brings a name back even when the
+            global config ignores it.</p>
+          <p class="note">“Supported” entries are extra extensions and file names the shell treats
+            as text — highlighted, previewed and searched instead of skipped.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-list" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <span id="list-head">List</span>
+          <span class="chip" id="list-count">0</span>
+          <span class="chip" id="list-store">global</span>
+        </div>
+        <div class="add-row" id="add-row">
+          <input id="add-input" placeholder="add a value…" maxlength="256" autocomplete="off" spellcheck="false">
+          <button class="btn" id="add-btn">Add</button>
+        </div>
+        <div id="rows"></div>
+        <div class="hint" id="list-hint"></div>
+      </div>
+    </section>
+
+    <section id="view-files" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3>Export</h3>
+          <p class="note">Download the lists as a <code>.ntc.igcare</code> file — the same
+            document <code>igcare import</code> reads. Exporting needs no edit access.</p>
+          <div class="actions">
+            <button class="btn" data-export="global">Global store</button>
+            <button class="btn" data-export="local">Local store</button>
+            <button class="btn" data-export="combined">Combined (effective)</button>
+          </div>
+          <p class="note" id="export-note"></p>
+        </div>
+        <div class="card">
+          <h3>Import</h3>
+          <p class="note">Apply a <code>.ntc.igcare</code> file to one store. Values are
+            merged: existing entries stay and new ones are added, with the same rules as
+            <code>igcare import</code>.</p>
+          <div class="actions" style="margin-top:10px">
+            <input type="file" id="import-file" accept=".ntc.igcare,.ntc_igcare,.toml">
+          </div>
+          <div class="actions">
+            <button class="btn" data-import="global">Import into global</button>
+            <button class="btn" data-import="local">Import into local</button>
+          </div>
+          <p class="note" id="import-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" hidden></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const LISTS = [
+    { key: "ignored_dirs", group: "Ignore", label: "Ignored directories", count: "directories", one: "directory",
+      hint: "Directory names skipped by view, scan and search." },
+    { key: "ignored_exts", group: "Ignore", label: "Ignored extensions", count: "extensions", one: "extension",
+      hint: "Extensions skipped: log, tmp, *.bak — a leading dot is dropped." },
+    { key: "ignored_files", group: "Ignore", label: "Ignored files", count: "files", one: "file",
+      hint: "File names skipped wherever they appear." },
+    { key: "cared_dirs", group: "Care", label: "Cared directories", count: "directories", one: "directory",
+      hint: "Directories walked here even when the global config ignores them." },
+    { key: "cared_exts", group: "Care", label: "Cared extensions", count: "extensions", one: "extension",
+      hint: "Extensions shown and treated as text here, even if globally ignored." },
+    { key: "cared_files", group: "Care", label: "Cared files", count: "files", one: "file",
+      hint: "Files shown here even when the global config ignores them." },
+    { key: "supported_exts", group: "Supported", label: "Extra text extensions", count: "extensions", one: "extension",
+      hint: "Extensions treated as text/supported on top of the built-in list." },
+    { key: "supported_files", group: "Supported", label: "Extra text files", count: "files", one: "file",
+      hint: "File names treated as text/supported on top of the built-in list." },
+  ];
+  const BY_KEY = Object.fromEntries(LISTS.map((l) => [l.key, l]));
+  const state = { info: null, view: "overview", scope: "global" };
+  const el = (id) => document.getElementById(id);
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function toast(message, isError) {
+    const box = el("toast");
+    box.textContent = message;
+    box.classList.toggle("err", !!isError);
+    box.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { box.hidden = true; }, 3600);
+  }
+
+  function store() { return state.info ? state.info[state.scope] : null; }
+  function values(key) { const s = store(); return (s && s.lists[key]) || []; }
+  function localAvailable() { return !!(state.info && state.info.local.path); }
+
+  function hash() {
+    if (state.view === "overview" || state.view === "files") return state.view;
+    return state.scope + "/" + state.view;
+  }
+  function remember() {
+    try { history.replaceState(null, "", "#" + hash()); } catch (e) { /* file:// */ }
+  }
+
+  function showView(view, scope) {
+    if (scope === "global" || scope === "local") state.scope = scope;
+    state.view = view === "overview" || view === "files" || BY_KEY[view] ? view : "overview";
+    if (state.view !== "overview" && state.scope === "local" && !localAvailable()) state.scope = "global";
+    for (const b of document.querySelectorAll(".nav-item")) {
+      b.classList.toggle("on", b.dataset.view === state.view);
+    }
+    for (const b of document.querySelectorAll("[data-scope]")) {
+      b.classList.toggle("on", b.dataset.scope === state.scope);
+    }
+    el("view-overview").hidden = state.view !== "overview";
+    el("view-list").hidden = state.view === "overview" || state.view === "files";
+    el("view-files").hidden = state.view !== "files";
+    remember();
+    render();
+  }
+
+  function render() {
+    if (!state.info) return;
+    paintCounts();
+    const writable = state.info.writable;
+    el("status-text").textContent = writable ? "editable" : "read-only";
+    el("foot-note").textContent = writable ? "editing enabled" : "read-only";
+    document.querySelectorAll(".status .dot")[0].classList.toggle("off", !writable);
+    if (state.view === "overview") return renderOverview();
+    if (state.view === "files") return renderFiles(writable);
+    renderList(BY_KEY[state.view], writable);
+  }
+
+  function paintCounts() {
+    const lists = (state.info && state.info[state.scope] && state.info[state.scope].lists) || {};
+    for (const item of LISTS) {
+      const badge = document.querySelector('[data-count="' + item.key + '"]');
+      if (badge) {
+        const n = (lists[item.key] || []).length;
+        badge.textContent = n ? String(n) : "";
+      }
+    }
+  }
+
+  function renderOverview() {
+    el("title").textContent = "Overview";
+    el("subtitle").textContent = "the two stores and what each list does";
+    el("global-path").textContent = state.info.global.path || "not found";
+    el("local-path").textContent = state.info.local.path || "no ntconfig.toml in this directory";
+    el("local-note").textContent = state.info.local.path
+      ? "Applied on top of the global store for this project."
+      : "Create one with `local init` to keep project-only ignore/care lists.";
+    el("global-counts").innerHTML = countRows("global");
+    el("local-counts").innerHTML = countRows("local");
+  }
+
+  function countRows(scope) {
+    const lists = (state.info[scope] && state.info[scope].lists) || {};
+    return LISTS.map((item) => {
+      const n = (lists[item.key] || []).length;
+      return '<tr><td>' + esc(item.label) + '</td>' +
+        '<td class="num">' + n + '</td>' +
+        '<td style="text-align:right"><a class="jump" href="#' + scope + "/" + item.key + '">open</a></td></tr>';
+    }).join("");
+  }
+
+  function renderList(item, writable) {
+    const s = store();
+    const rows = values(item.key);
+    el("title").textContent = item.label;
+    el("subtitle").textContent = item.hint;
+    el("list-head").textContent = item.group.toUpperCase() + " · " + item.label;
+    el("list-count").textContent = rows.length + " " + (rows.length === 1 ? item.one : item.count);
+    el("list-store").textContent = state.scope === "global" ? "global" : "local";
+    const canEdit = writable && (state.scope === "global" || localAvailable());
+    const addRow = el("add-row");
+    addRow.hidden = !canEdit;
+    el("add-input").placeholder = state.scope === "global"
+      ? "add to the global store…" : "add to this project…";
+    el("list-hint").textContent = !writable
+      ? "Read-only. Start the dashboard with serve igcare --allow-edit to change these lists."
+      : (state.scope === "local" && !localAvailable()
+        ? "No ntconfig.toml in this directory, so the local store cannot be written."
+        : item.hint);
+    const box = el("rows");
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">Nothing here yet' + (canEdit ? " — add a value above." : ".") + '</div>';
+      return;
+    }
+    box.innerHTML = rows.map((value, index) =>
+      '<div class="row"><span class="idx">' + (index + 1) + '</span>' +
+      '<span class="value">' + esc(value) + '</span>' +
+      (canEdit ? '<button class="del" title="remove" data-remove="' + esc(value) + '">✕</button>' : '') +
+      '</div>').join("");
+  }
+
+  function renderFiles(writable) {
+    el("title").textContent = "Files";
+    el("subtitle").textContent = "import and export .ntc.igcare documents";
+    const local = localAvailable();
+    for (const button of document.querySelectorAll("[data-import]")) {
+      const target = button.dataset.import;
+      button.disabled = !writable || (target === "local" && !local);
+    }
+    el("export-note").textContent = local
+      ? "Combined writes the effective lists of this directory (global with local applied on top)."
+      : "This directory has no ntconfig.toml, so only the global store can be exported here.";
+    el("import-note").textContent = !writable
+      ? "Read-only. Start the dashboard with serve igcare --allow-edit to import."
+      : (local ? "Both stores can be written in this directory."
+        : "No ntconfig.toml here: run `local init` to enable the local store.");
+  }
+
+  async function exportStore(kind) {
+    for (const button of document.querySelectorAll("[data-export]")) button.disabled = true;
+    try {
+      const res = await fetch("/api/igcare/export", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ store: kind }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(data.error || ("Export failed (" + res.status + ")"), true);
+        return;
+      }
+      const blob = new Blob([data.content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = data.filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Saved " + data.filename + " (" + data.entries + " entries)");
+    } catch (error) {
+      toast("Could not reach the server: " + error.message, true);
+    } finally {
+      for (const button of document.querySelectorAll("[data-export]")) button.disabled = false;
+    }
+  }
+
+  async function importStore(kind) {
+    const picker = el("import-file");
+    const file = picker.files && picker.files[0];
+    if (!file) {
+      toast("Choose a .ntc.igcare file first", true);
+      return;
+    }
+    for (const button of document.querySelectorAll("[data-import]")) button.disabled = true;
+    try {
+      const content = await file.text();
+      const res = await fetch("/api/igcare/import", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ store: kind, content }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(data.error || ("Import failed (" + res.status + ")"), true);
+        return;
+      }
+      state.info = data.info;
+      render();
+      picker.value = "";
+      toast("Imported " + data.imported + " value(s) from " + file.name);
+    } catch (error) {
+      toast("Could not reach the server: " + error.message, true);
+    } finally {
+      for (const button of document.querySelectorAll("[data-import]")) button.disabled = false;
+    }
+  }
+
+  async function edit(action, value) {
+    if (!BY_KEY[state.view]) return;
+    el("add-btn").disabled = true;
+    try {
+      const res = await fetch("/api/igcare/edit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ store: state.scope, list: state.view, action, value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(data.error || ("Edit failed (" + res.status + ")"), true);
+        return;
+      }
+      state.info = data.info;
+      render();
+      toast(action === "add" ? "Added " + value : "Removed " + value);
+      el("add-input").value = "";
+    } catch (error) {
+      toast("Could not reach the server: " + error.message, true);
+    } finally {
+      el("add-btn").disabled = false;
+    }
+  }
+
+  el("add-btn").addEventListener("click", () => {
+    const value = el("add-input").value.trim();
+    if (!value) { toast("A value is required", true); return; }
+    edit("add", value);
+  });
+  el("add-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") el("add-btn").click();
+  });
+  el("rows").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove]");
+    if (button) edit("remove", button.dataset.remove);
+  });
+  for (const button of document.querySelectorAll(".nav-item")) {
+    button.addEventListener("click", () => showView(button.dataset.view));
+  }
+  for (const button of document.querySelectorAll("[data-export]")) {
+    button.addEventListener("click", () => exportStore(button.dataset.export));
+  }
+  for (const button of document.querySelectorAll("[data-import]")) {
+    button.addEventListener("click", () => importStore(button.dataset.import));
+  }
+  for (const button of document.querySelectorAll("[data-scope]")) {
+    button.addEventListener("click", () => {
+      state.scope = button.dataset.scope;
+      showView(state.view);
+    });
+  }
+  window.addEventListener("hashchange", boot_from_hash);
+
+  function boot_from_hash() {
+    const parts = (location.hash || "").replace("#", "").split("/");
+    if (parts[0] === "global" || parts[0] === "local") {
+      showView(parts[1] || "overview", parts[0]);
+    } else {
+      showView(parts[0] || "overview");
+    }
+  }
+
+  async function boot() {
+    boot_from_hash();
+    try {
+      const res = await fetch("/api/igcare/info");
+      state.info = await res.json();
+    } catch (error) {
+      toast("Could not load the stores: " + error.message, true);
+      return;
+    }
+    render();
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

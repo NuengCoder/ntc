@@ -164,6 +164,25 @@ export function postCoach(): Promise<CoachPayload> {
   return api('/api/chess/coach', { method: 'POST', headers: json, body: '{}' })
 }
 
+/** Analyse the position after `ply` moves (game overview / review mode). */
+export function postAnalysis(ply: number): Promise<CoachPayload> {
+  return api('/api/chess/analysis', {
+    method: 'POST',
+    headers: json,
+    body: JSON.stringify({ ply }),
+  })
+}
+
+/** Whether a resumable player-vs-player game exists. */
+export function getSavedGame(): Promise<{ exists: boolean }> {
+  return api('/api/chess/saved')
+}
+
+/** Load the saved PvP game into this device's hotseat session. */
+export function postResume(): Promise<GameState> {
+  return api('/api/chess/resume', { method: 'POST', headers: json, body: '{}' })
+}
+
 // ── Online (available when the host ran `serve chess --online`) ──────────
 
 export function serverHost(): string {

@@ -182,4 +182,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("math.timer_usage".into(), "用法：math timer <秒>".into());
 
     m.insert("math.times_up".into(), "时间到！".into());
+
+    m.insert(
+        "math.empty_expression".into(),
+        "表达式为空：请输入类似 2^8 或 sqrt(144) 的内容".into(),
+    );
 }

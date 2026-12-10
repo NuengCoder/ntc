@@ -80,6 +80,10 @@ pub(crate) struct RanfileOut {
 pub(crate) struct RanTargetOut {
     deps: Vec<String>,
     cmd: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    good: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bad: Option<String>,
 }
 
 impl RanfileOut {
@@ -105,6 +109,8 @@ impl RanfileOut {
                         RanTargetOut {
                             deps: target.deps.clone(),
                             cmd: target.cmd.clone(),
+                            good: (!target.good.is_empty()).then(|| target.good.clone()),
+                            bad: (!target.bad.is_empty()).then(|| target.bad.clone()),
                         },
                     )
                 })
@@ -132,4 +138,12 @@ pub(crate) struct RanTarget {
     pub(crate) deps: Vec<String>,
     #[serde(default)]
     pub(crate) cmd: String,
+    /// Command run after the target succeeds, when the target is the one the
+    /// user asked for. Dependencies never carry their hooks into a run.
+    #[serde(default)]
+    pub(crate) good: String,
+    /// Command run when the target fails or is aborted. Like [`Self::good`],
+    /// this belongs to the requested target only.
+    #[serde(default)]
+    pub(crate) bad: String,
 }

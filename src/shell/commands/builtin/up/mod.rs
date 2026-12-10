@@ -19,7 +19,7 @@ use super::super::support::net::{format_size, tokenize};
 const UP_DEFAULT_TIMEOUT: u64 = 300;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Transport {
+pub(crate) enum Transport {
     /// multipart/form-data with the file in a `file` field, which is what
     /// `ntc serve files` and most upload endpoints expect.
     Multipart,
@@ -27,18 +27,37 @@ enum Transport {
     Raw,
 }
 
-struct UpOptions {
-    url: String,
-    file: Option<String>,
-    data: Option<String>,
-    headers: Vec<(String, String)>,
-    forms: Vec<(String, String)>,
-    auth: Option<String>,
-    bearer: Option<String>,
-    transport: Transport,
-    method: &'static str,
-    no_fallback: bool,
-    timeout: u64,
+pub(crate) struct UpOptions {
+    pub(crate) url: String,
+    pub(crate) file: Option<String>,
+    pub(crate) data: Option<String>,
+    pub(crate) headers: Vec<(String, String)>,
+    pub(crate) forms: Vec<(String, String)>,
+    pub(crate) auth: Option<String>,
+    pub(crate) bearer: Option<String>,
+    pub(crate) transport: Transport,
+    pub(crate) method: &'static str,
+    pub(crate) no_fallback: bool,
+    pub(crate) timeout: u64,
+}
+
+impl UpOptions {
+    /// A blank upload: the caller fills in the URL and whatever it has.
+    pub(crate) fn new(url: String) -> Self {
+        UpOptions {
+            url,
+            file: None,
+            data: None,
+            headers: Vec::new(),
+            forms: Vec::new(),
+            auth: None,
+            bearer: None,
+            transport: Transport::Multipart,
+            method: "POST",
+            no_fallback: false,
+            timeout: UP_DEFAULT_TIMEOUT,
+        }
+    }
 }
 
 pub fn cmd_up(args: &str, _nav: &mut Navigator) -> Result<bool> {
@@ -199,14 +218,23 @@ fn parse_up_args(tokens: &[String]) -> Result<UpOptions> {
     Ok(opts)
 }
 
-struct UploadOutcome {
-    status: u16,
-    status_text: String,
-    body: String,
-    elapsed: Duration,
+pub(crate) struct UploadOutcome {
+    pub(crate) status: u16,
+    pub(crate) status_text: String,
+    pub(crate) body: String,
+    pub(crate) elapsed: Duration,
 }
 
 fn do_upload(opts: &UpOptions) -> Result<bool> {
+    let (method, outcome) = upload(opts)?;
+    print_upload_result(method, &opts.url, &outcome);
+    Ok(false)
+}
+
+/// One upload with the same transport/method fallback `up` uses, reporting
+/// what happened instead of printing it. Shared with `serve network` so the
+/// browser and the terminal cannot disagree about a request.
+pub(crate) fn upload(opts: &UpOptions) -> Result<(&'static str, UploadOutcome)> {
     let agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(opts.timeout)))
         .http_status_as_error(false)
@@ -236,8 +264,7 @@ fn do_upload(opts: &UpOptions) -> Result<bool> {
             retried = true;
             continue;
         }
-        print_upload_result(method, &opts.url, &outcome);
-        return Ok(false);
+        return Ok((method, outcome));
     }
 }
 

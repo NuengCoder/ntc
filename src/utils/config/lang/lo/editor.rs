@@ -296,6 +296,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ເພີ່ມ cursor ແລ້ວ ({} ທັງໝົດ)".into(),
     );
 
+    m.insert(
+        "editor.edit_no_line_below".into(),
+        "ບໍ່ມີແຖວທາງລຸ່ມໃຫ້ເພີ່ມ cursor".into(),
+    );
+
     m.insert("editor.edit_already_selected".into(), "ເລືອກໄວ້ແລ້ວ".into());
 
     m.insert(
@@ -1095,9 +1100,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.saved_marker".into(), " ".into());
 
-    m.insert("editor.scratch".into(), "[scratch]".into());
+    m.insert("editor.scratch".into(), "[welcome]".into());
 
-    m.insert("editor.scratch_label".into(), "[scratch]".into());
+    m.insert("editor.scratch_label".into(), "[welcome]".into());
 
     m.insert(
         "editor.search_pattern_not_found".into(),

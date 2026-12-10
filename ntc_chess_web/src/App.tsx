@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getSavedGame, postNew, postResume } from './api'
+import type { GameState } from './types'
 import AiVsAiScreen from './components/AiVsAiScreen'
 import BotScreen from './components/BotScreen'
 import GameScreen from './components/GameScreen'
@@ -53,15 +55,62 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('menu')
   const [roomId, setRoomId] = useState<string | null>(null)
   const [settingsReturn, setSettingsReturn] = useState<Screen>('menu')
+  const [hasSave, setHasSave] = useState(false)
+  const [gameInitial, setGameInitial] = useState<GameState | null>(null)
 
   function openSettings(from: Screen) {
     setSettingsReturn(from)
     setScreen('settings')
   }
 
-  if (screen === 'game') return <GameScreen onExit={() => setScreen('menu')} />
+  // Refresh the Resume availability whenever the home screen is shown.
+  useEffect(() => {
+    if (screen !== 'menu') return
+    let live = true
+    getSavedGame()
+      .then((r) => live && setHasSave(r.exists))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [screen])
+
+  function openGame(initial: GameState | null) {
+    setGameInitial(initial)
+    setScreen('game')
+  }
+
+  async function playPvp() {
+    try {
+      const state = await postNew('10+0', { mode: 'human' })
+      setHasSave(false)
+      openGame(state)
+    } catch {
+      openGame(null)
+    }
+  }
+
+  async function resumePvp() {
+    try {
+      const state = await postResume()
+      openGame(state)
+    } catch {
+      setHasSave(false)
+    }
+  }
+
+  if (screen === 'game')
+    return (
+      <GameScreen
+        initialState={gameInitial}
+        onExit={() => {
+          setGameInitial(null)
+          setScreen('menu')
+        }}
+      />
+    )
   if (screen === 'ai')
-    return <AiVsAiScreen onBack={() => setScreen('menu')} onStart={() => setScreen('game')} />
+    return <AiVsAiScreen onBack={() => setScreen('menu')} onStart={() => openGame(null)} />
   if (screen === 'online')
     return (
       <OnlineLobbyScreen
@@ -84,7 +133,7 @@ export default function App() {
       />
     )
   if (screen === 'bot')
-    return <BotScreen onBack={() => setScreen('menu')} onStart={() => setScreen('game')} />
+    return <BotScreen onBack={() => setScreen('menu')} onStart={() => openGame(null)} />
   if (screen === 'settings')
     return <SettingsScreen onBack={() => setScreen(settingsReturn)} />
   if (screen === 'help') return <HelpScreen onBack={() => setScreen('menu')} />
@@ -100,7 +149,9 @@ export default function App() {
           </span>
         </button>
         <nav className="site-nav" aria-label="Main">
-          <button className="nav-item active">Play</button>
+          <button className="nav-item active" onClick={() => void playPvp()}>
+            Play
+          </button>
           <button className="nav-item" onClick={() => setScreen('bot')}>
             Bots
           </button>
@@ -146,8 +197,16 @@ export default function App() {
               share the board. No account needed.
             </p>
             <div className="hero-actions">
-              <button className="primary big" onClick={() => setScreen('game')}>
+              <button className="primary big" onClick={() => void playPvp()}>
                 Play now
+              </button>
+              <button
+                className="big ghost"
+                onClick={() => void resumePvp()}
+                disabled={!hasSave}
+                title={hasSave ? 'Continue your saved game' : 'No saved game yet'}
+              >
+                Resume
               </button>
               <button className="big ghost" onClick={() => setScreen('bot')}>
                 Challenge a bot
@@ -183,7 +242,7 @@ export default function App() {
           <span>Pick a mode and start playing</span>
         </section>
         <section className="mode-grid">
-          <button className="mode-card featured" onClick={() => setScreen('game')}>
+          <button className="mode-card featured" onClick={() => void playPvp()}>
             <span className="mode-icon">
               <img src="/pieces/wK.png" alt="" draggable={false} />
             </span>

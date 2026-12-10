@@ -146,6 +146,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ndb.help_root_er".into(),
+        "er | gener                 ສ້າງແຜນພາບ ER ເປັນ HTML (interface ກ່ອນ)".into(),
+    );
+
+    m.insert(
         "ndb.help_root_clear".into(),
         "clear | cls                ລ້າງຈໍແລ້ວສະແດງຖານຂໍ້ມູນອີກ".into(),
     );
@@ -218,6 +223,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ndb.help_db_info".into(),
         "info                     ສະດງໄຟລ ເນຈິນ ແລະ ຈຳນວນວັດຖຸ".into(),
+    );
+
+    m.insert(
+        "ndb.help_db_er".into(),
+        "er | gener | generate     ສ້າງແຜນພາບ ER ຂອງຖານຂໍ້ມູນນີ້ເປັນ HTML".into(),
     );
 
     m.insert(
@@ -504,4 +514,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.backup_done".into(), "ບັນທຶກສຳຮອງແລ້ວ: {}".into());
 
     m.insert("ndb.backup_failed".into(), "ສຳຮອງບໍ່ສຳເລັດ: {}".into());
+
+    m.insert("ndb.er_saved".into(), "ບັນທຶກແຜນພາບ ER ແລ້ວ: {}".into());
+
+    m.insert("ndb.er_failed".into(), "ສ້າງແຜນພາບ ER ລົ້ມເຫຼວ: {}".into());
+
+    m.insert(
+        "ndb.er_needs_db".into(),
+        "ເປີດຖານຂໍ້ມູນກ່ອນ: interface <file.db>".into(),
+    );
 }

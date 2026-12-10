@@ -1,6 +1,6 @@
-# ntc 2.5.0 — Complete Project and Command Documentation
+# ntc 2.5.1 — Complete Project and Command Documentation
 
-This document describes **ntc 2.5.0**: what the program is, why the code is
+This document describes **ntc 2.5.1**: what the program is, why the code is
 organised the way it is, and every command it ships — what each command does and
 which files implement it.
 
@@ -133,7 +133,7 @@ commands/
 │                       nfe/nfe, ntpkg/ntpkg, skill/skill, serve/*)
 ├── support/            shared engines used by several commands
 ├── registry_data.rs    process-wide `OnceLock<Registry>` built from BUILTIN_SPECS
-└── plugin/             the plugin seam (manifest, registry) — empty in 2.5.0
+└── plugin/             the plugin seam (manifest, registry) — empty in 2.5.1
 ```
 
 **`CommandSpec` is the single source of truth.** Each command module owns a
@@ -178,7 +178,7 @@ grow two copies of the same logic. Notable ones:
 
 **`commands/plugin/`** is a forward seam: manifest parsing, a registry type and
 collision rules, with an intentionally empty process-wide registry. Nothing
-loads a plugin in 2.5.0 and the `plugin` name is reserved. See
+loads a plugin in 2.5.1 and the `plugin` name is reserved. See
 `docs/architecture/plugins.md` for the out-of-process JSON-RPC contract.
 
 ### 3.4 `src/utils/` — engines without a shell dependency
@@ -213,7 +213,7 @@ public surface). Commands stay thin; engines stay shared.
 
 ---
 
-## 4. Command catalogue (113 built-in commands in 2.5.0)
+## 4. Command catalogue (113 built-in commands in 2.5.1)
 
 Every path below is relative to `src/shell/commands/builtin/`. Each directory
 contains `mod.rs` (the command body and its `SPEC`) and `help.rs` (its help
@@ -278,7 +278,7 @@ deeper inside the same command folder.
 | `nprintf` | — | Bash-style `printf`: conversions, flags, width, precision, escapes | `nprintf/` |
 | `nsheet` | — | View spreadsheets | `nsheet/` |
 | `nssh` | — | SSH profiles and file copy | `nssh/` |
-| `ntpkg` | — | Install and manage tools (including Stockfish) | `ntpkg/` + `ntpkg/ntpkg/` |
+| `ntpkg` | — | Install and manage tools: Docker Desktop (`docker`), standalone `docker-cli`, Postman, runtimes and security tools | `ntpkg/` + `ntpkg/ntpkg/` |
 | `ntpx` | — | Run a binary installed by `ntpkg` | `ntpx/` |
 | `opencg` | `editcfg`, `editcg` | Open `config.toml` in the editor | `opencg/` |
 | `pathcp` | — | Copy the current path to the clipboard | `pathcp/` |
@@ -302,7 +302,7 @@ deeper inside the same command folder.
 | `say` | — | Print text | `say/` |
 | `scan` | — | Scan extensions, ports and web paths (`scan waep`) | `scan/` |
 | `scr` | `script` | Run `.ntc` scripts: blocks, loops, functions, expressions | `scr/` |
-| `serve` | — | Serve files or an app: `files`, `http-server`, `chess`, `git`, `arc`, `theme`, `ndb`, `backup`, `fake`, `config`, `mdview` | `serve/` (one module per service + `serve/assets/`) |
+| `serve` | — | Serve files or an app: `files`, `http-server`, `chess`, `git`, `arc`, `theme`, `ndb`, `backup`, `fake`, `config`, `mdview`, `ral`, `ran` | `serve/` (one module per service + `serve/assets/`) |
 | `showcg` | — | Show the current configuration | `showcg/` (+ `support/config_display.rs`) |
 | `showenv` | — | Show environment, NTC variables and PATH | `showenv/` |
 | `size` | — | Directory sizes | `size/` |
@@ -394,9 +394,13 @@ Their flags complete after the pipe as well.
 | --- | --- |
 | Quoting: `"…"` keeps spaces together; `'…'` is preserved by the pipeline tokenizer | `shell/pipeline.rs`, per-command tokenizers |
 | `$NAME` / `${NAME}` expansion before the line runs (local ntc → global ntc → OS env) | `utils/paths.rs`, `utils/config/` |
+| History reference `!!`, plus `Alt+.` for the previous command's last argument | `shell/expand.rs`, `shell/entry.rs` |
+| Brace expansion: `{1..5}`, `{1..9..3}`, `{a..e}`, `{A-Z}`, `{png,jpg,ico}`; each alternative becomes its own `;`-joined command | `shell/expand.rs`, `shell/entry.rs` |
+| Expansion preview (`↳ …`) for `!!` and destructive brace-expanded commands | `shell/entry.rs` |
+| `cd -` toggles back to the previous directory | `builtin/cd/mod.rs` |
 | `~` expansion in every path argument | `utils/paths.rs` |
 | Aliases: `ral` templates with `${x}`, `${x:-default}`, `${x[]}`, `${x[,]}`, `$*{x}` and bare `$NAME` environment references | `shell/alias.rs`, `builtin/ral/` |
-| Task runner: `ran <target>` from `NTCRANFILE.toml`; `ran check` diagnoses the file | `builtin/ran/` |
+| Task runner: `ran <target>` from `NTCRANFILE.toml` (or `ntc ran <target>` outside the shell); `ran check` diagnoses the file, and `ran fmt` keeps a portable usage header | `builtin/ran/` |
 | Scripts: `scr file.ntc`, `run file.ntc`, or simply `file.ntc`; blocks, loops, functions, expressions, `set-pipe`, `set-showexc` | `builtin/scr/` |
 | Teleport: `@name/path` resolves through `tp` savepoints | `utils/navigator.rs`, `utils/teleport.rs` |
 | Session restore: the shell reopens in the last directory, with per-directory history buckets | `utils/session.rs`, `shell/entry.rs` |
@@ -443,6 +447,12 @@ dispatcher, `serve` help, `showcg` and `config serve`:
 | `fake` | Fake-data generator GUI |
 | `config` | Configuration GUI |
 | `mdview` | Markdown editor with live, theme-aware preview |
+| `ral` | Alias editor: `#param --hint-*` annotations, expansion preview, import/export |
+| `ran` | Task dashboard: targets, dependencies, dry-run plans, optional `--allow-run` execution |
+
+Every service answers `serve <service> help` (or `--help`/`-h`) with its own
+usage, flags and examples, and the hinter completes `help` after each service
+name.
 
 Each service is a module under `src/shell/commands/builtin/serve/`; shared
 browser assets live in `serve/assets/`. `--tunnel`, `--share`, `--qr`, `--port`,
@@ -462,7 +472,7 @@ browser assets live in `serve/assets/`. `--tunnel`, `--share`, `--qr`, `--port`,
 - `mod.rs` — the process-wide, deliberately empty registry.
 
 No plugin directory is read, no subprocess is spawned and no `plugin` command
-exists in 2.5.0. The full transport/trust contract is in
+exists in 2.5.1. The full transport/trust contract is in
 `docs/architecture/plugins.md`.
 
 ---

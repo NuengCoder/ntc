@@ -20,7 +20,7 @@ pub fn cmd_igcared(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     println!();
     println!("{}", t!("cmd.igcared.section_global").cyan().bold());
     println!();
-    print!("{}", render_igcare_section(&global, false));
+    print!("{}", render_igcare_section(&global, true));
 
     println!();
     println!("{}", t!("cmd.igcared.section_local").cyan().bold());

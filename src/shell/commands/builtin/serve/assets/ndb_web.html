@@ -6,14 +6,14 @@
 <title>NTC Database - serve ndb</title>
 <style>
   :root {
-    --bg: #0f1115;
-    --panel: #171a21;
-    --panel-2: #1d212a;
-    --line: #2a2f3a;
-    --text: #e6e9ef;
-    --muted: #8b93a3;
-    --accent: #5aa9ff;
-    --accent-2: #2f7ed8;
+    --bg: #0b1117;
+    --panel: #121a22;
+    --panel-2: #18222c;
+    --line: #24323d;
+    --text: #e2edf5;
+    --muted: #90a3b1;
+    --accent: #38bdf8;
+    --accent-2: #0284c7;
     --ok: #57d38c;
     --warn: #ffb454;
     --err: #ff6b6b;
@@ -21,7 +21,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 12.5px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     background: var(--bg);
     color: var(--text);
   }
@@ -76,15 +76,46 @@
     gap: 16px;
     align-items: start;
   }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  /* Workspace = schema/rows (mid) beside the SQL console. The left nav stays
+     outside it and scrolls on its own. */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr);
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+  }
+  .mid, .console { min-width: 0; }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+    .workspace { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; }
+    #tables { max-height: 40vh; }
+  }
   aside, section.panel {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px;
   }
-  aside { position: sticky; top: 92px; }
-  #tables { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow: auto; }
+  aside {
+    position: sticky; top: 92px;
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: calc(100vh - 120px);
+  }
+  .nav-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-actions button { flex: 1 1 auto; }
+  #tables {
+    list-style: none; margin: 0; padding: 0 2px 0 0;
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-2) transparent;
+  }
+  #tables::-webkit-scrollbar { width: 8px; }
+  #tables::-webkit-scrollbar-track { background: transparent; }
+  #tables::-webkit-scrollbar-thumb { background: #2a3a47; border-radius: 999px; }
+  #tables::-webkit-scrollbar-thumb:hover { background: var(--accent-2); }
   #tables li { margin: 0 0 2px; }
   .table-item {
     width: 100%;
@@ -120,6 +151,26 @@
   button:disabled { opacity: .4; cursor: default; }
   button.primary { border-color: var(--accent-2); color: var(--accent); }
   button.danger { border-color: var(--err); color: var(--err); }
+  a.link-button {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    text-decoration: none;
+  }
+  a.link-button:hover { border-color: var(--accent-2); }
+  #er-panel { padding: 0; overflow: hidden; }
+  #er-bar { padding: 10px 12px; margin: 0; border-bottom: 1px solid var(--line); }
+  #er-frame {
+    display: block;
+    width: 100%;
+    height: 74vh;
+    min-height: 420px;
+    border: 0;
+    background: var(--bg);
+  }
   .grid-wrap { overflow: auto; max-height: 46vh; border: 1px solid var(--line); border-radius: 8px; }
   table { border-collapse: collapse; width: 100%; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
   th, td { padding: 5px 9px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -194,16 +245,31 @@
 
   <div class="layout hidden" id="db-view">
     <aside>
+      <div class="nav-actions">
+        <button id="change-db">&larr; change db</button>
+        <button id="er-open">ER diagram</button>
+      </div>
       <h2>Tables</h2>
       <ul id="tables"></ul>
     </aside>
 
-    <div>
+    <div class="workspace">
+      <div class="mid">
       <div class="toolbar">
-        <button id="change-db">Change database</button>
-        <span class="spacer"></span>
         <span class="hint" id="db-file"></span>
       </div>
+
+      <section class="panel hidden" id="er-panel">
+        <div class="toolbar" id="er-bar">
+          <h2 style="margin:0">ER diagram</h2>
+          <span class="hint" id="er-file"></span>
+          <span class="spacer"></span>
+          <button id="er-reload">Reload</button>
+          <a class="link-button" id="er-external" href="#" target="_blank" rel="noopener">Open in new tab</a>
+          <button id="er-close">Back</button>
+        </div>
+        <iframe id="er-frame" title="Entity-relationship diagram"></iframe>
+      </section>
 
       <section class="panel hidden" id="schema-panel">
         <h2>Schema: <span id="schema-title"></span></h2>
@@ -241,6 +307,8 @@
         <p class="hint hidden" id="truncated">More rows are available - use Next.</p>
       </section>
 
+      </div>
+      <div class="console">
       <section class="panel" id="sql-panel">
         <h2>SQL console (read-only)</h2>
         <textarea id="sql" spellcheck="false" placeholder="SELECT * FROM users LIMIT 20"></textarea>
@@ -253,7 +321,7 @@
         </div>
       </section>
 
-      <section class="panel hidden" id="write-panel">
+            <section class="panel hidden" id="write-panel">
         <h2>Write console (INSERT / UPDATE / DELETE / REPLACE)</h2>
         <textarea id="write-sql" spellcheck="false" placeholder="UPDATE users SET name = 'x' WHERE id = 1"></textarea>
         <div class="toolbar" style="margin-top:8px">
@@ -261,6 +329,8 @@
           <span class="hint" id="write-status">One statement; a backup is made before the first write.</span>
         </div>
       </section>
+
+      </div>
     </div>
   </div>
 </main>
@@ -277,7 +347,8 @@
     table: null,
     offset: 0,
     limit: 50,
-    truncated: false
+    truncated: false,
+    er: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -348,7 +419,7 @@
     var badge = $("mode-badge");
     badge.textContent = writable ? "writable" : "read-only";
     badge.className = "badge" + (writable ? " writable" : "");
-    $("write-panel").classList.toggle("hidden", !writable);
+    $("write-panel").classList.toggle("hidden", !writable || state.er);
   }
 
   function renderFiles(files) {
@@ -497,10 +568,45 @@
   function selectTable(name) {
     state.table = name;
     state.offset = 0;
+    state.er = false;
+    $("er-panel").classList.add("hidden");
+    $("rows-panel").classList.remove("hidden");
+    $("sql-panel").classList.remove("hidden");
+    renderMode(state.writable);
     renderTables();
     $("schema-panel").classList.remove("hidden");
     loadSchema(name).catch(function (e) { showError(e.message); });
     loadRows().catch(function (e) { showError(e.message); });
+  }
+
+  // The ER diagram is rendered by `/api/er` in memory and framed here, so
+  // nothing is written to disk. Drag/hover work inside the iframe.
+  function showEr() {
+    if (!state.db) return;
+    state.er = true;
+    $("er-file").textContent = state.db;
+    $("er-external").href = withDb("/api/er");
+    $("er-frame").src = withDb("/api/er", { embed: "1" });
+    $("er-panel").classList.remove("hidden");
+    $("schema-panel").classList.add("hidden");
+    $("rows-panel").classList.add("hidden");
+    $("sql-panel").classList.add("hidden");
+    renderMode(state.writable);
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#tables .table-item.active"),
+      function (el) { el.classList.remove("active"); }
+    );
+  }
+
+  function closeEr() {
+    state.er = false;
+    $("er-panel").classList.add("hidden");
+    $("er-frame").src = "about:blank";
+    $("schema-panel").classList.toggle("hidden", !state.table);
+    $("rows-panel").classList.remove("hidden");
+    $("sql-panel").classList.remove("hidden");
+    renderMode(state.writable);
+    renderTables();
   }
 
   function refreshTables() {
@@ -514,9 +620,14 @@
     state.db = name;
     state.table = null;
     state.offset = 0;
+    state.er = false;
     $("picker").classList.add("hidden");
     $("db-view").classList.remove("hidden");
     $("schema-panel").classList.add("hidden");
+    $("er-panel").classList.add("hidden");
+    $("er-frame").src = "about:blank";
+    $("rows-panel").classList.remove("hidden");
+    $("sql-panel").classList.remove("hidden");
     $("rows").textContent = "";
     $("sql-rows").textContent = "";
     $("sql-status").textContent = "Ctrl+Enter runs the query";
@@ -541,8 +652,11 @@
     state.db = null;
     state.table = null;
     state.tables = [];
+    state.er = false;
     $("db-view").classList.add("hidden");
     $("picker").classList.remove("hidden");
+    $("er-panel").classList.add("hidden");
+    $("er-frame").src = "about:blank";
     $("tables").textContent = "";
   }
 
@@ -633,6 +747,12 @@
   $("change-db").addEventListener("click", function () {
     showPicker();
     loadFiles().catch(function (e) { showError(e.message); });
+  });
+  $("er-open").addEventListener("click", showEr);
+  $("er-close").addEventListener("click", closeEr);
+  $("er-reload").addEventListener("click", function () {
+    if (!state.db) return;
+    $("er-frame").src = withDb("/api/er", { embed: "1" }) + "&t=" + Date.now();
   });
   $("prev").addEventListener("click", function () {
     state.offset = Math.max(0, state.offset - state.limit);

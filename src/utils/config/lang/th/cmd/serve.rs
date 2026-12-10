@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_default".into(),
-        "  serve files            HTTP บนพอร์ต 8080".into(),
+        "  serve files            HTTP บนพอร์ตเริ่มต้นของ files".into(),
     );
 
     m.insert(
@@ -39,7 +39,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.help_port".into(),
-        "  --port, -p <port>     พอร์ตที่รับฟัง (ค่าเริ่มต้น: 8080)".into(),
+        "  --port, -p <port>     พอร์ตที่รับฟัง (ค่าเริ่มต้น: ตามบริการ ดู `serve config`)".into(),
     );
 
     m.insert(
@@ -67,6 +67,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.help_no_qr".into(),
         "  --no-qr               ไม่แสดง QR".into(),
+    );
+
+    m.insert(
+        "cmd.serve.help_quiet".into(),
+        "  --quiet, --no-log     ปิดบันทึกการถ่ายโอน/จัดการไฟล์".into(),
     );
 
     m.insert(
@@ -220,6 +225,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "serve <บริการ> [ตัวเลือก] (`serve` เปล่าๆ ไม่รันอะไร)".into(),
     );
 
+    m.insert(
+        "cmd.serve.services_help_usage".into(),
+        "serve <บริการ> help  แสดงแฟล็กและตัวอย่างทั้งหมดของบริการนั้น".into(),
+    );
+
     m.insert("cmd.serve.services_header".into(), "บริการ:".into());
 
     m.insert(
@@ -268,8 +278,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "cmd.serve.services_example_config".into(),
-        "  serve config files --port-default 9000".into(),
+        "cmd.serve.services_example_network".into(),
+        "  serve network".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_calmath".into(),
+        "  serve calmath".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_ndb".into(),
+        "  serve ndb --write".into(),
     );
 
     m.insert(
@@ -284,7 +304,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_http_default".into(),
-        "  serve http-server            เสิร์ฟ CWD พอร์ต 8080".into(),
+        "  serve http-server            เสิร์ฟ CWD บนพอร์ตเริ่มต้นของ http-server".into(),
     );
 
     m.insert(
@@ -330,7 +350,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_chess_default".into(),
-        "  serve chess              หมากรุกพอร์ต 8080".into(),
+        "  serve chess              หมากรุกบนพอร์ตเริ่มต้นของ chess".into(),
     );
 
     m.insert(
@@ -701,5 +721,626 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.mdview_local_warning".into(),
         "ผูกกับ loopback: เฉพาะเครื่องนี้เท่านั้นที่แก้ไขไฟล์ได้ (ใช้ --bind 0.0.0.0 เพื่อแชร์)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           Alias studio: list aliases, inspect hints, preview expansions".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           Task dashboard: inspect NTCRANFILE targets, deps and dry-run plans".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "Run aliases (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_usage".into(),
+        "serve ral [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  Open the alias inspector on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_serving".into(),
+        "Alias inspector on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "Bound to loopback: only this machine can inspect aliases (use --bind 0.0.0.0 to share)"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "Non-loopback bind: edits are disabled; restart on 127.0.0.1 to change aliases".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "Task dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_usage".into(),
+        "serve ran [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       Enable running targets from the dashboard (loopback only)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  Open the task dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  Open the dashboard with target execution enabled".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "Target execution is enabled (loopback only); runs are unauthenticated — keep the tab private"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run requires a loopback bind (127.0.0.1, localhost or ::1)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_serving".into(),
+        "Task dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "Bound to loopback: only this machine can inspect the ranfile (use --bind 0.0.0.0 to share)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         Machine dashboard: CPU, memory, disks, processes, spec and env".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "Machine dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_usage".into(),
+        "serve mycom [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  Open the machine dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_serving".into(),
+        "Machine dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "Bound to a non-loopback address: anyone who can reach it sees this machine's processes and environment".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_help_all".into(),
+        "  --all                 ตรวจสอบฮาร์ดแวร์ GPU และ Wi-Fi เพิ่มด้วย".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_allow_edit".into(),
+        "  --allow-edit, -e      เปิดใช้ตัวแก้ไข PATH และรายการเริ่มต้น".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_disabled".into(),
+        "ปิดการแก้ไข: เริ่มแดชบอร์ดใหม่ด้วย --allow-edit".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_needs_admin".into(),
+        "การแก้ไข PATH ต้องใช้สิทธิ์ผู้ดูแลระบบ (administrator หรือ root)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_bad_level".into(),
+        "ระดับ PATH ไม่รู้จัก: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_unknown_action".into(),
+        "การกระทำไม่รู้จัก: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_required".into(),
+        "ต้องระบุโฟลเดอร์".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_invalid".into(),
+        "โฟลเดอร์ยาวเกินไปหรือมีอักขระขึ้นบรรทัดใหม่".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_index_required".into(),
+        "ต้องระบุตำแหน่งของพาธ".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_name_required".into(),
+        "ต้องระบุชื่อรายการเริ่มต้น (สูงสุด 128 ตัวอักษร)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_command_invalid".into(),
+        "คำสั่งเริ่มต้นยาวเกินไปหรือมีอักขระขึ้นบรรทัดใหม่".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       Calculator: math, encode, decode and convert".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_title".into(),
+        "เครื่องคิดเลข (หน้าเว็บ)".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_usage".into(),
+        "serve calmath [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่จะใช้ (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่จะผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_example".into(),
+        "  serve calmath --port 9000  เปิดเครื่องคิดเลขที่พอร์ต 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_serving".into(),
+        "เครื่องคิดเลขทำงานที่ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_empty_expression".into(),
+        "ต้องระบุนิพจน์".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_expression_too_long".into(),
+        "นิพจน์ยาวเกินไป (สูงสุด {} ตัวอักษร)".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_unknown_mode".into(),
+        "โหมดไม่รู้จัก: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_igcare".into(),
+        "  igcare        รายการ ignore/care: ที่เก็บส่วนกลางและในโปรเจกต์ แก้ไขได้ในเบราว์เซอร์".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_title".into(),
+        "รายการ ignore/care (หน้าเว็บ)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_usage".into(),
+        "serve igcare [--port 8000] [--bind addr] [--allow-edit]".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่จะฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_allow_edit".into(),
+        "  --allow-edit, -e      อนุญาตให้เพิ่มและลบรายการ (เฉพาะ loopback)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_example".into(),
+        "  serve igcare --allow-edit  เปิดแดชบอร์ดพร้อมตัวแก้ไขรายการ".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_serving".into(),
+        "แดชบอร์ด ignore/care ที่ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_loopback_warning".into(),
+        "--allow-edit ต้องผูกกับ loopback: ที่อยู่นี้จะแก้ไขรายการไม่ได้".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_edit_disabled".into(),
+        "ปิดการแก้ไขอยู่: เริ่มแดชบอร์ดใหม่ด้วย --allow-edit บน loopback".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_store".into(),
+        "ที่เก็บไม่รู้จัก: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_list".into(),
+        "รายการไม่รู้จัก: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_action".into(),
+        "คำสั่งไม่รู้จัก: {}".into(),
+    );
+    m.insert("cmd.serve.igcare_value_required".into(), "ต้องใส่ค่า".into());
+    m.insert(
+        "cmd.serve.igcare_value_invalid".into(),
+        "ค่ายาวเกินไป (สูงสุด {} ตัวอักษร) หรือมีขึ้นบรรทัดใหม่".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_no_local_config".into(),
+        "โฟลเดอร์นี้ไม่มี ntconfig.toml: รัน `local init` เพื่อสร้างที่เก็บในโปรเจกต์".into(),
+    );
+    m.insert("cmd.serve.igcare_import_empty".into(), "ไฟล์ว่างเปล่า".into());
+    m.insert(
+        "cmd.serve.igcare_import_too_large".into(),
+        "ไฟล์ใหญ่เกินไป (สูงสุด {} KiB)".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_import_failed".into(),
+        "อ่านไฟล์ .ntc.igcare ไม่ได้: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_deadlock".into(),
+        "  deadlock      ตู้รหัสผ่านแบบเข้ารหัส ปลดล็อกด้วยรหัสหลัก".into(),
+    );
+    m.insert("cmd.serve.deadlock_title".into(), "ตู้รหัสผ่าน (หน้าเว็บ)".into());
+    m.insert(
+        "cmd.serve.deadlock_usage".into(),
+        "serve deadlock [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่จะฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก; เฉพาะ loopback (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_example".into(),
+        "  serve deadlock  เปิดตู้รหัสผ่านและปลดล็อกด้วยรหัสหลัก".into(),
+    );
+    m.insert("cmd.serve.deadlock_serving".into(), "ตู้รหัสผ่านที่ {}".into());
+    m.insert(
+        "cmd.serve.deadlock_loopback_only".into(),
+        "--bind ต้องเป็นที่อยู่ loopback (127.0.0.1, localhost หรือ ::1): API ของตู้เก็บความลับ".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_master_required".into(),
+        "ต้องใส่รหัสหลัก".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_wrong_master".into(),
+        "รหัสหลักไม่ถูกต้อง".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_no_vault".into(),
+        "ยังไม่มีตู้: รัน `deadlock` ในเทอร์มินัลหนึ่งครั้งเพื่อสร้าง".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_vault_error".into(),
+        "อ่านตู้ไม่ได้: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_required".into(),
+        "ต้องใส่ชื่อ pass-env".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_invalid".into(),
+        "ชื่อใช้ได้เฉพาะตัวอักษร ตัวเลข `_` `-` และ `.` (สูงสุด 64 ตัวอักษร)".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_required".into(),
+        "ต้องใส่รหัสผ่าน".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_invalid".into(),
+        "รหัสผ่านยาวเกินไป (สูงสุด {} ตัวอักษร) หรือมีขึ้นบรรทัดใหม่".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_secret_missing".into(),
+        "ไม่มีความลับชื่อ {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_tutorial".into(),
+        "  tutorial      บทเรียนแบบแนะนำ: อ่านเป้าหมาย คำใบ้ และคำสั่งได้ที่นี่".into(),
+    );
+    m.insert("cmd.serve.tutorial_title".into(), "บทเรียน (หน้าเว็บ)".into());
+    m.insert(
+        "cmd.serve.tutorial_usage".into(),
+        "serve tutorial [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่ใช้ฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example".into(),
+        "  serve tutorial  อ่านบทเรียนที่นี่ แล้วรัน `tutorial <lesson>` เพื่อฝึก".into(),
+    );
+    m.insert("cmd.serve.tutorial_serving".into(), "บทเรียนที่ {}".into());
+    m.insert(
+        "cmd.serve.tutorial_workspace_error".into(),
+        "เตรียมพื้นที่ทำงานของบทเรียนไม่สำเร็จ: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_network".into(),
+        "  network       HTTP, DNS, สแกนพอร์ตและเว็บ, ping/trace, ถ่ายโอน, อีเมล, เครื่องมือภายนอก".into(),
+    );
+    m.insert(
+        "cmd.serve.network_title".into(),
+        "แท่นทดลองเครือข่าย (หน้าเว็บ)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_usage".into(),
+        "serve network [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่ใช้ฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_example".into(),
+        "  serve network  สร้างคำขอ สแกน ตรวจสอบ ถ่ายโอน และส่งอีเมลจากเบราว์เซอร์".into(),
+    );
+    m.insert(
+        "cmd.serve.network_serving".into(),
+        "แท่นทดลองเครือข่ายที่ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_invalid_payload".into(),
+        "เนื้อหาคำขอต้องเป็น JSON".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_method".into(),
+        "ไม่รองรับเมธอด: {}".into(),
+    );
+    m.insert("cmd.serve.network_url_required".into(), "ต้องระบุ URL".into());
+    m.insert(
+        "cmd.serve.network_url_too_long".into(),
+        "URL ยาวเกินไป (สูงสุด {} ไบต์)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_scheme".into(),
+        "รองรับเฉพาะ URL แบบ http:// และ https://".into(),
+    );
+    m.insert(
+        "cmd.serve.network_body_too_large".into(),
+        "เนื้อหาคำขอใหญ่เกินไป (สูงสุด {} ไบต์)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_headers_invalid".into(),
+        "เฮดเดอร์ต้องเป็นคู่ชื่อ/ค่าแบบธรรมดา (ไม่เกิน 100 รายการ รายการละ 8 KB และห้ามขึ้นบรรทัดใหม่)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_token_required".into(),
+        "ต้องระบุโทเคน Bearer".into(),
+    );
+    m.insert(
+        "cmd.serve.network_user_required".into(),
+        "การยืนยันตัวตนแบบ Basic ต้องระบุชื่อผู้ใช้".into(),
+    );
+    m.insert(
+        "cmd.serve.network_request_failed".into(),
+        "คำขอล้มเหลว: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_host_required".into(),
+        "ต้องระบุโฮสต์".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_record".into(),
+        "ไม่รองรับชนิดเรกคอร์ด: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_ports".into(),
+        "ช่วงพอร์ตไม่ถูกต้อง: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_too_many_ports".into(),
+        "พอร์ตมากเกินไปในการสแกนครั้งเดียว (สูงสุด {})".into(),
+    );
+    m.insert(
+        "cmd.serve.network_resolve_failed".into(),
+        "แก้ชื่อโฮสต์ไม่สำเร็จ: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_only".into(),
+        "เครื่องมือนี้ทำงานบนเครื่องนี้: เริ่มบริการบนที่อยู่ loopback ก่อน".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_off".into(),
+        "ผูกกับที่อยู่เครือข่าย: ปิดการตรวจสอบ เครื่องมือถ่ายโอน และเครื่องมือภายนอกแล้ว".into(),
+    );
+    m.insert(
+        "cmd.serve.network_target_required".into(),
+        "ต้องระบุเป้าหมาย".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_target".into(),
+        "เป้าหมายไม่ถูกต้อง: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_path_required".into(),
+        "ต้องระบุพาธปลายทาง".into(),
+    );
+    m.insert(
+        "cmd.serve.network_path_is_dir".into(),
+        "{} เป็นโฟลเดอร์: ระบุชื่อไฟล์".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_required".into(),
+        "เลือกไฟล์ที่จะอัปโหลด".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_missing".into(),
+        "ไม่พบไฟล์: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_write_failed".into(),
+        "เขียน {} ไม่ได้: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_failed".into(),
+        "การถ่ายโอนล้มเหลว: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_status".into(),
+        "เซิร์ฟเวอร์ตอบ {} สำหรับ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_server".into(),
+        "ต้องระบุเซิร์ฟเวอร์ SMTP".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_user".into(),
+        "ต้องระบุชื่อผู้ใช้ (ที่อยู่ผู้ส่ง)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_to".into(),
+        "ต้องมีผู้รับอย่างน้อยหนึ่งคน".into(),
+    );
+    m.insert("cmd.serve.network_smtp_subject".into(), "ต้องระบุหัวข้อ".into());
+    m.insert(
+        "cmd.serve.network_smtp_failed".into(),
+        "ส่งไม่สำเร็จ: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_unknown".into(),
+        "ไม่รู้จักเครื่องมือ: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_args".into(),
+        "อาร์กิวเมนต์มากเกินไป (สูงสุด {} ไบต์)".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_target".into(),
+        "ระบุเป้าหมายหรืออาร์กิวเมนต์".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_missing".into(),
+        "ไม่ได้ติดตั้ง {} บนเครื่องนี้".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_failed".into(),
+        "เรียก {} ไม่ได้: {}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.tutorial_help_full".into(),
+        "  --full                รันคำสั่งของแต่ละขั้นใน lab บนเบราว์เซอร์ (เฉพาะ loopback)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example_full".into(),
+        "  serve tutorial --full  ฝึกแต่ละขั้นได้ในหน้าเว็บเลย".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_on".into(),
+        "เปิดโหมด lab แล้ว: หน้าเว็บจะรันคำสั่งของแต่ละขั้นในพื้นที่ทำงานของบทเรียน".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_loopback".into(),
+        "--full รันคำสั่งบนเครื่องนี้ ที่อยู่ --bind จึงต้องเป็น loopback (127.0.0.1, localhost หรือ ::1)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_off".into(),
+        "lab บนเบราว์เซอร์ปิดอยู่: เริ่มบริการใหม่ด้วย `serve tutorial --full`".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_unknown_lesson".into(),
+        "ไม่พบบทเรียน: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_required".into(),
+        "พิมพ์คำสั่งก่อน".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_too_long".into(),
+        "บรรทัดยาวเกินไป (สูงสุด {} ตัวอักษร)".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_no_lesson".into(),
+        "เปิดบทเรียนใน lab ก่อน".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_lesson_done".into(),
+        "บทเรียนนี้เสร็จแล้ว".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_blocked".into(),
+        "`{}` ใช้ไม่ได้ใน lab ของบทเรียน".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_terminal_only".into(),
+        "`{}` ต้องใช้เทอร์มินัล: ให้รันใน ntc".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_timeout".into(),
+        "หมดเวลา {} วินาที".into(),
+    );
+    m.insert("cmd.serve.tutorial_no_output".into(), "(ไม่มีผลลัพธ์)".into());
+    m.insert(
+        "cmd.serve.tutorial_reset_failed".into(),
+        "รีเซ็ตไฟล์ของบทเรียนไม่สำเร็จ: {}".into(),
+    );
+    m.insert("cmd.serve.tutorial_no_dir".into(), "ไม่พบโฟลเดอร์: {}".into());
+    m.insert(
+        "cmd.serve.tutorial_outside".into(),
+        "lab ต้องอยู่ภายในพื้นที่ทำงานของบทเรียน".into(),
+    );
+    m.insert("cmd.serve.tutorial_skipped".into(), "ข้ามไปหนึ่งขั้นแล้ว".into());
+    m.insert(
+        "cmd.serve.tutorial_shell_failed".into(),
+        "เริ่มเชลล์ของห้องทดลองไม่ได้: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone".into(),
+        "เชลล์ของห้องทดลองปิดแล้ว: เริ่มบทเรียนใหม่อีกครั้ง".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone_err".into(),
+        "เชลล์ของห้องทดลองหยุดอ่านอินพุต: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_confused".into(),
+        "เชลล์ของห้องทดลองไม่พบบทเรียนแล้ว: เริ่มบทเรียนใหม่อีกครั้ง".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_kept".into(),
+        "`{}` จะปิดเชลล์ของห้องทดลอง: เปิดบทเรียนอื่นแทน".into(),
     );
 }

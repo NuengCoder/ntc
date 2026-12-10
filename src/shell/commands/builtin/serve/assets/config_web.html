@@ -6,14 +6,14 @@
 <title>ntc config</title>
 <style>
   :root {
-    --bg: #0d1117; --panel: #161b22; --line: #30363d;
-    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
-    --ok: #3fb950; --bad: #f85149;
+    --bg: #0a1220; --panel: #111d30; --line: #23334d;
+    --text: #dbe9ff; --muted: #8aa0bd; --accent: #79c0ff;
+    --ok: #4ade80; --bad: #fb7185;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 16px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   header {
     padding: 24px 32px; border-bottom: 1px solid var(--line);
@@ -33,7 +33,7 @@
   .row label { color: var(--text); }
   .row .hint { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
   input[type=text], input[type=number], select {
-    width: 100%; background: #0d1117; color: var(--text);
+    width: 100%; background: #0a1220; color: var(--text);
     border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit;
   }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -42,7 +42,7 @@
     padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer;
   }
   button:disabled { opacity: .5; cursor: progress; }
-  button.secondary { background: #21262d; color: var(--text); border: 1px solid var(--line); }
+  button.secondary { background: #16243a; color: var(--text); border: 1px solid var(--line); }
   .toolbar { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
   .svc { grid-template-columns: minmax(120px, 1fr) 110px 180px 90px; }
   .svc-head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }

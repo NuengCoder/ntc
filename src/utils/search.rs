@@ -4,7 +4,7 @@
 // Used by: fs (file search) and ds (directory search) commands
 // Cross-platform: Windows, Linux, macOS
 
-use crate::config::Config;
+use crate::config::{Config, EffectiveIgcare};
 use crate::filetype::{make_ignored_dir_filter, strip_unc_prefix, FormatConfig};
 use crate::fuzzy::{top_fuzzy_dir_matches, top_fuzzy_matches, MAX_FUZZY_SUGGESTIONS};
 use rayon::prelude::*;
@@ -171,10 +171,10 @@ struct Candidate {
 pub(crate) fn walk_files<'a>(
     root: &'a Path,
     max_depth: usize,
-    ignored_dirs: &'a std::collections::HashSet<String>,
+    eff: &'a EffectiveIgcare,
     fmt_cfg: &'a FormatConfig,
 ) -> impl Iterator<Item = (String, PathBuf)> + 'a {
-    walk_files_filtered(root, max_depth, ignored_dirs, fmt_cfg, None)
+    walk_files_filtered(root, max_depth, eff, fmt_cfg, None)
 }
 
 /// [`walk_files`] with the `view*`-style ignore rules from `qur`: matching
@@ -182,12 +182,12 @@ pub(crate) fn walk_files<'a>(
 pub(crate) fn walk_files_filtered<'a>(
     root: &'a Path,
     max_depth: usize,
-    ignored_dirs: &'a std::collections::HashSet<String>,
+    eff: &'a EffectiveIgcare,
     fmt_cfg: &'a FormatConfig,
     rules: Option<&'a crate::explorer::IgnoreRules>,
 ) -> impl Iterator<Item = (String, PathBuf)> + 'a {
     let walkdir_depth = max_depth.saturating_add(1);
-    let dir_filter = make_ignored_dir_filter(ignored_dirs);
+    let dir_filter = make_ignored_dir_filter(eff);
 
     WalkDir::new(root)
         .max_depth(walkdir_depth)
@@ -208,13 +208,13 @@ pub(crate) fn walk_files_filtered<'a>(
         .filter_map(move |e| {
             let file_name = e.file_name().to_string_lossy().to_string();
 
-            // Skip ignored filenames
-            if fmt_cfg.ignored_files.contains(&file_name) {
+            // Skip ignored filenames (care/extra patterns win over ignores).
+            if fmt_cfg.is_file_ignored(&file_name) {
                 return None;
             }
-            // Skip ignored extensions
+            // Skip ignored extensions.
             if let Some(ext) = e.path().extension().and_then(|x| x.to_str()) {
-                if fmt_cfg.ignored_extensions.contains(&ext.to_lowercase()) {
+                if fmt_cfg.is_ext_ignored(ext) {
                     return None;
                 }
             }
@@ -231,14 +231,14 @@ pub(crate) fn walk_files_filtered<'a>(
 fn walk_dirs<'a>(
     root: &'a Path,
     max_depth: usize,
-    ignored_dirs: &'a std::collections::HashSet<String>,
+    eff: &'a EffectiveIgcare,
 ) -> impl Iterator<Item = (String, PathBuf)> + 'a {
     let walkdir_depth = max_depth.saturating_add(1);
 
     WalkDir::new(root)
         .max_depth(walkdir_depth)
         .into_iter()
-        .filter_entry(make_ignored_dir_filter(ignored_dirs))
+        .filter_entry(make_ignored_dir_filter(eff))
         .filter_map(|e| e.ok())
         .filter(|e| e.file_type().is_dir() && e.depth() > 0)
         .map(|e| {
@@ -288,10 +288,10 @@ pub fn search_files_opts_care(
     care: bool,
 ) -> Vec<SearchResult> {
     let pattern_lower = pattern.to_lowercase();
-    let ignored_dirs = if care {
-        std::collections::HashSet::new()
+    let eff = if care {
+        EffectiveIgcare::default()
     } else {
-        Config::get_ignored_dirs_combined()
+        Config::effective_igcare()
     };
     let fmt_cfg = if care {
         FormatConfig::without_ignores()
@@ -302,7 +302,7 @@ pub fn search_files_opts_care(
 
     if use_wildcard {
         let mut wild_matches: Vec<SearchResult> = Vec::new();
-        for (file_name, full_path) in walk_files(root, max_depth, &ignored_dirs, &fmt_cfg) {
+        for (file_name, full_path) in walk_files(root, max_depth, &eff, &fmt_cfg) {
             if matches_wildcard(pattern, &file_name) {
                 wild_matches.push(SearchResult::exact(full_path, file_name));
             }
@@ -315,7 +315,7 @@ pub fn search_files_opts_care(
     let mut partial_matches: Vec<SearchResult> = Vec::new();
     let mut fuzzy_candidates: Vec<Candidate> = Vec::new();
 
-    for (file_name, full_path) in walk_files(root, max_depth, &ignored_dirs, &fmt_cfg) {
+    for (file_name, full_path) in walk_files(root, max_depth, &eff, &fmt_cfg) {
         let file_name_lower = file_name.to_lowercase();
 
         if file_name_lower == pattern_lower {
@@ -398,12 +398,12 @@ pub fn search_directories_opts(
     fuzzy: bool,
 ) -> Vec<SearchResult> {
     let pattern_lower = pattern.to_lowercase();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let use_wildcard = has_wildcards(pattern);
 
     if use_wildcard {
         let mut wild_matches: Vec<SearchResult> = Vec::new();
-        for (dir_name, full_path) in walk_dirs(root, max_depth, &ignored_dirs) {
+        for (dir_name, full_path) in walk_dirs(root, max_depth, &eff) {
             if matches_wildcard(pattern, &dir_name) {
                 wild_matches.push(SearchResult::exact(full_path, dir_name));
             }
@@ -416,7 +416,7 @@ pub fn search_directories_opts(
     let mut partial_matches: Vec<SearchResult> = Vec::new();
     let mut fuzzy_candidates: Vec<Candidate> = Vec::new();
 
-    for (dir_name, full_path) in walk_dirs(root, max_depth, &ignored_dirs) {
+    for (dir_name, full_path) in walk_dirs(root, max_depth, &eff) {
         let dir_name_lower = dir_name.to_lowercase();
 
         if dir_name_lower == pattern_lower {
@@ -780,10 +780,10 @@ pub fn search_content_opts_filtered(
         return Vec::new();
     };
     let min_len = matcher.min_len();
-    let ignored_dirs = if care {
-        std::collections::HashSet::new()
+    let eff = if care {
+        EffectiveIgcare::default()
     } else {
-        Config::get_ignored_dirs_combined()
+        Config::effective_igcare()
     };
     let fmt_cfg = if care {
         FormatConfig::without_ignores()
@@ -791,7 +791,7 @@ pub fn search_content_opts_filtered(
         FormatConfig::from_both()
     };
 
-    let paths: Vec<PathBuf> = walk_files_filtered(root, max_depth, &ignored_dirs, &fmt_cfg, rules)
+    let paths: Vec<PathBuf> = walk_files_filtered(root, max_depth, &eff, &fmt_cfg, rules)
         .map(|(_, p)| p)
         .collect();
 

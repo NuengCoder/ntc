@@ -2,7 +2,9 @@
 //! Provides `impl Config` blocks for the convenience methods that read and
 //! mutate the global singleton, plus local ntconfig.toml file management.
 
-use crate::config::{validate_alias_name, Config, FakeColumn, LocalConfig};
+use crate::config::{
+    normalize_ext_value, validate_alias_name, Config, FakeColumn, IgcareList, LocalConfig,
+};
 
 use crate::output::{print_error, print_success};
 use serde::Deserialize;
@@ -116,6 +118,7 @@ impl Config {
     pub fn global_add_ignored_dir(name: &str) {
         let mut cfg = Self::write_global();
         cfg.ignored_directory_names.insert(name.to_string());
+        cfg.cared_directory_names.remove(name);
         cfg.save();
     }
     pub fn global_remove_ignored_dir(name: &str) {
@@ -123,34 +126,54 @@ impl Config {
         cfg.ignored_directory_names.remove(name);
         cfg.save();
     }
+    pub fn global_add_cared_dir(name: &str) {
+        let mut cfg = Self::write_global();
+        cfg.cared_directory_names.insert(name.to_string());
+        cfg.ignored_directory_names.remove(name);
+        cfg.save();
+    }
     pub fn global_get_ignored_extensions() -> HashSet<String> {
         Self::read_global().ignored_extensions.clone()
     }
     pub fn global_add_ignored_extension(ext: &str) {
+        let ext = normalize_ext_value(ext);
         let mut cfg = Self::write_global();
-        cfg.ignored_extensions.insert(ext.to_lowercase());
-        // Remove from extra_supported to fix conflict
-        cfg.extra_supported_extensions.remove(&ext.to_lowercase());
+        cfg.ignored_extensions.insert(ext.clone());
+        // Ignoring wins over caring in the same store.
+        cfg.cared_extensions.remove(&ext);
+        // Remove from extra_supported to fix conflict.
+        cfg.extra_supported_extensions.remove(&ext);
         cfg.save();
     }
     pub fn global_remove_ignored_extension(ext: &str) {
+        let ext = normalize_ext_value(ext);
         let mut cfg = Self::write_global();
-        cfg.ignored_extensions.remove(&ext.to_lowercase());
+        cfg.ignored_extensions.remove(&ext);
+        cfg.save();
+    }
+    pub fn global_add_cared_extension(ext: &str) {
+        let ext = normalize_ext_value(ext);
+        let mut cfg = Self::write_global();
+        cfg.cared_extensions.insert(ext.clone());
+        cfg.ignored_extensions.remove(&ext);
+        cfg.extra_supported_extensions.insert(ext);
         cfg.save();
     }
     pub fn global_get_extra_supported_extensions() -> HashSet<String> {
         Self::read_global().extra_supported_extensions.clone()
     }
     pub fn global_add_extra_supported_extension(ext: &str) {
+        let ext = normalize_ext_value(ext);
         let mut cfg = Self::write_global();
-        cfg.extra_supported_extensions.insert(ext.to_lowercase());
-        // Remove from ignored to fix conflict
-        cfg.ignored_extensions.remove(&ext.to_lowercase());
+        cfg.extra_supported_extensions.insert(ext.clone());
+        // Remove from ignored to fix conflict.
+        cfg.ignored_extensions.remove(&ext);
         cfg.save();
     }
     pub fn global_remove_extra_supported_extension(ext: &str) {
+        let ext = normalize_ext_value(ext);
         let mut cfg = Self::write_global();
-        cfg.extra_supported_extensions.remove(&ext.to_lowercase());
+        cfg.extra_supported_extensions.remove(&ext);
         cfg.save();
     }
 
@@ -161,12 +184,20 @@ impl Config {
     pub fn global_add_ignored_file(name: &str) {
         let mut cfg = Self::write_global();
         cfg.ignored_files.insert(name.to_string());
+        cfg.cared_files.remove(name);
         cfg.extra_supported_files.remove(name);
         cfg.save();
     }
     pub fn global_remove_ignored_file(name: &str) {
         let mut cfg = Self::write_global();
         cfg.ignored_files.remove(name);
+        cfg.save();
+    }
+    pub fn global_add_cared_file(name: &str) {
+        let mut cfg = Self::write_global();
+        cfg.cared_files.insert(name.to_string());
+        cfg.ignored_files.remove(name);
+        cfg.extra_supported_files.insert(name.to_string());
         cfg.save();
     }
     pub fn global_get_extra_supported_files() -> HashSet<String> {
@@ -1194,7 +1225,7 @@ impl Config {
                 name
             ));
         } else {
-            Config::global_remove_ignored_dir(name);
+            Config::global_add_cared_dir(name);
         }
         Ok(())
     }
@@ -1204,11 +1235,18 @@ impl Config {
         ext: &str,
         scope: ConfigScope,
     ) -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let ext_lower = ext.to_lowercase();
+        let ext_lower = normalize_ext_value(ext);
         if scope.is_local() {
             let mut local = Self::read_local_config().unwrap_or_default();
             Self::add_to_local_list(&mut local, |lc| &mut lc.ignored_extensions, &ext_lower);
             Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_extensions, &ext_lower);
+            // A re-ignored value must not stay in the extra-supported list, or
+            // the extra/care check would keep treating it as supported.
+            Self::remove_from_local_list(
+                &mut local,
+                |lc| &mut lc.extra_supported_extensions,
+                &ext_lower,
+            );
             Self::write_local_config(&local)?;
             print_success(&format!("Now ignoring .{} files (local config)", ext));
         } else {
@@ -1222,7 +1260,7 @@ impl Config {
         ext: &str,
         scope: ConfigScope,
     ) -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let ext_lower = ext.to_lowercase();
+        let ext_lower = normalize_ext_value(ext);
         if scope.is_local() {
             let mut local = Self::read_local_config().unwrap_or_default();
             Self::add_to_local_list(&mut local, |lc| &mut lc.cared_extensions, &ext_lower);
@@ -1235,8 +1273,7 @@ impl Config {
             Self::write_local_config(&local)?;
             print_success(&format!("Now caring about .{} files (local config)", ext));
         } else {
-            Config::global_remove_ignored_extension(&ext_lower);
-            Config::global_add_extra_supported_extension(&ext_lower);
+            Config::global_add_cared_extension(&ext_lower);
         }
         Ok(())
     }
@@ -1246,7 +1283,7 @@ impl Config {
         ext: &str,
         scope: ConfigScope,
     ) -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let ext_lower = ext.to_lowercase();
+        let ext_lower = normalize_ext_value(ext);
         if scope.is_local() {
             let mut local = Self::read_local_config().unwrap_or_default();
             Self::add_to_local_list(
@@ -1272,6 +1309,9 @@ impl Config {
             let mut local = Self::read_local_config().unwrap_or_default();
             Self::add_to_local_list(&mut local, |lc| &mut lc.ignored_files, name);
             Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_files, name);
+            // See add_ignored_extension: an ignored file must not remain in
+            // the extra-supported list.
+            Self::remove_from_local_list(&mut local, |lc| &mut lc.extra_supported_files, name);
             Self::write_local_config(&local)?;
             print_success(&format!("Now ignoring file: {} (local config)", name));
         } else {
@@ -1293,8 +1333,205 @@ impl Config {
             Self::write_local_config(&local)?;
             print_success(&format!("Now caring about file: {} (local config)", name));
         } else {
-            Config::global_remove_ignored_file(name);
-            Config::global_add_extra_supported_file(name);
+            Config::global_add_cared_file(name);
+        }
+        Ok(())
+    }
+
+    /// Normalize one ignore/care value: extensions drop a leading `.`/`*.` and
+    /// lowercase (as `ignore ext` does), every other list keeps the name.
+    fn igcare_value(list: IgcareList, raw: &str) -> String {
+        if list.is_ext() {
+            normalize_ext_value(raw)
+        } else {
+            raw.trim().to_string()
+        }
+    }
+
+    /// Add one value to an ignore/care list in the scoped store.
+    ///
+    /// Follows the same conflict rules as `ignore` / `care` inside a single
+    /// store (an ignore drops the name from the cared and extra-supported
+    /// lists, caring does the opposite) but prints nothing, so a web request
+    /// never writes into the server's console.
+    pub fn add_igcare_entry(
+        list: IgcareList,
+        raw: &str,
+        scope: ConfigScope,
+    ) -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let value = Self::igcare_value(list, raw);
+        if value.is_empty() {
+            return Err("a value is required".into());
+        }
+        if scope.is_local() {
+            let mut local = Self::read_local_config().unwrap_or_default();
+            match list {
+                IgcareList::IgnoredDirs => {
+                    Self::add_to_local_list(
+                        &mut local,
+                        |lc| &mut lc.ignored_directory_names,
+                        &value,
+                    );
+                    Self::remove_from_local_list(
+                        &mut local,
+                        |lc| &mut lc.cared_directory_names,
+                        &value,
+                    );
+                }
+                IgcareList::CaredDirs => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.cared_directory_names, &value);
+                    Self::remove_from_local_list(
+                        &mut local,
+                        |lc| &mut lc.ignored_directory_names,
+                        &value,
+                    );
+                }
+                IgcareList::IgnoredExts => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.ignored_extensions, &value);
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_extensions, &value);
+                    Self::remove_from_local_list(
+                        &mut local,
+                        |lc| &mut lc.extra_supported_extensions,
+                        &value,
+                    );
+                }
+                IgcareList::CaredExts => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.cared_extensions, &value);
+                    Self::remove_from_local_list(
+                        &mut local,
+                        |lc| &mut lc.ignored_extensions,
+                        &value,
+                    );
+                    Self::add_to_local_list(
+                        &mut local,
+                        |lc| &mut lc.extra_supported_extensions,
+                        &value,
+                    );
+                }
+                IgcareList::SupportedExts => {
+                    Self::add_to_local_list(
+                        &mut local,
+                        |lc| &mut lc.extra_supported_extensions,
+                        &value,
+                    );
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_extensions, &value);
+                }
+                IgcareList::IgnoredFiles => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.ignored_files, &value);
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_files, &value);
+                    Self::remove_from_local_list(
+                        &mut local,
+                        |lc| &mut lc.extra_supported_files,
+                        &value,
+                    );
+                }
+                IgcareList::CaredFiles => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.cared_files, &value);
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.ignored_files, &value);
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.extra_supported_files, &value);
+                }
+                IgcareList::SupportedFiles => {
+                    Self::add_to_local_list(&mut local, |lc| &mut lc.extra_supported_files, &value);
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_files, &value);
+                }
+            }
+            Self::write_local_config(&local)?;
+        } else {
+            match list {
+                IgcareList::IgnoredDirs => Config::global_add_ignored_dir(&value),
+                IgcareList::IgnoredExts => Config::global_add_ignored_extension(&value),
+                IgcareList::IgnoredFiles => Config::global_add_ignored_file(&value),
+                IgcareList::CaredDirs => Config::global_add_cared_dir(&value),
+                IgcareList::CaredExts => Config::global_add_cared_extension(&value),
+                IgcareList::CaredFiles => Config::global_add_cared_file(&value),
+                IgcareList::SupportedExts => Config::global_add_extra_supported_extension(&value),
+                IgcareList::SupportedFiles => Config::global_add_extra_supported_file(&value),
+            }
+        }
+        Ok(())
+    }
+
+    /// Drop one value from a single ignore/care list in the scoped store.
+    ///
+    /// Only that list is touched: removing an ignored directory must not add
+    /// it to the cared list, which is a separate decision the user makes.
+    pub fn remove_igcare_entry(
+        list: IgcareList,
+        raw: &str,
+        scope: ConfigScope,
+    ) -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let value = Self::igcare_value(list, raw);
+        if value.is_empty() {
+            return Err("a value is required".into());
+        }
+        if scope.is_local() {
+            let mut local = Self::read_local_config().unwrap_or_default();
+            match list {
+                IgcareList::IgnoredDirs => Self::remove_from_local_list(
+                    &mut local,
+                    |lc| &mut lc.ignored_directory_names,
+                    &value,
+                ),
+                IgcareList::IgnoredExts => Self::remove_from_local_list(
+                    &mut local,
+                    |lc| &mut lc.ignored_extensions,
+                    &value,
+                ),
+                IgcareList::IgnoredFiles => {
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.ignored_files, &value)
+                }
+                IgcareList::CaredDirs => Self::remove_from_local_list(
+                    &mut local,
+                    |lc| &mut lc.cared_directory_names,
+                    &value,
+                ),
+                IgcareList::CaredExts => {
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_extensions, &value)
+                }
+                IgcareList::CaredFiles => {
+                    Self::remove_from_local_list(&mut local, |lc| &mut lc.cared_files, &value)
+                }
+                IgcareList::SupportedExts => Self::remove_from_local_list(
+                    &mut local,
+                    |lc| &mut lc.extra_supported_extensions,
+                    &value,
+                ),
+                IgcareList::SupportedFiles => Self::remove_from_local_list(
+                    &mut local,
+                    |lc| &mut lc.extra_supported_files,
+                    &value,
+                ),
+            }
+            Self::write_local_config(&local)?;
+        } else {
+            let mut cfg = Self::write_global();
+            match list {
+                IgcareList::IgnoredDirs => {
+                    cfg.ignored_directory_names.remove(&value);
+                }
+                IgcareList::IgnoredExts => {
+                    cfg.ignored_extensions.remove(&value);
+                }
+                IgcareList::IgnoredFiles => {
+                    cfg.ignored_files.remove(&value);
+                }
+                IgcareList::CaredDirs => {
+                    cfg.cared_directory_names.remove(&value);
+                }
+                IgcareList::CaredExts => {
+                    cfg.cared_extensions.remove(&value);
+                }
+                IgcareList::CaredFiles => {
+                    cfg.cared_files.remove(&value);
+                }
+                IgcareList::SupportedExts => {
+                    cfg.extra_supported_extensions.remove(&value);
+                }
+                IgcareList::SupportedFiles => {
+                    cfg.extra_supported_files.remove(&value);
+                }
+            }
+            cfg.save();
         }
         Ok(())
     }
@@ -1878,6 +2115,17 @@ impl Config {
         scope: ConfigScope,
     ) -> std::result::Result<(), Box<dyn std::error::Error>> {
         let content = std::fs::read_to_string(path)?;
+        let total = Self::import_igcare_content(&content, scope)?;
+        print_success(&format!("Imported {} ignore/care setting(s).", total));
+        Ok(())
+    }
+
+    /// Apply a `.ntc.igcare` document to the scoped store and report how many
+    /// values were new. Silent, so the browser API can reuse the CLI parser.
+    pub fn import_igcare_content(
+        content: &str,
+        scope: ConfigScope,
+    ) -> std::result::Result<usize, Box<dyn std::error::Error>> {
         #[derive(Deserialize)]
         struct IgcareFile {
             ignored_directory_names: Option<Vec<String>>,
@@ -1889,7 +2137,7 @@ impl Config {
             cared_extensions: Option<Vec<String>>,
             cared_files: Option<Vec<String>>,
         }
-        let igc: IgcareFile = toml::from_str(&content)?;
+        let igc: IgcareFile = toml::from_str(content)?;
 
         let mut total = 0usize;
 
@@ -1946,14 +2194,17 @@ impl Config {
             }
             if let Some(ref exts) = igc.ignored_extensions {
                 for ext in exts {
-                    if cfg.ignored_extensions.insert(ext.to_lowercase()) {
+                    if cfg.ignored_extensions.insert(normalize_ext_value(ext)) {
                         total += 1;
                     }
                 }
             }
             if let Some(ref exts) = igc.extra_supported_extensions {
                 for ext in exts {
-                    if cfg.extra_supported_extensions.insert(ext.to_lowercase()) {
+                    if cfg
+                        .extra_supported_extensions
+                        .insert(normalize_ext_value(ext))
+                    {
                         total += 1;
                     }
                 }
@@ -1972,37 +2223,40 @@ impl Config {
                     }
                 }
             }
-            // The global store has no "cared" layer: a cared name simply
-            // leaves the global ignore list.
+            // Global cared entries are kept as their own layer so a care
+            // pattern overrides broader ignore patterns, including for names
+            // that appear later.
             if let Some(ref dirs) = igc.cared_directory_names {
                 for dir in dirs {
-                    if cfg.ignored_directory_names.remove(dir) {
+                    if cfg.cared_directory_names.insert(dir.clone()) {
                         total += 1;
                     }
+                    cfg.ignored_directory_names.remove(dir);
                 }
             }
             if let Some(ref exts) = igc.cared_extensions {
                 for ext in exts {
-                    let lower = ext.to_lowercase();
-                    if cfg.ignored_extensions.remove(&lower) {
+                    let lower = normalize_ext_value(ext);
+                    if cfg.cared_extensions.insert(lower.clone()) {
                         total += 1;
                     }
+                    cfg.ignored_extensions.remove(&lower);
                     cfg.extra_supported_extensions.insert(lower);
                 }
             }
             if let Some(ref files) = igc.cared_files {
                 for file in files {
-                    if cfg.ignored_files.remove(file) {
+                    if cfg.cared_files.insert(file.clone()) {
                         total += 1;
                     }
+                    cfg.ignored_files.remove(file);
                     cfg.extra_supported_files.insert(file.clone());
                 }
             }
 
             cfg.save();
         }
-        print_success(&format!("Imported {} ignore/care setting(s).", total));
-        Ok(())
+        Ok(total)
     }
 }
 
@@ -2149,6 +2403,62 @@ mod tests {
             // A cared extension is treated as a text file.
             assert!(Config::get_extra_supported_extensions_combined().contains("log"));
             assert!(Config::global_get_ignored_extensions().contains("log"));
+        });
+    }
+
+    #[test]
+    fn local_cared_dir_pattern_overrides_global_ignore_pattern() {
+        let _cwd = local_ntconfig();
+        let mut cfg = Config::default();
+        cfg.ignored_directory_names.insert(".release*".into());
+        Config::with_test_config(cfg, || {
+            assert!(Config::is_dir_ignored(".release1"));
+            assert!(Config::is_dir_ignored(".release4"));
+
+            // Caring a single name wins over the broader pattern, and new
+            // names that still match the pattern stay ignored.
+            Config::add_cared_dir(".release4", ConfigScope::Auto).unwrap();
+            assert!(!Config::is_dir_ignored(".release4"));
+            assert!(Config::is_dir_ignored(".release9"));
+            // Matching is case-insensitive.
+            assert!(!Config::is_dir_ignored(".RELEASE4"));
+        });
+    }
+
+    #[test]
+    fn global_cared_dir_pattern_is_persisted_and_wins() {
+        let _cwd = local_ntconfig();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        let _guard = ConfigPathGuard;
+        crate::config::set_test_config_path(Some(path.clone()));
+
+        let mut cfg = Config::default();
+        cfg.ignored_directory_names.insert(".release*".into());
+        Config::with_test_config(cfg, || {
+            assert!(Config::is_dir_ignored(".release5"));
+            Config::add_cared_dir(".release4", ConfigScope::Global).unwrap();
+            assert!(!Config::is_dir_ignored(".release4"));
+            assert!(Config::is_dir_ignored(".release5"));
+        });
+
+        let content = std::fs::read_to_string(&path).unwrap();
+        assert!(content.contains(".release4"), "got:\n{}", content);
+    }
+
+    #[test]
+    fn extension_and_file_patterns_match_new_names() {
+        let _cwd = local_ntconfig();
+        let mut cfg = Config::default();
+        cfg.ignored_extensions.insert("log*".into());
+        cfg.ignored_files.insert("*.tmp".into());
+        Config::with_test_config(cfg, || {
+            assert!(Config::is_extension_ignored("log"));
+            assert!(Config::is_extension_ignored("logs"));
+            assert!(!Config::is_extension_ignored("rs"));
+            assert!(Config::is_file_ignored("build.tmp"));
+            assert!(Config::is_file_ignored("other.TMP"));
+            assert!(!Config::is_file_ignored("build.rs"));
         });
     }
 

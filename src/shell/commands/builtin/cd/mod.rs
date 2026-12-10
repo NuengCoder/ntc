@@ -9,6 +9,10 @@ use crate::t;
 use crate::teleport::TeleportManager;
 use anyhow::Result;
 use std::path::PathBuf;
+use std::sync::Mutex;
+
+/// Directory visited before the current one, for `cd -` (bash-style toggle).
+static PREVIOUS_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 
@@ -18,6 +22,14 @@ pub(crate) fn cmd_cd(args: &str, nav: &mut Navigator) -> Result<bool> {
         match crate::utils::paths::home_dir() {
             Some(home) => cd_to(nav, home)?,
             None => print_error(&t!("cmd.nav.cd.home_unavailable")),
+        }
+    } else if args == "-" {
+        // Bash `cd -`: jump back to the previous directory (and toggle again
+        // when repeated).
+        let previous = PREVIOUS_DIR.lock().ok().and_then(|slot| slot.clone());
+        match previous {
+            Some(dir) => cd_to(nav, dir)?,
+            None => print_error("cd: no previous directory"),
         }
     } else {
         let parts: Vec<&str> = args.split_whitespace().collect();
@@ -84,6 +96,9 @@ fn resolve_cd_target(nav: &Navigator, target: PathBuf) -> (PathBuf, Option<PathB
 fn cd_to(nav: &mut Navigator, target: PathBuf) -> Result<()> {
     let previous = nav.current_path().to_path_buf();
     nav.go_to(&target)?;
+    if let Ok(mut slot) = PREVIOUS_DIR.lock() {
+        *slot = Some(previous.clone());
+    }
     TeleportManager::remember_location(previous);
     clear_screen();
     print_success(&t!("cmd.nav.cd.navigated", nav.display_path()));

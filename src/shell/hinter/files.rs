@@ -394,28 +394,20 @@ pub(crate) fn igcare_value_candidates_for(parts: &[&str], frag: &str) -> Option<
     };
     let lower = stub.to_lowercase();
     let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    let eff = Config::effective_igcare();
     let names: Vec<String> = match kind.as_str() {
-        "ext" => {
-            let ignored = Config::get_ignored_extensions_combined();
-            dir_extensions(&cwd, &lower)
-                .into_iter()
-                .filter(|e| ignored.contains(e) != ignoring)
-                .collect()
-        }
-        "dir" => {
-            let ignored = Config::get_ignored_dirs_combined();
-            cwd_dirs()
-                .into_iter()
-                .filter(|d| ignored.contains(&d.to_lowercase()) != ignoring)
-                .collect()
-        }
-        _ => {
-            let ignored = Config::get_ignored_files_combined();
-            cwd_files(|_| true)
-                .into_iter()
-                .filter(|f| ignored.contains(f) != ignoring)
-                .collect()
-        }
+        "ext" => dir_extensions(&cwd, &lower)
+            .into_iter()
+            .filter(|e| eff.ext_ignored(e) != ignoring)
+            .collect(),
+        "dir" => cwd_dirs()
+            .into_iter()
+            .filter(|d| eff.dir_ignored(d) != ignoring)
+            .collect(),
+        _ => cwd_files(|_| true)
+            .into_iter()
+            .filter(|f| eff.file_ignored(f) != ignoring)
+            .collect(),
     };
     Some(
         names

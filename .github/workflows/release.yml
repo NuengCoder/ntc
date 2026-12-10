@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (e.g. v2.5.0). Only used for manual runs.'
+        description: 'Version to publish (e.g. v2.5.1). Only used for manual runs.'
         required: false
         default: ''
 

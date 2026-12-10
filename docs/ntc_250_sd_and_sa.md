@@ -1,7 +1,7 @@
-# ntc 2.5.0 — System Design & System Architecture
+# ntc 2.5.1 — System Design & System Architecture
 
 **Project:** ntc (Navigate · Toolkit · Center)
-**Version:** 2.5.0
+**Version:** 2.5.1
 **Crate:** `ntc` — one binary, one library (`Cargo.toml`)
 **Scale:** 1,600 Rust files, 26,347 lines under `src/`, 118 built-in commands
 **Platforms:** Windows (x86_64, arm64, and a Windows 7 build), Linux (x86_64, aarch64),
@@ -30,7 +30,7 @@ Neither half is a user manual. For "what can I type", see
 > earlier document. Two previously published documents are now stale and should not
 > be trusted where they disagree with this one:
 > `docs/complete_ntc_v_2_4_9_doc.md` says "113 built-in commands" (it is 118) and
-> says `commands/plugin/` is "empty in 2.5.0" (it is 2,413 lines of working
+> says `commands/plugin/` is "empty in 2.5.1" (it is 2,413 lines of working
 > out-of-process plugin host).
 
 ---
@@ -50,7 +50,7 @@ speaks the same language as the shell.
                     │                                              │
   terminal ────────►│  shell    → prompt loop, editor, pipeline    │
                     │                                              │
-  TCP ─────────────►│  serve    → 11 HTTP services                 │
+  TCP ─────────────►│  serve    → 13 HTTP services                 │
                     │                                              │
                     │  utils    → config, nav, session, search, …  │
                     └──────────────────────────────────────────────┘
@@ -812,7 +812,7 @@ lexicon}.rs` exposing the same free functions, then add an `is_<lang>_active()` 
 
 ## 3.10 Embedded HTTP server architecture
 
-`serve` is the largest architectural surprise in the tree: an HTTP/1.1 server with 11
+`serve` is the largest architectural surprise in the tree: an HTTP/1.1 server with 19
 pluggable services.
 
 ```rust
@@ -823,25 +823,36 @@ pub(crate) struct ServeServiceSpec {
     pub label_key: &'static str,                             // showcg label key
     pub run: fn(&str, &mut Navigator) -> Result<bool>,
 }
-pub(crate) static SERVICES: &[ServeServiceSpec] = &[ … 11 … ];
+pub(crate) static SERVICES: &[ServeServiceSpec] = &[ … 19 … ];
 ```
 
 | Service | What it serves | Default bind |
 |---|---|---|
-| `files` | File browser + upload/download, SQLite index, React frontend | `0.0.0.0:8080` |
-| `http-server` | Static directory server | `0.0.0.0:8080` |
-| `chess` | Playable chess, with an engine and an `--online` lobby | `0.0.0.0:8080` |
-| `git` | Repository browser | `0.0.0.0:8080` |
-| `arc` | Browse/extract archives | `0.0.0.0:8080` |
-| `theme` | Theme preview | `0.0.0.0:8080` |
-| `ndb` | SQLite browser (`--write` to enable mutation) | `127.0.0.1:8080` |
-| `backup` | Backup browser | `127.0.0.1:8080` |
-| `fake` | Fake-data generator | `127.0.0.1:8080` |
-| `config` | Config viewer | `127.0.0.1:8080` |
-| `mdview` | Markdown viewer | `127.0.0.1:8080` |
+| `http-server` | Static directory server | `127.0.0.1:5080` |
+| `files` | File browser + upload/download, SQLite index, React frontend | `127.0.0.1:5555` |
+| `fake` | Fake-data generator | `127.0.0.1:6115` |
+| `git` | Repository browser | `127.0.0.1:7124` |
+| `igcare` | Care log | `127.0.0.1:9730` |
+| `arc` | Browse/extract archives | `127.0.0.1:10103` |
+| `tutorial` | Guided tutorial | `127.0.0.1:12345` |
+| `backup` | Backup browser | `127.0.0.1:21315` |
+| `mdview` | Markdown viewer | `127.0.0.1:24149` |
+| `theme` | Theme preview | `127.0.0.1:24855` |
+| `mycom` | Machine dashboard (Sys, Pid, This machine, PATH, startup, env) | `127.0.0.1:27342` |
+| `ral` | Run-alias editor | `127.0.0.1:30132` |
+| `ran` | Target inspector / dry-run (`--allow-run` on loopback) | `127.0.0.1:30134` |
+| `calmath` | Calculator | `127.0.0.1:31239` |
+| `config` | Config viewer | `127.0.0.1:34366` |
+| `chess` | Playable chess, with an engine and an `--online` lobby | `127.0.0.1:38533` |
+| `ndb` | SQLite browser (`--write` to enable mutation) | `127.0.0.1:44200` |
+| `deadlock` | Encrypted vault | `127.0.0.1:44444` |
+| `network` | HTTP probes, DNS, scans and external tools | `127.0.0.1:45559` |
 
-The split of defaults is a deliberate safety decision: **content services bind to all
-interfaces; mutating and private ones bind to loopback.**
+Every service binds to loopback until the user passes `--bind`, and **each one has its
+own port** (`serve_service_defaults!` generates a serde default per service, so an old
+config file that predates a service still gets that service's port). Distinct ports keep
+two dashboards, or two shells, from colliding on a bind. Ports and binds live in the
+per-service `ServeServiceConfig` slots (`serve config`, `config serve <service>`).
 
 There is **no `Service` trait** — each row is a `fn` pointer. Consequently every service
 module repeats the same loop:
@@ -866,6 +877,11 @@ cannot echo injected markup).
 **`--auth`** is HTTP Basic. `/api/*` is protected; `/` stays public so the login page can
 load. Because `<a href>` downloads cannot attach headers, `serve files` mints
 short-lived (300 s) single-file download tokens.
+
+**Access logging.** `serve files` prints one line per transfer and mutation, prefixed with
+the client IP (`UPLOAD`/`DOWNLOAD`/`MKDIR`/`RENAME`/`DELETE`), gated by a `log_transfers`
+flag threaded through the handlers so `--quiet` / `--no-log` silences it. `serve git` logs
+`IP - METHOD /api/...` for API calls only, keeping the static-asset noise out.
 
 **`--tunnel`** shells out to `cloudflared` — ntc does not implement the tunnel protocol.
 **`--share`** is advertisement only: it probes internet reachability, discovers the LAN
@@ -1001,7 +1017,7 @@ needed now that `nms play` is gone.
 Ordered by how much it constrains future work.
 
 1. **`CommandSource` contradicts the plugin implementation.** `core/spec.rs` says "The
-   `Plugin` variant arrives in 2.5.0" — both clauses say 2.5.0, and the variant does not
+   `Plugin` variant arrives in 2.5.1" — both clauses say 2.5.1, and the variant does not
    exist. `Registry::new` asserts `source == Builtin`. Plugins ship anyway, in a parallel
    registry. **Any architecture doc must state the two-registry design, not the comment.**
 2. **Ten copies of the HTTP accept loop.** `SERVICES` is a `fn`-pointer table with no
@@ -1032,7 +1048,7 @@ Ordered by how much it constrains future work.
 11. **Build coupled to npm.** `build.rs` panics without a prebuilt frontend.
 12. **Feature-flag coverage is thin but wide.** Only `image` and `os-login`; CI runs
     `--all-features`, so the no-image path is untested.
-13. **`src/lib.rs` version comment says v2.3.0** while `Cargo.toml` says 2.5.0.
+13. **`src/lib.rs` version comment says v2.3.0** while `Cargo.toml` says 2.5.1.
 
 ---
 
@@ -1087,11 +1103,11 @@ Ordered by how much it constrains future work.
 | **`pass-env`** | A named secret resolved from the vault by `nssh`/`smtp` |
 | **`ntconfig.toml`** | The per-directory config; never merged into the global one |
 | **Capture** | Swapping stdout to a temp file to collect a pipeline stage's output |
-| **Service** | One of the 11 HTTP backends behind `serve` |
+| **Service** | One of the 13 HTTP backends behind `serve` |
 | **Effect** | The only mutation a plugin may request (`Chdir`, `SetEnv`, `UnsetEnv`) |
 | **`ntpkg`** | The bundled language-runtime installer |
 
 ---
 
-*Generated for ntc 2.5.0. If the code and this document disagree, the code is right —
+*Generated for ntc 2.5.1. If the code and this document disagree, the code is right —
 please send a patch.*

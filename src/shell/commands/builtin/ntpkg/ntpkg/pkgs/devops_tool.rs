@@ -33,7 +33,7 @@ const BUNDLED_TOOLS: &[&str] = &[
     "helm",
     "kind",
     "kustomize",
-    "docker",
+    "docker-cli",
     "docker-compose",
     "gh",
 ];

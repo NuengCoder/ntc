@@ -9,6 +9,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.service_help".into(),
+        "serve <service> help ## แสดงแฟล็กและตัวอย่างทั้งหมดของบริการนั้น".into(),
+    );
+
+    m.insert(
         "help.serve.chess".into(),
         "serve chess [--online] ## หมากรุก hotseat/AI/โค้ช (--online: ล็อบบี้ + ห้อง)".into(),
     );
@@ -26,7 +31,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## เรียกดู SQLite: เลือกฐานข้อมูลในโฟลเดอร์นี้, ดูโครงสร้าง/ข้อมูล, เลือกใช้ --write".into(),
+        "serve ndb ## เรียกดู SQLite: เลือกฐานข้อมูลในโฟลเดอร์นี้, ดูโครงสร้าง/ข้อมูล, แผนภาพ ER, เลือกใช้ --write".into(),
     );
 
     m.insert(
@@ -50,7 +55,78 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.ral".into(),
+        "serve ral ## Inspect run aliases, hints and expansion previews (read-only)".into(),
+    );
+
+    m.insert(
+        "help.serve.ran".into(),
+        "serve ran ## Inspect NTCRANFILE targets, dependencies and dry-run plans".into(),
+    );
+
+    m.insert(
+        "help.serve.files".into(),
+        "serve files [--share] ## ไดรฟ์ไฟล์: อัป/ดาวน์โหลดในเบราว์เซอร์, --share แสดง LAN URL + QR"
+            .into(),
+    );
+
+    m.insert(
+        "help.serve.http_server".into(),
+        "serve http-server [dir] ## เสิร์ฟโฟลเดอร์แบบ static (ค่าเริ่มต้น CWD)".into(),
+    );
+
+    m.insert(
+        "help.serve.mdview".into(),
+        "serve mdview [dir] ## ดู/แก้ไข Markdown แล้วบันทึกข้างไฟล์".into(),
+    );
+
+    m.insert(
+        "help.serve.mycom".into(),
+        "serve mycom [--all] ## กระบวนการ พอร์ต และแผงระบบ (--all: Wi-Fi + GPU)".into(),
+    );
+
+    m.insert(
+        "help.serve.calmath".into(),
+        "serve calmath ## เครื่องคิดเลขในเบราว์เซอร์: คณิต หน่วย และแฮช".into(),
+    );
+
+    m.insert(
+        "help.serve.igcare".into(),
+        "serve igcare ## แก้กฎ ignore/care พร้อมนำเข้า/ส่งออก JSON".into(),
+    );
+
+    m.insert(
+        "help.serve.deadlock".into(),
+        "serve deadlock ## คลังโน้ตเข้ารหัส (ปลดล็อกด้วยรหัสผ่าน)".into(),
+    );
+
+    m.insert(
+        "help.serve.tutorial".into(),
+        "serve tutorial ## แคตตาล็อกบทเรียนและห้องแล็บ".into(),
+    );
+
+    m.insert(
+        "help.serve.network".into(),
+        "serve network ## เวิร์กเบนช์คำขอ HTTP".into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
-        "serve files --port 8080 ## เริ่มเซิร์ฟเวอร์ file-drive บนพอร์ต 8080".into(),
+        "serve files --share ## ไดรฟ์ไฟล์บนพอร์ตเริ่มต้น พร้อม QR ใน LAN".into(),
+    );
+
+    m.insert(
+        "help.serve.example2".into(),
+        "serve backup . ## เทียบและกู้คืนโฟลเดอร์นี้".into(),
+    );
+
+    m.insert(
+        "help.serve.example3".into(),
+        "serve git ## GUI ของ Git สำหรับรีโปนี้".into(),
+    );
+
+    m.insert(
+        "help.serve.example4".into(),
+        "serve config ## ตั้งค่าและพอร์ต/ไบน์ของแต่ละบริการ".into(),
     );
 }

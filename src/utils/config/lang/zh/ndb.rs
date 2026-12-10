@@ -152,6 +152,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ndb.help_root_er".into(),
+        "er | gener                生成 ER 图（HTML，先 interface）".into(),
+    );
+
+    m.insert(
         "ndb.help_root_clear".into(),
         "clear | cls               清屏并重新显示数据库".into(),
     );
@@ -224,6 +229,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ndb.help_db_info".into(),
         "info                    显示文件、引擎和对象统计".into(),
+    );
+
+    m.insert(
+        "ndb.help_db_er".into(),
+        "er | gener | generate    将当前数据库的 ER 图生成为 HTML".into(),
     );
 
     m.insert(
@@ -512,4 +522,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.backup_done".into(), "备份已保存：{}".into());
 
     m.insert("ndb.backup_failed".into(), "备份失败：{}".into());
+
+    m.insert("ndb.er_saved".into(), "ER 图已保存：{}".into());
+
+    m.insert("ndb.er_failed".into(), "生成 ER 图失败：{}".into());
+
+    m.insert(
+        "ndb.er_needs_db".into(),
+        "请先打开数据库：interface <文件.db>".into(),
+    );
 }

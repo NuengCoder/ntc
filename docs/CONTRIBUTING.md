@@ -83,7 +83,7 @@ export LIBCLANG_PATH=/usr/lib/llvm-14/lib   # adjust to your installed LLVM vers
 ```
 
 > **You do not need ALSA headers.** Earlier versions did, for `nms` playback. Playback
-> was removed in 2.5.0, so `libasound2-dev` is no longer required to build ntc.
+> was removed in 2.5.1, so `libasound2-dev` is no longer required to build ntc.
 
 ### macOS
 
@@ -353,8 +353,13 @@ sync.
    ```
 
 3. **An enum variant** `ServeService::Frob` in the config model.
-4. **A config slot** in `ServeConfig` — pick the default bind deliberately:
-   `0.0.0.0` for read-only content, `127.0.0.1` for anything that mutates or leaks.
+4. **A config slot** in `ServeConfig` — add a constructor to the
+   `serve_service_defaults!` list in `src/utils/config/mod.rs` with a port no other
+   service uses (`ServeServiceConfig { port, bind }` comes from `serve_config_at`, which
+   always sets `127.0.0.1`; keeping every default on loopback means a new service is
+   never LAN-reachable until the user passes `--bind`). The macro also generates the
+   serde default, so configs written before your service existed still get its port
+   instead of falling back to `files`' one.
 
 Then copy the accept loop from a small existing service (not `files.rs`, which is the
 big one). It is:
@@ -461,7 +466,7 @@ Short imperative subject, then a body explaining *why*:
 ```text
 Remove the ALSA requirement from install
 
-nms play was removed in 2.5.0, so the runtime dependency check no longer
+nms play was removed in 2.5.1, so the runtime dependency check no longer
 needs libasound. Only the status message still mentioned it.
 ```
 

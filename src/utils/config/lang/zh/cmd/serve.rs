@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_default".into(),
-        "  serve files           HTTP 运行于 8080 端口".into(),
+        "  serve files           HTTP 使用 files 默认端口".into(),
     );
 
     m.insert(
@@ -42,7 +42,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.help_port".into(),
-        "  --port, -p <端口>    监听端口（默认：8080）".into(),
+        "  --port, -p <端口>    监听端口（默认：按服务，见 `serve config`）".into(),
     );
 
     m.insert(
@@ -70,6 +70,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.help_no_qr".into(),
         "  --no-qr               不显示二维码".into(),
+    );
+
+    m.insert(
+        "cmd.serve.help_quiet".into(),
+        "  --quiet, --no-log     关闭传输/文件操作访问日志".into(),
     );
 
     m.insert(
@@ -223,6 +228,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "serve <服务> [选项]（裸 `serve` 不运行任何服务）".into(),
     );
 
+    m.insert(
+        "cmd.serve.services_help_usage".into(),
+        "serve <服务> help  显示该服务的全部旗标与示例".into(),
+    );
+
     m.insert("cmd.serve.services_header".into(), "服务：".into());
 
     m.insert(
@@ -271,8 +281,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "cmd.serve.services_example_config".into(),
-        "  serve config files --port-default 9000".into(),
+        "cmd.serve.services_example_network".into(),
+        "  serve network".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_calmath".into(),
+        "  serve calmath".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_example_ndb".into(),
+        "  serve ndb --write".into(),
     );
 
     m.insert(
@@ -287,7 +307,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_http_default".into(),
-        "  serve http-server            在 8080 上托管当前目录".into(),
+        "  serve http-server            在 http-server 默认端口托管当前目录".into(),
     );
 
     m.insert(
@@ -330,7 +350,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.example_chess_default".into(),
-        "  serve chess              在 8080 上运行象棋".into(),
+        "  serve chess              在 chess 默认端口运行象棋".into(),
     );
 
     m.insert(
@@ -688,5 +708,639 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.mdview_local_warning".into(),
         "已绑定回环地址：只有本机可以编辑这些文件（如需共享请用 --bind 0.0.0.0）".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           Alias studio: list aliases, inspect hints, preview expansions".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           Task dashboard: inspect NTCRANFILE targets, deps and dry-run plans".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "Run aliases (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_usage".into(),
+        "serve ral [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  Open the alias inspector on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_serving".into(),
+        "Alias inspector on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "Bound to loopback: only this machine can inspect aliases (use --bind 0.0.0.0 to share)"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "Non-loopback bind: edits are disabled; restart on 127.0.0.1 to change aliases".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "Task dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_usage".into(),
+        "serve ran [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       Enable running targets from the dashboard (loopback only)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  Open the task dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  Open the dashboard with target execution enabled".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "Target execution is enabled (loopback only); runs are unauthenticated — keep the tab private"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run requires a loopback bind (127.0.0.1, localhost or ::1)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_serving".into(),
+        "Task dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "Bound to loopback: only this machine can inspect the ranfile (use --bind 0.0.0.0 to share)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         Machine dashboard: CPU, memory, disks, processes, spec and env".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "Machine dashboard (browser UI)".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_usage".into(),
+        "serve mycom [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  Open the machine dashboard on port 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_serving".into(),
+        "Machine dashboard on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "Bound to a non-loopback address: anyone who can reach it sees this machine's processes and environment".into(),
+    );
+
+    m.insert(
+        "cmd.serve.mycom_help_all".into(),
+        "  --all                 同时探测 GPU 与 Wi-Fi 硬件".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_allow_edit".into(),
+        "  --allow-edit, -e      启用用户/系统 PATH 与启动项编辑器".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_disabled".into(),
+        "编辑已禁用：请使用 --allow-edit 重新启动仪表盘".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_edit_needs_admin".into(),
+        "编辑 PATH 需要提权（管理员或 root）".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_bad_level".into(),
+        "未知的 PATH 级别：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_unknown_action".into(),
+        "未知操作：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_required".into(),
+        "请输入目录".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_entry_invalid".into(),
+        "目录过长或包含换行符".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_path_index_required".into(),
+        "缺少路径位置".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_name_required".into(),
+        "请输入启动项名称（最多 128 个字符）".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_startup_command_invalid".into(),
+        "启动命令过长或包含换行符".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       Calculator: math, encode, decode and convert".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_title".into(),
+        "计算器（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_usage".into(),
+        "serve calmath [--port 8000] [--bind addr]".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_example".into(),
+        "  serve calmath --port 9000  在 9000 端口打开计算器".into(),
+    );
+    m.insert("cmd.serve.calmath_serving".into(), "计算器运行于 {}".into());
+    m.insert(
+        "cmd.serve.calmath_empty_expression".into(),
+        "请输入表达式".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_expression_too_long".into(),
+        "表达式过长（最多 {} 个字符）".into(),
+    );
+    m.insert(
+        "cmd.serve.calmath_unknown_mode".into(),
+        "未知模式：{}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_igcare".into(),
+        "  igcare        忽略/关照列表：全局与本地两份存储，可在浏览器中编辑".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_title".into(),
+        "忽略/关照列表（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_usage".into(),
+        "serve igcare [--port 8000] [--bind addr] [--allow-edit]".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_help_allow_edit".into(),
+        "  --allow-edit, -e      允许增删条目（仅限回环地址）".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_example".into(),
+        "  serve igcare --allow-edit  打开仪表盘并启用列表编辑".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_serving".into(),
+        "忽略/关照仪表盘运行于 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_loopback_warning".into(),
+        "--allow-edit 需要回环地址：在此地址上列表保持只读".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_edit_disabled".into(),
+        "编辑已禁用：请在回环地址上以 --allow-edit 重新启动仪表盘".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_store".into(),
+        "未知存储：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_list".into(),
+        "未知列表：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_unknown_action".into(),
+        "未知操作：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_value_required".into(),
+        "必须填写内容".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_value_invalid".into(),
+        "内容过长（最多 {} 个字符）或包含换行".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_no_local_config".into(),
+        "此目录没有 ntconfig.toml：运行 `local init` 创建本地存储".into(),
+    );
+    m.insert("cmd.serve.igcare_import_empty".into(), "文件为空".into());
+    m.insert(
+        "cmd.serve.igcare_import_too_large".into(),
+        "文件过大（最多 {} KiB）".into(),
+    );
+    m.insert(
+        "cmd.serve.igcare_import_failed".into(),
+        "无法读取 .ntc.igcare 文件：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_deadlock".into(),
+        "  deadlock      加密密码库，用主密码解锁".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_title".into(),
+        "密码库（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_usage".into(),
+        "serve deadlock [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址；仅限回环（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_example".into(),
+        "  serve deadlock  打开密码库并用主密码解锁".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_serving".into(),
+        "密码库运行于 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_loopback_only".into(),
+        "--bind 必须是回环地址（127.0.0.1、localhost 或 ::1）：密码库 API 会传输密钥".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_master_required".into(),
+        "必须输入主密码".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_wrong_master".into(),
+        "主密码错误".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_no_vault".into(),
+        "还没有密码库：先在终端运行一次 `deadlock` 创建".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_vault_error".into(),
+        "无法读取密码库：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_required".into(),
+        "必须填写 pass-env 名称".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_name_invalid".into(),
+        "名称只能使用字母、数字、`_`、`-` 和 `.`（最多 64 个字符）".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_required".into(),
+        "必须填写密码".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_password_invalid".into(),
+        "密码过长（最多 {} 个字符）或包含换行".into(),
+    );
+    m.insert(
+        "cmd.serve.deadlock_secret_missing".into(),
+        "没有名为 {} 的密码".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_tutorial".into(),
+        "  tutorial      引导课程：每一步的目标、提示和命令，可在此阅读".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_title".into(),
+        "教程（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_usage".into(),
+        "serve tutorial [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example".into(),
+        "  serve tutorial  在这里阅读课程，然后运行 `tutorial <lesson>` 练习".into(),
+    );
+    m.insert("cmd.serve.tutorial_serving".into(), "教程运行于 {}".into());
+    m.insert(
+        "cmd.serve.tutorial_workspace_error".into(),
+        "无法准备教程工作区：{}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.services_row_network".into(),
+        "  network       HTTP、DNS、端口与网页扫描、ping/trace、传输、邮件与外部工具".into(),
+    );
+    m.insert(
+        "cmd.serve.network_title".into(),
+        "网络实验台（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_usage".into(),
+        "serve network [--port 8000] [--bind 127.0.0.1]".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_example".into(),
+        "  serve network  在浏览器中构建请求、扫描、探测、传输与发信".into(),
+    );
+    m.insert(
+        "cmd.serve.network_serving".into(),
+        "网络实验台运行于 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_invalid_payload".into(),
+        "请求体必须是 JSON".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_method".into(),
+        "不支持的方法：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_required".into(),
+        "需要填写 URL".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_too_long".into(),
+        "URL 过长（最多 {} 字节）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_url_scheme".into(),
+        "只支持 http:// 和 https:// 的 URL".into(),
+    );
+    m.insert(
+        "cmd.serve.network_body_too_large".into(),
+        "请求体过大（最多 {} 字节）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_headers_invalid".into(),
+        "标头必须是简单的名称/值对（最多 100 个，每个 8 KB，且不能换行）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_token_required".into(),
+        "需要填写 Bearer 令牌".into(),
+    );
+    m.insert(
+        "cmd.serve.network_user_required".into(),
+        "基本认证需要用户名".into(),
+    );
+    m.insert(
+        "cmd.serve.network_request_failed".into(),
+        "请求失败：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_host_required".into(),
+        "需要填写主机".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_record".into(),
+        "不支持的记录类型：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_bad_ports".into(),
+        "端口范围无效：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_too_many_ports".into(),
+        "单次扫描端口过多（最多 {}）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_resolve_failed".into(),
+        "无法解析主机：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_only".into(),
+        "该工具在本机运行：请用回环地址启动服务后再使用".into(),
+    );
+    m.insert(
+        "cmd.serve.network_local_off".into(),
+        "已绑定到网络地址：探测、传输工具与外部工具已关闭".into(),
+    );
+    m.insert(
+        "cmd.serve.network_target_required".into(),
+        "需要目标地址".into(),
+    );
+    m.insert("cmd.serve.network_bad_target".into(), "目标无效：{}".into());
+    m.insert(
+        "cmd.serve.network_path_required".into(),
+        "需要保存路径".into(),
+    );
+    m.insert(
+        "cmd.serve.network_path_is_dir".into(),
+        "{} 是文件夹：请指定文件名".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_required".into(),
+        "请选择要上传的文件".into(),
+    );
+    m.insert(
+        "cmd.serve.network_file_missing".into(),
+        "文件不存在：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_write_failed".into(),
+        "无法写入 {}：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_failed".into(),
+        "传输失败：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_transfer_status".into(),
+        "服务器对 {} 返回 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_server".into(),
+        "需要 SMTP 服务器".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_user".into(),
+        "需要用户名（即发件地址）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_to".into(),
+        "至少需要一个收件人".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_subject".into(),
+        "需要邮件主题".into(),
+    );
+    m.insert(
+        "cmd.serve.network_smtp_failed".into(),
+        "发送失败：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_unknown".into(),
+        "未知工具：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_args".into(),
+        "参数过多（最多 {} 字节）".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_target".into(),
+        "请给出目标或参数".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_missing".into(),
+        "本机未安装 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.network_tool_failed".into(),
+        "无法运行 {}：{}".into(),
+    );
+
+    m.insert(
+        "cmd.serve.tutorial_help_full".into(),
+        "  --full                在浏览器实验室中运行各步骤命令（仅回环）".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_example_full".into(),
+        "  serve tutorial --full  直接在页面中练习各步骤".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_on".into(),
+        "实验室模式已开启：页面会在教程工作区中运行步骤命令".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_loopback".into(),
+        "--full 会在这台机器上执行命令，因此 --bind 必须是回环地址（127.0.0.1、localhost 或 ::1）"
+            .into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_full_off".into(),
+        "浏览器实验室未开启：请用 `serve tutorial --full` 重新启动服务".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_unknown_lesson".into(),
+        "未知课程：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_required".into(),
+        "请先输入命令".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_line_too_long".into(),
+        "该行过长（最多 {} 个字符）".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_no_lesson".into(),
+        "请先在实验室中打开一课".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_lesson_done".into(),
+        "该课程已完成".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_blocked".into(),
+        "`{}` 不能在教程实验室中运行".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_terminal_only".into(),
+        "`{}` 需要终端：请在 ntc 中运行".into(),
+    );
+    m.insert("cmd.serve.tutorial_timeout".into(), "超时（{} 秒）".into());
+    m.insert("cmd.serve.tutorial_no_output".into(), "（无输出）".into());
+    m.insert(
+        "cmd.serve.tutorial_reset_failed".into(),
+        "无法重置课程素材：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_no_dir".into(),
+        "没有该文件夹：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_outside".into(),
+        "实验室不能离开教程工作区".into(),
+    );
+    m.insert("cmd.serve.tutorial_skipped".into(), "已跳过一步。".into());
+    m.insert(
+        "cmd.serve.tutorial_shell_failed".into(),
+        "无法启动实验终端：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone".into(),
+        "实验终端已退出：请重新开始本课".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_gone_err".into(),
+        "实验终端不再读取输入：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_confused".into(),
+        "实验终端已丢失当前课程：请重新开始本课".into(),
+    );
+    m.insert(
+        "cmd.serve.tutorial_shell_kept".into(),
+        "`{}` 会关闭实验终端；请改为打开另一课".into(),
     );
 }

@@ -59,11 +59,12 @@ Examples:
 === care ===
 
 CARE COMMAND:
-  care dir <name>[, ...]                 Stop ignoring directories
-  care ext <ext>[, ...]                  Add extra supported extensions
-  care file <name>[, ...]                Add extra supported files
+  care dir <name|pattern>[, ...]         Stop ignoring directories
+  care ext <ext|pattern>[, ...]          Add extra supported extensions
+  care file <name|pattern>[, ...]        Add extra supported files
 Examples:
     care dir src                           # Un-ignore src directory
+    care dir .release4                     # Override an ignore pattern for one name
 === cd ===
 
 CD COMMAND:
@@ -216,12 +217,40 @@ ENCODE COMMAND:
 Examples:
     encode b64 "hello"                     # Base64 encode a string
     encode hex file.bin                    # Hex encode a file
+=== enhash ===
+
+ENHASH COMMAND:
+  enhash <algo> <target> [-o <file>]     Hex digest (md5, sha1, sha2, sha3, blake2)
+    algorithms: md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s
+    target: a file path, raw text, or '-' for piped input
+Examples:
+    enhash sha256 file.txt                 # SHA-256 of a file
+    gs error | enhash md5                  # Hash piped input
 === exit ===
 
 EXIT COMMAND:
   exit, quit                             Exit ntc
 Examples:
     exit                                   # Leave ntc
+=== expansion ===
+
+SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:
+  !!                                     Replace with the previous command
+  {1..5}                                 1 2 3 4 5 (numeric range)
+  {1..9..2}                              1 3 5 7 9 (range with step)
+  {a..e} / {A-Z}                         Character ranges
+  {png,jpg,ico}                          Comma-separated alternatives
+  Alt+.                                  Insert previous command's last argument
+  !?                                     Insert the previous command's last argument inline
+  cd -                                   Toggle between the last two directories
+  Previews appear for !! and !? and for destructive brace-expanded commands
+  Each brace alternative becomes its own command, joined with ' ; '
+Examples:
+    sudo !!                                # Repeat the previous command with sudo
+    mkd pdir/shiyan{1..3}                  # Create pdir/shiyan1, shiyan2 and shiyan3
+    cp report.{md,pdf} backup/             # Two cp commands (one per file)
+    cd src ; cd -                          # Go to src, then back to the previous directory
+    cd !?                                  # Jump to the previous command's last argument
 === explorer ===
 
 FILE EXPLORER (NFE):
@@ -396,12 +425,13 @@ Examples:
 === ignore ===
 
 IGNORE COMMAND:
-  ignore dir <name>[, ...]               Ignore directories by name
-  ignore ext <ext>[, ...]                Ignore file extensions
-  ignore file <name>[, ...]              Ignore specific files
+  ignore dir <name|pattern>[, ...]       Ignore directories by name or glob
+  ignore ext <ext|pattern>[, ...]        Ignore file extensions
+  ignore file <name|pattern>[, ...]      Ignore specific files
 Examples:
     ignore dir node_modules                # Ignore node_modules
     ignore ext .log                        # Ignore .log files
+    ignore dir .release*                   # Keep ignoring new .release* dirs
 === image ===
 
 IMAGE COMMANDS:
@@ -504,6 +534,7 @@ NDB (DATABASE) COMMANDS:
   tables | t                             List table and view names
   tablef <table>                         Display a table's rows (like txtf)
   schema <table>                         Show CREATE TABLE SQL and column details
+  er                                     Write a self-contained HTML ER diagram of the open database
   write YES <stmt>                       Run one write, needs edit on (inside ndb)
   edit on|off                            Allow or block writes (inside ndb)
   backup                                 Copy the .db file next to itself (inside ndb)
@@ -759,20 +790,21 @@ Examples:
 === ran ===
 
 RAN / TASK RUNNER COMMANDS:
-  ran                                    Run the 'standalone' target (default)
-  ran <target>                           Run a specific target from NTCRANFILE.toml
-  ran --dry-run [target]                 Show the commands that would run, execute nothing
-  ran init                               Create a NTCRANFILE.toml template
-  ran deinit                             Remove NTCRANFILE.toml
-  ran list                               List all targets in NTCRANFILE.toml
-  ran info <target>                      Show one target's deps, command and run order
-  ran check                              Validate NTCRANFILE.toml and show where problems are
-  ran fmt <toml|json|yaml>               Convert the ranfile to another format (-o <file>, -y)
-  ran help                               Show ran usage
+  ntc ran                                Run the 'standalone' target (default)
+  ntc ran <target>                       Run a specific target from NTCRANFILE.toml
+  ntc ran --dry-run [target]             Show the commands that would run, execute nothing
+  ntc ran init                           Create a NTCRANFILE.toml template
+  ntc ran deinit                         Remove NTCRANFILE.toml
+  ntc ran list                           List all targets in NTCRANFILE.toml
+  ntc ran info <target>                  Show one target's deps, command and run order
+  ntc ran check                          Validate NTCRANFILE.toml and show where problems are
+  ntc ran fmt <toml|json|yaml>           Convert the ranfile to another format (-o <file>, -y)
+  ntc ran help                           Show ran usage
+  Targets may set good = "…" (after success) and bad = "…" (after failure or abort); only the target you run carries its hooks, never its dependencies.
 Examples:
-    ran                                    # Run default standalone target
-    ran build                              # Run 'build' target
-    ran list                               # List all targets
+    ntc ran                                # Run default standalone target
+    ntc ran build                          # Run 'build' target
+    ntc ran list                           # List all targets
 === report ===
 
 REPORT COMMANDS:
@@ -893,16 +925,31 @@ Examples:
 
 SERVE COMMAND:
   serve <service>                        Pick a service (bare `serve` lists them)
+  serve <service> help                   Show every flag and example for one service
+  serve files [--share]                  File drive: browser upload/download, LAN URL + QR with --share
+  serve http-server [dir]                Static server for a folder (CWD by default)
   serve chess [--online]                 Hotseat/AI/coach chess UI (--online: lobby + rooms)
   serve git [dir]                        Git GUI: status, diff, stage, commit, branches, tags, stash, push/pull
   serve arc [dir]                        Archive GUI: create, inspect and extract archives
-  serve ndb                              SQLite browser: pick a database in this folder, browse schema/rows, optional --write
+  serve ndb                              SQLite browser: pick a database in this folder, browse schema/rows, ER diagram, optional --write
   serve theme                            Theme GUI: edit, preview, save and apply themes
   serve fake                             Fake-data GUI: types or saved groups, preview txt/json/csv/sql
   serve config                           Configuration GUI: settings and serve defaults (CLI editor stays at config serve)
   serve backup [path]                    Backup GUI: create, diff, restore, undo, clear this folder
+  serve mdview [dir]                     Markdown viewer that saves next to the file
+  serve ral                              Inspect run aliases, hints and expansion previews (read-only)
+  serve ran                              Inspect NTCRANFILE targets, dependencies and dry-run plans
+  serve mycom [--all]                    Processes, ports and system panels (--all: wifi + GPU)
+  serve calmath                          Calculator: math, units and hashes in the browser
+  serve igcare                           Ignore/care rules editor with JSON export/import
+  serve deadlock                         Encrypted notes vault (unlock with your passphrase)
+  serve tutorial                         Interactive lesson catalogue and lab
+  serve network                          HTTP request workbench (tools, builder, mail, web)
 Examples:
-    serve files --port 8080                # Start files drive server on port 8080
+    serve files --share                    # File drive on the files default port with LAN QR
+    serve backup .                         # Diff and restore this folder
+    serve git                              # Git GUI for the current repository
+    serve config                           # Settings and per-service ports/binds
 === showcg ===
 
 SHOWCG COMMAND:

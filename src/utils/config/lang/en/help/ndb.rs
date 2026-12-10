@@ -22,6 +22,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.db_er".into(),
+        "er ## Write a self-contained HTML ER diagram of the open database".into(),
+    );
+
+    m.insert(
         "help.ndb.db_tablef".into(),
         "tablef <table> ## Display a table's rows (like txtf)".into(),
     );

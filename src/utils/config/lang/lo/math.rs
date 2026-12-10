@@ -188,4 +188,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("math.times_up".into(), "ໝົດເວລາແລ້ວ!".into());
+
+    m.insert(
+        "math.empty_expression".into(),
+        "ສຳນວນຫວ່າງເປົ່າ: ພິມບາງຢ່າງ ເຊັ່ນ 2^8 ຫຼື sqrt(144)".into(),
+    );
 }

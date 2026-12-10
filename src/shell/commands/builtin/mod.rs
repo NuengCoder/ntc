@@ -25,6 +25,7 @@ pub(crate) mod dns;
 pub(crate) mod doctor;
 pub(crate) mod ds;
 pub(crate) mod encode;
+pub(crate) mod enhash;
 pub(crate) mod exit;
 pub(crate) mod fake;
 pub(crate) mod fgo;
@@ -217,6 +218,7 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &dns::SPEC,
     &doctor::SPEC,
     &encode::SPEC,
+    &enhash::SPEC,
     &decode::SPEC,
     &cvcode::SPEC,
     &ignore::SPEC,
@@ -358,9 +360,19 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         render: encode::help::print_encode_help_section,
     },
     HelpTopic {
+        topic: "enhash",
+        aliases: &[],
+        render: enhash::help::print_enhash_help_section,
+    },
+    HelpTopic {
         topic: "exit",
         aliases: &["quit", "esc"],
         render: exit::help::print_exit_help_section,
+    },
+    HelpTopic {
+        topic: "expansion",
+        aliases: &["expand", "braces", "history", "shortcuts"],
+        render: betw::help::print_expansion_help_section,
     },
     HelpTopic {
         topic: "explorer",
@@ -871,7 +883,9 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "doctor",
     "ds",
     "encode",
+    "enhash",
     "exit",
+    "expansion",
     "explorer",
     "fake",
     "fgo",
@@ -993,7 +1007,9 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("doctor", "doctor", "help.compact.doctor"),
     ("ds", "ds", "help.compact.ds"),
     ("encode", "encode", "help.compact.encode"),
+    ("enhash", "enhash", "help.compact.enhash"),
     ("exit", "exit", "help.compact.exit"),
+    ("expansion", "expansion", "help.compact.expansion"),
     ("explorer", "explorer", "help.compact.explorer"),
     ("fake", "fake", "help.compact.fake"),
     ("fgo", "fgo", "help.compact.fgo"),

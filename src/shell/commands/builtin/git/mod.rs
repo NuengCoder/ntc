@@ -42,7 +42,10 @@ pub fn cmd_git(args: &str, nav: &mut Navigator) -> Result<bool> {
         // the rename never executes and the prompt keeps showing `master`.
         "branch" | "b" if subargs.is_empty() => cmd_branch(nav),
         "branch" | "b" => passthrough(nav, &format!("git branch {subargs}")),
-        "log" | "l" => cmd_log(nav),
+        // Bare `git log` keeps the pretty one-line list; flags (`--graph`,
+        // `-p`, `--all`, …) must reach real git.
+        "log" | "l" if subargs.is_empty() => cmd_log(nav),
+        "log" | "l" => passthrough(nav, &format!("git log {subargs}")),
         "diff" | "d" => passthrough(nav, &format!("git diff {subargs}")),
         "help" | "h" => print_git_help(),
         other => passthrough(nav, &format!("git {other} {subargs}")),

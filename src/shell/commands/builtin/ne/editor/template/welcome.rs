@@ -1,8 +1,8 @@
 /// Version stamp embedded as the last line of generated files.
 /// Bump when the content changes so stale copies can be refreshed.
 #[allow(dead_code)] // retained public API
-pub const WELCOME_VERSION: u32 = 7;
-const WELCOME_STAMP: &str = "<!-- ntc-welcome v7 -->";
+pub const WELCOME_VERSION: u32 = 9;
+const WELCOME_STAMP: &str = "<!-- ntc-welcome v11 -->";
 
 pub fn generate_welcome_content() -> String {
     format!(
@@ -48,7 +48,7 @@ Insert mode:
   Ctrl+S         save              Ctrl+Z / Ctrl+R  undo / redo
   Ctrl+A / C / X / V  select all / copy / cut / paste text
   Ctrl+P / Alt+V paste image       Ctrl+Y  yank line
-  Ctrl+D         cursor at next occurrence (Ctrl+Alt+D splits)
+  Ctrl+D         cursor at next occurrence (Ctrl+Alt+D adds one below)
   Ctrl+K / L / M kill line / select line / split line
   Tab / Shift+Tab  indent / dedent      Alt+Up/Down  move line
   Ctrl+F         search            Ctrl+B  file finder
@@ -134,8 +134,13 @@ Language service (.mq4/.mq5/.mqh and .ntc):
   member completion after obj. — private members excluded.
 
 Beyond the keys:
-  Mouse is on — click to place the cursor, drag to select, wheel to
-  scroll (Alt+wheel pans), click a tab to switch or its X to close.
+  Mouse is on — click to place the cursor, drag to select, Ctrl+click
+  to select from the cursor, wheel to scroll (Alt+wheel pans), click a
+  tab to switch or its X to close. Shift+click is reserved by most
+  terminals for their own text selection.
+  Alt+click adds a cursor and switches Normal, Visual, Insert and Nfe
+  to multi-cursor insert; Alt+click an existing cursor to drop it, and
+  any plain click (or Esc) leaves multi-cursor for plain Insert.
   Tabs hold up to 32 open files; drive them with gmode t/T/qt/aqt.
   Session — tabs, cursor and scroll come back next launch in the
   same directory; after a crash a snapshot is offered for recovery.
@@ -161,18 +166,32 @@ pub fn is_stale_welcome(content: &str) -> bool {
     content.contains("Welcome to ntcEditor") && content.contains("Ctrl + O")
 }
 
-/// Overwrite `path` with fresh welcome content when it is missing
-/// or stale. Returns true when the file was written.
+/// Where the generated welcome buffer lives: ntc's own config directory, never
+/// the current working directory (a `ne` in any folder opens the same file).
+pub fn welcome_file_path() -> std::path::PathBuf {
+    let dir = dirs::config_dir()
+        .unwrap_or_else(|| std::path::PathBuf::from("."))
+        .join("ntc");
+    let _ = std::fs::create_dir_all(&dir);
+    dir.join("welcome.ntcEditor")
+}
+
+/// Overwrite `path` with fresh welcome content when it is missing or no
+/// longer matches this build. The file is generated, so every `ne` picks up
+/// new help text instead of showing a stale copy. Returns true when written.
 pub fn refresh_welcome_file(path: &std::path::Path) -> bool {
-    if !path.exists() {
-        return std::fs::write(path, generate_welcome_content()).is_ok();
-    }
-    match std::fs::read_to_string(path) {
-        Ok(content) if is_stale_welcome(&content) => {
-            std::fs::write(path, generate_welcome_content()).is_ok()
+    let fresh = generate_welcome_content();
+    let needs_write = match std::fs::read_to_string(path) {
+        Ok(content) => is_stale_welcome(&content) || content != fresh,
+        Err(_) => true,
+    };
+    if needs_write {
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
         }
-        _ => false,
+        return std::fs::write(path, fresh).is_ok();
     }
+    false
 }
 
 #[cfg(test)]
@@ -209,6 +228,10 @@ mod tests {
             // Truthful :ne behaviour (open only, never creates).
             "errors when missing",
             ":ne --init",
+            // Mouse selection gesture that terminals do not swallow.
+            "Ctrl+click",
+            // VSCode-style multi-cursor gesture.
+            "Alt+click",
         ] {
             assert!(content.contains(must), "missing {}", must);
         }
@@ -218,6 +241,39 @@ mod tests {
         // Must not repeat the old Insert-mode mistakes:
         // Ctrl+N is the language service, not the file finder.
         assert!(!content.contains("^N=files"));
+    }
+
+    #[test]
+    fn welcome_file_is_ntc_owned_not_cwd_owned() {
+        let path = welcome_file_path();
+        assert_eq!(
+            path.file_name().and_then(|n| n.to_str()),
+            Some("welcome.ntcEditor")
+        );
+        assert!(
+            path.components()
+                .any(|c| c.as_os_str().to_string_lossy() == "ntc"),
+            "welcome path should live under the ntc config dir: {}",
+            path.display()
+        );
+    }
+
+    #[test]
+    fn refresh_rewrites_stale_and_changed_copies() {
+        let dir = std::env::temp_dir().join(format!("ntc-welcome-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("welcome.ntcEditor");
+        std::fs::write(&path, "<!-- ntc-welcome v10 -->\nold").unwrap();
+        assert!(refresh_welcome_file(&path));
+        assert!(std::fs::read_to_string(&path)
+            .unwrap()
+            .contains(WELCOME_STAMP));
+        // Already current: nothing to rewrite.
+        assert!(!refresh_welcome_file(&path));
+        // A generated file never stays out of date, even if edited.
+        std::fs::write(&path, "my notes").unwrap();
+        assert!(refresh_welcome_file(&path));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

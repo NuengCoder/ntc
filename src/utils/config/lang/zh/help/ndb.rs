@@ -22,6 +22,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.db_er".into(),
+        "er ## 将当前数据库的 ER 图生成为独立 HTML 文件".into(),
+    );
+
+    m.insert(
         "help.ndb.db_tablef".into(),
         "tablef <表> ## 显示表的行（类似 txtf）".into(),
     );

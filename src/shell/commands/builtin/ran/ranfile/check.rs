@@ -379,7 +379,11 @@ fn semantic_problems(ranfile: &Ranfile, content: &str, fmt: RanFormat) -> Vec<Pr
             }
         }
 
-        if target.cmd.trim().is_empty() && target.deps.is_empty() {
+        if target.cmd.trim().is_empty()
+            && target.deps.is_empty()
+            && target.good.trim().is_empty()
+            && target.bad.trim().is_empty()
+        {
             out.push(Problem::at(
                 line,
                 0,
@@ -388,18 +392,25 @@ fn semantic_problems(ranfile: &Ranfile, content: &str, fmt: RanFormat) -> Vec<Pr
             ));
         }
 
-        let cmd_line = find_line(content, target.cmd.trim()).unwrap_or(line);
-        for var in var_refs(&target.cmd) {
-            if !command_defined.contains(var.as_str()) {
-                out.push(Problem::at(
-                    cmd_line,
-                    0,
-                    format!("$({}) is not defined under [vars]", var),
-                    Some(
-                        "add it to [vars] or fix the spelling — unknown vars expand to nothing"
-                            .to_string(),
-                    ),
-                ));
+        // `cmd`, `good` and `bad` are all expanded at run time, so a $(VAR)
+        // that does not exist would silently vanish in any of them.
+        for command in [&target.cmd, &target.good, &target.bad] {
+            if command.trim().is_empty() {
+                continue;
+            }
+            let cmd_line = find_line(content, command.trim()).unwrap_or(line);
+            for var in var_refs(command) {
+                if !command_defined.contains(var.as_str()) {
+                    out.push(Problem::at(
+                        cmd_line,
+                        0,
+                        format!("$({}) is not defined under [vars]", var),
+                        Some(
+                            "add it to [vars] or fix the spelling — unknown vars expand to nothing"
+                                .to_string(),
+                        ),
+                    ));
+                }
             }
         }
     }
@@ -682,6 +693,21 @@ cmd = "echo $(arc)"
         let all = messages(content).join("\n");
         assert!(all.contains("$(nope) is not defined"), "{all}");
         assert!(!all.contains("$(ver) is not defined"), "{all}");
+    }
+
+    #[test]
+    fn hook_commands_are_checked_for_undefined_vars() {
+        let content = "[targets.a]\ncmd = \"echo ok\"\ngood = \"echo $(missing-good)\"\nbad = \"echo $(missing-bad)\"\n";
+        let all = messages(content).join("\n");
+        assert!(all.contains("$(missing-good) is not defined"), "{all}");
+        assert!(all.contains("$(missing-bad) is not defined"), "{all}");
+    }
+
+    #[test]
+    fn hooks_alone_do_not_trigger_the_empty_target_warning() {
+        let content = "[targets.a]\ngood = \"echo done\"\n";
+        let all = messages(content).join("\n");
+        assert!(!all.contains("has no cmd and no deps"), "{all}");
     }
 
     #[test]

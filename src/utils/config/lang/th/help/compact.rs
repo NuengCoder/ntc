@@ -74,6 +74,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.encode".into(), "เข้ารหัสไบนารี (0101...)".into());
 
+    m.insert(
+        "help.compact.enhash".into(),
+        "แฮชข้อความ ไฟล์ หรือข้อมูลจากไปป์".into(),
+    );
+
     m.insert("help.compact.exit".into(), "ออกจาก ntc".into());
 
     m.insert(
@@ -206,6 +211,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.ping".into(), "Ping โฮสต์".into());
+
+    m.insert(
+        "help.compact.expansion".into(),
+        "Shell expansions and readline shortcuts".into(),
+    );
 
     m.insert(
         "help.compact.pipe".into(),

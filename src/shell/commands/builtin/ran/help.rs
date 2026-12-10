@@ -17,6 +17,10 @@ pub(crate) fn print_ran_help_section() {
     usage("help.ran.check");
     usage("help.ran.fmt");
     usage("help.ran.help");
+    if crate::shell::entry::in_interactive_shell() {
+        usable_note("help.ran.shell_note");
+    }
+    usable_note("help.ran.hooks");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.ran.example1");
     example_row("help.ran.example2");

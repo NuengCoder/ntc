@@ -192,20 +192,100 @@ impl Editor {
         self.modified = true;
     }
 
-    pub(crate) fn split_primary_cursor(&mut self) {
+    /// Ctrl+Alt+D: VSCode's "add cursor below" — one more caret on the line
+    /// under the most recently added one (or under the primary), at the same
+    /// column, so repeated presses walk down the buffer. A cursor stacked on
+    /// an existing one would insert every character twice, so it is refused.
+    /// Returns true while more than one cursor is live.
+    pub(crate) fn add_cursor_below(&mut self) -> bool {
+        let base = self
+            .cursor
+            .last_added_cursor_idx
+            .and_then(|i| self.cursor.extra_cursors.get(i))
+            .copied()
+            .unwrap_or(crate::shell::commands::builtin::ne::editor::CursorPos {
+                y: self.cursor.y,
+                byte: self.cursor.byte,
+                anchor: None,
+            });
+        let y = base.y + 1;
+        if y >= self.lines.len() {
+            self.status_msg = Some(t!("editor.edit_no_line_below"));
+            return self.has_multiple_cursors();
+        }
+        let mut byte = base.byte.min(self.lines[y].len());
+        while byte > 0 && !self.lines[y].is_char_boundary(byte) {
+            byte -= 1;
+        }
+        if (y, byte) == (self.cursor.y, self.cursor.byte)
+            || self
+                .cursor
+                .extra_cursors
+                .iter()
+                .any(|c| c.y == y && c.byte == byte)
+        {
+            return self.has_multiple_cursors();
+        }
+        self.cursor
+            .extra_cursors
+            .push(crate::shell::commands::builtin::ne::editor::CursorPos {
+                y,
+                byte,
+                anchor: None,
+            });
+        self.cursor.last_added_cursor_idx = Some(self.cursor.extra_cursors.len() - 1);
+        self.mark_all_dirty();
+        self.status_msg = Some(format!(
+            "{} ({})",
+            t!("editor.edit_added_cursor"),
+            self.cursor.extra_cursors.len() + 1
+        ));
+        true
+    }
+
+    /// Alt+click: put a cursor at `(y, byte)`, or take away the one that is
+    /// already there — VSCode toggles the gesture, so the same click both
+    /// splits and merges. Returns true while more than one cursor is live,
+    /// which is what keeps the editor in multi-cursor insert.
+    pub(crate) fn toggle_cursor_at(&mut self, y: usize, byte: usize) -> bool {
+        if let Some(idx) = self
+            .cursor
+            .extra_cursors
+            .iter()
+            .position(|c| c.y == y && c.byte == byte)
+        {
+            self.cursor.extra_cursors.remove(idx);
+            self.cursor.last_added_cursor_idx = None;
+            if self.cursor.extra_cursors.is_empty() {
+                self.leave_multi_cursor();
+            } else {
+                self.mark_all_dirty();
+                self.status_msg = Some(format!(
+                    "{} ({})",
+                    t!("editor.mode_cleared_cursors"),
+                    self.cursor.extra_cursors.len() + 1
+                ));
+            }
+            return self.has_multiple_cursors();
+        }
+        // The primary caret already sits there: there is nothing to split.
+        if (y, byte) == (self.cursor.y, self.cursor.byte) {
+            return self.has_multiple_cursors();
+        }
         let cp = crate::shell::commands::builtin::ne::editor::CursorPos {
-            y: self.cursor.y,
-            byte: self.cursor.byte,
-            anchor: self.cursor.selection_anchor,
+            y,
+            byte,
+            anchor: None,
         };
         self.cursor.extra_cursors.push(cp);
         self.cursor.last_added_cursor_idx = Some(self.cursor.extra_cursors.len() - 1);
         self.mark_all_dirty();
         self.status_msg = Some(format!(
             "{} ({})",
-            t!("editor.nav_split_cursor"),
+            t!("editor.edit_added_cursor"),
             self.cursor.extra_cursors.len() + 1
         ));
+        true
     }
 
     pub(crate) fn select_all(&mut self) {

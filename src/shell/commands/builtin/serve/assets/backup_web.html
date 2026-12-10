@@ -6,20 +6,55 @@
 <title>ntc backup</title>
 <style>
   :root {
-    --bg: #0d1117; --panel: #161b22; --line: #30363d;
-    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
-    --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    --bg: #14110a; --panel: #1e1a11; --line: #3a3320;
+    --text: #f2ecdd; --muted: #b3a888; --accent: #e3b341;
+    --ok: #8bd17c; --warn: #e3b341; --bad: #ff7b7b;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 15.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   header { padding: 22px 30px; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 22px; }
   header p { margin: 4px 0 0; color: var(--muted); }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 20px 64px; }
+  main { max-width: 1500px; margin: 0 auto; padding: 20px 20px 64px; }
   section { margin-top: 24px; }
+  /* Left nav holds Actions + Backups (the list scrolls); the diff gets the
+     rest of the window. */
+  .shell {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .side {
+    position: sticky; top: 16px;
+    display: flex; flex-direction: column; gap: 18px;
+    max-height: calc(100vh - 40px);
+    min-height: 0;
+  }
+  .side section { margin-top: 0; }
+  .side .grow { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .diff-col section, .diff-col > h2 { margin-top: 0; }
+  #backups {
+    overflow: auto; min-height: 0;
+    max-height: calc(100vh - 330px);
+    scrollbar-width: thin;
+    scrollbar-color: #5a4a25 transparent;
+  }
+  #backups::-webkit-scrollbar { width: 10px; }
+  #backups::-webkit-scrollbar-track { background: transparent; }
+  #backups::-webkit-scrollbar-thumb { background: #3a3320; border-radius: 999px; }
+  #backups::-webkit-scrollbar-thumb:hover { background: #5a4a25; }
+  #backups th, #backups td { padding: 7px 8px; font-size: 12.5px; }
+  #backups .actions { flex-direction: column; gap: 4px; }
+  #backups .actions button { width: 100%; }
+  @media (max-width: 1040px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; max-height: none; }
+    #backups { max-height: 46vh; }
+  }
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 0 0 10px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -27,8 +62,8 @@
     background: var(--accent); color: #04121f; border: 0; border-radius: 6px;
     padding: 8px 13px; font: inherit; font-weight: 600; cursor: pointer;
   }
-  button.secondary { background: #21262d; color: var(--text); border: 1px solid var(--line); }
-  button.danger { background: #3d1d1d; color: #ffb3ad; border: 1px solid #6b2b2b; }
+  button.secondary { background: #2a2416; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: #3d231d; color: #ffb3ad; border: 1px solid #6b3b2b; }
   button:disabled { opacity: .4; cursor: not-allowed; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
@@ -48,6 +83,28 @@
   .diff-lists ul { margin: 0; padding-left: 18px; max-height: 260px; overflow: auto; color: var(--muted); }
   .diff-lists li { word-break: break-all; }
   .hint { color: var(--muted); font-size: 12px; }
+  .diff-files { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .file-diff { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #171310; }
+  .file-diff > summary {
+    cursor: pointer; padding: 7px 10px; font-size: 12.5px;
+    background: #201a10; color: var(--text);
+  }
+  .file-diff > summary .badge {
+    display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 999px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+    background: #2a2416; border: 1px solid var(--line);
+  }
+  .file-diff > summary .badge.modified { color: var(--warn); border-color: #6b5a2b; }
+  .file-diff > summary .badge.new { color: var(--ok); border-color: #3f6b34; }
+  .file-diff > summary .badge.deleted { color: var(--bad); border-color: #6b3b2b; }
+  .diff-html {
+    margin: 0; padding: 8px 0; max-height: 420px; overflow: auto;
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .diff-html .dl { display: block; white-space: pre; padding: 0 12px; }
+  .diff-html .dl.add { color: var(--ok); background: rgba(139, 209, 124, .09); }
+  .diff-html .dl.del { color: var(--bad); background: rgba(255, 123, 123, .09); }
+  .diff-html .dl.same { color: var(--muted); }
   @media (max-width: 760px) {
     .diff-lists { grid-template-columns: 1fr; }
   }
@@ -60,32 +117,34 @@
   <p class="hint" id="backup-dir"></p>
 </header>
 <main>
-  <section>
-    <h2>Actions</h2>
-    <div class="panel" style="padding:14px">
-      <div class="toolbar">
-        <button id="create">Create backup</button>
-        <button class="secondary" id="undo" disabled>Undo last restore</button>
-        <button class="danger" id="recreate">Recreate</button>
-        <button class="danger" id="clear">Clear all backups</button>
-        <span style="flex:1"></span>
-        <span id="status"></span>
-      </div>
-      <p class="hint" style="margin:10px 0 0">
-        Restore and undo are reversible through the undo snapshot. Clear deletes every backup for this folder.
-      </p>
-    </div>
-  </section>
+  <div class="shell">
+    <aside class="side">
+      <section>
+        <h2>Actions</h2>
+        <div class="panel" style="padding:14px">
+          <div class="toolbar">
+            <button id="create">Create backup</button>
+            <button class="secondary" id="undo" disabled>Undo last restore</button>
+            <button class="danger" id="recreate">Recreate</button>
+            <button class="danger" id="clear">Clear all backups</button>
+          </div>
+          <p class="hint" style="margin:10px 0 0">
+            Restore and undo are reversible through the undo snapshot. Clear deletes every backup for this folder.
+          </p>
+        </div>
+      </section>
 
-  <section>
-    <h2>Backups</h2>
-    <div class="panel" id="backups"><div class="empty">Loading...</div></div>
-  </section>
+      <section class="grow">
+        <h2>Backups <span id="status"></span></h2>
+        <div class="panel" id="backups"><div class="empty">Loading...</div></div>
+      </section>
+    </aside>
 
-  <section>
-    <h2>Diff</h2>
-    <div class="panel" id="diff"><div class="empty">Select a backup and press Diff.</div></div>
-  </section>
+    <section class="diff-col">
+      <h2>Diff</h2>
+      <div class="panel" id="diff"><div class="empty">Select a backup and press Diff.</div></div>
+    </section>
+  </div>
 </main>
 <script>
 "use strict";
@@ -268,6 +327,14 @@ function renderDiff(diff) {
   lists.appendChild(diffList("Deleted", diff.deleted));
   diffBox.appendChild(lists);
 
+  const files = diff.files || [];
+  if (files.length) {
+    const wrap = document.createElement("div");
+    wrap.className = "diff-files";
+    files.forEach((file) => wrap.appendChild(renderFileDiff(file)));
+    diffBox.appendChild(wrap);
+  }
+
   if (diff.truncated) {
     const hint = document.createElement("p");
     hint.className = "hint";
@@ -275,6 +342,46 @@ function renderDiff(diff) {
     hint.textContent = "Lists are capped; the counts above are complete.";
     diffBox.appendChild(hint);
   }
+  if (diff.inline_truncated) {
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.style.padding = "0 16px 14px";
+    hint.textContent = "Inline diffs are shown for the first " + files.length + " changed files only.";
+    diffBox.appendChild(hint);
+  }
+}
+
+/* Rendered line diff for one path: the same coloured view the HTML report
+ * would have, streamed straight into the diff box (nothing is written). */
+function renderFileDiff(file) {
+  const box = document.createElement("details");
+  box.className = "file-diff";
+  const summary = document.createElement("summary");
+  const badge = document.createElement("span");
+  badge.className = "badge " + file.status;
+  badge.textContent = file.status;
+  summary.append(badge, file.path);
+  box.appendChild(summary);
+  if (file.binary) {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.style.padding = "8px 12px";
+    note.textContent = "Binary, too large or missing file - no inline diff.";
+    box.appendChild(note);
+    return box;
+  }
+  const pre = document.createElement("pre");
+  pre.className = "diff-html";
+  (file.lines || []).forEach(([kind, text]) => {
+    const row = document.createElement("span");
+    row.className = "dl " + kind;
+    row.textContent = (kind === "add" ? "+ " : kind === "del" ? "- " : "  ") + text;
+    pre.appendChild(row);
+    pre.appendChild(document.createTextNode("\n"));
+  });
+  box.appendChild(pre);
+  box.open = file.status !== "deleted" && (file.lines || []).length < 160;
+  return box;
 }
 
 function diffList(title, paths) {

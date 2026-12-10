@@ -295,6 +295,24 @@ fn eval_line(line: &str, vars: &mut HashMap<String, f64>, print_result: bool) ->
     Ok(())
 }
 
+/// Evaluate one expression and return the rendered result without printing.
+///
+/// Used by the web calculator (`serve calmath`), which must not duplicate the
+/// engine. Unlike [`run`] this never reads files and does not handle the
+/// `timer`, `fun` or `check` subcommands — it is a plain expression evaluator
+/// with a fresh variable scope per call.
+pub(crate) fn evaluate(input: &str) -> Result<String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        bail!(t!("math.empty_expression"));
+    }
+    let tokens = tokenize(trimmed)?;
+    let mut parser = Parser::new(tokens);
+    let stmt = parser.parse_statement()?;
+    let mut vars = HashMap::new();
+    Ok(eval(&stmt, &mut vars)?.to_string())
+}
+
 /// Evaluate a math expression and return the result as a string (for testing).
 #[cfg(test)]
 fn eval_to_string(input: &str) -> Result<String> {

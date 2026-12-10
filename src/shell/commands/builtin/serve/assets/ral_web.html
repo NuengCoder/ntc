@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc ral</title>
+<style>
+  :root { color-scheme: dark; --bg:#140f1e; --panel:#1d1729; --line:#342a46; --text:#ece7f5; --muted:#a396b8; --accent:#c084fc; --accent-2:#a855f7; --warn:#ffb86b; --bad:#ff7b7b; --good:#8bd17c; }
+  * { box-sizing: border-box; }
+  * { scrollbar-width:thin; scrollbar-color:#4a3a63 transparent; }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#4a3a63; border:2px solid var(--bg); border-radius:999px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--accent); }
+  body { margin:0; font:15px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--bg); color:var(--text); }
+  header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:12px; background:var(--panel); }
+  h1 { font-size:19px; margin:0; color:var(--accent); letter-spacing:.03em; }
+  .muted { color:var(--muted); }
+  header .spacer { flex:1; }
+  main { display:grid; grid-template-columns: 320px minmax(0,1fr); min-height:calc(100vh - 61px); }
+  /* The aside itself never scrolls: the search + New alias row stays put and
+     only the alias list below it gets a scrollbar. */
+  aside { border-right:1px solid var(--line); padding:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+  .search-new { display:flex; gap:8px; align-items:center; flex:0 0 auto; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .search-new input { flex:1 1 auto; width:auto; }
+  .search-new button { flex:0 0 auto; white-space:nowrap; }
+  #list.aliases { flex:1 1 auto; min-height:0; overflow-y:auto; padding-top:10px; padding-right:2px; }
+  section { padding:18px; overflow:auto; }
+  input, textarea, select { width:100%; background:#171020; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  textarea { min-height:92px; resize:vertical; }
+  select:disabled, input:disabled, textarea:disabled { opacity:.55; }
+  button { background:#2b2340; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 12px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { border-color:var(--accent); color:var(--accent); background:rgba(192,132,252,.08); }
+  button.danger { border-color:var(--bad); color:var(--bad); }
+  button.mini { padding:4px 8px; font-size:12px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; align-items:center; }
+  .alias { padding:8px; border:1px solid var(--line); border-left:3px solid #4a3a63; border-radius:6px; cursor:pointer; margin-bottom:6px; background:rgba(192,132,252,.02); }
+  .alias:hover { border-color:var(--accent); border-left-color:var(--accent); }
+  .alias.active { background:var(--panel); border-color:var(--accent); box-shadow:0 0 0 1px rgba(192,132,252,.22); }
+  .alias .name { color:var(--accent); }
+  .badge { font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; }
+  .badge.shadow { color:var(--warn); border-color:var(--warn); }
+  .row { display:grid; grid-template-columns: 120px minmax(0,1fr); gap:10px; margin:0 0 10px; }
+  .row label { color:var(--muted); padding-top:8px; }
+  pre { background:#0f0a17; border:1px solid var(--line); border-radius:6px; padding:12px; white-space:pre-wrap; word-break:break-word; }
+  .params { width:100%; border-collapse:collapse; margin:10px 0 16px; }
+  .params th, .params td { border-bottom:1px solid var(--line); padding:6px; text-align:left; }
+  .params th { color:var(--muted); font-weight:normal; }
+  .empty { color:var(--muted); padding:16px 8px; }
+  .section-title { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.08em; margin:18px 0 8px; }
+  .status { min-height:20px; margin:8px 0; }
+  .status.ok { color:var(--good); }
+  .status.err { color:var(--bad); }
+  .warn { border-left:3px solid var(--warn); background:#241f16; padding:8px 12px; margin:0 0 14px; }
+  .hint-assist { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+  .hint-assist button { font-size:11px; padding:3px 8px; border-radius:999px; background:transparent; color:var(--muted); }
+  .hint-assist button:hover { color:var(--accent); border-color:var(--accent); }
+  .suggest { margin-top:6px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden; }
+  .suggest:empty { display:none; }
+  .suggest button { display:block; width:100%; text-align:left; border:0; border-radius:0; background:transparent; padding:6px 10px; font-size:12px; }
+  .suggest button:hover, .suggest button.active { background:#2b2340; color:var(--accent); }
+  .suggest code { color:var(--accent); }
+  .suggest small { color:var(--muted); margin-left:8px; }
+  @media (min-width: 761px) {
+    body { height:100vh; display:flex; flex-direction:column; }
+    header { flex:0 0 auto; }
+    main { flex:1 1 auto; min-height:0; }
+    aside { min-height:0; overflow:hidden; }
+    section { min-height:0; overflow:auto; }
+  }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } aside { border-right:0; border-bottom:1px solid var(--line); max-height:38vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ntc ral</h1>
+  <span id="statusline" class="muted">Loading...</span>
+  <span id="top-status" class="muted"></span>
+  <span class="spacer"></span>
+  <div class="toolbar" style="margin:0">
+    <button id="export-global" class="mini">Export global</button>
+    <button id="export-local" class="mini">Export local</button>
+    <button id="import-top" class="mini">Import global...</button>
+    <input type="file" id="import-file-top" accept=".ral,.ntc.ral,text/plain" style="display:none">
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="search-new">
+      <input id="search" placeholder="Search aliases" autocomplete="off">
+      <button id="new">New alias</button>
+    </div>
+    <div id="list" class="aliases empty">Loading...</div>
+  </aside>
+  <section id="detail">
+    <div class="empty">Select an alias to edit it.</div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+let selected = null; // { key, alias } or { key: null, alias: null } for a new alias
+let currentParams = [];
+
+const KIND_FLAG = {
+  tp: "tp", ext: "ext", "ext-name": "ext-name", spf: "spf", file: "file",
+  "file-name": "file-name", dir: "dir", fd: "fd", all: "all",
+  values: "", named: "n", table: "table", "table-col-name": "table-col-name"
+};
+
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function setStatus(text, kind) {
+  const el = $("status");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function setIoStatus(text, kind) {
+  const el = $("io-status");
+  if (el) {
+    el.textContent = text || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+  const top = $("top-status");
+  if (top) {
+    top.textContent = text || "";
+    top.className = "status" + (kind ? " " + kind : "");
+  }
+}
+
+function flags(prefix, kinds) {
+  return (kinds || []).map(k => prefix + (KIND_FLAG[k] ? "-" + KIND_FLAG[k] : ""));
+}
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const aliases = state.aliases.filter(a => !q || a.name.toLowerCase().includes(q) || a.command.toLowerCase().includes(q));
+  if (!aliases.length) { $("list").innerHTML = '<div class="empty">No matching aliases.</div>'; return; }
+  $("list").innerHTML = aliases.map(a => {
+    const key = a.scope + ":" + a.name;
+    const active = selected && selected.key === key ? " active" : "";
+    return `<div class="alias${active}" data-key="${esc(key)}">
+      <span class="name">${esc(a.name)}</span>
+      <span class="badge">${esc(a.scope)}</span>
+      ${a.shadowed ? '<span class="badge shadow">shadowed</span>' : ""}
+      ${a.params.length ? `<span class="badge">${a.params.length} param${a.params.length === 1 ? "" : "s"}</span>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function findAlias(key) {
+  const [scope, ...rest] = key.split(":");
+  const name = rest.join(":");
+  return state.aliases.find(a => a.scope === scope && a.name === name);
+}
+
+function paramLabel(p) {
+  return p.kinds.map(k => k.kind + (k.values && k.values.length ? "(" + k.values.join(",") + ")" : "") + (k.name ? ":" + k.name : "")).join(", ");
+}
+
+// ---- hint assist -----------------------------------------------------------
+
+function commandParams(command) {
+  const out = [];
+  const re = /\$\{?([A-Za-z_][A-Za-z0-9_]*)/g;
+  let match;
+  while ((match = re.exec(command)) !== null) {
+    if (!out.includes(match[1])) out.push(match[1]);
+  }
+  return out;
+}
+
+function hintCandidates(text, caret) {
+  const before = text.slice(0, caret);
+  const parts = before.split(/\s+/);
+  const fragment = parts[parts.length - 1] || "";
+  const prev = parts.length > 1 ? parts[parts.length - 2] : "";
+  const lists = Object.keys(state.hint_lists || {});
+
+  if (prev === "--hint-n" || prev === "--select-n") {
+    return lists
+      .filter(name => !fragment || name.startsWith(fragment))
+      .map(name => ({ text: name, hint: "hint list · " + (state.hint_lists[name] || []).join(", ") }));
+  }
+  if (fragment.startsWith("--")) {
+    const all = [
+      ...flags("--hint", state.hint_kinds),
+      ...flags("--select", state.select_kinds)
+    ];
+    return all
+      .filter(flag => flag.startsWith(fragment))
+      .map(flag => ({ text: flag, hint: flag.startsWith("--select") ? "interactive select" : "autocomplete hint" }));
+  }
+  if (fragment.startsWith("#")) {
+    return commandParams($("command") ? $("command").value : "")
+      .filter(name => ("#" + name).startsWith(fragment))
+      .map(name => ({ text: "#" + name, hint: "parameter in command" }));
+  }
+  return [];
+}
+
+function renderSuggestions() {
+  const box = $("hint-suggest");
+  const area = $("hints");
+  if (!box || !area) return;
+  const items = hintCandidates(area.value, area.selectionStart || 0);
+  box.innerHTML = items.slice(0, 12).map((item, index) => `
+    <button type="button" data-index="${index}" data-text="${esc(item.text)}">
+      <code>${esc(item.text)}</code><small>${esc(item.hint)}</small>
+    </button>`).join("");
+  box.querySelectorAll("button").forEach(button => {
+    button.onmousedown = (event) => {
+      event.preventDefault();
+      insertSuggestion(button.dataset.text);
+    };
+  });
+}
+
+function insertSuggestion(value) {
+  const area = $("hints");
+  if (!area || !value) return;
+  const text = area.value;
+  const caret = area.selectionStart || text.length;
+  let start = 0;
+  for (let i = caret - 1; i >= 0; i--) {
+    if (/\s/.test(text[i])) { start = i + 1; break; }
+  }
+  const next = text.slice(0, start) + value + " " + text.slice(caret);
+  area.value = next;
+  const pos = start + value.length + 1;
+  area.focus();
+  area.setSelectionRange(pos, pos);
+  renderSuggestions();
+}
+
+function renderHintChips(container) {
+  if (!container) return;
+  const listNames = Object.keys(state.hint_lists || {});
+  const chips = [
+    ...flags("--hint", state.hint_kinds).map(flag => ({ text: flag + " ", hint: "hint" })),
+    ...flags("--select", state.select_kinds).map(flag => ({ text: flag + " ", hint: "select" })),
+    ...listNames.map(name => ({ text: "--hint-n " + name, hint: "list" }))
+  ];
+  container.innerHTML = chips.map(chip =>
+    `<button type="button" data-insert="${esc(chip.text)}" title="${esc(chip.hint)}">${esc(chip.text.trim())}</button>`
+  ).join("");
+  container.querySelectorAll("button").forEach(button => {
+    button.onmousedown = (event) => {
+      event.preventDefault();
+      const area = $("hints");
+      if (!area) return;
+      const caret = area.selectionStart || area.value.length;
+      area.value = area.value.slice(0, caret) + button.dataset.insert + area.value.slice(caret);
+      area.focus();
+      renderSuggestions();
+    };
+  });
+}
+
+// ---- editor ----------------------------------------------------------------
+
+function renderEditor(alias) {
+  const isNew = !alias;
+  const writable = state.writable;
+  const scope = alias ? alias.scope : (state.local_available ? "local" : "global");
+  const params = alias ? alias.params : [];
+  currentParams = params;
+
+  $("detail").innerHTML = `
+    ${writable ? "" : '<div class="warn">Read-only: this server is bound to a non-loopback address. Restart <code>serve ral</code> on 127.0.0.1 to edit aliases.</div>'}
+    <div class="row"><label>Scope</label><div>
+      <select id="scope" ${isNew && writable ? "" : "disabled"}>
+        <option value="global">global</option>
+        <option value="local" ${state.local_available ? "" : "disabled"}>local${state.local_available ? "" : " (no ntconfig.toml)"}</option>
+      </select>
+      ${alias ? '<div class="muted">Move an alias by exporting and importing it into the other scope.</div>' : ""}
+    </div></div>
+    <div class="row"><label>Name</label><div><input id="name" autocomplete="off" ${writable ? "" : "disabled"}></div></div>
+    <div class="row"><label>Command</label><div><textarea id="command" spellcheck="false" ${writable ? "" : "disabled"}></textarea></div></div>
+    <div class="row"><label>Hints</label><div>
+      <textarea id="hints" spellcheck="false" placeholder="#x --hint-dir #y --select-ext rs,txt" ${writable ? "" : "disabled"}></textarea>
+      <div class="muted">Canonical <code>#param --hint-*</code> / <code>--select-*</code> spec. Type <code>#</code> for command params, <code>--</code> for hint flags, or <code>--hint-n</code> for a hint list.</div>
+      <div id="hint-suggest" class="suggest"></div>
+      <div id="hint-assist" class="hint-assist"></div>
+    </div></div>
+    <div class="toolbar">
+      <button id="save" class="primary" ${writable ? "" : "disabled"}>${isNew ? "Create alias" : "Save changes"}</button>
+      <button id="rename" ${writable && !isNew ? "" : "disabled"}>Rename</button>
+      <button id="delete" class="danger" ${writable && !isNew ? "" : "disabled"}>Delete</button>
+      <button id="revert">Revert</button>
+    </div>
+    <div id="status" class="status"></div>
+    ${params.length ? `
+      <div class="section-title">Parameters</div>
+      <table class="params"><thead><tr><th>Name</th><th>Shape</th><th>Hints</th><th>Selects</th></tr></thead><tbody>
+        ${params.map(p => `<tr>
+          <td>${esc(p.name)}</td>
+          <td>${p.array ? "array" : "scalar"}${p.separator ? " [" + esc(p.separator) + "]" : ""}</td>
+          <td>${esc(paramLabel({ kinds: p.kinds })) || "&mdash;"}</td>
+          <td>${esc(paramLabel({ kinds: p.selects })) || "&mdash;"}</td>
+        </tr>`).join("")}
+      </tbody></table>` : ""}
+    <div class="section-title">Preview</div>
+    <div id="args"></div>
+    <div class="toolbar"><button id="preview">Preview expansion</button></div>
+    <div id="preview-out"></div>
+    <div class="section-title">Import / export</div>
+    <div class="toolbar">
+      <button id="export">Download ${esc(scope)} .ntc.ral</button>
+      <button id="import-btn" ${writable ? "" : "disabled"}>Import .ntc.ral into ${esc(scope)}</button>
+      <input type="file" id="import-file" accept=".ral,.ntc.ral,text/plain" style="display:none" ${writable ? "" : "disabled"}>
+    </div>
+    <div id="io-status" class="status"></div>`;
+
+  $("scope").value = scope;
+  $("name").value = alias ? alias.name : "";
+  $("command").value = alias ? alias.command : "";
+  $("hints").value = alias ? alias.hints_raw : "";
+
+  const args = $("args");
+  params.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<label>${esc(p.name)}${p.array ? " (comma list)" : ""}</label><input data-arg="${i}" placeholder="example value">`;
+    args.appendChild(row);
+  });
+
+  renderHintChips($("hint-assist"));
+  $("hints").addEventListener("input", renderSuggestions);
+  $("hints").addEventListener("click", renderSuggestions);
+  $("hints").addEventListener("keyup", renderSuggestions);
+  $("hints").addEventListener("keydown", (event) => {
+    if (event.key === "Tab" && !event.shiftKey) {
+      const first = $("hint-suggest").querySelector("button");
+      if (first) {
+        event.preventDefault();
+        insertSuggestion(first.dataset.text);
+      }
+    }
+  });
+  $("command").addEventListener("input", renderSuggestions);
+
+  $("save").onclick = () => saveAlias(alias);
+  $("rename").onclick = () => renameAlias(alias);
+  $("delete").onclick = () => deleteAlias(alias);
+  $("revert").onclick = () => { selected = alias ? { key: alias.scope + ":" + alias.name, alias } : { key: null, alias: null }; renderList(); renderEditor(alias); };
+  $("preview").onclick = () => runPreview();
+  $("export").onclick = () => exportAliases($("scope").value);
+  $("import-btn").onclick = () => $("import-file").click();
+  $("import-file").onchange = (event) => importAliases(event.target.files[0], $("scope").value);
+}
+
+async function refresh() {
+  const res = await fetch("/api/ral/state");
+  if (!res.ok) throw new Error("state " + res.status);
+  state = await res.json();
+  const parts = [`${state.aliases.filter(a => a.scope === "global").length} global`];
+  parts.push(state.local_available ? `${state.aliases.filter(a => a.scope === "local").length} local` : "no local ntconfig.toml");
+  if (!state.writable) parts.push("read-only (non-loopback bind)");
+  $("statusline").textContent = parts.join(" · ");
+  $("export-local").disabled = !state.local_available;
+}
+
+function aliasPayload(alias) {
+  const body = {
+    scope: $("scope").value,
+    name: $("name").value.trim(),
+    command: $("command").value,
+    hints_raw: $("hints").value.trim()
+  };
+  if (alias) body.original_name = alias.name;
+  return body;
+}
+
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function saveAlias(alias) {
+  const body = aliasPayload(alias);
+  if (!body.name) { setStatus("Name is required.", "err"); return; }
+  if (!body.command.trim()) { setStatus("Command is required.", "err"); return; }
+  setStatus("Saving...");
+  const result = await post("/api/ral/save", body);
+  if (!result.ok) { setStatus(result.data.error || "save failed", "err"); return; }
+  await refresh();
+  selected = { key: result.data.scope + ":" + result.data.name, alias: null };
+  const found = findAlias(selected.key);
+  selected.alias = found || null;
+  renderList();
+  renderEditor(found || null);
+  setStatus(result.data.ok ? "Saved." : "Saved.", "ok");
+}
+
+async function deleteAlias(alias) {
+  if (!alias) return;
+  if (!confirm(`Delete alias '${alias.name}' from ${alias.scope}?`)) return;
+  const result = await post("/api/ral/delete", { scope: alias.scope, name: alias.name });
+  if (!result.ok) { setStatus(result.data.error || "delete failed", "err"); return; }
+  selected = { key: null, alias: null };
+  await refresh();
+  renderList();
+  renderEditor(null);
+  setStatus("Deleted.", "ok");
+}
+
+async function renameAlias(alias) {
+  if (!alias) return;
+  const next = prompt(`Rename '${alias.name}' to:`, alias.name);
+  if (!next || next.trim() === alias.name) return;
+  const result = await post("/api/ral/rename", { scope: alias.scope, name: alias.name, new_name: next.trim() });
+  if (!result.ok) { setStatus(result.data.error || "rename failed", "err"); return; }
+  await refresh();
+  selected = { key: alias.scope + ":" + result.data.name, alias: null };
+  const found = findAlias(selected.key);
+  selected.alias = found || null;
+  renderList();
+  renderEditor(found || null);
+  setStatus("Renamed.", "ok");
+}
+
+async function runPreview() {
+  const res = await fetch("/api/ral/preview", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      command: $("command").value,
+      hints_raw: $("hints").value,
+      args: [...document.querySelectorAll("[data-arg]")].map(input => input.value)
+    })
+  });
+  const data = await res.json();
+  $("preview-out").innerHTML = res.ok
+    ? `<div class="section-title">Expanded</div><pre>${esc(data.expanded)}</pre>`
+    : `<pre>${esc(data.error || "preview failed")}</pre>`;
+}
+
+async function exportAliases(scope) {
+  scope = scope || "global";
+  const res = await fetch("/api/ral/export?scope=" + encodeURIComponent(scope));
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    setIoStatus(data.error || "export failed", "err");
+    return;
+  }
+  const body = await res.text();
+  const blob = new Blob([body], { type: "application/toml" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `ntc-${scope}.ntc.ral`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  setIoStatus(`Exported ${scope} aliases.`, "ok");
+}
+
+async function importAliases(file, scope) {
+  if (!file) return;
+  scope = scope || "global";
+  const toml = await file.text();
+  if (!confirm(`Merge ${file.name} into ${scope}? Existing names are overwritten.`)) return;
+  const result = await post("/api/ral/import", { scope, toml });
+  if (!result.ok) {
+    setIoStatus(result.data.error || "import failed", "err");
+    return;
+  }
+  await refresh();
+  renderList();
+  setIoStatus(`Imported ${result.data.imported} alias(es).`, "ok");
+}
+
+$("list").addEventListener("click", (event) => {
+  const item = event.target.closest(".alias");
+  if (!item) return;
+  const alias = findAlias(item.dataset.key);
+  if (!alias) return;
+  selected = { key: item.dataset.key, alias };
+  renderList();
+  renderEditor(alias);
+});
+$("search").addEventListener("input", renderList);
+$("new").addEventListener("click", () => {
+  selected = { key: null, alias: null };
+  renderList();
+  renderEditor(null);
+});
+$("export-global").addEventListener("click", () => exportAliases("global"));
+$("export-local").addEventListener("click", () => exportAliases("local"));
+$("import-top").addEventListener("click", () => $("import-file-top").click());
+$("import-file-top").addEventListener("change", (event) => importAliases(event.target.files[0], "global"));
+
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    if ($("save") && !$("save").disabled) $("save").click();
+  }
+});
+
+refresh().then(() => {
+  renderList();
+  $("detail").innerHTML = `<div class="empty">${state.aliases.length} aliases. Select one to edit it, or create a new alias.</div>`;
+}).catch(err => {
+  $("statusline").textContent = "Failed to load";
+  $("detail").innerHTML = `<pre>${esc(err)}</pre>`;
+});
+</script>
+</body>
+</html>

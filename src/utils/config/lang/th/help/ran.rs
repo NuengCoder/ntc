@@ -3,67 +3,77 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.ran.check".into(),
-        "ran check ## ตรวจสอบ NTCRANFILE.toml และบอกตำแหน่งปัญหา".into(),
+        "ntc ran check ## ตรวจสอบ NTCRANFILE.toml และบอกตำแหน่งปัญหา".into(),
     );
 
     m.insert(
         "help.ran.deinit".into(),
-        "ran deinit ## ลบ NTCRANFILE.toml".into(),
+        "ntc ran deinit ## ลบ NTCRANFILE.toml".into(),
     );
 
     m.insert(
         "help.ran.example1".into(),
-        "ran ## เรียก target standalone เริ่มต้น".into(),
+        "ntc ran ## เรียก target standalone เริ่มต้น".into(),
     );
 
     m.insert(
         "help.ran.example2".into(),
-        "ran build ## เรียก target 'build'".into(),
+        "ntc ran build ## เรียก target 'build'".into(),
     );
 
     m.insert(
         "help.ran.example3".into(),
-        "ran list ## แสดง target ทั้งหมด".into(),
+        "ntc ran list ## แสดง target ทั้งหมด".into(),
     );
 
     m.insert(
         "help.ran.dry_run".into(),
-        "ran --dry-run [target] ## แสดงคำสั่งที่จะรัน โดยไม่เรียกจริง".into(),
+        "ntc ran --dry-run [target] ## แสดงคำสั่งที่จะรัน โดยไม่เรียกจริง".into(),
     );
 
     m.insert(
         "help.ran.fmt".into(),
-        "ran fmt <toml|json|yaml> ## แปลง ranfile เป็นรูปแบบอื่น (-o <ไฟล์>, -y)".into(),
+        "ntc ran fmt <toml|json|yaml> ## แปลง ranfile เป็นรูปแบบอื่น (-o <ไฟล์>, -y)".into(),
     );
 
     m.insert(
         "help.ran.help".into(),
-        "ran help ## แสดงการใช้งาน ran".into(),
+        "ntc ran help ## แสดงการใช้งาน ran".into(),
     );
 
     m.insert(
         "help.ran.init".into(),
-        "ran init ## สร้างเทมเพลต NTCRANFILE.toml".into(),
+        "ntc ran init ## สร้างเทมเพลต NTCRANFILE.toml".into(),
     );
 
     m.insert(
         "help.ran.info".into(),
-        "ran info <target> ## แสดง deps, คำสั่ง และลำดับการรันของ target".into(),
+        "ntc ran info <target> ## แสดง deps, คำสั่ง และลำดับการรันของ target".into(),
     );
 
     m.insert(
         "help.ran.list".into(),
-        "ran list ## แสดง target ทั้งหมดใน NTCRANFILE.toml".into(),
+        "ntc ran list ## แสดง target ทั้งหมดใน NTCRANFILE.toml".into(),
     );
 
     m.insert(
         "help.ran.run".into(),
-        "ran ## เรียก target 'standalone' (ค่าเริ่มต้น)".into(),
+        "ntc ran ## เรียก target 'standalone' (ค่าเริ่มต้น)".into(),
     );
 
     m.insert(
         "help.ran.target".into(),
-        "ran <target> ## เรียก target เฉพาะจาก NTCRANFILE.toml".into(),
+        "ntc ran <target> ## เรียก target เฉพาะจาก NTCRANFILE.toml".into(),
+    );
+
+    m.insert(
+        "help.ran.shell_note".into(),
+        "ใน ntc shell ไม่ต้องพิมพ์ `ntc`: `ran ...` ใช้ได้เช่นกัน".into(),
+    );
+
+    m.insert(
+        "help.ran.hooks".into(),
+        "Targets may set good = \"…\" (after success) and bad = \"…\" (after failure or abort); only the target you run carries its hooks, never its dependencies.".into(),
     );
 
     m.insert("help.ran.title".into(), "คำสั่ง RAN / TASK RUNNER:".into());

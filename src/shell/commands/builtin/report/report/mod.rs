@@ -127,7 +127,7 @@ pub(crate) fn collect_report_files(
     dir_path: &Path,
     max_depth: usize,
 ) -> (Vec<PathBuf>, Vec<PathBuf>) {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let fmt_cfg = FormatConfig::from_both();
 
     let walker = WalkDir::new(dir_path)
@@ -142,7 +142,7 @@ pub(crate) fn collect_report_files(
                 if report_entry_ignored(&name, true) {
                     return false;
                 }
-                return !ignored_dirs.contains(&name);
+                return !eff.dir_ignored(&name);
             }
             true
         });

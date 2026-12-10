@@ -27,12 +27,10 @@ impl TerminalGuard {
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
         let _ = terminal::disable_raw_mode();
-        let _ = execute!(
-            std::io::stdout(),
-            DisableMouseCapture,
-            Show,
-            LeaveAlternateScreen
-        );
+        let mut out = std::io::stdout();
+        // Undo the Shift passthrough requested in `run`.
+        let _ = write!(out, "\x1b[>0s");
+        let _ = execute!(out, DisableMouseCapture, Show, LeaveAlternateScreen);
     }
 }
 
@@ -41,6 +39,12 @@ impl Editor {
         let mut stdout = stdout();
         let _guard = TerminalGuard::new();
         execute!(stdout, EnterAlternateScreen, Hide, EnableMouseCapture)?;
+        // XTSHIFTESCAPE: terminals that support it (xterm, Ghostty, …) keep
+        // Shift+click for native selection unless the program asks for the
+        // modifier. Ask, so Shift+click can extend the selection here; others
+        // ignore the sequence and the Ctrl/Alt fallbacks in `handle_mouse`
+        // cover them.
+        let _ = write!(stdout, "\x1b[>1s");
         // The alternate screen can inherit stale bytes from a previous run.
         execute!(stdout, Clear(ClearType::All))?;
         terminal::enable_raw_mode()?;

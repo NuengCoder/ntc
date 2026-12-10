@@ -43,7 +43,7 @@ fn scan_dir(
             .into_iter()
             .filter_entry(|e| {
                 // Tests run with the real global config; mirror cmd_scan filtering.
-                (make_ignored_dir_filter(&Config::get_ignored_dirs_combined()))(e)
+                (make_ignored_dir_filter(&Config::effective_igcare()))(e)
             });
         for entry in walker.filter_map(|e| e.ok()) {
             if !entry.file_type().is_file() {

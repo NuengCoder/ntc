@@ -79,22 +79,13 @@ impl BackupManager {
             backup_number,
         );
 
-        let ignored_dirs = Config::get_ignored_dirs_combined();
+        let eff = Config::effective_igcare();
         let fmt_cfg = FormatConfig::from_both();
 
         let walker = WalkDir::new(project_root)
             .sort_by(|a, b| a.file_name().cmp(b.file_name()))
             .into_iter()
-            .filter_entry(|e| {
-                if e.depth() == 0 {
-                    return true;
-                }
-                if e.file_type().is_dir() {
-                    let name = e.file_name().to_string_lossy().to_lowercase();
-                    return !ignored_dirs.contains(&name);
-                }
-                true
-            });
+            .filter_entry(crate::filetype::make_ignored_dir_filter(&eff));
 
         struct BackupTask {
             src: PathBuf,
@@ -156,7 +147,7 @@ impl BackupManager {
             }
 
             let file_name = entry.file_name().to_string_lossy();
-            if fmt_cfg.ignored_files.contains(&file_name.to_string()) {
+            if fmt_cfg.is_file_ignored(&file_name) {
                 manifest.add_skipped_file(rel_path, SkipReason::IgnoredByUser, None);
                 skipped_count += 1;
                 continue;
@@ -167,7 +158,7 @@ impl BackupManager {
                 .extension()
                 .and_then(|e| e.to_str())
                 .unwrap_or("");
-            if fmt_cfg.ignored_extensions.contains(&ext.to_lowercase()) {
+            if fmt_cfg.is_ext_ignored(ext) {
                 manifest.add_skipped_file(
                     rel_path,
                     SkipReason::IgnoredByConfig,
@@ -435,20 +426,13 @@ impl BackupManager {
     /// Collect all current project files as a set of relative path strings.
     /// Respects the same ignored-dirs and ignored-extensions config as backups.
     fn collect_current_file_set(project_root: &Path) -> HashSet<String> {
-        let ignored_dirs = Config::get_ignored_dirs_combined();
+        let eff = Config::effective_igcare();
         let fmt_cfg = FormatConfig::from_both();
         let mut set = HashSet::new();
 
-        let walker = WalkDir::new(project_root).into_iter().filter_entry(|e| {
-            if e.depth() == 0 {
-                return true;
-            }
-            if e.file_type().is_dir() {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                return !ignored_dirs.contains(&name);
-            }
-            true
-        });
+        let walker = WalkDir::new(project_root)
+            .into_iter()
+            .filter_entry(crate::filetype::make_ignored_dir_filter(&eff));
 
         for entry in walker.filter_map(|e| e.ok()) {
             if !entry.file_type().is_file() {
@@ -459,7 +443,7 @@ impl BackupManager {
                 Err(_) => continue,
             };
             let file_name = entry.file_name().to_string_lossy();
-            if fmt_cfg.ignored_files.contains(&file_name.to_string()) {
+            if fmt_cfg.is_file_ignored(&file_name) {
                 continue;
             }
             let ext = entry
@@ -467,7 +451,7 @@ impl BackupManager {
                 .extension()
                 .and_then(|e| e.to_str())
                 .unwrap_or("");
-            if fmt_cfg.ignored_extensions.contains(&ext.to_lowercase()) {
+            if fmt_cfg.is_ext_ignored(ext) {
                 continue;
             }
 

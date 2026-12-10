@@ -250,47 +250,116 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-fn execute_request(cfg: &RequestConfig) -> Result<()> {
+/// One HTTP exchange, shared by the `http` command and the `serve network`
+/// request builder so the terminal and the browser hit the wire the same way.
+pub(crate) struct HttpCall<'a> {
+    pub method: &'a str,
+    pub url: &'a str,
+    pub headers: &'a [(String, String)],
+    pub body: &'a str,
+    /// `Authorization: Bearer ...`, already unwrapped.
+    pub bearer: Option<&'a str>,
+    /// `user:password` for HTTP basic auth.
+    pub auth: Option<&'a str>,
+    pub timeout: u64,
+}
+
+/// The parts of a response both front ends need.
+pub(crate) struct HttpOutcome {
+    pub status: u16,
+    pub status_text: String,
+    pub elapsed: Duration,
+    pub headers: Vec<(String, String)>,
+    pub body: String,
+}
+
+/// Send one request and read the whole response. A non-2xx status is a normal
+/// answer, not an error: only transport failures come back as `Err`.
+pub(crate) fn send(call: &HttpCall<'_>) -> Result<HttpOutcome> {
     let agent = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(cfg.timeout)))
+        .timeout_global(Some(Duration::from_secs(call.timeout)))
         .http_status_as_error(false)
         .build()
         .new_agent();
 
-    let url = build_url(&cfg.url, &cfg.query);
-
     let mut req_builder = ureq::http::Request::builder()
-        .method(cfg.method.as_str())
-        .uri(&url);
+        .method(call.method)
+        .uri(call.url);
 
-    for (k, v) in &cfg.headers {
+    for (k, v) in call.headers {
         req_builder = req_builder.header(k.as_str(), v.as_str());
     }
 
-    if let Some(ref token) = cfg.bearer {
+    if let Some(token) = call.bearer {
         req_builder = req_builder.header("Authorization", &format!("Bearer {}", token));
     }
 
-    if let Some(ref up) = cfg.auth {
-        let encoded =
-            base64::Engine::encode(&base64::engine::general_purpose::STANDARD, up.as_str());
+    if let Some(up) = call.auth {
+        let encoded = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, up);
         req_builder = req_builder.header("Authorization", &format!("Basic {}", encoded));
     }
 
-    let body_to_send = if let Some(ref j) = cfg.json_body {
-        if !cfg
-            .headers
-            .iter()
-            .any(|(k, _)| k.eq_ignore_ascii_case("content-type"))
-        {
-            req_builder = req_builder.header("Content-Type", "application/json");
-        }
-        j.clone()
-    } else if let Some(ref b) = cfg.body {
-        b.clone()
+    let start = Instant::now();
+    let response = if call.body.is_empty() {
+        agent.run(
+            req_builder
+                .body(())
+                .map_err(|e| anyhow::anyhow!("{}", t!("cmd.http.invalid_request", e)))?,
+        )
     } else {
-        String::new()
-    };
+        agent.run(
+            req_builder
+                .body(call.body.to_string())
+                .map_err(|e| anyhow::anyhow!("{}", t!("cmd.http.invalid_body", e)))?,
+        )
+    }
+    .with_context(|| {
+        t!(
+            "cmd.http.request_failed",
+            call.method.to_string(),
+            call.url.to_string()
+        )
+        .to_string()
+    })?;
+
+    let elapsed = start.elapsed();
+    let status = response.status();
+    let unknown = t!("cmd.http.unknown_status");
+    let status_text = status.canonical_reason().unwrap_or(&unknown).to_string();
+    let headers: Vec<(String, String)> = response
+        .headers()
+        .iter()
+        .map(|(n, v)| {
+            (
+                n.as_str().to_string(),
+                v.to_str().unwrap_or("<binary>").to_string(),
+            )
+        })
+        .collect();
+    let body = response.into_body().read_to_string().unwrap_or_default();
+
+    Ok(HttpOutcome {
+        status: status.as_u16(),
+        status_text,
+        elapsed,
+        headers,
+        body,
+    })
+}
+
+fn execute_request(cfg: &RequestConfig) -> Result<()> {
+    let url = build_url(&cfg.url, &cfg.query);
+
+    // A JSON body gets its content type unless the caller already set one.
+    let mut headers = cfg.headers.clone();
+    if cfg.json_body.is_some() && !has_header(cfg, "content-type") {
+        headers.push(("Content-Type".to_string(), "application/json".to_string()));
+    }
+    let body_to_send = cfg
+        .json_body
+        .clone()
+        .or_else(|| cfg.body.clone())
+        .unwrap_or_default();
 
     if cfg.method == "QUERY" {
         if body_to_send.is_empty() {
@@ -307,7 +376,7 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
             cfg.method.blue().bold(),
             url.blue()
         );
-        for (k, v) in &cfg.headers {
+        for (k, v) in &headers {
             eprintln!(
                 "{} {}: {}",
                 t!("cmd.http.verbose_prefix").blue(),
@@ -350,40 +419,22 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
         }
     }
 
-    let start = Instant::now();
-    let has_body = !body_to_send.is_empty();
-    let response = if has_body {
-        agent.run(
-            req_builder
-                .body(body_to_send)
-                .map_err(|e| anyhow::anyhow!("{}", t!("cmd.http.invalid_body", e)))?,
-        )
-    } else {
-        agent.run(
-            req_builder
-                .body(())
-                .map_err(|e| anyhow::anyhow!("{}", t!("cmd.http.invalid_request", e)))?,
-        )
-    }
-    .with_context(|| t!("cmd.http.request_failed", cfg.method.clone(), url.clone()).to_string())?;
+    let outcome = send(&HttpCall {
+        method: &cfg.method,
+        url: &url,
+        headers: &headers,
+        body: &body_to_send,
+        bearer: cfg.bearer.as_deref(),
+        auth: cfg.auth.as_deref(),
+        timeout: cfg.timeout,
+    })?;
 
-    let elapsed = start.elapsed();
-
-    let status = response.status();
-    let unknown = t!("cmd.http.unknown_status");
-    let status_text = status.canonical_reason().unwrap_or(&unknown);
-    let headers: Vec<(String, String)> = response
-        .headers()
-        .iter()
-        .map(|(n, v)| {
-            (
-                n.as_str().to_string(),
-                v.to_str().unwrap_or("<binary>").to_string(),
-            )
-        })
-        .collect();
-    let body = response.into_body().read_to_string().unwrap_or_default();
+    let status = outcome.status;
+    let status_text = outcome.status_text;
+    let headers = outcome.headers;
+    let body = outcome.body;
     let byte_count = body.len();
+    let elapsed = outcome.elapsed;
 
     if cfg.json_out {
         const MAX_JSON_BODY: usize = 1024 * 1024;
@@ -404,7 +455,7 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
         let data = json!({
             "method": &cfg.method,
             "url": &url,
-            "status": status.as_u16(),
+            "status": status,
             "status_text": status_text,
             "elapsed_ms": elapsed.as_millis() as u64,
             "headers": sorted_headers
@@ -420,17 +471,12 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
     }
 
     if !cfg.silent {
-        let status_line = t!(
-            "cmd.http.status_line",
-            &cfg.method,
-            &cfg.url,
-            status.as_u16()
-        );
-        if status.is_success() {
+        let status_line = t!("cmd.http.status_line", &cfg.method, &cfg.url, status);
+        if (200..300).contains(&status) {
             print!("{}", status_line.green().bold());
-        } else if status.is_server_error() {
+        } else if status >= 500 {
             print!("{}", status_line.red().bold());
-        } else if status.is_client_error() {
+        } else if (400..500).contains(&status) {
             print!("{}", status_line.yellow().bold());
         } else {
             print!("{}", status_line.cyan().bold());
@@ -441,10 +487,7 @@ fn execute_request(cfg: &RequestConfig) -> Result<()> {
             t!("cmd.http.byte_count", byte_count).dimmed()
         );
 
-        println!(
-            "{}",
-            format!("{} {}", status.as_u16(), status_text).dimmed()
-        );
+        println!("{}", format!("{} {}", status, status_text).dimmed());
         for (name, value) in &headers {
             println!("{}: {}", name.cyan(), value);
         }
@@ -494,7 +537,7 @@ fn format_elapsed(d: Duration) -> String {
 
 /// Split `text` at `max` bytes without breaking a UTF-8 character.
 /// Returns the kept prefix and whether anything was dropped.
-fn truncate_utf8(text: &str, max: usize) -> (&str, bool) {
+pub(crate) fn truncate_utf8(text: &str, max: usize) -> (&str, bool) {
     if text.len() <= max {
         return (text, false);
     }

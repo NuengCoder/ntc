@@ -5,7 +5,10 @@
 //! reads this table. Adding a service means adding one row here plus its
 //! module, its lang keys and its `ServeService` variant.
 
-use super::{arc, backup, chess, config, fake, files, git, http_server, mdview, ndb, theme};
+use super::{
+    arc, backup, calmath, chess, config, deadlock, fake, files, git, http_server, igcare, mdview,
+    mycom, ndb, network, ral, ran, theme, tutorial,
+};
 use crate::config::ServeService;
 use crate::navigator::Navigator;
 use anyhow::Result;
@@ -101,6 +104,62 @@ pub(crate) static SERVICES: &[ServeServiceSpec] = &[
         label_key: "msg.showcg.label_serve_config",
         run: config::cmd_serve_config,
     },
+    ServeServiceSpec {
+        id: "ral",
+        service: ServeService::Ral,
+        row_key: "cmd.serve.services_row_ral",
+        label_key: "msg.showcg.label_serve_ral",
+        run: ral::cmd_serve_ral,
+    },
+    ServeServiceSpec {
+        id: "ran",
+        service: ServeService::Ran,
+        row_key: "cmd.serve.services_row_ran",
+        label_key: "msg.showcg.label_serve_ran",
+        run: ran::cmd_serve_ran,
+    },
+    ServeServiceSpec {
+        id: "mycom",
+        service: ServeService::Mycom,
+        row_key: "cmd.serve.services_row_mycom",
+        label_key: "msg.showcg.label_serve_mycom",
+        run: mycom::cmd_serve_mycom,
+    },
+    ServeServiceSpec {
+        id: "calmath",
+        service: ServeService::Calmath,
+        row_key: "cmd.serve.services_row_calmath",
+        label_key: "msg.showcg.label_serve_calmath",
+        run: calmath::cmd_serve_calmath,
+    },
+    ServeServiceSpec {
+        id: "igcare",
+        service: ServeService::Igcare,
+        row_key: "cmd.serve.services_row_igcare",
+        label_key: "msg.showcg.label_serve_igcare",
+        run: igcare::cmd_serve_igcare,
+    },
+    ServeServiceSpec {
+        id: "deadlock",
+        service: ServeService::Deadlock,
+        row_key: "cmd.serve.services_row_deadlock",
+        label_key: "msg.showcg.label_serve_deadlock",
+        run: deadlock::cmd_serve_deadlock,
+    },
+    ServeServiceSpec {
+        id: "tutorial",
+        service: ServeService::Tutorial,
+        row_key: "cmd.serve.services_row_tutorial",
+        label_key: "msg.showcg.label_serve_tutorial",
+        run: tutorial::cmd_serve_tutorial,
+    },
+    ServeServiceSpec {
+        id: "network",
+        service: ServeService::Network,
+        row_key: "cmd.serve.services_row_network",
+        label_key: "msg.showcg.label_serve_network",
+        run: network::cmd_serve_network,
+    },
 ];
 
 /// Look up a service by its dispatch token.
@@ -135,6 +194,14 @@ mod tests {
             ServeService::Fake,
             ServeService::Config,
             ServeService::Mdview,
+            ServeService::Ral,
+            ServeService::Ran,
+            ServeService::Mycom,
+            ServeService::Calmath,
+            ServeService::Igcare,
+            ServeService::Deadlock,
+            ServeService::Tutorial,
+            ServeService::Network,
         ];
         for svc in all {
             assert!(

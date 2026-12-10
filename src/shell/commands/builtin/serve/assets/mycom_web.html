@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTC mycom</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b7cf6'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='18' font-weight='700' fill='%23fff' text-anchor='middle'%3En%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --panel: #151821;
+    --panel-2: #10131b;
+    --line: #2b3040;
+    --text: #e7e9f0;
+    --muted: #8d95a9;
+    --accent: #8b7cf6;
+    --accent-2: #6ee7d8;
+    --danger: #ff7387;
+    --ok: #65d99a;
+    --warn: #f5c26b;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0b0d12;
+    color: var(--text);
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button, input, select { font: inherit; }
+  button {
+    border: 1px solid var(--line);
+    background: #1b1f2b;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #242938; border-color: #3b4257; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  code { font-family: var(--mono); color: var(--accent-2); }
+
+  /* align-content:start keeps auto rows from stretching apart when the page
+     is shorter than the viewport. */
+  .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; align-content: start; }
+  aside {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column;
+    padding: 18px 12px 14px;
+    background: #0e111a;
+    border-right: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px; }
+  .logo {
+    width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto;
+    border-radius: 10px; color: #fff; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #3b2f85);
+  }
+  .brand h1 { font-size: 15px; margin: 0; letter-spacing: .2px; }
+  .brand p { margin: 1px 0 0; color: var(--muted); font-size: 11.5px; }
+  .nav-group { margin-bottom: 14px; }
+  .nav-group > span {
+    display: block; padding: 0 8px 6px;
+    font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: #6f778c; font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 10px; margin-bottom: 2px;
+    border: 0; border-radius: 8px;
+    background: transparent; color: #c3c9d8;
+    text-align: left; font-size: 13.5px;
+  }
+  .nav-item:hover { background: #171b26; }
+  .nav-item[aria-current="true"] {
+    background: linear-gradient(90deg, rgba(139,124,246,.24), rgba(139,124,246,.06));
+    color: #fff;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .nav-item .glyph { width: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .nav-item[aria-current="true"] .glyph { color: var(--accent-2); }
+  .nav-item .tag {
+    margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .side-foot { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+  .side-foot div { display: flex; align-items: center; gap: 6px; }
+  .side-foot .edit-on { color: var(--warn); }
+
+  main { min-width: 0; padding: 22px 26px 60px; max-width: 1240px; }
+  .top { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .top h2 { margin: 0; font-size: 19px; letter-spacing: .2px; }
+  .top p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .spacer { flex: 1; }
+  .status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .dot.off { background: var(--danger); }
+  .pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .pill.on { border-color: #4b6a3d; color: #b6f0c4; background: #16231a; }
+  .pill.gate { border-color: #6a5a2f; color: #f5d79a; background: #221d12; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card {
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #141721 0%, #0f1219 100%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .card h3 {
+    margin: 0 0 8px; font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .big { font-size: 27px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .bar { height: 6px; border-radius: 99px; background: #232838; overflow: hidden; margin-top: 10px; }
+  .card > .bar { margin-top: auto; }
+  .card > .sub { margin-bottom: 10px; }
+  .bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent-2); transition: width .35s; }
+  .bar.hot > span { background: var(--warn); }
+  .bar.crit > span { background: var(--danger); }
+  .spark { display: block; width: 100%; height: 34px; margin-top: 2px; color: var(--accent-2); }
+  .spark.mem { color: var(--accent); }
+  .spark .line {
+    fill: none; stroke: currentColor; stroke-width: 1.5;
+    vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round;
+  }
+  .spark .area { stroke: none; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .panel + .panel { margin-top: 16px; }
+  .panel h3 {
+    margin: 0 0 10px; font-size: 12px; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px 14px; }
+  .cores.gpus { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .core { font: 11px/1.4 var(--mono); color: var(--muted); }
+  .core .bar { margin-top: 4px; height: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #222735; }
+  th { color: var(--muted); font-size: 11px; letter-spacing: .6px; text-transform: uppercase; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.fixed { table-layout: fixed; min-width: 560px; }
+  table.fixed td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Cards are narrower than the process table, so they opt out of min-width. */
+  table.fixed.fluid { min-width: 0; }
+  table.fixed.fluid td[title] { cursor: help; }
+  table.fixed td.num, table.fixed th.num { text-overflow: clip; }
+  .table-scroll { overflow-x: auto; }
+  .scroll { max-height: 420px; overflow: auto; scrollbar-width: thin; scrollbar-color: #3f465c transparent; }
+  tbody tr:hover { background: #1a1e2a; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-size: 12.5px; padding: 8px; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .toolbar input {
+    flex: 1; min-width: 160px; max-width: 320px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  }
+  .toolbar input:focus { outline: none; border-color: var(--accent); }
+  .seg { display: inline-flex; gap: 4px; }
+  .seg button { padding: 5px 10px; font-size: 12px; }
+  .kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 14px; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+  .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+  .row-actions button { padding: 2px 8px; font-size: 12px; line-height: 1.4; }
+  .row-actions button.danger { border-color: #59303a; color: #ffb3bd; }
+  .row-actions button.danger:hover:not(:disabled) { background: #2a1a20; }
+  tr[draggable="true"] { cursor: grab; }
+  tr[draggable="true"]:active { cursor: grabbing; }
+  tr.dragging { opacity: .45; }
+  tr[draggable="true"] .drag-handle { color: var(--muted); white-space: nowrap; }
+  tr.drop-before td { box-shadow: inset 0 2px 0 var(--accent); }
+  tr.drop-after td { box-shadow: inset 0 -2px 0 var(--accent); }
+  .add-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .add-row input {
+    flex: 1 1 220px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+  }
+  .add-row input:focus { outline: none; border-color: var(--accent); }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; max-width: 420px;
+    padding: 10px 14px; border-radius: 10px; font-size: 13px;
+    background: #1d2430; border: 1px solid #3a4356; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  .toast.bad { border-color: #5b2b35; background: #24161b; color: #ffc2ca; }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside {
+      position: static; height: auto; overflow: visible;
+      border-right: 0; border-bottom: 1px solid var(--line);
+      padding: 12px 12px 8px;
+      /* The scrollable nav must not widen the grid track. */
+      min-width: 0;
+    }
+    .brand { padding-bottom: 10px; }
+    .nav-group { display: contents; }
+    .nav-group > span { display: none; }
+    aside .nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; min-width: 0; }
+    .nav-item { width: auto; white-space: nowrap; margin: 0; }
+    .nav-item .tag, .nav-item .glyph { display: none; }
+    .side-foot { display: none; }
+    main { padding: 16px 14px 48px; }
+  }
+  @media (max-width: 640px) {
+    /* One card per row: 230px tracks would overflow a phone viewport. */
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">n</div>
+      <div>
+        <h1>ntc mycom</h1>
+        <p id="host-line">this machine</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <span>Monitor</span>
+        <button class="nav-item" data-view="sys"><i class="glyph">◧</i>Sys</button>
+        <button class="nav-item" data-view="pid"><i class="glyph">≡</i>Pid</button>
+      </div>
+      <div class="nav-group">
+        <span>Machine</span>
+        <button class="nav-item" data-view="machine"><i class="glyph">⚙</i>This machine</button>
+      </div>
+      <div class="nav-group">
+        <span>Environment</span>
+        <button class="nav-item" data-view="usrpath"><i class="glyph">↳</i>User path</button>
+        <button class="nav-item" data-view="syspath"><i class="glyph">↳</i>System path</button>
+        <button class="nav-item" data-view="startup"><i class="glyph">⏻</i>Startup</button>
+        <button class="nav-item" data-view="env"><i class="glyph">≡</i>Env</button>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div><span class="dot" id="dot"></span><span id="status">connecting</span></div>
+      <div id="edit-foot" style="margin-top:6px"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h2 id="view-title">Sys</h2>
+        <p id="view-sub">live CPU, memory, swap and disk usage</p>
+      </div>
+      <div class="spacer"></div>
+      <div class="status"><span class="dot" id="dot2"></span><span id="status2">connecting</span></div>
+    </div>
+
+    <section id="view-sys">
+      <div class="cards">
+        <div class="card">
+          <h3>CPU</h3>
+          <div class="big" id="cpu-usage">—</div>
+          <div class="sub" id="cpu-detail">&nbsp;</div>
+          <svg class="spark" id="cpu-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="CPU usage history" hidden>
+            <title>CPU usage</title>
+            <defs>
+              <linearGradient id="cpu-spark-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0.32"></stop>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path class="area" fill="url(#cpu-spark-fill)" d=""></path>
+            <path class="line" d=""></path>
+          </svg>
+          <div class="bar" id="cpu-bar"><span></span></div>
+        </div>
+        <div class="card">
+          <h3>Memory</h3>
+          <div class="big" id="mem-usage">—</div>
+          <div class="sub" id="mem-detail">&nbsp;</div>
+          <svg class="spark mem" id="mem-spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Memory usage history" hidden>
+            <title>Memory usage</title>
+            <defs>
+              <linearGradient id="mem-spark-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0.32"></stop>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path class="area" fill="url(#mem-spark-fill)" d=""></path>
+            <path class="line" d=""></path>
+          </svg>
+          <div class="bar" id="mem-bar"><span></span></div>
+        </div>
+        <div class="card">
+          <h3>Swap</h3>
+          <div class="big" id="swap-usage">—</div>
+          <div class="sub" id="swap-detail">&nbsp;</div>
+          <div class="bar" id="swap-bar"><span></span></div>
+        </div>
+        <div class="card">
+          <h3>Disk</h3>
+          <div class="big" id="disk-usage">—</div>
+          <div class="sub" id="disk-detail">&nbsp;</div>
+          <div class="bar" id="disk-bar"><span></span></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>CPU threads</h3>
+        <div class="cores" id="cores"></div>
+      </div>
+      <div class="panel" id="sys-hardware" style="margin-top:16px" hidden>
+        <h3>Graphics</h3>
+        <div class="cores gpus" id="sys-gpus"></div>
+        <h3 style="margin-top:16px">Wi-Fi</h3>
+        <div class="mono" id="sys-wifi" style="font-size:13px"></div>
+      </div>
+    </section>
+
+    <section id="view-pid" hidden>
+      <div class="toolbar">
+        <div class="seg" id="sort-buttons">
+          <button data-sort="cpu">Top CPU</button>
+          <button data-sort="mem">Top memory</button>
+        </div>
+        <input id="pid-filter" placeholder="Filter by pid or name" spellcheck="false" autocomplete="off">
+        <span class="pill" id="pid-count">0 processes</span>
+      </div>
+      <div class="panel">
+        <div class="scroll">
+          <table class="fixed">
+            <colgroup><col style="width:84px"><col><col style="width:84px"><col style="width:104px"></colgroup>
+            <thead><tr><th class="num">PID</th><th>Name</th><th class="num">CPU %</th><th class="num">Memory</th></tr></thead>
+            <tbody id="proc-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="proc-empty" hidden>no matching processes</div>
+      </div>
+    </section>
+
+    <section id="view-machine" hidden>
+      <div class="two">
+        <div class="panel">
+          <h3>Spec</h3>
+          <dl class="kv" id="spec-kv"></dl>
+          <div id="spec-extras" hidden>
+            <h3 style="margin-top:16px">Graphics</h3>
+            <ul class="mono" id="spec-gpus" style="margin:0;padding-left:18px;font-size:13px"></ul>
+            <h3 style="margin-top:16px">Wi-Fi</h3>
+            <div class="mono" id="spec-wifi" style="font-size:13px"></div>
+          </div>
+          <h3 style="margin-top:16px">Disks</h3>
+          <table class="fixed fluid">
+            <colgroup><col style="width:64px"><col><col style="width:62px"><col style="width:92px"><col style="width:92px"><col style="width:52px"></colgroup>
+            <thead><tr><th>Mount</th><th>Name</th><th>FS</th><th class="num">Used</th><th class="num">Total</th><th class="num">%</th></tr></thead>
+            <tbody id="spec-disks"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>User &amp; uptime</h3>
+          <dl class="kv" id="user-kv"></dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-usrpath" hidden>
+      <p class="hint" id="usrpath-hint"></p>
+      <div class="panel">
+        <h3>User PATH <span class="pill" id="usrpath-count">0</span></h3>
+        <div class="table-scroll">
+          <table class="fixed">
+            <colgroup><col style="width:52px"><col><col style="width:132px"></colgroup>
+            <thead><tr><th class="num">#</th><th>Directory</th><th class="num">Actions</th></tr></thead>
+            <tbody id="usrpath-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="usrpath-empty" hidden>this platform keeps no editable user PATH store</div>
+        <div class="add-row" id="usrpath-add" hidden>
+          <input id="usrpath-input" placeholder="Add a directory, e.g. ~/bin" spellcheck="false" autocomplete="off">
+          <button type="button" id="usrpath-add-btn">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-syspath" hidden>
+      <p class="hint" id="syspath-hint"></p>
+      <div class="panel">
+        <h3>System PATH <span class="pill" id="syspath-count">0</span></h3>
+        <div class="table-scroll">
+          <table class="fixed">
+            <colgroup><col style="width:52px"><col><col style="width:132px"></colgroup>
+            <thead><tr><th class="num">#</th><th>Directory</th><th class="num">Actions</th></tr></thead>
+            <tbody id="syspath-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="syspath-empty" hidden>this platform keeps no editable system PATH store</div>
+        <div class="add-row" id="syspath-add" hidden>
+          <input id="syspath-input" placeholder="Add a directory, e.g. /usr/local/bin" spellcheck="false" autocomplete="off">
+          <button type="button" id="syspath-add-btn">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-startup" hidden>
+      <p class="hint" id="startup-hint"></p>
+      <div class="panel">
+        <h3>Startup entries <span class="pill" id="startup-count">0</span></h3>
+        <div class="table-scroll">
+          <table class="fixed">
+            <colgroup><col style="width:120px"><col><col style="width:58px"><col style="width:74px"><col style="width:186px"></colgroup>
+            <thead><tr><th>Name</th><th>Command</th><th>Source</th><th>State</th><th class="num">Actions</th></tr></thead>
+            <tbody id="startup-body"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="startup-empty" hidden>no startup entries</div>
+        <div class="add-row" id="startup-add" hidden>
+          <input id="startup-name" placeholder="Name" spellcheck="false" autocomplete="off">
+          <input id="startup-command" placeholder="Command to run at login" spellcheck="false" autocomplete="off">
+          <button type="button" id="startup-add-btn">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-env" hidden>
+      <div class="panel">
+        <h3>Environment</h3>
+        <dl class="kv" id="env-kv"></dl>
+      </div>
+      <div class="panel">
+        <h3>PATH <span class="pill" id="env-path-count">0</span></h3>
+        <div class="scroll mono" id="env-path-list" style="font-size:12.5px"></div>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div class="panel">
+          <h3>ntc global variables</h3>
+          <div class="table-scroll"><table><tbody id="env-global"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <h3>ntc local variables</h3>
+          <div class="table-scroll"><table><tbody id="env-local"></tbody></table></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Process environment <span class="pill" id="env-all-count">0</span></h3>
+        <div class="toolbar"><input id="env-filter" placeholder="Filter variables" spellcheck="false" autocomplete="off"></div>
+        <div class="scroll">
+          <table class="fixed">
+            <colgroup><col style="width:34%"><col></colgroup>
+            <thead><tr><th>Name</th><th>Value</th></tr></thead>
+            <tbody id="env-all"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const el = (id) => document.getElementById(id);
+  const VIEWS = {
+    sys:      { title: "Sys", sub: "live CPU, memory, swap and disk usage" },
+    pid:      { title: "Pid", sub: "process table, sorted by CPU or memory" },
+    machine:  { title: "This machine", sub: "spec, graphics, disks, user and uptime" },
+    usrpath:  { title: "User path", sub: "per-user PATH entries" },
+    syspath:  { title: "System path", sub: "machine-wide PATH entries" },
+    startup:  { title: "Startup", sub: "programs that start at login" },
+    env:      { title: "Env", sub: "virtualenv, PATH and environment variables" }
+  };
+
+  const state = {
+    view: "sys",
+    info: null,
+    snapshot: null,
+    sort: "cpu",
+    limit: 60,
+    filter: "",
+    envFilter: "",
+    history: { cpu: [], mem: [] }
+  };
+
+  // ── helpers ──────────────────────────────────────────────────────────────
+  function fmtBytes(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return value + " B";
+    const units = ["KiB", "MiB", "GiB", "TiB", "PiB"];
+    let size = value / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit += 1; }
+    return size.toFixed(size >= 100 ? 0 : 1) + " " + units[unit];
+  }
+
+  function fmtUptime(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    if (days > 0) return days + "d " + hours + "h " + minutes + "m";
+    if (hours > 0) return hours + "h " + minutes + "m";
+    return minutes + "m";
+  }
+
+  function setText(id, text) {
+    const node = el(id);
+    if (node) node.textContent = text;
+  }
+
+  let toastTimer = 0;
+  function toast(message, bad) {
+    const node = el("toast");
+    node.textContent = message;
+    node.classList.toggle("bad", !!bad);
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 5200);
+  }
+
+  let failures = 0;
+  function connection(ok) {
+    failures = ok ? 0 : failures + 1;
+    const down = !ok || failures > 2;
+    el("dot").classList.toggle("off", down);
+    el("dot2").classList.toggle("off", down);
+    const text = ok ? "live" : "request failed";
+    setText("status", text);
+    setText("status2", text);
+  }
+
+  async function getJson(path) {
+    try {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      connection(true);
+      return await response.json();
+    } catch (error) {
+      connection(false);
+      throw error;
+    }
+  }
+
+  async function postJson(path, payload) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({ error: "invalid server response" }));
+    if (!response.ok) {
+      connection(true);
+      throw new Error(data.error || "request failed");
+    }
+    connection(true);
+    return data;
+  }
+
+  function row(cells) {
+    const tr = document.createElement("tr");
+    for (const cell of cells) {
+      const td = document.createElement("td");
+      if (cell && typeof cell === "object") {
+        if (cell.num) td.className = "num";
+        if (cell.mono) td.classList.add("mono");
+        if (cell.text !== undefined) td.textContent = cell.text;
+        if (cell.node) td.append(cell.node);
+        if (cell.title) td.title = cell.title;
+      } else {
+        td.textContent = cell == null ? "" : String(cell);
+      }
+      tr.append(td);
+    }
+    return tr;
+  }
+
+  function actionButton(label, title, onClick, danger) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.title = title;
+    if (danger) button.className = "danger";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try { await onClick(); } finally { button.disabled = false; }
+    });
+    return button;
+  }
+
+  // ── navigation ───────────────────────────────────────────────────────────
+  function showView(name) {
+    if (!VIEWS[name]) name = "sys";
+    state.view = name;
+    for (const item of document.querySelectorAll(".nav-item")) {
+      item.setAttribute("aria-current", String(item.dataset.view === name));
+    }
+    for (const key of Object.keys(VIEWS)) el("view-" + key).hidden = key !== name;
+    setText("view-title", VIEWS[name].title);
+    setText("view-sub", VIEWS[name].sub);
+    try { history.replaceState(null, "", "#" + name); } catch (e) { /* file:// */ }
+    render();
+  }
+
+  for (const item of document.querySelectorAll(".nav-item")) {
+    item.addEventListener("click", () => showView(item.dataset.view));
+  }
+  window.addEventListener("hashchange", () => showView(location.hash.replace("#", "")));
+
+  // ── data loading ─────────────────────────────────────────────────────────
+  async function loadInfo() {
+    state.info = await getJson("/api/mycom/info");
+    renderInfo();
+  }
+
+  async function loadSnapshot() {
+    if (!state.info) return;
+    const path = "/api/mycom/snapshot?sort=" + encodeURIComponent(state.sort)
+      + "&limit=" + state.limit;
+    state.snapshot = await getJson(path);
+    renderSnapshot();
+  }
+
+  async function tick() {
+    if (state.view !== "sys" && state.view !== "pid") return;
+    try { await loadSnapshot(); } catch (e) { /* status pill already updated */ }
+  }
+
+  // ── sys view ─────────────────────────────────────────────────────────────
+  function setBar(id, percent) {
+    const bar = el(id);
+    const value = Math.max(0, Math.min(100, Number(percent) || 0));
+    bar.firstElementChild.style.width = value.toFixed(1) + "%";
+    bar.classList.toggle("hot", value >= 80 && value < 92);
+    bar.classList.toggle("crit", value >= 92);
+  }
+
+  function record(kind, label, value) {
+    const bucket = state.history[kind];
+    bucket.push(Math.max(0, Number(value) || 0));
+    if (bucket.length > 60) bucket.shift();
+    drawSpark(kind + "-spark", label, bucket);
+  }
+
+  // Centred on the observed min/max with at least a 10 point span, so a nearly
+  // flat series sits mid-strip instead of hugging an edge.
+  function drawSpark(id, label, values) {
+    const svg = el(id);
+    if (!svg) return;
+    svg.toggleAttribute("hidden", values.length < 2);
+    if (values.length < 2) return;
+    const lo = Math.min.apply(null, values);
+    const hi = Math.max.apply(null, values);
+    const span = Math.max(hi - lo, 10);
+    const pad = Math.max(0, (span - (hi - lo)) / 2);
+    let upper = hi + pad;
+    let lower = upper - span;
+    if (lower < 0) { lower = 0; upper = span; }
+    if (upper > 100) { upper = 100; lower = 100 - span; }
+    const step = 100 / (values.length - 1);
+    const points = values.map((value, index) => {
+      const ratio = Math.min(1, Math.max(0, (value - lower) / span));
+      return [
+        Math.round(index * step * 10) / 10,
+        Math.round((29 - ratio * 28) * 10) / 10
+      ];
+    });
+    const line = points.map((point, index) => (index ? "L" : "M") + point[0] + " " + point[1]).join(" ");
+    svg.querySelector(".line").setAttribute("d", line);
+    svg.querySelector(".area").setAttribute("d",
+      line + " L" + points[points.length - 1][0] + " 30 L" + points[0][0] + " 30 Z");
+    const title = svg.querySelector("title");
+    if (title) {
+      title.textContent = label + " usage, last 2 min · "
+        + lo.toFixed(1) + "–" + hi.toFixed(1) + "%";
+    }
+  }
+
+  function renderSnapshot() {
+    const snapshot = state.snapshot;
+    if (!snapshot) return;
+    const cpu = snapshot.cpu || {};
+    setText("cpu-usage", (Number(cpu.usage) || 0).toFixed(1) + "%");
+    setText("cpu-detail", (cpu.cores || 0) + " cores / " + (cpu.threads || 0) + " threads"
+      + (cpu.brand ? " · " + cpu.brand : ""));
+    setBar("cpu-bar", cpu.usage);
+    record("cpu", "CPU", cpu.usage);
+
+    const mem = snapshot.mem || {};
+    setText("mem-usage", (Number(mem.percent) || 0).toFixed(1) + "%");
+    setText("mem-detail", fmtBytes(mem.used) + " / " + fmtBytes(mem.total));
+    setBar("mem-bar", mem.percent);
+    record("mem", "Memory", mem.percent);
+
+    const swap = snapshot.swap || {};
+    setText("swap-usage", (Number(swap.percent) || 0).toFixed(1) + "%");
+    setText("swap-detail", fmtBytes(swap.used) + " / " + fmtBytes(swap.total));
+    setBar("swap-bar", swap.percent);
+
+    const disks = Array.isArray(snapshot.disks) ? snapshot.disks : [];
+    const total = disks.reduce((sum, disk) => sum + (Number(disk.total) || 0), 0);
+    const used = disks.reduce((sum, disk) => sum + (Number(disk.used) || 0), 0);
+    const percent = total ? used / total * 100 : 0;
+    setText("disk-usage", percent.toFixed(1) + "%");
+    setText("disk-detail", fmtBytes(used) + " / " + fmtBytes(total)
+      + " across " + disks.length + " volume" + (disks.length === 1 ? "" : "s"));
+    setBar("disk-bar", percent);
+
+    const cores = el("cores");
+    cores.textContent = "";
+    (cpu.per_core || []).forEach((value, index) => {
+      const box = document.createElement("div");
+      box.className = "core";
+      const label = document.createElement("div");
+      label.textContent = "thread " + (index + 1) + " · " + Math.round(value) + "%";
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const fill = document.createElement("span");
+      fill.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + "%";
+      bar.append(fill);
+      box.append(label, bar);
+      cores.append(box);
+    });
+
+    renderGpus(snapshot.gpu_usage);
+
+    renderProcesses();
+  }
+
+  // ── pid view ─────────────────────────────────────────────────────────────
+  function renderProcesses() {
+    const snapshot = state.snapshot;
+    if (!snapshot) return;
+    const all = Array.isArray(snapshot.processes) ? snapshot.processes : [];
+    const needle = state.filter.trim().toLowerCase();
+    const rows = needle
+      ? all.filter((proc) => String(proc.pid).includes(needle)
+        || String(proc.name).toLowerCase().includes(needle))
+      : all;
+    const body = el("proc-body");
+    body.textContent = "";
+    for (const proc of rows) {
+      body.append(row([
+        { num: true, text: proc.pid },
+        { text: proc.name, mono: true, title: proc.name },
+        { num: true, text: (Number(proc.cpu) || 0).toFixed(1) },
+        { num: true, text: fmtBytes(proc.mem) }
+      ]));
+    }
+    el("proc-empty").hidden = rows.length > 0;
+    setText("pid-count", all.length + " processes");
+  }
+
+  function applySort(sort) {
+    state.sort = sort;
+    for (const button of document.querySelectorAll("#sort-buttons button")) {
+      button.classList.toggle("active", button.dataset.sort === sort);
+    }
+    loadSnapshot().catch(() => {});
+  }
+
+  for (const button of document.querySelectorAll("#sort-buttons button")) {
+    button.addEventListener("click", () => applySort(button.dataset.sort));
+  }
+  el("pid-filter").addEventListener("input", (event) => {
+    state.filter = event.target.value;
+    renderProcesses();
+  });
+
+  // ── machine view ─────────────────────────────────────────────────────────
+  function kvRows(target, pairs) {
+    target.textContent = "";
+    for (const [label, value] of pairs) {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = value === "" || value === null || value === undefined ? "—" : String(value);
+      dd.title = dd.textContent;
+      target.append(dt, dd);
+    }
+  }
+
+  function renderMachine(info) {
+    const spec = info.spec || {};
+    kvRows(el("spec-kv"), [
+      ["Host", spec.host],
+      ["OS", spec.long_os || spec.os],
+      ["Version", spec.os_version],
+      ["Kernel", spec.kernel],
+      ["Arch", spec.arch],
+      ["CPU", spec.cpu],
+      ["Cores / threads", (spec.cores || 0) + " / " + (spec.threads || 0)],
+      ["Memory", fmtBytes(spec.memory)]
+    ]);
+
+    const disks = Array.isArray(spec.disks) ? spec.disks : [];
+    const body = el("spec-disks");
+    body.textContent = "";
+    for (const disk of disks) {
+      body.append(row([
+        { text: disk.mount, mono: true },
+        { text: disk.name || "—", title: disk.name || "" },
+        { text: disk.fs },
+        { num: true, text: fmtBytes(disk.used) },
+        { num: true, text: fmtBytes(disk.total) },
+        { num: true, text: (Number(disk.percent) || 0).toFixed(1) }
+      ]));
+    }
+
+    const load = Array.isArray(info.load)
+      ? info.load.map((value) => Number(value).toFixed(2)).join("  ")
+      : "n/a on this platform";
+    kvRows(el("user-kv"), [
+      ["User", (info.user || {}).name],
+      ["Home", (info.user || {}).home],
+      ["Shell", (info.user || {}).shell],
+      ["Uptime", fmtUptime(info.uptime)],
+      ["Load average", load],
+      ["Startup entries", (info.autoup && info.autoup.entries ? info.autoup.entries.length : 0)]
+    ]);
+  }
+
+  // Adapter names differ between WMI and nvidia-smi (`Intel(R)`, spacing), so
+  // match them on letters and digits only, like the CLI does.
+  const gpuKey = (name) => String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // GPU cards mirror the CPU threads: one card per adapter with its utilization
+  // bar. The adapter list is one-shot (`info`), the percentages arrive with each
+  // snapshot. Drivers without a counter (integrated GPUs) show `-`.
+  function renderGpus(rows) {
+    const target = el("sys-gpus");
+    if (!target) return;
+    const spec = (state.info && state.info.spec) || {};
+    const adapters = Array.isArray(spec.gpus) ? spec.gpus : [];
+    const usage = new Map();
+    (Array.isArray(rows) ? rows : []).forEach((row) => {
+      if (row) usage.set(gpuKey(row.name), row.usage);
+    });
+    target.textContent = "";
+    if (!adapters.length) {
+      const empty = document.createElement("div");
+      empty.className = "core muted";
+      empty.textContent = "no GPU reported on this platform";
+      target.append(empty);
+      return;
+    }
+    adapters.forEach((gpu, index) => {
+      const value = usage.get(gpuKey(gpu.name));
+      const percent = value === null || value === undefined ? null : Number(value);
+      const box = document.createElement("div");
+      box.className = "core";
+      box.title = percent === null
+        ? gpu.name + " · no utilization counter"
+        : gpu.name + " · " + percent + "%";
+      const label = document.createElement("div");
+      label.textContent = "gpu " + (index + 1) + " · " + gpu.name + " · "
+        + (percent === null ? "-" : Math.round(percent) + "%");
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const fill = document.createElement("span");
+      fill.style.width = (percent === null ? 0 : Math.max(0, Math.min(100, percent))) + "%";
+      bar.append(fill);
+      box.append(label, bar);
+      target.append(box);
+    });
+  }
+
+  // GPU + Wi-Fi are the `--all` extras, shown on both the Sys and This machine
+  // pages; hidden when the server was started without the flag so the default
+  // page stays fast.
+  function renderHardware(info) {
+    const spec = info.spec || {};
+    const wifi = info.wifi;
+    const wifiText = wifi
+      ? (wifi.summary || wifi.ssid || "Wi-Fi adapter reported no network")
+      : "no Wi-Fi adapter reported on this platform";
+    const list = Array.isArray(spec.gpus) ? spec.gpus : [];
+    for (const [panelId, listId, wifiId] of [
+      ["sys-hardware", "sys-gpus", "sys-wifi"],
+      ["spec-extras", "spec-gpus", "spec-wifi"]
+    ]) {
+      el(panelId).hidden = !info.all;
+      el(wifiId).textContent = info.all ? wifiText : "";
+      const gpus = el(listId);
+      gpus.textContent = "";
+      if (!list.length) {
+        const item = document.createElement("li");
+        item.className = "muted";
+        item.textContent = "no GPU reported on this platform";
+        gpus.append(item);
+        continue;
+      }
+      for (const gpu of list) {
+        const item = document.createElement("li");
+        const percent = gpu && gpu.usage !== null && gpu.usage !== undefined
+          ? " · " + gpu.usage + "%" : "";
+        item.textContent = ((gpu && gpu.name) || "GPU") + percent;
+        gpus.append(item);
+      }
+    }
+    renderGpus((state.snapshot || {}).gpu_usage);
+  }
+
+  // ── path views ───────────────────────────────────────────────────────────
+  function editableHint(editable, kind) {
+    if (!editable.allow_edit) {
+      return "Read-only. Start the dashboard with serve mycom --allow-edit to edit.";
+    }
+    if (kind === "paths" && !editable.privileged) {
+      return "Editing needs an elevated shell: restart from an administrator or root terminal.";
+    }
+    return "";
+  }
+
+  async function editPath(level, action, value, index, view, to = 0) {
+    try {
+      const payload = { level, action, value, index };
+      if (action === "move") payload.to = to;
+      const data = await postJson("/api/mycom/path", payload);
+      if (state.info) {
+        if (level === "user") state.info.usrpath = data.entries;
+        else state.info.syspath = data.entries;
+      }
+      toast(action === "add" ? "Added to " + level + " PATH"
+        : action === "remove" ? "Removed from " + level + " PATH"
+        : "Moved entry in " + level + " PATH");
+      renderPaths(view);
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+
+  function renderPaths(view) {
+    const info = state.info;
+    if (!info) return;
+    const isUser = view === "usrpath";
+    const entries = isUser ? info.usrpath : info.syspath;
+    const editable = (info.editable || {}).paths;
+    const level = isUser ? "user" : "system";
+    const prefix = isUser ? "usrpath" : "syspath";
+    setText(prefix + "-count", Array.isArray(entries) ? entries.length + " entries" : "n/a");
+    const hint = editableHint(info.editable || {}, "paths");
+    setText(prefix + "-hint", hint || (editable ? "Drag a row to reorder it." : ""));
+
+    const body = el(prefix + "-body");
+    body.textContent = "";
+    const list = Array.isArray(entries) ? entries : [];
+    let dragging = -1;
+
+    const clearDrop = () => {
+      for (const tr of body.children) tr.classList.remove("drop-before", "drop-after");
+    };
+
+    list.forEach((entry, index) => {
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      if (editable) {
+        actions.append(
+          actionButton("✕", "Remove", () => editPath(level, "remove", entry, index, view), true)
+        );
+      }
+      const number = document.createElement("span");
+      number.className = "drag-handle";
+      number.textContent = editable ? "⠿ " + (index + 1) : String(index + 1);
+      const tr = row([
+        { num: true, node: number },
+        { text: entry, mono: true, title: entry },
+        { num: true, node: actions }
+      ]);
+      if (editable) {
+        tr.draggable = true;
+        tr.title = "Drag to reorder";
+        tr.addEventListener("dragstart", (event) => {
+          dragging = index;
+          tr.classList.add("dragging");
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", String(index));
+          }
+        });
+        tr.addEventListener("dragend", () => {
+          tr.classList.remove("dragging");
+          clearDrop();
+          dragging = -1;
+        });
+        tr.addEventListener("dragover", (event) => {
+          if (dragging < 0) return;
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+          const rect = tr.getBoundingClientRect();
+          const after = event.clientY > rect.top + rect.height / 2;
+          clearDrop();
+          tr.classList.add(after ? "drop-after" : "drop-before");
+        });
+        tr.addEventListener("dragleave", () => {
+          tr.classList.remove("drop-before", "drop-after");
+        });
+        tr.addEventListener("drop", (event) => {
+          event.preventDefault();
+          const from = dragging >= 0
+            ? dragging
+            : Number(event.dataTransfer && event.dataTransfer.getData("text/plain"));
+          clearDrop();
+          tr.classList.remove("dragging");
+          if (!Number.isInteger(from) || from < 0 || from === index) return;
+          const rect = tr.getBoundingClientRect();
+          const after = event.clientY > rect.top + rect.height / 2;
+          let insertAt = after ? index + 1 : index;
+          if (from < insertAt) insertAt -= 1;
+          if (insertAt === from) return;
+          editPath(level, "move", "", from, view, insertAt);
+        });
+      }
+      body.append(tr);
+    });
+    el(prefix + "-empty").hidden = list.length > 0 || Array.isArray(entries);
+    el(prefix + "-add").hidden = !editable;
+
+    const input = el(prefix + "-input");
+    const button = el(prefix + "-add-btn");
+    button.onclick = () => {
+      const value = input.value.trim();
+      if (!value) { toast("Enter a directory first", true); return; }
+      editPath(level, "add", value, 0, view).then(() => {
+        input.value = "";
+      });
+    };
+  }
+
+  // ── startup view ─────────────────────────────────────────────────────────
+  async function editStartup(action, name, command) {
+    try {
+      const data = await postJson("/api/mycom/startup", { action, name, command });
+      if (state.info) state.info.autoup.entries = data.entries;
+      toast(action === "add" ? "Startup entry added"
+        : action === "remove" ? "Startup entry removed"
+        : action === "disable" ? "Startup entry disabled"
+        : "Startup entry enabled");
+      renderStartup();
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+
+  function renderStartup() {
+    const info = state.info;
+    if (!info) return;
+    const panel = info.autoup || { supported: false, entries: [] };
+    const entries = Array.isArray(panel.entries) ? panel.entries : [];
+    const editable = (info.editable || {}).startup;
+    setText("startup-count", entries.length + " entries");
+    setText("startup-hint", !panel.supported
+      ? "Startup entries are only available on Windows."
+      : editableHint(info.editable || {}, "startup"));
+
+    const body = el("startup-body");
+    body.textContent = "";
+    for (const entry of entries) {
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      if (editable && entry.source !== "SF") {
+        actions.append(
+          actionButton(entry.disabled ? "Enable" : "Disable",
+            entry.disabled ? "Let it start at login" : "Stop it starting at login",
+            () => editStartup(entry.disabled ? "enable" : "disable", entry.name, "")),
+          actionButton("✕", "Remove entry", () => editStartup("remove", entry.name, ""), true)
+        );
+      }
+      body.append(row([
+        { text: entry.name, title: entry.name },
+        { text: entry.command, mono: true, title: entry.command },
+        { text: entry.source },
+        { text: entry.disabled ? "disabled" : "active" },
+        { num: true, node: actions }
+      ]));
+    }
+    el("startup-empty").hidden = entries.length > 0;
+    el("startup-add").hidden = !editable;
+
+    el("startup-add-btn").onclick = () => {
+      const name = el("startup-name").value.trim();
+      const command = el("startup-command").value.trim();
+      if (!name || !command) { toast("Name and command are both required", true); return; }
+      editStartup("add", name, command).then(() => {
+        el("startup-name").value = "";
+        el("startup-command").value = "";
+      });
+    };
+  }
+
+  // ── env view ─────────────────────────────────────────────────────────────
+  function envPairs(map) {
+    const pairs = [];
+    if (map && typeof map === "object") {
+      for (const key of Object.keys(map)) pairs.push([key, map[key]]);
+    }
+    return pairs;
+  }
+
+  function renderEnv() {
+    const info = state.info;
+    if (!info) return;
+    const env = info.env || {};
+    kvRows(el("env-kv"), [
+      ["Virtualenv", env.venv],
+      ["PATH entries", (Array.isArray(env.path) ? env.path.length : 0)],
+      ["User PATH entries", Array.isArray(info.usrpath) ? info.usrpath.length : "n/a"],
+      ["System PATH entries", Array.isArray(info.syspath) ? info.syspath.length : "n/a"],
+      ["Process variables", env.all ? Object.keys(env.all).length : 0]
+    ]);
+
+    const pathList = el("env-path-list");
+    pathList.textContent = "";
+    const entries = Array.isArray(env.path) ? env.path : [];
+    setText("env-path-count", entries.length + " entries");
+    entries.forEach((entry, index) => {
+      const line = document.createElement("div");
+      line.style.padding = "2px 0";
+      line.textContent = String(index + 1).padStart(2, " ") + "  " + entry;
+      pathList.append(line);
+    });
+
+    const fill = (id, map) => {
+      const body = el(id);
+      body.textContent = "";
+      const pairs = envPairs(map);
+      if (!pairs.length) body.append(row([{ text: "none", mono: true }]));
+      for (const [key, value] of pairs) {
+        body.append(row([{ text: key, mono: true }, { text: value, mono: true }]));
+      }
+    };
+    fill("env-global", env.ntc_global);
+    fill("env-local", env.ntc_local);
+
+    const all = envPairs(env.all);
+    setText("env-all-count", all.length + " variables");
+    const needle = state.envFilter.trim().toLowerCase();
+    const body = el("env-all");
+    body.textContent = "";
+    for (const [key, value] of all) {
+      if (needle && !key.toLowerCase().includes(needle)
+        && !String(value).toLowerCase().includes(needle)) continue;
+      body.append(row([
+        { text: key, mono: true, title: key },
+        { text: value, mono: true, title: value }
+      ]));
+    }
+  }
+
+  el("env-filter").addEventListener("input", (event) => {
+    state.envFilter = event.target.value;
+    renderEnv();
+  });
+
+  // ── rendering by view ────────────────────────────────────────────────────
+  function renderInfo() {
+    const info = state.info;
+    if (!info) return;
+    const spec = info.spec || {};
+    setText("host-line", (spec.host || "this machine") + " · " + (spec.os || ""));
+    renderMachine(info);
+    renderHardware(info);
+    renderPaths("usrpath");
+    renderPaths("syspath");
+    renderStartup();
+    renderEnv();
+    renderEditPill(info.editable || {});
+  }
+
+  function renderEditPill(editable) {
+    const foot = el("edit-foot");
+    foot.textContent = "";
+    const span = document.createElement("span");
+    if (editable.paths || editable.startup) {
+      span.className = "edit-on";
+      span.textContent = "editing enabled";
+    } else if (editable.allow_edit) {
+      span.textContent = "edits need elevation";
+    } else {
+      span.textContent = "read-only";
+    }
+    foot.append(span);
+  }
+
+  function render() {
+    if (!state.info) return;
+    if (state.view === "machine") renderMachine(state.info);
+    if (state.view === "usrpath" || state.view === "syspath") renderPaths(state.view);
+    if (state.view === "startup") renderStartup();
+    if (state.view === "env") renderEnv();
+    if (state.view === "pid") renderProcesses();
+  }
+
+  // ── boot ─────────────────────────────────────────────────────────────────
+  async function boot() {
+    const initial = (location.hash || "").replace("#", "");
+    showView(initial || "sys");
+    try {
+      await loadInfo();
+      await loadSnapshot();
+    } catch (error) {
+      toast("Could not load this machine: " + error.message, true);
+    }
+    setInterval(tick, 2000);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

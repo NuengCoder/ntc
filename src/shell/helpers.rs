@@ -1212,16 +1212,15 @@ pub(crate) fn igcare_export_all(name: &str) -> Result<()> {
 /// lists so an export round-trips the un-ignore overrides.
 fn combined_igcare() -> CombinedIgcare {
     let eff = Config::effective_igcare();
-    let local = Config::local_igcare_sets();
     CombinedIgcare {
         ignored_directory_names: eff.ignored_directory_names,
         ignored_extensions: eff.ignored_extensions,
         extra_supported_extensions: eff.extra_supported_extensions,
         ignored_files: eff.ignored_files,
         extra_supported_files: eff.extra_supported_files,
-        cared_directory_names: local.cared_directory_names,
-        cared_extensions: local.cared_extensions,
-        cared_files: local.cared_files,
+        cared_directory_names: eff.cared_directory_names,
+        cared_extensions: eff.cared_extensions,
+        cared_files: eff.cared_files,
     }
 }
 

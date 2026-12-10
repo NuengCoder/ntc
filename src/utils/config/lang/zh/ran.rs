@@ -63,6 +63,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ran.dry_run.env".into(), "环境变量：{}".into());
 
+    m.insert("ran.dry_run.good".into(), "  成功时：{}".into());
+
+    m.insert("ran.dry_run.bad".into(), "  失败或中止时：{}".into());
+
     m.insert(
         "ran.dry_run.summary".into(),
         "共 {} 个目标，执行顺序：{}".into(),
@@ -78,27 +82,30 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_deinit_fmt".into(),
-        " ran deinit 从当前目录删除 {}".into(),
+        " ntc ran deinit 从当前目录删除 {}".into(),
     );
 
     m.insert(
         "ran.help_dry_run".into(),
-        " ran --dry-run [目标] 只显示将运行的命令，不执行".into(),
+        " ntc ran --dry-run [目标] 只显示将运行的命令，不执行".into(),
     );
 
-    m.insert("ran.help_help".into(), " ran help 显示此帮助".into());
+    m.insert("ran.help_help".into(), " ntc ran help 显示此帮助".into());
 
     m.insert(
         "ran.help_init_fmt".into(),
-        " ran init 在当前目录创建 {}".into(),
+        " ntc ran init 在当前目录创建 {}".into(),
     );
 
     m.insert(
         "ran.help_info".into(),
-        " ran info <目标> 显示目标的文件、依赖、命令和执行顺序".into(),
+        " ntc ran info <目标> 显示目标的文件、依赖、命令和执行顺序".into(),
     );
 
-    m.insert("ran.help_list".into(), " ran list 列出所有可用目标".into());
+    m.insert(
+        "ran.help_list".into(),
+        " ntc ran list 列出所有可用目标".into(),
+    );
 
     m.insert("ran.info_usage".into(), "用法：ran info <目标>".into());
     m.insert("ran.info_title".into(), "目标：{}".into());
@@ -107,21 +114,31 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.info_order".into(), "  顺序：{}".into());
     m.insert("ran.info_command".into(), "  命令：".into());
     m.insert("ran.info_env".into(), "  环境：{}".into());
+    m.insert("ran.info_good".into(), "  成功时：{}".into());
+    m.insert("ran.info_bad".into(), "  失败时：{}".into());
     m.insert("ran.info_none".into(), "（无）".into());
 
     m.insert(
         "ran.help_standalone".into(),
-        " ran 运行 'standalone' 目标（默认）".into(),
+        " ntc ran 运行 'standalone' 目标（默认）".into(),
     );
 
-    m.insert("ran.help_target".into(), " ran <目标> 运行特定目标".into());
+    m.insert(
+        "ran.help_target".into(),
+        " ntc ran <目标> 运行特定目标".into(),
+    );
 
     m.insert(
         "ran.help_title".into(),
-        "ran \u{2014} ntc 任务运行器（类似 Make 但 ntc 原生）".into(),
+        "ntc ran \u{2014} ntc 任务运行器（类似 Make 但 ntc 原生）".into(),
     );
 
     m.insert("ran.help_usage".into(), "用法：".into());
+
+    m.insert(
+        "ran.help_shell_note".into(),
+        "在 ntc shell 中可以省略 `ntc`：`ran ...` 同样有效".into(),
+    );
 
     m.insert("ran.not_found".into(), "在 {} 中未找到 {}".into());
 
@@ -134,6 +151,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.section_deps".into(), "依赖：".into());
 
     m.insert("ran.section_env".into(), "环境变量：".into());
+
+    m.insert("ran.section_hooks".into(), "钩子：".into());
+
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good 在目标成功后运行；bad 在目标失败或中止后运行。只有直接运行的目标会执行自己的钩子，依赖目标不会。".into(),
+    );
+
+    m.insert("ran.hook_good".into(), "成功时".into());
+    m.insert("ran.hook_bad".into(), "失败时".into());
+    m.insert("ran.good_failed".into(), "[{}] good 钩子失败".into());
+    m.insert("ran.bad_failed".into(), "[{}] bad 钩子失败".into());
 
     m.insert("ran.section_note".into(), "注意：".into());
 
@@ -155,12 +184,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_check_fmt".into(),
-        " ran check 解析 {} 并报告每个问题所在行".into(),
+        " ntc ran check 解析 {} 并报告每个问题所在行".into(),
     );
 
     m.insert(
         "ran.help_fmt".into(),
-        " ran fmt <toml|json|yaml> 转换 ranfile 格式（-o <文件>，-y 跳过询问）".into(),
+        " ntc ran fmt <toml|json|yaml> 转换 ranfile 格式（-o <文件>，-y 跳过询问）".into(),
     );
 
     m.insert(

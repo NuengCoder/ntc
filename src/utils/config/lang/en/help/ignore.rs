@@ -5,17 +5,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ignore.dir".into(),
-        "ignore dir <name>[, ...] ## Ignore directories by name".into(),
+        "ignore dir <name|pattern>[, ...] ## Ignore directories by name or glob".into(),
     );
 
     m.insert(
         "help.ignore.ext".into(),
-        "ignore ext <ext>[, ...] ## Ignore file extensions".into(),
+        "ignore ext <ext|pattern>[, ...] ## Ignore file extensions".into(),
     );
 
     m.insert(
         "help.ignore.file".into(),
-        "ignore file <name>[, ...] ## Ignore specific files".into(),
+        "ignore file <name|pattern>[, ...] ## Ignore specific files".into(),
     );
 
     m.insert(
@@ -26,5 +26,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.ignore.example2".into(),
         "ignore ext .log ## Ignore .log files".into(),
+    );
+
+    m.insert(
+        "help.ignore.example3".into(),
+        "ignore dir .release* ## Keep ignoring new .release* dirs".into(),
     );
 }

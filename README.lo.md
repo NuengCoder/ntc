@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
+  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
 </p>
 
-<h1 align="center">ntc 2.5.0</h1>
+<h1 align="center">ntc 2.5.1</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -46,6 +46,12 @@
 | `gosc` | ການນຳທາງຕໍ່ເນື່ອງ |
 | `fake` | ຕົວສ້າງຂໍ້ມູນຈຳລອງ |
 | `serve files` | ໃຫ້ບໍລິການໄດຣຟ໌ຂອງທ່ານຜ່ານອຸປະກອນ |
+| `serve mycom` | ແດັສບອດເຄື່ອງ: CPU, ຫນ່ວຍຄວາມຈຳ, ດິສ, ໂປຣເຊສ, PATH, startup, env |
+| `serve calmath` | ເຄື່ອງຄິດໄລ່: ຄະນິດ, encode, decode ແລະ ແປງຮູບແບບ |
+| `serve igcare` | ຕົວແກ້ໄຂລາຍການ ignore/care: ບ່ອນເກັບສ່ວນກາງ ແລະ ໃນໂປຣເຈັກ, import/export |
+| `serve deadlock` | ຕູ້ລະຫັດຜ່ານແບບເຂົ້າລະຫັດ ປົດລັອກດ້ວຍລະຫັດຫຼັກ |
+| `serve tutorial` | ບົດຮຽນແບບແນະນຳໃນເບົາຣ໌ເຊີ; `--full` ລັນແຕ່ລະຂັ້ນໃນ lab ເທິງໜ້າເວັບ |
+| `serve network` | ຕົວສ້າງຄຳຮ້ອງ: HTTP, ຄົ້ນຫາ DNS ແລະ ສະແກນພອດໃນເບົາຣ໌ເຊີ |
 
 …ແລະ ອື່ນໆ
 
@@ -55,9 +61,60 @@
 
 ---
 
+## ທາງລັດຂອງເຊລ
+
+| ທາງລັດ | ໜ້າທີ່ |
+| ------- | ------- |
+| `!!` | ແທນດ້ວຍຄຳສັ່ງກ່ອນໜ້າ (`sudo !!`) |
+| `{1..5}` | ຊ່ວງຕົວເລກ: `1 2 3 4 5` |
+| `{1..9..3}` | ຊ່ວງຕົວເລກພ້ອມຂັ້ນ: `1 4 7` |
+| `{a..e}` / `{A-Z}` | ຊ່ວງຕົວອັກສອນ |
+| `{png,jpg,ico}` | ທາງເລືອກຫຼາຍຄ່າ; ແຕ່ລະຄ່າຈະກາຍເປັນຄຳສັ່ງແຍກ |
+| `Alt+.` | ໃສ່ອາກິວເມັນສຸດທ້າຍຂອງຄຳສັ່ງກ່ອນໜ້າ |
+| `cd -` | ກັບໄປຫາໄດເຣກທໍຣີກ່ອນໜ້າ |
+
+```bash
+sudo !!                       # ເຮັດຄຳສັ່ງກ່ອນໜ້າຄືນດ້ວຍ sudo
+rmf *.{tmp,log}               # rmf *.tmp ; rmf *.log
+mkd pdir/shiyan{1..3}         # ສ້າງ shiyan1, shiyan2 ແລະ shiyan3
+cp report.{md,pdf} backup/    # ສອງຄຳສັ່ງ cp, ໜຶ່ງໄຟລ໌ຕໍ່ຄັ້ງ
+```
+
+`ntc` ຈະພິມແຖວທີ່ຖືກຂຽນຄືນ (`↳ …`) ກ່ອນຮັນ `!!` ແລະ ກ່ອນຄຳສັ່ງທີ່ຂະຫຍາຍວົງເລັບແລ້ວເປັນອັນຕະລາຍ ເພື່ອໃຫ້ເຫັນສິ່ງທີ່ຈະເກີດຂຶ້ນ ພິມ `help expansion` ເພື່ອເບິ່ງຂໍ້ມູນອ້າງອີງທັງໝົດ
+
+---
+
 ## ມີຫຍັງໃໝ່
 
+- `serve` ແຕ່ລະບໍລິການມີ**ພອດເລີ່ມຕົ້ນຂອງຕົວເອງ** ແລະ ຜູກກັບ `127.0.0.1`
+  (http-server 5080, files 5555, fake 6115, git 7124, igcare 9730, …)
+  ຈະເຂົ້າເຖິງຈາກ LAN ໄດ້ກໍ່ຕໍ່ເມື່ອໃສ່ `--bind`
+- `serve files` ພິມ log ພ້ອມ IP ຂອງ client ທຸກຄັ້ງທີ່ອັບໂຫຼດ ດາວໂຫຼດ ສ້າງໂຟນເດີ
+  ປ່ຽນຊື່ ແລະ ລຶບ; `--quiet` / `--no-log` ປິດໄດ້
+- `serve mycom --all` (ລວມ `sys --all` / `top --all`) ເພີ່ມລາຍການ GPU ແລະ
+  ເຄືອຂ່າຍ Wi-Fi ປັດຈຸບັນໃນໜ້າເວັບ ລາຍງານຂໍ້ຄວາມ ແລະ JSON
+- `txtf` ສະແດງຄ່າໃນ `.env` ເປັນ `NAME=******` ເມື່ອ ntc ບໍ່ໄດ້ລັນເປັນ root/admin
 - `config env NAME=value` ໃຊ້ໄດ້ຄືກັບ `config env NAME value` ແລ້ວ
+- `ntpkg` ຕິດຕັ້ງ **Docker Desktop** ເປັນ `docker`; ແພັກເກັດໄບນາຣີ CLI ເດີມ
+  ກາຍເປັນ `docker-cli` ແລະ ເພີ່ມ `postman` ເຂົ້າໃນລາຍການແພັກເກັດ
+- `serve <service> help` ສະແດງ flag ແລະ ຕົວຢ່າງຂອງບໍລິການນັ້ນ (hinter ເຕີມ `help`
+  ຫຼັງຊື່ບໍລິການທຸກອັນ)
+- hinter ຂອງ `git` ເຕີມ flag ໃຫ້ `branch`, `switch`, `log`, `reset` ແລະ `remote`
+  ແລະ `git log <flags>` ເອີ້ນ git ຕົວຈິງແລ້ວ
+- `serve mycom` ເປັນແດັສບອດເຄື່ອງທີ່ມີແຖບນຳທາງດ້ານຊ້າຍ (**Sys**, **Pid**,
+  **This machine**, **User path**, **System path**, **Startup**, **Env**);
+  `--allow-edit` ປົດລັອກການແກ້ໄຂ startup ສ່ວນການແກ້ PATH ຕ້ອງມີສິດ admin/root ນຳ
+- `serve calmath` ເອີ້ນເອນຈິນຄະນິດຂອງ shell ໃນເບົາຣ໌ເຊີ ແລະ encode, decode ຫຼື ແປງຮູບແບບໄດ້
+- `serve igcare` ແກ້ໄຂລາຍການ ignore/care ຂອງທັງສອງບ່ອນເກັບໄດ້ໃນເບົາຣ໌ເຊີ ພ້ອມ import/export
+  ໄຟລ໌ `.ntc.igcare` ໂດຍ `--allow-edit` (loopback ເທົ່ານັ້ນ) ໃຊ້ເພີ່ມ ແລະ ລຶບລາຍການ
+- `serve deadlock` ປົດລັອກຕູ້ລະຫັດຜ່ານແບບເຂົ້າລະຫັດໃນເບົາຣ໌ເຊີ ລະຫັດຫຼັກຢູ່ໃນແທັບເທົ່ານັ້ນ
+  ແລະ ສົ່ງໄປກັບທຸກຄຳຮ້ອງຂໍ ສ່ວນທີ່ຢູ່ທີ່ຟັງຈຳກັດ loopback ເທົ່ານັ້ນ
+- `serve tutorial` ອ່ານບົດຮຽນແບບແນະນຳໃນເບົາຣ໌ເຊີ ທັງເປົ້າໝາຍຂອງແຕ່ລະຂັ້ນ ຄຳສັ່ງທີ່ຕ້ອງພິມ
+  ຄຳແນະນຳ ແລະ ຄຳສັ່ງເພີ່ມ ພ້ອມກະກຽມ sandbox ໃຫ້ `tutorial` ໃນ terminal ໃຊ້ ຄວາມຄືບໜ້າເກັບໄວ້ໃນແທັບ
+- `serve tutorial --full` ເພີ່ມແຜງ lab ທີ່ລັນແຕ່ລະຂັ້ນໃນໜ້າເວັບໄດ້ເລີຍ (loopback ເທົ່ານັ້ນ)
+  ພ້ອມຄຳແນະນຳ ຂ້າມຂັ້ນ ແລະ ເລີ່ມໃໝ່ ໂດຍໃຊ້ລາຍການອະນຸຍາດຊຸດດຽວກັບບົດຮຽນໃນ terminal
+- `serve network` ເປັນຕົວສ້າງຄຳຮ້ອງແບບ Postman (method, URL, params, headers, auth, body, timeout)
+  ພ້ອມໜ້າເບິ່ງຜົນຕອບ ແລະ ກັອບປີ້ເປັນ cURL; ໜ້າດຽວກັນຍັງຄົ້ນຫາ DNS ແລະ ສະແກນພອດໄດ້
 
 ---
 
@@ -161,10 +218,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. ກວດແຫຼ່ງທີ່ມາ
 cosign verify-blob \
-  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.0-linux-x86_64.tar.gz
+  ntc-v2.5.1-linux-x86_64.tar.gz
 ```
 
 **macOS:** ໄຟລ໌ Mach-O ບໍ່ໄດ້ລົງນາມ ເພາະບໍ່ມີ Apple Developer ID ຫຼື notarization ແບບຟຣີ. ການດາວໂຫຼດຜ່ານ npm ແລະ curl ບໍ່ຕັ້ງ quarantine ຜູ້ໃຊ້ສ່ວນໃຫຍ່ຈຶ່ງບໍ່ເຫັນ Gatekeeper. ສຳລັບດາວໂຫຼດຜ່ານ browser ໃຫ້ໃຊ້ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ໄດ້ຍົກເລີກວິທີຄລິກຂວາແລ້ວ).

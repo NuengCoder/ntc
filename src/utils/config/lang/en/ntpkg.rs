@@ -393,12 +393,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.src_docker".into(),
-        "Docker - Container runtime".into(),
+        "Docker Desktop - Container engine + GUI (engine, compose, Kubernetes)".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_docker_cli".into(),
+        "Docker CLI - Standalone docker/dockerd binaries (mini Docker)".into(),
     );
 
     m.insert(
         "ntpkg.src_docker_compose".into(),
         "Docker Compose - Multi-container orchestration".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_postman".into(),
+        "Postman - API client for building and testing HTTP APIs".into(),
     );
 
     m.insert(

@@ -64,6 +64,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ran.dry_run.env".into(), "environment: {}".into());
 
+    m.insert("ran.dry_run.good".into(), "  ເມື່ອສຳເລັດ: {}".into());
+
+    m.insert("ran.dry_run.bad".into(), "  ເມື່ອລົ້ມເຫຼວ/ຖືກຢຸດ: {}".into());
+
     m.insert(
         "ran.dry_run.summary".into(),
         "ທັງໝົດ {} target ຕາມລຳດັບ: {}".into(),
@@ -82,56 +86,69 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_deinit_fmt".into(),
-        " ran deinit ລຶບ {} ຈາກໄດເຣັກທໍຣີປັດຈຸບັນ".into(),
+        " ntc ran deinit ລຶບ {} ຈາກໄດເຣັກທໍຣີປັດຈຸບັນ".into(),
     );
 
     m.insert(
         "ran.help_dry_run".into(),
-        " ran --dry-run [target] ສະແດງສິ່ງທີ່ຈະແລ່ນ ໂດຍບໍ່ຮັນຈິງ".into(),
+        " ntc ran --dry-run [target] ສະແດງສິ່ງທີ່ຈະແລ່ນ ໂດຍບໍ່ຮັນຈິງ".into(),
     );
 
-    m.insert("ran.help_help".into(), " ran help ສະແດງຄຳຊ່ວຍເຫຼືອນີ້".into());
+    m.insert(
+        "ran.help_help".into(),
+        " ntc ran help ສະແດງຄຳຊ່ວຍເຫຼືອນີ້".into(),
+    );
 
     m.insert(
         "ran.help_init_fmt".into(),
-        " ran init ສ້າງ {} ໃນໄດເຣັກທໍຣີປັດຈຸບັນ".into(),
+        " ntc ran init ສ້າງ {} ໃນໄດເຣັກທໍຣີປັດຈຸບັນ".into(),
     );
 
     m.insert(
         "ran.help_info".into(),
-        " ran info <target> ສະແດງໄຟລ໌, deps, ຄຳສັ່ງ ແລະ ລຳດັບການແລ່ນຂອງ target".into(),
+        " ntc ran info <target> ສະແດງໄຟລ໌, deps, ຄຳສັ່ງ ແລະ ລຳດັບການແລ່ນຂອງ target".into(),
     );
 
     m.insert(
         "ran.help_list".into(),
-        " ran list ລາຍຊື່ targets ທີ່ມີທັງໝົດ".into(),
+        " ntc ran list ລາຍຊື່ targets ທີ່ມີທັງໝົດ".into(),
     );
 
-    m.insert("ran.info_usage".into(), "ການໃຊ້: ran info <target>".into());
+    m.insert(
+        "ran.info_usage".into(),
+        "ການໃຊ້: ntc ran info <target>".into(),
+    );
     m.insert("ran.info_title".into(), "Target: {}".into());
     m.insert("ran.info_file".into(), "  ໄຟລ໌: {}".into());
     m.insert("ran.info_deps".into(), "  deps: {}".into());
     m.insert("ran.info_order".into(), "  ລຳດັບ: {}".into());
     m.insert("ran.info_command".into(), "  ຄຳສັ່ງ:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_good".into(), "  ເມື່ອສຳເລັດ: {}".into());
+    m.insert("ran.info_bad".into(), "  ເມື່ອລົ້ມເຫຼວ: {}".into());
     m.insert("ran.info_none".into(), "(ບໍ່ມີ)".into());
 
     m.insert(
         "ran.help_standalone".into(),
-        " ran ເຮັດວຽກ target 'standalone' (default)".into(),
+        " ntc ran ເຮັດວຽກ target 'standalone' (default)".into(),
     );
 
     m.insert(
         "ran.help_target".into(),
-        " ran <target> ເຮັດວຽກ target ສະເພາະ".into(),
+        " ntc ran <target> ເຮັດວຽກ target ສະເພາະ".into(),
     );
 
     m.insert(
         "ran.help_title".into(),
-        "ran \u{2014} ntc task runner (ຄື Make ແຕ່ ntc-native)".into(),
+        "ntc ran \u{2014} ntc task runner (ຄື Make ແຕ່ ntc-native)".into(),
     );
 
     m.insert("ran.help_usage".into(), "Usage:".into());
+
+    m.insert(
+        "ran.help_shell_note".into(),
+        "ໃນ ntc shell ບໍ່ຕ້ອງພິມ `ntc`: `ran ...` ໃຊ້ໄດ້ເຊັ່ນກັນ".into(),
+    );
 
     m.insert("ran.not_found".into(), "ບໍ່ພົບ {} ໃນ {}".into());
 
@@ -144,6 +161,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.section_deps".into(), "Dependencies:".into());
 
     m.insert("ran.section_env".into(), "Environment:".into());
+
+    m.insert("ran.section_hooks".into(), "Hooks:".into());
+
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good runs after the target succeeds; bad runs when it fails or is aborted. Only the target you run carries its hooks — dependencies never do.".into(),
+    );
+
+    m.insert("ran.hook_good".into(), "on success".into());
+    m.insert("ran.hook_bad".into(), "on failure".into());
+    m.insert("ran.good_failed".into(), "[{}] good hook failed".into());
+    m.insert("ran.bad_failed".into(), "[{}] bad hook failed".into());
 
     m.insert("ran.section_note".into(), "Note:".into());
 
@@ -165,12 +194,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_check_fmt".into(),
-        " ran check ອ່ານ {} ແລະ ລາຍງານທຸກບັນຫາພ້ອມແຖວ".into(),
+        " ntc ran check ອ່ານ {} ແລະ ລາຍງານທຸກບັນຫາພ້ອມແຖວ".into(),
     );
 
     m.insert(
         "ran.help_fmt".into(),
-        " ran fmt <toml|json|yaml> ແປງ ranfile (-o <ໄຟລ໌>, -y ຂ້າມຄຳຖາມ)".into(),
+        " ntc ran fmt <toml|json|yaml> ແປງ ranfile (-o <ໄຟລ໌>, -y ຂ້າມຄຳຖາມ)".into(),
     );
 
     m.insert(

@@ -19,9 +19,9 @@ pub(crate) const STAY_ENV: &str = "NTC_STAY";
 /// - `ntc -c/--command <line>` → run that exact command line, without
 ///   reconstructing it from argv (so cmd/bash quoting is preserved)
 /// - `ntc -n` / `ntc --new [command...]` → open a new terminal (stay interactive), `Ok((false, 0))`
-/// - `ntc --upgrade` → self-upgrade, `Ok((false, 0))`
+/// - `ntc --upgrade/-u` → self-upgrade, `Ok((false, 0))`
 /// - `ntc --version` / `ntc -v` → version, `Ok((false, 0))`
-/// - `ntc --here` → interactive shell in the current directory, ignoring the
+/// - `ntc --here/--cwd/-w` → interactive shell in the current directory, ignoring the
 ///   last session directory, `Ok((true, 0))`
 /// - `ntc -p/--path <dir>` → interactive shell starting in `<dir>`,
 ///   `Ok((true, 0))`
@@ -47,12 +47,14 @@ pub fn run_cli() -> Result<(bool, i32)> {
             );
             Ok((false, 0))
         }
-        "--upgrade" => crate::shell::commands::support::upgrade::cmd_upgrade().map(|_| (false, 0)),
+        "--upgrade" | "-u" => {
+            crate::shell::commands::support::upgrade::cmd_upgrade().map(|_| (false, 0))
+        }
         "--help" | "-h" => {
             print_help();
             Ok((false, 0))
         }
-        "--here" => {
+        "--here" | "--cwd" | "-w" => {
             // Start in the launch directory and skip the session feature for
             // this run (no restore, no save).
             let cwd = std::env::current_dir()?;

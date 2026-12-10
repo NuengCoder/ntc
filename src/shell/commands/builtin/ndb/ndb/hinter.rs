@@ -35,6 +35,9 @@ pub(crate) const ROOT_COMMANDS: &[&str] = &[
     "i",
     "sql",
     "query",
+    "er",
+    "gener",
+    "generate",
     "dbal",
     "clear",
     "cls",
@@ -73,6 +76,9 @@ pub(crate) const DB_COMMANDS: &[&str] = &[
     "indexes",
     "idx",
     "info",
+    "er",
+    "gener",
+    "generate",
     "dbal",
     "interface",
     "use",
@@ -689,6 +695,8 @@ mod tests {
         assert!(h.candidates_for("inf").contains(&"info".to_string()));
         assert!(h.candidates_for("ind").contains(&"indexes".to_string()));
         assert!(h.candidates_for("mor").contains(&"more".to_string()));
+        assert!(h.candidates_for("e").contains(&"er".to_string()));
+        assert!(h.candidates_for("gene").contains(&"generate".to_string()));
     }
 
     #[test]

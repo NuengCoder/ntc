@@ -170,6 +170,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ndb.help_root_er".into(),
+        "er | gener                 Generate an ER diagram as HTML (interface first)".into(),
+    );
+
+    m.insert(
         "ndb.help_root_clear".into(),
         "clear | cls                Clear screen and re-show databases".into(),
     );
@@ -242,6 +247,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ndb.help_db_info".into(),
         "info                     Show file, engine and object counts".into(),
+    );
+
+    m.insert(
+        "ndb.help_db_er".into(),
+        "er | gener | generate     Write an ER diagram of this database as HTML".into(),
     );
 
     m.insert(
@@ -539,4 +549,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.backup_done".into(), "Backup saved: {}".into());
 
     m.insert("ndb.backup_failed".into(), "Backup failed: {}".into());
+
+    m.insert("ndb.er_saved".into(), "ER diagram saved: {}".into());
+
+    m.insert(
+        "ndb.er_failed".into(),
+        "Failed to generate ER diagram: {}".into(),
+    );
+
+    m.insert(
+        "ndb.er_needs_db".into(),
+        "Open a database first: interface <file.db>".into(),
+    );
 }

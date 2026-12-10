@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTC calmath</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236ee7d8'/%3E%3Ctext x='16' y='24' font-family='Segoe UI,Arial' font-size='20' font-weight='700' fill='%230b0d12' text-anchor='middle'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --panel: #151821;
+    --panel-2: #10131b;
+    --line: #2b3040;
+    --text: #e7e9f0;
+    --muted: #8d95a9;
+    --accent: #8b7cf6;
+    --accent-2: #6ee7d8;
+    --danger: #ff7387;
+    --ok: #65d99a;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0b0d12;
+    color: var(--text);
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button {
+    border: 1px solid var(--line);
+    background: #1b1f2b;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #242938; border-color: #3b4257; }
+  code { font-family: var(--mono); color: var(--accent-2); }
+
+  /* align-content:start keeps auto rows from stretching apart when the page
+     is shorter than the viewport. */
+  .app { display: grid; grid-template-columns: 224px 1fr; min-height: 100vh; align-content: start; }
+  aside {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column;
+    padding: 18px 12px 14px;
+    background: #0e111a;
+    border-right: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px; }
+  .logo {
+    width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto;
+    border-radius: 10px; color: #0b0d12; font-weight: 700; font-size: 17px;
+    background: linear-gradient(135deg, var(--accent-2), #2f8f85);
+  }
+  .brand h1 { font-size: 15px; margin: 0; }
+  .brand p { margin: 1px 0 0; color: var(--muted); font-size: 11.5px; }
+  .nav-group { margin-bottom: 14px; }
+  .nav-group > span {
+    display: block; padding: 0 8px 6px;
+    font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: #6f778c; font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 10px; margin-bottom: 2px;
+    border: 0; border-radius: 8px;
+    background: transparent; color: #c3c9d8;
+    text-align: left; font-size: 13.5px;
+  }
+  .nav-item:hover { background: #171b26; }
+  .nav-item[aria-current="true"] {
+    background: linear-gradient(90deg, rgba(110,231,216,.22), rgba(110,231,216,.05));
+    color: #fff;
+    box-shadow: inset 2px 0 0 var(--accent-2);
+  }
+  .nav-item .glyph { width: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .nav-item[aria-current="true"] .glyph { color: var(--accent-2); }
+  .side-foot { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+  .side-foot .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+  .side-foot .dot.off { background: var(--danger); }
+
+  main { min-width: 0; padding: 22px 26px 60px; max-width: 940px; }
+  .top { margin-bottom: 16px; }
+  .top h2 { margin: 0; font-size: 19px; }
+  .top p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .label {
+    display: block; margin-bottom: 6px;
+    font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  input[type="text"], select, textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, .16);
+  }
+  input[type="text"] { font-family: var(--mono); }
+  select { cursor: pointer; }
+  textarea {
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    min-height: 96px; resize: vertical;
+  }
+  textarea[readonly] { background: #0c0f16; }
+  .expr-input { font-size: 15px; }
+  .result {
+    min-height: 42px;
+    margin: 4px 0 2px;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .result.empty { color: var(--muted); font-weight: 400; font-size: 16px; }
+  .result.err { color: var(--danger); font-size: 15px; font-weight: 500; }
+  .error { color: var(--danger); font-size: 13px; margin: 6px 0 0; word-break: break-word; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .examples button {
+    font-family: var(--mono); font-size: 12px; padding: 4px 9px;
+    background: transparent; color: var(--accent-2); border-color: #263241;
+  }
+  .examples button:hover { background: #141b22; }
+  .history { margin: 6px 0 0; padding: 0; list-style: none; }
+  .history li {
+    display: flex; gap: 12px; align-items: baseline;
+    padding: 6px 8px; border-bottom: 1px solid #222735;
+    font-family: var(--mono); font-size: 12.5px;
+    cursor: pointer;
+  }
+  .history li:hover { background: #1a1e2a; }
+  .history li:last-child { border-bottom: 0; }
+  .history .h-expr { color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history .h-result { white-space: nowrap; }
+  .history-empty { color: var(--muted); font-size: 12.5px; padding: 6px 8px; }
+  .out-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .out-head .label { margin: 0; }
+  .out-head .spacer { flex: 1; }
+  .out-head button { padding: 4px 10px; font-size: 12px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .field { flex: 1 1 190px; margin-bottom: 14px; }
+  .arrow { align-self: center; color: var(--muted); padding-bottom: 12px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+  @media (max-width: 820px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside {
+      position: static; height: auto; overflow: visible;
+      border-right: 0; border-bottom: 1px solid var(--line);
+      padding: 12px 12px 8px;
+      min-width: 0;
+    }
+    .brand { padding-bottom: 10px; }
+    .nav-group { display: contents; }
+    .nav-group > span { display: none; }
+    aside .nav { display: flex; gap: 6px; overflow-x: auto; min-width: 0; }
+    .nav-item { width: auto; white-space: nowrap; margin: 0; }
+    .nav-item .glyph { display: none; }
+    .side-foot { display: none; }
+    main { padding: 16px 14px 48px; }
+    .arrow { display: none; }
+  }
+  @media (max-width: 560px) {
+    .result { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">&Sigma;</div>
+      <div>
+        <h1>ntc calmath</h1>
+        <p>shell engines, in the browser</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <span>Calculate</span>
+        <button class="nav-item" data-view="math"><i class="glyph">∑</i>Math</button>
+      </div>
+      <div class="nav-group">
+        <span>Codec</span>
+        <button class="nav-item" data-view="encode"><i class="glyph">↦</i>Encode</button>
+        <button class="nav-item" data-view="decode"><i class="glyph">↤</i>Decode</button>
+        <button class="nav-item" data-view="convert"><i class="glyph">⇄</i>Convert</button>
+        <button class="nav-item" data-view="hash"><i class="glyph">#</i>Hash</button>
+      </div>
+    </nav>
+    <div class="side-foot"><span class="dot" id="dot"></span><span id="status">ready</span></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h2 id="view-title">Math</h2>
+      <p id="view-sub">evaluate one expression with the shell's math engine</p>
+    </div>
+
+    <section class="panel" id="view-math">
+      <div class="field">
+        <label class="label" for="math-expr">Expression</label>
+        <input id="math-expr" class="expr-input" type="text" spellcheck="false" autocomplete="off"
+               placeholder="e.g. (2^8 - 1) / sqrt(49)">
+      </div>
+      <div class="result empty" id="math-result" aria-live="polite">type an expression</div>
+      <div class="error" id="math-error" hidden></div>
+      <div class="examples" id="math-examples"></div>
+      <div class="field" style="margin-top:16px">
+        <span class="label">History</span>
+        <ul class="history" id="math-history"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="view-encode" hidden>
+      <p class="hint">Text in, encoded text out — identical to <code>encode &lt;fmt&gt;</code>.</p>
+      <div class="field">
+        <label class="label" for="encode-format">Format</label>
+        <select id="encode-format">
+          <option value="b64">base64</option>
+          <option value="hex">hex</option>
+          <option value="url">url</option>
+          <option value="b2">binary (b2)</option>
+          <option value="b10">decimal (b10)</option>
+          <option value="utf8">utf8 escapes</option>
+          <option value="utf16">utf16 escapes</option>
+          <option value="ascii">ascii escapes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="encode-input">Input</label>
+        <textarea id="encode-input" spellcheck="false" placeholder="hello"></textarea>
+      </div>
+      <div class="out-head">
+        <span class="label">Result</span>
+        <span class="spacer"></span>
+        <button type="button" class="copy" data-target="encode-output">Copy</button>
+      </div>
+      <textarea id="encode-output" readonly spellcheck="false"></textarea>
+      <div class="meta" id="encode-meta"></div>
+      <div class="error" id="encode-error" hidden></div>
+    </section>
+
+    <section class="panel" id="view-decode" hidden>
+      <p class="hint">Encoded text in, decoded text out — identical to <code>decode &lt;fmt&gt;</code>.</p>
+      <div class="field">
+        <label class="label" for="decode-format">Format</label>
+        <select id="decode-format">
+          <option value="b64">base64</option>
+          <option value="hex">hex</option>
+          <option value="url">url</option>
+          <option value="b2">binary (b2)</option>
+          <option value="b10">decimal (b10)</option>
+          <option value="utf8">utf8 escapes</option>
+          <option value="utf16">utf16 escapes</option>
+          <option value="ascii">ascii escapes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="decode-input">Input</label>
+        <textarea id="decode-input" spellcheck="false" placeholder="aGVsbG8="></textarea>
+      </div>
+      <div class="out-head">
+        <span class="label">Result</span>
+        <span class="spacer"></span>
+        <button type="button" class="copy" data-target="decode-output">Copy</button>
+      </div>
+      <textarea id="decode-output" readonly spellcheck="false"></textarea>
+      <div class="meta" id="decode-meta"></div>
+      <div class="error" id="decode-error" hidden></div>
+    </section>
+
+    <section class="panel" id="view-convert" hidden>
+      <p class="hint">Pick where the data is and where it should go — identical to <code>cvcode &lt;from&gt; … to &lt;to&gt;</code>.</p>
+      <div class="row">
+        <div class="field">
+          <label class="label" for="convert-from">From</label>
+          <select id="convert-from">
+            <option value="b64">base64</option>
+            <option value="hex">hex</option>
+            <option value="url">url</option>
+            <option value="b2">binary (b2)</option>
+            <option value="b10">decimal (b10)</option>
+            <option value="utf8">utf8 escapes</option>
+            <option value="utf16">utf16 escapes</option>
+            <option value="ascii">ascii escapes</option>
+            <option value="plaintext">plain text</option>
+          </select>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="field">
+          <label class="label" for="convert-to">To</label>
+          <select id="convert-to">
+            <option value="hex">hex</option>
+            <option value="b64">base64</option>
+            <option value="url">url</option>
+            <option value="b2">binary (b2)</option>
+            <option value="b10">decimal (b10)</option>
+            <option value="utf8">utf8 escapes</option>
+            <option value="utf16">utf16 escapes</option>
+            <option value="ascii">ascii escapes</option>
+            <option value="plaintext">plain text</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="convert-input">Input</label>
+        <textarea id="convert-input" spellcheck="false" placeholder="aGVsbG8="></textarea>
+      </div>
+      <div class="out-head">
+        <span class="label">Result</span>
+        <span class="spacer"></span>
+        <button type="button" class="copy" data-target="convert-output">Copy</button>
+      </div>
+      <textarea id="convert-output" readonly spellcheck="false"></textarea>
+      <div class="meta" id="convert-meta"></div>
+      <div class="error" id="convert-error" hidden></div>
+    </section>
+
+    <section class="panel" id="view-hash" hidden>
+      <p class="hint">Text in, hex digest out — identical to <code>enhash &lt;algo&gt;</code>.</p>
+      <div class="field">
+        <label class="label" for="hash-algorithm">Algorithm</label>
+        <select id="hash-algorithm"></select>
+      </div>
+      <p class="hint" id="hash-algorithms">loading algorithms…</p>
+      <div class="field">
+        <label class="label" for="hash-input">Input</label>
+        <textarea id="hash-input" spellcheck="false" placeholder="hello"></textarea>
+      </div>
+      <div class="out-head">
+        <span class="label">Digest</span>
+        <span class="spacer"></span>
+        <button type="button" class="copy" data-target="hash-output">Copy</button>
+      </div>
+      <textarea id="hash-output" readonly spellcheck="false"></textarea>
+      <div class="meta" id="hash-meta"></div>
+      <div class="error" id="hash-error" hidden></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const el = (id) => document.getElementById(id);
+  const VIEWS = {
+    math:    { title: "Math", sub: "evaluate one expression with the shell's math engine" },
+    encode:  { title: "Encode", sub: "text to base64, hex, url, binary, decimal or escapes" },
+    decode:  { title: "Decode", sub: "encoded text back to plain text" },
+    convert: { title: "Convert", sub: "decode one format and re-encode as another" },
+    hash:    { title: "Hash", sub: "text to a hex digest with the shell's enhash engines" }
+  };
+
+  let failures = 0;
+  function mark(ok) {
+    failures = ok ? 0 : failures + 1;
+    el("dot").classList.toggle("off", !ok);
+    el("status").textContent = ok ? "ready" : "request failed";
+  }
+
+  async function post(path, payload) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({ error: "invalid server response" }));
+    if (!response.ok) throw new Error(data.error || "request failed");
+    mark(true);
+    return data;
+  }
+
+  async function get(path) {
+    const response = await fetch(path, { headers: { "accept": "application/json" } });
+    const data = await response.json().catch(() => ({ error: "invalid server response" }));
+    if (!response.ok) throw new Error(data.error || "request failed");
+    mark(true);
+    return data;
+  }
+
+  // ── views: built lazily, so a tool does not touch the DOM or the server
+  //    until it is opened for the first time ─────────────────────────────────
+  const built = new Set();
+  const tools = {};
+
+  function showView(name) {
+    if (!VIEWS[name]) name = "math";
+    for (const key of Object.keys(VIEWS)) el("view-" + key).hidden = key !== name;
+    for (const item of document.querySelectorAll(".nav-item")) {
+      item.setAttribute("aria-current", String(item.dataset.view === name));
+    }
+    el("view-title").textContent = VIEWS[name].title;
+    el("view-sub").textContent = VIEWS[name].sub;
+    try { history.replaceState(null, "", "#" + name); } catch (e) { /* file:// */ }
+    if (!built.has(name) && name !== "math") {
+      built.add(name);
+      tools[name]();
+    }
+    if (name === "math") mathInput.focus();
+  }
+
+  for (const item of document.querySelectorAll(".nav-item")) {
+    item.addEventListener("click", () => showView(item.dataset.view));
+  }
+
+  // ── math ─────────────────────────────────────────────────────────────────
+  const mathInput = el("math-expr");
+  const mathResult = el("math-result");
+  const mathError = el("math-error");
+  const mathHistory = el("math-history");
+  const entries = [];
+  const EXAMPLES = [
+    "(2^8 - 1) / 7",
+    "sqrt(144) + abs(-3)",
+    "sin(pi / 2)",
+    "log10(1000)",
+    "tohex(255)",
+    "tohumanbytes(1536)"
+  ];
+  let mathTimer = 0;
+  let mathSeq = 0;
+
+  function setResult(text, style) {
+    mathResult.textContent = text;
+    mathResult.className = "result" + (style ? " " + style : "");
+  }
+
+  function renderHistory() {
+    mathHistory.textContent = "";
+    if (!entries.length) {
+      const empty = document.createElement("li");
+      empty.className = "history-empty";
+      empty.textContent = "nothing evaluated yet";
+      mathHistory.append(empty);
+      return;
+    }
+    for (const entry of entries) {
+      const item = document.createElement("li");
+      item.title = "Use this expression again";
+      const expr = document.createElement("span");
+      expr.className = "h-expr";
+      expr.textContent = entry.expr;
+      const result = document.createElement("span");
+      result.className = "h-result";
+      result.textContent = entry.result;
+      item.append(expr, result);
+      item.addEventListener("click", () => {
+        mathInput.value = entry.expr;
+        evaluateMath(true);
+        mathInput.focus();
+      });
+      mathHistory.append(item);
+    }
+  }
+
+  function remember(expr, result) {
+    const at = entries.findIndex((entry) => entry.expr === expr);
+    if (at >= 0) entries.splice(at, 1);
+    entries.unshift({ expr, result });
+    entries.length = Math.min(entries.length, 8);
+    renderHistory();
+  }
+
+  async function evaluateMath(rememberIt) {
+    const expr = mathInput.value.trim();
+    if (!expr) {
+      setResult("type an expression", "empty");
+      mathError.hidden = true;
+      return;
+    }
+    const seq = ++mathSeq;
+    try {
+      const data = await post("/api/calmath/math", { expr });
+      if (seq !== mathSeq) return;
+      setResult(data.result);
+      mathError.hidden = true;
+      if (rememberIt) remember(data.expr || expr, data.result);
+    } catch (error) {
+      if (seq !== mathSeq) return;
+      setResult(error.message, "err");
+      mathError.hidden = true;
+      mark(false);
+    }
+  }
+
+  mathInput.addEventListener("input", () => {
+    clearTimeout(mathTimer);
+    mathTimer = setTimeout(() => evaluateMath(false), 220);
+  });
+  mathInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    clearTimeout(mathTimer);
+    evaluateMath(true);
+  });
+  el("math-examples").append(...EXAMPLES.map((expr) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.textContent = expr;
+    chip.addEventListener("click", () => {
+      mathInput.value = expr;
+      evaluateMath(true);
+      mathInput.focus();
+    });
+    return chip;
+  }));
+  renderHistory();
+
+  // ── codec tools ──────────────────────────────────────────────────────────
+  function codecTool(prefix, mode) {
+    const format = el(prefix + "-format");
+    const from = el(prefix + "-from");
+    const to = el(prefix + "-to");
+    const input = el(prefix + "-input");
+    const output = el(prefix + "-output");
+    const meta = el(prefix + "-meta");
+    const error = el(prefix + "-error");
+    let timer = 0;
+    let seq = 0;
+
+    function clear() {
+      output.value = "";
+      meta.textContent = "";
+      error.hidden = true;
+    }
+
+    async function run() {
+      const value = input.value;
+      if (!value.trim()) { clear(); return; }
+      const payload = { mode, input: value };
+      if (from) { payload.format = from.value; payload.to = to.value; }
+      else { payload.format = format.value; }
+      const mine = ++seq;
+      try {
+        const data = await post("/api/calmath/codec", payload);
+        if (mine !== seq) return;
+        output.value = data.output;
+        meta.textContent = (data.binary ? "binary — hex preview · " : "")
+          + data.bytes + (data.bytes === 1 ? " byte" : " bytes");
+        error.hidden = true;
+      } catch (err) {
+        if (mine !== seq) return;
+        clear();
+        error.textContent = err.message;
+        error.hidden = false;
+        mark(false);
+      }
+    }
+
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 220); };
+    input.addEventListener("input", schedule);
+    if (format) format.addEventListener("change", run);
+    if (from) from.addEventListener("change", run);
+    if (to) to.addEventListener("change", run);
+    // Opening the tool answers whatever is already typed in it.
+    return { activate: () => { if (input.value.trim()) run(); } };
+  }
+
+  tools.encode = () => { tools._encode = codecTool("encode", "encode"); };
+  tools.decode = () => { tools._decode = codecTool("decode", "decode"); };
+  tools.convert = () => { tools._convert = codecTool("convert", "convert"); };
+
+  // ── hash ─────────────────────────────────────────────────────────────────
+  // The picker and its caption come from GET /api/calmath/hash, so the page
+  // always lists exactly the algorithms `enhash` supports.
+  function hashTool() {
+    const algorithm = el("hash-algorithm");
+    const list = el("hash-algorithms");
+    const input = el("hash-input");
+    const output = el("hash-output");
+    const meta = el("hash-meta");
+    const error = el("hash-error");
+    let timer = 0;
+    let seq = 0;
+
+    function fill(algorithms) {
+      algorithm.textContent = "";
+      for (const name of algorithms) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        algorithm.append(option);
+      }
+      if (algorithms.includes("sha256")) algorithm.value = "sha256";
+      list.textContent = "algorithms: " + algorithms.join(", ");
+    }
+
+    function clear() {
+      output.value = "";
+      meta.textContent = "";
+      error.hidden = true;
+    }
+
+    async function run() {
+      const value = input.value;
+      if (!value.trim()) { clear(); return; }
+      const mine = ++seq;
+      try {
+        const data = await post("/api/calmath/hash", {
+          algorithm: algorithm.value,
+          input: value
+        });
+        if (mine !== seq) return;
+        output.value = data.output;
+        meta.textContent = data.algorithm + " · "
+          + data.bytes + (data.bytes === 1 ? " byte" : " bytes");
+        error.hidden = true;
+      } catch (err) {
+        if (mine !== seq) return;
+        clear();
+        error.textContent = err.message;
+        error.hidden = false;
+        mark(false);
+      }
+    }
+
+    get("/api/calmath/hash")
+      .then((data) => fill(data.algorithms || []))
+      .catch((err) => {
+        list.textContent = "";
+        error.textContent = err.message;
+        error.hidden = false;
+      });
+
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 220); };
+    input.addEventListener("input", schedule);
+    algorithm.addEventListener("change", run);
+    return { activate: () => { if (input.value.trim()) run(); } };
+  }
+
+  tools.hash = () => { tools._hash = hashTool(); };
+
+  // ── copy buttons ─────────────────────────────────────────────────────────
+  for (const button of document.querySelectorAll("button.copy")) {
+    button.addEventListener("click", async () => {
+      const target = el(button.dataset.target);
+      const text = target.value || target.textContent || "";
+      const label = button.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied";
+      } catch (e) {
+        target.select();
+        button.textContent = document.execCommand("copy") ? "Copied" : "Select + Ctrl+C";
+      }
+      setTimeout(() => { button.textContent = label; }, 1200);
+    });
+  }
+
+  // ── boot ─────────────────────────────────────────────────────────────────
+  built.add("math");
+  showView((location.hash || "").replace("#", "") || "math");
+})();
+</script>
+</body>
+</html>

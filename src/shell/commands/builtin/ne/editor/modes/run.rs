@@ -24,6 +24,15 @@ impl Editor {
             let col = m.column as usize;
             let split = self.run_split_row();
 
+            // Any left click collapses multi-cursor insert, the panel
+            // included: the click picks one place to work (VSCode).
+            if matches!(
+                m.kind,
+                crossterm::event::MouseEventKind::Down(crossterm::event::MouseButton::Left)
+            ) {
+                self.leave_multi_cursor();
+            }
+
             // Fixed 50% split: the separator row is not draggable and
             // consumes no mouse action.
             if (m.row as usize) == split {

@@ -9,6 +9,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.service_help".into(),
+        "serve <service> help ## 显示该服务的全部旗标与示例".into(),
+    );
+
+    m.insert(
         "help.serve.chess".into(),
         "serve chess [--online] ## 国际象棋 hotseat/AI/教练（--online：大厅 + 房间）".into(),
     );
@@ -26,7 +31,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## 浏览 SQLite：选择此文件夹中的数据库、查看结构/数据，可选 --write".into(),
+        "serve ndb ## 浏览 SQLite：选择此文件夹中的数据库、查看结构/数据、ER 图，可选 --write"
+            .into(),
     );
 
     m.insert(
@@ -50,7 +56,78 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.ral".into(),
+        "serve ral ## Inspect run aliases, hints and expansion previews (read-only)".into(),
+    );
+
+    m.insert(
+        "help.serve.ran".into(),
+        "serve ran ## Inspect NTCRANFILE targets, dependencies and dry-run plans".into(),
+    );
+
+    m.insert(
+        "help.serve.files".into(),
+        "serve files [--share] ## 文件网盘：浏览器上传/下载，--share 显示局域网 URL + 二维码"
+            .into(),
+    );
+
+    m.insert(
+        "help.serve.http_server".into(),
+        "serve http-server [目录] ## 为文件夹提供静态服务（默认当前目录）".into(),
+    );
+
+    m.insert(
+        "help.serve.mdview".into(),
+        "serve mdview [目录] ## Markdown 查看/编辑，保存到文件旁".into(),
+    );
+
+    m.insert(
+        "help.serve.mycom".into(),
+        "serve mycom [--all] ## 进程、端口与系统面板（--all：Wi-Fi + GPU）".into(),
+    );
+
+    m.insert(
+        "help.serve.calmath".into(),
+        "serve calmath ## 浏览器计算器：数学、单位与哈希".into(),
+    );
+
+    m.insert(
+        "help.serve.igcare".into(),
+        "serve igcare ## 忽略/关注规则编辑器，支持 JSON 导入导出".into(),
+    );
+
+    m.insert(
+        "help.serve.deadlock".into(),
+        "serve deadlock ## 加密笔记库（用口令解锁）".into(),
+    );
+
+    m.insert(
+        "help.serve.tutorial".into(),
+        "serve tutorial ## 交互式课程目录与实验区".into(),
+    );
+
+    m.insert(
+        "help.serve.network".into(),
+        "serve network ## HTTP 请求工作台（工具、构造器、邮件、网页）".into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
-        "serve files --port 8080 ## 在端口 8080 启动文件网盘服务器".into(),
+        "serve files --share ## 在 files 默认端口启动文件网盘并显示局域网二维码".into(),
+    );
+
+    m.insert(
+        "help.serve.example2".into(),
+        "serve backup . ## 对比并恢复此文件夹".into(),
+    );
+
+    m.insert(
+        "help.serve.example3".into(),
+        "serve git ## 当前仓库的 Git 图形界面".into(),
+    );
+
+    m.insert(
+        "help.serve.example4".into(),
+        "serve config ## 设置与各服务的端口/绑定".into(),
     );
 }

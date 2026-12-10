@@ -20,7 +20,37 @@ use rustyline::{Config as RlConfig, Context, Editor};
 use rustyline::{EventHandler, KeyCode, KeyEvent, Modifiers};
 use std::borrow::Cow;
 use std::io::IsTerminal;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+/// Last word of the previous command, inserted by Alt+. (the readline-
+/// style "yank last argument" shortcut).
+static LAST_ARGUMENT: Mutex<Option<String>> = Mutex::new(None);
+
+fn remember_last_argument(command: &str) {
+    if let Ok(mut slot) = LAST_ARGUMENT.lock() {
+        *slot = super::expand::last_argument(command);
+    }
+}
+
+/// Alt+.: insert the previous command's last argument at the caret.
+struct InsertLastArgument;
+
+impl ConditionalEventHandler for InsertLastArgument {
+    fn handle(
+        &self,
+        _evt: &Event,
+        _n: RepeatCount,
+        _positive: bool,
+        _ctx: &EventContext,
+    ) -> Option<Cmd> {
+        let arg = LAST_ARGUMENT.lock().ok()?.clone()?;
+        if arg.is_empty() {
+            None
+        } else {
+            Some(Cmd::Insert(1, arg))
+        }
+    }
+}
 
 /// Combined rustyline helper wrapping our custom hinter.
 struct NtcHelper {
@@ -336,6 +366,22 @@ fn integration_bash_entry(line: &str) -> bool {
     crate::shell::ext_complete::is_bash(first)
 }
 
+/// True while commands are running inside the interactive ntc shell.
+///
+/// One-shot `ntc <command>` invocations also have a terminal on stdin, so
+/// stdin alone cannot tell them apart. Help text uses this flag to decide
+/// whether to advertise the bare `ran ...` form (interactive) or the portable
+/// `ntc ran ...` form (one-shot).
+static INTERACTIVE_SHELL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn mark_interactive_shell() {
+    INTERACTIVE_SHELL.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn in_interactive_shell() -> bool {
+    INTERACTIVE_SHELL.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// True when this shell runs inside the editor's embedded terminal
 /// (spawned with `NTC_IN_EDITOR=1`). The embedded shell keeps the PTY
 /// working directory (the editor's CWD) and must not restore or save
@@ -398,6 +444,9 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
     // Piped/redirected stdin is a command script, not a terminal to edit.
     let script_input = !std::io::stdin().is_terminal();
     crate::shell::stdin::set_script_mode(script_input);
+    if !script_input {
+        mark_interactive_shell();
+    }
 
     // Inject active ntpkg runtime bin directories into PATH
     let pkg_dirs = crate::shell::commands::builtin::ntpkg::ntpkg::build_package_path_entries();
@@ -453,6 +502,11 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         KeyEvent(KeyCode::Right, Modifiers::NONE),
         EventHandler::Conditional(Box::new(RightIgnoresIdleHint)),
     );
+    // Alt+.: previous command's last argument (bash-style).
+    rl.bind_sequence(
+        KeyEvent(KeyCode::Char('.'), Modifiers::ALT),
+        EventHandler::Conditional(Box::new(InsertLastArgument)),
+    );
     // Windows Terminal and several other terminals consume Ctrl+V themselves,
     // so screenshot paste uses Ctrl+P / Alt+V. Both fall back to the normal key
     // action when the clipboard has no image; Ctrl+V keeps its text-paste role.
@@ -485,7 +539,10 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         }
     }
 
-    if show_startup_header() {
+    // A welcome box and a directory tree are for someone looking at the
+    // screen; a piped script has no screen, and a wrapper reading this output
+    // (see `shell::embed`) would have to filter them out of every reply.
+    if !script_input && show_startup_header() {
         println!();
         println!(
             "{}",
@@ -514,13 +571,17 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
     // Daily new-release notice (max 1x/24h, background thread, silent on
     // failure): needs internet + GitHub tag newer than this build. HP skips
     // the automatic check; explicit `version` still prints.
-    if !crate::utils::performance::high_performance() {
+    if !script_input && !crate::utils::performance::high_performance() {
         crate::shell::update_check::spawn_update_check();
     }
-    show_nav_view(&nav);
+    if !script_input {
+        show_nav_view(&nav);
+    }
 
     let mut mode = ForeignMode::None;
     let mut host_dir = String::new();
+    // Scripted input has no rustyline history, so keep the previous line here.
+    let mut last_script_line: Option<String> = None;
 
     loop {
         // Check if theme changed
@@ -602,6 +663,17 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
                 helper.hinter.next_idle_hint(prompt_width);
             }
         }
+        // `!!`, `!?` and Alt+. all look at the line before this one,
+        // captured here before the current line is appended to history.
+        let previous_command = if script_input {
+            last_script_line.clone()
+        } else {
+            rl.history().iter().last().cloned()
+        };
+        if let Some(ref previous) = previous_command {
+            remember_last_argument(previous);
+        }
+
         let readline = if script_input {
             read_script_line()
         } else {
@@ -634,17 +706,48 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
             Err(_) => break,
         };
 
-        let line = line
+        let raw_line = line
             .trim()
             .trim_start_matches('\u{feff}')
             .trim_end_matches('\u{feff}');
-        if line.is_empty() {
+        if raw_line.is_empty() {
             continue;
+        }
+        if script_input {
+            last_script_line = Some(raw_line.to_string());
         }
 
         // Raw line before alias expansion: `tutorial` lessons check it so
         // running a freshly created alias still counts.
-        crate::shell::commands::builtin::tutorial::tutorial::note_input(line);
+        crate::shell::commands::builtin::tutorial::tutorial::note_input(raw_line);
+
+        // `!!` → previous command, `!?` → its last argument, then `{…}`
+        // brace expansion. All run before alias lookup so an expanded alias
+        // name is picked up.
+        let history_line =
+            super::expand::expand_history_refs(raw_line, previous_command.as_deref());
+        let last_arg_line =
+            super::expand::expand_last_argument_refs(&history_line, previous_command.as_deref());
+        let braced_line = super::expand::expand_braces(&last_arg_line);
+        let history_changed = last_arg_line != raw_line;
+        let braces_changed = braced_line != last_arg_line;
+        let line = braced_line.trim();
+        if line.is_empty() {
+            continue;
+        }
+
+        // Show what the shortcut turned into before it runs. `!!` / `!?`
+        // always preview; brace expansion previews only for destructive commands
+        // (`rmf *.{png,jpg}`, `sudo rm -rf {…}`, …) to avoid noise on
+        // everyday `echo {1..3}`-style lines. Scripts stay quiet.
+        if !script_input
+            && (history_changed || (braces_changed && super::expand::is_risky_command(line)))
+        {
+            println!(
+                "{}",
+                crate::utils::theme::ThemeColor::BrightBlack.paint_ansi(&format!("↳ {}", line))
+            );
+        }
 
         // ── ntc ps mode: PowerShell runs the line, ntc keeps the editor ──
         if mode == ForeignMode::Ps {
@@ -857,8 +960,15 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         // Drop any stale suppression flag left by an earlier command line.
         let _ = take_watch_refresh_suppressed();
         let mut should_exit = false;
-        match execute_command(&expanded, &mut nav, &watcher_handle) {
-            Ok(exit) => {
+        // The success flag is kept for the embed marker: `execute_command`
+        // swallows it, and a wrapper needs to know whether the line worked.
+        let succeeded;
+        match crate::shell::commands::execute_command_with_status(
+            &expanded,
+            &mut nav,
+            &watcher_handle,
+        ) {
+            Ok((exit, success)) => {
                 // Keep watcher in sync after the command (cheap no-op if same path)
                 if let Some(ref wh) = watcher_handle {
                     let _ = wh.update_path(nav.current_path());
@@ -866,9 +976,11 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
                 // Refresh git status cache so prompt stays accurate
                 crate::utils::git::invalidate();
                 should_exit = exit;
+                succeeded = success;
             }
             Err(e) => {
                 print_error(&format!("{}", e));
+                succeeded = false;
             }
         }
         if in_editor {
@@ -881,6 +993,16 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         // `cd` has already moved us). Never reveals the answer.
         if !should_exit {
             crate::shell::commands::builtin::tutorial::tutorial::after_command(&nav);
+        }
+
+        // Embedder protocol: one status line marks the end of this command's
+        // output, so a wrapper can read exactly one reply at a time.
+        if script_input {
+            if let Some(line) = crate::shell::embed::status_line(&nav, succeeded) {
+                use std::io::Write;
+                println!("{}", line);
+                let _ = std::io::stdout().flush();
+            }
         }
 
         // `clear` already redrew the view: swallow any pending watcher events

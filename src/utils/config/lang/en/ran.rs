@@ -71,6 +71,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ran.dry_run.env".into(), "environment: {}".into());
 
+    m.insert("ran.dry_run.good".into(), "  on success: {}".into());
+
+    m.insert("ran.dry_run.bad".into(), "  on failure or abort: {}".into());
+
     m.insert(
         "ran.dry_run.summary".into(),
         "{} target(s), in order: {}".into(),
@@ -95,56 +99,69 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_deinit_fmt".into(),
-        " ran deinit Remove {} from the current directory".into(),
+        " ntc ran deinit Remove {} from the current directory".into(),
     );
 
     m.insert(
         "ran.help_dry_run".into(),
-        " ran --dry-run [target] Show what would run without executing it".into(),
+        " ntc ran --dry-run [target] Show what would run without executing it".into(),
     );
 
-    m.insert("ran.help_help".into(), " ran help Show this help".into());
+    m.insert(
+        "ran.help_help".into(),
+        " ntc ran help Show this help".into(),
+    );
 
     m.insert(
         "ran.help_init_fmt".into(),
-        " ran init Create a {} in the current directory".into(),
+        " ntc ran init Create a {} in the current directory".into(),
     );
 
     m.insert(
         "ran.help_info".into(),
-        " ran info <target> Show a target's file, dependencies, command and run order".into(),
+        " ntc ran info <target> Show a target's file, dependencies, command and run order".into(),
     );
 
     m.insert(
         "ran.help_list".into(),
-        " ran list List all available targets".into(),
+        " ntc ran list List all available targets".into(),
     );
 
-    m.insert("ran.info_usage".into(), "Usage: ran info <target>".into());
+    m.insert(
+        "ran.info_usage".into(),
+        "Usage: ntc ran info <target>".into(),
+    );
     m.insert("ran.info_title".into(), "Target: {}".into());
     m.insert("ran.info_file".into(), "  file: {}".into());
     m.insert("ran.info_deps".into(), "  deps: {}".into());
     m.insert("ran.info_order".into(), "  order: {}".into());
     m.insert("ran.info_command".into(), "  command:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_good".into(), "  on success: {}".into());
+    m.insert("ran.info_bad".into(), "  on failure: {}".into());
     m.insert("ran.info_none".into(), "(none)".into());
 
     m.insert(
         "ran.help_standalone".into(),
-        " ran Run the 'standalone' target (default)".into(),
+        " ntc ran Run the 'standalone' target (default)".into(),
     );
 
     m.insert(
         "ran.help_target".into(),
-        " ran <target> Run a specific target".into(),
+        " ntc ran <target> Run a specific target".into(),
     );
 
     m.insert(
         "ran.help_title".into(),
-        "ran \u{2014} ntc task runner (like Make but ntc-native)".into(),
+        "ntc ran \u{2014} ntc task runner (like Make but ntc-native)".into(),
     );
 
     m.insert("ran.help_usage".into(), "Usage:".into());
+
+    m.insert(
+        "ran.help_shell_note".into(),
+        "In the ntc shell, `ntc` is optional: `ran ...` works too.".into(),
+    );
 
     m.insert("ran.not_found".into(), "No {} found in {}".into());
 
@@ -157,6 +174,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.section_deps".into(), "Dependencies:".into());
 
     m.insert("ran.section_env".into(), "Environment:".into());
+
+    m.insert("ran.section_hooks".into(), "Hooks:".into());
+
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good runs after the target succeeds; bad runs when it fails or is aborted. Only the target you run carries its hooks \u{2014} dependencies never do.".into(),
+    );
+
+    m.insert("ran.hook_good".into(), "on success".into());
+    m.insert("ran.hook_bad".into(), "on failure".into());
+    m.insert("ran.good_failed".into(), "[{}] good hook failed".into());
+    m.insert("ran.bad_failed".into(), "[{}] bad hook failed".into());
 
     m.insert("ran.section_note".into(), "Note:".into());
 
@@ -187,17 +216,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_check_fmt".into(),
-        " ran check Interpret {} and report every problem with its line".into(),
+        " ntc ran check Interpret {} and report every problem with its line".into(),
     );
 
     m.insert(
         "ran.help_fmt".into(),
-        " ran fmt <toml|json|yaml> Convert the ranfile (-o <file>, -y to skip the prompt)".into(),
+        " ntc ran fmt <toml|json|yaml> Convert the ranfile (-o <file>, -y to skip the prompt)"
+            .into(),
     );
 
     m.insert(
         "ran.fmt.usage".into(),
-        "Usage: ran fmt <toml|json|yaml> [-o <file>] [-y]".into(),
+        "Usage: ntc ran fmt <toml|json|yaml> [-o <file>] [-y]".into(),
     );
 
     m.insert(

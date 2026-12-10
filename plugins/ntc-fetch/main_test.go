@@ -56,7 +56,7 @@ func TestFetchURLEchoesBodyAndFailsOnHTTPError(t *testing.T) {
 func TestFetchLatestPrintsVersionAndPage(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"tag_name":"v2.5.0","html_url":"https://github.com/NuengCoder/ntc/releases/tag/v2.5.0"}`))
+		_, _ = w.Write([]byte(`{"tag_name":"v2.5.1","html_url":"https://github.com/NuengCoder/ntc/releases/tag/v2.5.1"}`))
 	}))
 	defer server.Close()
 
@@ -64,10 +64,10 @@ func TestFetchLatestPrintsVersionAndPage(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d", code)
 	}
-	if !strings.Contains(body, "ntc latest: v2.5.0") {
+	if !strings.Contains(body, "ntc latest: v2.5.1") {
 		t.Fatalf("missing version: %q", body)
 	}
-	if !strings.Contains(body, "https://github.com/NuengCoder/ntc/releases/tag/v2.5.0") {
+	if !strings.Contains(body, "https://github.com/NuengCoder/ntc/releases/tag/v2.5.1") {
 		t.Fatalf("missing release page: %q", body)
 	}
 }

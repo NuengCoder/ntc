@@ -7,6 +7,9 @@ pub(crate) fn print_serve_help_section() {
         "help.serve.title",
         &[
             "help.serve.service",
+            "help.serve.service_help",
+            "help.serve.files",
+            "help.serve.http_server",
             "help.serve.chess",
             "help.serve.git",
             "help.serve.arc",
@@ -15,8 +18,22 @@ pub(crate) fn print_serve_help_section() {
             "help.serve.fake",
             "help.serve.config",
             "help.serve.backup",
+            "help.serve.mdview",
+            "help.serve.ral",
+            "help.serve.ran",
+            "help.serve.mycom",
+            "help.serve.calmath",
+            "help.serve.igcare",
+            "help.serve.deadlock",
+            "help.serve.tutorial",
+            "help.serve.network",
         ],
         &[],
-        &["help.serve.example1"],
+        &[
+            "help.serve.example1",
+            "help.serve.example2",
+            "help.serve.example3",
+            "help.serve.example4",
+        ],
     );
 }

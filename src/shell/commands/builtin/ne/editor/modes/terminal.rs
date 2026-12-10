@@ -15,6 +15,15 @@ impl Editor {
                 let eo = self.editor_offset();
                 let split = self.run_split_row();
 
+                // Any left click — here or in the editor above — collapses
+                // multi-cursor insert: the click picks one place to work.
+                if matches!(
+                    m.kind,
+                    MouseEventKind::Down(crossterm::event::MouseButton::Left)
+                ) {
+                    self.leave_multi_cursor();
+                }
+
                 // Fixed 50% split: the separator row is not draggable and
                 // consumes no mouse action.
                 if (m.row as usize) == split {

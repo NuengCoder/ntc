@@ -1,6 +1,6 @@
 [package]
 name = "ntc"
-version = "2.5.0"
+version = "2.5.1"
 edition = "2021"
 description = "Navigate, Toolkit, Center - A Combine of Navigation , Project Toolkit Center hub"
 authors = ["NuengCoder"]
@@ -37,7 +37,14 @@ ctrlc = "3.4"
 serde_json = "1.0"
 serde_yaml = "0.9"
 regex = "1.11"
+# `enhash` also covers MD5, SHA-1, SHA-3 and BLAKE2; all four are already in
+# the tree via russh, zip and argon2, so these direct dependencies add no new
+# packages.
 sha2 = "0.10"
+md5 = "0.8"
+sha1 = "0.10"
+sha3 = "0.11"
+blake2 = "0.11"
 hex = "0.4"
 # deadlock password vault: AES-256-GCM with an Argon2id-derived key.
 aes-gcm = "0.11"
@@ -97,6 +104,7 @@ features = [
     "Win32_Security_Credentials",
     "Win32_System_Console",
     "Win32_System_DataExchange",
+    "Win32_System_Performance",
     "Win32_System_Memory",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Input_KeyboardAndMouse",

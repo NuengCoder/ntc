@@ -1,0 +1,2 @@
+- [x] ran need update: add good and bad to the targets struct: what are these? good = cmd will run cmd if the targets.name complete successfully , bad = cmd will run the cmd if the targets.name fail or aborting; but if the target is a dependencies to other target then it won't take the good and bad with it
+- [x] after the first tasks done also go update the serve ran as well

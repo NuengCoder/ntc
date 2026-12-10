@@ -5,7 +5,7 @@ pub(crate) mod help;
 mod body;
 mod config;
 mod profiles;
-mod send;
+pub(crate) mod send;
 
 #[cfg(test)]
 mod tests;

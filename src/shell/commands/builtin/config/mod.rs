@@ -185,7 +185,7 @@ mod tests {
                 "127.0.0.1"
             );
             // Untouched service keeps defaults.
-            assert_eq!(Config::global_get_serve_port(ServeService::Http), 8080);
+            assert_eq!(Config::global_get_serve_port(ServeService::Http), 5080);
             // Show paths don't mutate.
             assert!(config_serve("").is_ok());
             assert!(config_serve("files").is_ok());

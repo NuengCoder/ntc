@@ -86,6 +86,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Encode hex, base64, URL, binary".into(),
     );
 
+    m.insert(
+        "help.compact.enhash".into(),
+        "Hash text, files, or piped input".into(),
+    );
+
     m.insert("help.compact.exit".into(), "Exit ntc".into());
 
     m.insert(
@@ -233,6 +238,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.ping".into(), "Ping a host".into());
+
+    m.insert(
+        "help.compact.expansion".into(),
+        "Shell expansions and readline shortcuts".into(),
+    );
 
     m.insert(
         "help.compact.pipe".into(),

@@ -330,10 +330,10 @@ pub(crate) fn resolve_qur_files_filtered(
     ignore: &crate::explorer::IgnoreRules,
     care: bool,
 ) -> Vec<PathBuf> {
-    let ignored_dirs = if care {
-        std::collections::HashSet::new()
+    let eff = if care {
+        crate::config::EffectiveIgcare::default()
     } else {
-        Config::get_ignored_dirs_combined()
+        Config::effective_igcare()
     };
     let fmt_cfg = if care {
         FormatConfig::without_ignores()
@@ -358,13 +358,9 @@ pub(crate) fn resolve_qur_files_filtered(
         } else {
             (root.to_path_buf(), glob.clone())
         };
-        for (_name, path) in search::walk_files_filtered(
-            &walk_root,
-            max_depth,
-            &ignored_dirs,
-            &fmt_cfg,
-            Some(ignore),
-        ) {
+        for (_name, path) in
+            search::walk_files_filtered(&walk_root, max_depth, &eff, &fmt_cfg, Some(ignore))
+        {
             if is_qur_skipped_ext(&path) {
                 continue;
             }

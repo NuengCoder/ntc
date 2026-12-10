@@ -209,6 +209,41 @@ const Square = memo(function Square({
   )
 })
 
+/// Coach arrow between two squares, in board-square units. Rendered above the
+/// pieces so the recommended move is visible even from the starting square.
+function CoachArrow({ from, to, flipped }: { from: string; to: string; flipped: boolean }) {
+  const a = sqDisplay(from, flipped)
+  const b = sqDisplay(to, flipped)
+  return (
+    <svg className="coach-arrow" viewBox="0 0 8 8" aria-hidden="true">
+      <defs>
+        <marker
+          id="coach-arrowhead"
+          viewBox="0 0 10 10"
+          refX="7"
+          refY="5"
+          markerWidth="4"
+          markerHeight="4"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={theme.coachTo} />
+        </marker>
+      </defs>
+      <line
+        x1={a.x + 0.5}
+        y1={a.y + 0.5}
+        x2={b.x + 0.5}
+        y2={b.y + 0.5}
+        stroke={theme.coachTo}
+        strokeWidth={0.14}
+        strokeLinecap="round"
+        markerEnd="url(#coach-arrowhead)"
+        opacity={0.92}
+      />
+    </svg>
+  )
+}
+
 export default function Board(props: BoardProps) {
   const { board, selected, targets, lastFrom, lastTo, interactive, anim, flipped } = props
   // Latest handlers: memoized squares keep this ref (stable identity)
@@ -300,6 +335,9 @@ export default function Board(props: BoardProps) {
       }}
     >
       {rows}
+      {coachFrom && coachTo && (
+        <CoachArrow from={coachFrom} to={coachTo} flipped={flipped} />
+      )}
       {props.badge && (
         <span
           className={`move-badge badge-${props.badge.kind}`}

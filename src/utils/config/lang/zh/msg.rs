@@ -471,4 +471,30 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.showcg.label_serve_mdview".into(),
         "Serve Markdown 编辑器：".into(),
     );
+
+    m.insert("msg.showcg.label_serve_ral".into(), "Serve ral:".into());
+    m.insert("msg.showcg.label_serve_ran".into(), "Serve ran:".into());
+    m.insert("msg.showcg.label_serve_mycom".into(), "Serve mycom:".into());
+    m.insert(
+        "msg.showcg.label_serve_calmath".into(),
+        "Serve calmath:".into(),
+    );
+    m.insert(
+        "msg.showcg.label_serve_igcare".into(),
+        "Serve igcare:".into(),
+    );
+    m.insert(
+        "msg.showcg.label_serve_deadlock".into(),
+        "Serve deadlock:".into(),
+    );
+
+    m.insert(
+        "msg.showcg.label_serve_tutorial".into(),
+        "Serve tutorial:".into(),
+    );
+
+    m.insert(
+        "msg.showcg.label_serve_network".into(),
+        "Serve network:".into(),
+    );
 }

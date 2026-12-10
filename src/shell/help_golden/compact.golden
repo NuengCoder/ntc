@@ -1,5 +1,5 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                   ntc 2.5.0 - Command overview                   ║
+║                   ntc 2.5.1 - Command overview                   ║
 ╚══════════════════════════════════════════════════════════════════╝
   arc            Create and extract archives
   autoup         Manage startup programs [Windows Only]
@@ -22,7 +22,9 @@
   doctor         Check config, PATH, ranfile and ntpkg
   ds             Search directories by name
   encode         Encode hex, base64, URL, binary
+  enhash         Hash text, files, or piped input
   exit           Exit ntc
+  expansion      Shell expansions and readline shortcuts
   explorer       Full-screen file explorer
   fake           Generate fake data
   fgo            Find files and jump to one

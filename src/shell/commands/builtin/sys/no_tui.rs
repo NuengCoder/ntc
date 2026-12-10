@@ -19,6 +19,11 @@ pub(super) fn json_requested(args: &str) -> bool {
     args.split_whitespace().any(|arg| arg == "--json")
 }
 
+/// True when `--all` was requested: also probe GPU and Wi-Fi hardware.
+pub(super) fn all_requested(args: &str) -> bool {
+    args.split_whitespace().any(|arg| arg == "--all")
+}
+
 pub(super) struct DiskUsage {
     pub(super) mount: String,
     pub(super) label: String,
@@ -28,7 +33,7 @@ pub(super) struct DiskUsage {
 
 /// Print CPU, memory, swap and every disk, then return before the alternate
 /// screen or raw mode is touched. `json` selects the machine-readable form.
-pub(super) fn print_report(json: bool) -> Result<()> {
+pub(super) fn print_report(json: bool, all: bool) -> Result<()> {
     let mut sys = System::new();
     // The first sample only establishes a baseline; sysinfo needs a short gap
     // before `global_cpu_usage` reports actual activity.
@@ -53,7 +58,18 @@ pub(super) fn print_report(json: bool) -> Result<()> {
         })
         .collect();
 
-    let report = if json {
+    let gpus = if all {
+        crate::utils::gpu::gpu_adapters()
+    } else {
+        Vec::new()
+    };
+    let wifi = if all {
+        crate::utils::wifi::wifi_info().map(|w| w.summary())
+    } else {
+        None
+    };
+
+    let mut report = if json {
         format_json(
             sys.global_cpu_usage(),
             sys.used_memory(),
@@ -61,6 +77,9 @@ pub(super) fn print_report(json: bool) -> Result<()> {
             sys.used_swap(),
             sys.total_swap(),
             &usage,
+            all,
+            &gpus,
+            wifi.as_deref(),
         )?
     } else {
         format_report(
@@ -72,6 +91,23 @@ pub(super) fn print_report(json: bool) -> Result<()> {
             &usage,
         )
     };
+    if all && !json {
+        if gpus.is_empty() {
+            report.push_str("GPU: (none)\n");
+        } else {
+            for gpu in &gpus {
+                report.push_str(&format!(
+                    "GPU: {} {}\n",
+                    gpu.name,
+                    super::render::usage_bar(gpu.usage)
+                ));
+            }
+        }
+        report.push_str(&format!(
+            "WIFI: {}\n",
+            wifi.as_deref().unwrap_or("unavailable")
+        ));
+    }
     let mut stdout = std::io::stdout();
     stdout.write_all(report.as_bytes())?;
     stdout.flush()?;
@@ -119,6 +155,9 @@ pub(super) fn format_json(
     swap_used: u64,
     swap_total: u64,
     disks: &[DiskUsage],
+    all: bool,
+    gpus: &[crate::utils::gpu::GpuAdapter],
+    wifi: Option<&str>,
 ) -> Result<String> {
     let disks: Vec<_> = disks
         .iter()
@@ -146,6 +185,15 @@ pub(super) fn format_json(
         },
         "disks": disks,
     });
+    let mut report = report;
+    if all {
+        let labels: Vec<String> = gpus.iter().map(|gpu| gpu.label()).collect();
+        report["gpus"] = json!(labels);
+        report["wifi"] = match wifi {
+            Some(summary) => json!(summary),
+            None => serde_json::Value::Null,
+        };
+    }
     let mut out = serde_json::to_string_pretty(&report)?;
     out.push('\n');
     Ok(out)
@@ -175,6 +223,26 @@ mod tests {
         assert!(!requested("--no-tui=1"));
         assert!(json_requested("--json"));
         assert!(!json_requested("--json=1"));
+        assert!(all_requested("--all"));
+        assert!(all_requested("--no-tui --all"));
+        assert!(!all_requested("--allow-edit"));
+    }
+
+    #[test]
+    fn json_all_adds_gpu_and_wifi_fields() {
+        let gpus = vec![crate::utils::gpu::GpuAdapter {
+            name: "Fake GPU".to_string(),
+            usage: None,
+        }];
+        let report = format_json(1.0, 1, 2, 0, 0, &[], true, &gpus, Some("HomeNet")).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&report).unwrap();
+        assert_eq!(value["gpus"][0], "Fake GPU");
+        assert_eq!(value["wifi"], "HomeNet");
+        // Without --all the extras are absent, keeping the old JSON shape.
+        let plain = format_json(1.0, 1, 2, 0, 0, &[], false, &[], None).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&plain).unwrap();
+        assert!(value.get("gpus").is_none());
+        assert!(value.get("wifi").is_none());
     }
 
     #[test]
@@ -208,7 +276,7 @@ mod tests {
             used: 120,
             total: 500,
         }];
-        let report = format_json(12.34, 50, 100, 25, 100, &disks).unwrap();
+        let report = format_json(12.34, 50, 100, 25, 100, &disks, false, &[], None).unwrap();
         let value: serde_json::Value = serde_json::from_str(&report).unwrap();
 
         assert_eq!(value["cpu"]["percent"].as_f64(), Some(12.3));
@@ -226,7 +294,7 @@ mod tests {
 
     #[test]
     fn json_report_keeps_an_empty_disk_array() {
-        let report = format_json(0.0, 0, 0, 0, 0, &[]).unwrap();
+        let report = format_json(0.0, 0, 0, 0, 0, &[], false, &[], None).unwrap();
         let value: serde_json::Value = serde_json::from_str(&report).unwrap();
         assert_eq!(value["disks"], serde_json::json!([]));
     }

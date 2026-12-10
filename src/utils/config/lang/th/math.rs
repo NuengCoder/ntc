@@ -191,4 +191,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("math.times_up".into(), "หมดเวลา!".into());
+
+    m.insert(
+        "math.empty_expression".into(),
+        "นิพจน์ว่าง: พิมพ์บางอย่าง เช่น 2^8 หรือ sqrt(144)".into(),
+    );
 }

@@ -88,19 +88,20 @@ fn print_usage() {
 // ── Data model ─────────────────────────────────────────────────────────────
 
 #[cfg(windows)]
-struct StartupEntry {
-    name: String,
-    command: String,
-    source: &'static str,
-    disabled: bool,
+pub(crate) struct StartupEntry {
+    pub(crate) name: String,
+    pub(crate) command: String,
+    pub(crate) source: &'static str,
+    pub(crate) disabled: bool,
 }
 
-// ── List command ────────────────────────────────────────────────────────────
-
+/// Every startup entry this machine has, for `autoup list` and read-only
+/// displays such as `serve mycom`. A registry/folder that cannot be read is
+/// skipped rather than failing the whole listing.
 #[cfg(windows)]
-fn cmd_list() -> Result<bool> {
-    let cu_disabled = read_disabled_names(APPROVED_KEY_CU)?;
-    let lm_disabled = read_disabled_names(APPROVED_KEY_LM)?;
+pub(crate) fn startup_entries() -> Vec<StartupEntry> {
+    let cu_disabled = read_disabled_names(APPROVED_KEY_CU).unwrap_or_default();
+    let lm_disabled = read_disabled_names(APPROVED_KEY_LM).unwrap_or_default();
     let mut entries: Vec<StartupEntry> = Vec::new();
 
     if let Ok(cu) = read_run_key_entries(RUN_KEY_CU) {
@@ -135,6 +136,77 @@ fn cmd_list() -> Result<bool> {
             });
         }
     }
+
+    entries
+}
+
+/// Apply one startup edit without printing, for `serve mycom --allow-edit`.
+/// The rules match the CLI: `HKCU` needs no elevation, `HKLM` needs an
+/// administrator, and Startup-folder entries stay manual.
+#[cfg(windows)]
+pub(crate) fn edit_startup(action: &str, name: &str, command: &str) -> Result<()> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(anyhow!("startup entry name is required"));
+    }
+    match action {
+        "add" => {
+            let command = command.trim();
+            if command.is_empty() {
+                return Err(anyhow!("{}", t!("autoup.cmd_empty")));
+            }
+            if read_entry_value(RUN_KEY_CU, name)?.is_some()
+                || read_entry_value(RUN_KEY_LM, name)?.is_some()
+            {
+                return Err(anyhow!("{}", t!("autoup.already_exists", name)));
+            }
+            write_reg_sz(RUN_KEY_CU, name, command)
+        }
+        "remove" => {
+            if read_entry_value(RUN_KEY_CU, name)?.is_some() {
+                let _ = delete_reg(APPROVED_KEY_CU, name);
+                delete_reg(RUN_KEY_CU, name)
+            } else if read_entry_value(RUN_KEY_LM, name)?.is_some() {
+                if !is_admin() {
+                    return Err(anyhow!("{}", t!("autoup.hklm_hint", name)));
+                }
+                let _ = delete_reg(APPROVED_KEY_LM, name);
+                delete_reg(RUN_KEY_LM, name)
+            } else if entry_in_startup_folder(name)? {
+                Err(anyhow!("{}", t!("autoup.sf_rm_hint", name)))
+            } else {
+                Err(anyhow!("{}", t!("autoup.not_found", name)))
+            }
+        }
+        "disable" | "enable" => {
+            let disabled = action == "disable";
+            if read_entry_value(RUN_KEY_CU, name)?.is_some() {
+                set_disabled_state(APPROVED_KEY_CU, name, disabled)
+            } else if read_entry_value(RUN_KEY_LM, name)?.is_some() {
+                if !is_admin() {
+                    return Err(anyhow!("{}", t!("autoup.hklm_hint_short", name)));
+                }
+                set_disabled_state(APPROVED_KEY_LM, name, disabled)
+            } else if entry_in_startup_folder(name)? {
+                Err(anyhow!("{}", t!("autoup.sf_disable_hint", name)))
+            } else {
+                Err(anyhow!("{}", t!("autoup.not_found", name)))
+            }
+        }
+        other => Err(anyhow!("unknown startup action: {}", other)),
+    }
+}
+
+#[cfg(not(windows))]
+pub(crate) fn edit_startup(_action: &str, _name: &str, _command: &str) -> Result<()> {
+    Err(anyhow::anyhow!("{}", t!("autoup.windows_only")))
+}
+
+// ── List command ────────────────────────────────────────────────────────────
+
+#[cfg(windows)]
+fn cmd_list() -> Result<bool> {
+    let entries = startup_entries();
 
     println!();
     println!("╔══════════════════════════════════════════════════════════════════╗");

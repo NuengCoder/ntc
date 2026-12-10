@@ -16,6 +16,21 @@
 
 ### Changes
 
+- `ndb` gains `er` (aliases `gener` / `generate`): it writes a self-contained `<db>.er.html` ER diagram next to the database, with one card per table/column and SVG connectors for every foreign key, fully offline; cards can be dragged around a masonry canvas, hovering one highlights its links, and **Reset layout** restores the automatic arrangement
+- `serve ndb` shows the same ER diagram **in the browser**: the database view gains an **ER diagram** button that frames `/api/er` (rendered in memory) so the schema can be explored without writing `<db>.er.html`; cards drag and highlight exactly like the file version, and **Open in new tab** gives the diagram a full window
+- `ntpkg` installs **Docker Desktop** as `docker` (real engine + GUI, from Docker's own per-platform installers); the former standalone static binaries are now `docker-cli`, and `devops-tool` plus the system-package hints follow the split (`docker-cli` keeps the distro engine names, `docker` maps to the Docker Desktop package/cask)
+- `ntpkg` gains `postman`: evergreen Postman Desktop (silent per-user installer on Windows, self-contained app bundle on macOS/Linux)
+- The `git` hinter completes the real flags of `switch`, `reset`, `remote`, `branch` and `log`; `git remote` offers both its subcommands and flags, and `git log <flags>` now reaches real git instead of being swallowed by the pretty one-line list
+- `serve <service> help` is shown in the `serve` usage, the `serve` help topic and the hinter (`help` completes after every service)
+- `serve tutorial --full` lab shell follows the active ntc theme: the child is spawned without the old `NO_COLOR` / `TERM=dumb` override, so it emits its normal ANSI output, and the page renders those escapes with the theme's terminal background, foreground, 16-colour palette and prompt colours
+- `serve network` external tools now explain how to use each one: a description on every card, the real install package (`tshark` comes from `ntpkg install wireshark`), field and timeout caveats, and one-click example command sets for nmap, tshark, hashcat and sqlmap
+- Editor mouse: **Ctrl+click** (and **Shift+click** where the terminal forwards it) selects from the cursor to the clicked position, re-anchoring on every such click instead of keeping an older range; a plain click still moves the cursor and clears the selection. The editor now requests XTSHIFTESCAPE, so xterm/Ghostty-class terminals stop swallowing Shift+click, while terminals that reserve it (Windows Terminal, conhost) stay usable through Ctrl+click
+- Editor mouse: **Alt+click** is the multi-cursor gesture — it puts a cursor at the click (Alt+clicking an existing one takes it away again) and switches Normal, Visual, Insert and Nfe to **multi-cursor insert**, the way VSCode does. Any other left click leaves that mode and continues in plain Insert, whether it lands on the text, the gutter, the sidebar, a scrollbar, the tab bar or a panel; Esc does the same from the keyboard
+- Editor: multi-cursor insert can no longer survive its own cursors. Every gesture that collapses to a single caret (Shift+arrows, Ctrl+A, a drag, a tab switch, an undo) drops the extras *and* the mode together, so the status bar never keeps showing `[Insert *]` over one caret
+- Editor: **Ctrl+Alt+D** adds a cursor on the line below at the same column (VSCode's "add cursor below") and repeating it walks down the buffer. It used to clone the primary caret onto itself, so every character was inserted twice at that spot
+- `ran fmt` now writes a portable usage header back into the converted file: TOML/YAML get comment lines and JSON gets a top-level `usage` array, so `ran fmt <fmt> -y` no longer loses the only instructions in the file; free-form comments are still not preserved
+- `ran help` and the `ran` help topic show `ntc ran ...` usage lines, with a "drop `ntc` inside the ntc shell" note only when the command is run interactively; `ran init` templates use the same `ntc ran ...` usage block
+- `ran` targets accept `good` and `bad` hooks: `good` runs after the target you asked for succeeds, `bad` runs when it fails or is aborted (including cancellation). Hooks belong to the requested target only — a dependency never carries its hooks into the run. `ran list`, `ran info`, `ran --dry-run`, `ran check`, `ran fmt` and `serve ran` (state, plan, execution and the detail page) all understand the fields
 - `scan port` prints only the final open-port table and total, not a hit row while the sweep is still running
 - `scan port` now sweeps all 65535 TCP ports by default (`--all` is kept as a synonym) and lists each listening port once instead of the curated top 20 repeated per resolved address
 - `scan port` verifies hits against the OS listening-socket table when the target is this machine (`/proc/net/tcp` on Linux/Android, `Get-NetTCPConnection`/`netstat` on Windows, `netstat` on macOS/BSD), so a handshake answered by a firewall or port proxy is no longer reported as an open port
@@ -36,8 +51,93 @@
 - `rnmf` and `rnmd` accept `*` patterns in both operands: `rnmf *.ntc.ral *.ntc_ral` renames every match and keeps the text the `*` captured, and when `<old>` is a pattern `<new>` must be one too
 - An existing target now cancels the whole rename batch before anything moves and names the conflicting path; append `-f`/`--force` to overwrite
 - `ral import` and `igcare import` accept `.ntc_ral` and `.ntc_igcare` as interchangeable aliases for `.ntc.ral` and `.ntc.igcare`; completion, syntax highlighting, filetype detection and `check` recognise both, while `export` keeps writing the dotted name
+- Every `serve` service now has **its own default port** and binds `127.0.0.1`: files 5555, http-server 5080, git 7124, igcare 9730, arc 10103, tutorial 12345, backup 21315, mdview 24149, theme 24855, mycom 27342, ral 30132, ran 30134, calmath 31239, fake 6115, config 34366, chess 38533, ndb 44200, deadlock 44444 and network 45559. The serde defaults are generated by `serve_service_defaults!`, so a config file written before a service existed still gets that service's port; two services (or two shells) can now run side by side without a bind conflict, and nothing is reachable on the LAN unless `--bind` says so
+- `serve files` logs every transfer and file operation with the client IP (`IP - UPLOAD name (size)`, `DOWNLOAD`, `MKDIR`, `RENAME old -> new`, `DELETE`); `--quiet` / `--no-log` turns those lines off
+- `serve git` logs `IP - METHOD /api/...` for API traffic, and the **Remotes** tab can add and remove remotes in the browser (`POST /api/remote/add`, `POST /api/remote/remove`)
+- `serve network` expands ntc `$env` variables in the external-tools argument form, so a saved command can reference `$TOKEN` instead of hard-coding it; the page logo is now a Wi-Fi glyph instead of the `N` tile
+- `serve theme`, `serve ndb`, `serve backup`, `serve fake` and `serve ral` dashboards get fixed, scrollable sidebars: `theme` scrolls its theme list, `ndb` keeps `← change db`/ER above a scrolling table list and puts schema+rows beside the SQL console in a workspace grid, `backup` shares the left column between Actions and a scrolling backup list, `fake` gains a **Create group** form that posts the same column spec as `fake group add`, and `ral` keeps search + New alias on one row with only the alias list scrolling
+- `serve mycom --all` and `sys`/`top --all` add the hardware extras — every detected GPU adapter with its own utilization bar (e.g. `NVIDIA GeForce RTX 5060 [------ 15%]`; the dashboard's **Sys** page draws one card per GPU, like the CPU threads, and refreshes the percentages with every snapshot; on Windows the numbers come from the WDDM `GPU Engine` counters Task Manager reads, so AMD and Intel adapters report too, with `nvidia-smi` as the fallback and the `amdgpu` sysfs counter on Linux; adapters with no counter at all, such as virtual displays, show `-`) and the current Wi-Fi network (SSID, state, signal, rx/tx kbps) — to the page, the text report and the JSON payload; the dashboard shows them on both **Sys** and **This machine**, the Wi-Fi and GPU probes are shared (`utils::wifi`, `utils::gpu`) and the extras are skipped unless `--all` is given
+- Editor: the `[scratch]` label is now `[welcome]` and the welcome buffer is written to ntc's config directory (`<config>/ntc/welcome.ntcEditor`) instead of the working directory; `ne` rewrites it whenever the shipped text changed, so the screen is always current and a project folder never gets a stray file
+- `txtf` (and `view <file>`) opens dotenv files and, unless ntc runs as root/administrator, prints every value as `NAME=******` while keeping keys, comments and blank lines readable
+- `serve` help and the bare `serve` example block list the newer services (network, calmath, ndb, mycom, igcare, deadlock, tutorial) and the `serve config files --port-default` example is gone, since ports are per service now
 
 ### New Features
+
+#### serve deadlock — the encrypted vault in the browser
+- `serve deadlock` opens the password vault behind a lock screen: the dashboard (secrets, add, vault) only appears after the master password decrypts `deadlock.vault`, and **Lock** — or closing the tab — drops it again
+- Nothing is stored server-side: no session, cookie or cache. The tab keeps the master in memory, sends it with every request, and the server re-derives the Argon2id key and decrypts the vault again, so reveal, add and remove each pay that cost and no endpoint can answer without it
+- Reads and writes go through the same `deadlock` engine as the CLI (one vault format, one key derivation, one set of pass-env name rules), so a secret added in the browser is immediately available to `pass-env` and `nssh`
+- The listener is loopback-only and `--bind` refuses any other address with an error before binding, because the API carries the vault's secrets and its master; the OS credential-store entry and delete protection stay with the terminal shell
+- A wrong master answers `401` after a short delay, a missing vault answers `404` with "run `deadlock` in a terminal", and the page warns while the vault still uses the default master password (changing the master stays a terminal action)
+- Passwords are masked in the list, revealed one at a time on demand, copyable, and deletable with a confirmation; **Generate** fills the add form with a 24-character random password
+
+#### serve network — request builder and probes
+- `serve network` is now a **network bench**: the request builder, DNS, port scan and web scan, ping and trace, a download and an upload, an SMTP test, and the external tools this machine has (nmap, tshark, hashcat, sqlmap), all in one Postman-style sidebar
+- `serve network` opens a Postman-style request builder: method, URL, query params, headers, auth (bearer or basic), a raw or JSON body and a per-request timeout, with the last 20 requests kept in the tab's history
+- The response panel reports status, time and size and shows the Body (JSON pretty-printed), Headers and Raw tabs; the body and a ready-to-paste `curl` copy of the request are one click away
+- Requests go through the same `http::send` engine as `ntc http`, which now backs the CLI, `--json-out` and the browser alike, so headers, auth and timeouts cannot drift between them
+- Two read-only tools share the page: a typed DNS lookup (A, AAAA, MX, NS, CNAME, TXT, PTR, SOA and ALL, through the same resolver as `ntc dns`) and a TCP port sweep (the top N ports or a custom range, up to 1024 per run) with the `scan port` engine and its listening-socket check
+- Every input is bounded before a socket opens: http/https URLs only, an 8 KB URL, a 1 MB body, 100 headers, a 120 s timeout, and an explicitly empty `ports` field answers `400` instead of quietly scanning the default range
+- **Web scan** runs `scan waep`'s engine (built-in word list, links harvested from the base page, soft-404 baseline) and returns the hits as data, with method, extensions, accepted statuses, a pasted word list and an optional recursive descent of up to 3 levels; 2000 paths and 500 hits per request keep the page responsive
+- **Ping** and **Trace** build the same argument string the shell accepts, parse it with the same parser and map it to the platform tools with the same argv builder, then capture the output; trace falls back to the CLI's TTL walk when no traceroute is installed, reporting the hops as a table as well as text
+- **Download** streams a URL straight to a file on this machine through `<path>.part` and renames it when complete, so an interrupted transfer never leaves a half-written file under the real name
+- **Upload** goes through `up`'s own multipart/raw engine, including its 405/415 transport fallback, with bearer/basic auth, extra headers and form fields
+- **SMTP test** sends one message with explicit credentials through the same delivery path as `ntc smtp` (implicit TLS on 465, STARTTLS on 587), so a test that succeeds here works from the shell
+- **External tools** lists which of nmap, tshark, hashcat and sqlmap are installed (with the path), and runs one with a target plus extra arguments; only those four programs can be started and the argument vector goes to the program directly, never through a shell
+- The service starts on loopback because requests leave from this machine; responses stay in the JSON reply and the request history stays in the tab. The probes, the transfer tools and the external tools additionally require a loopback bind and answer `403` otherwise, and startup says so
+
+#### serve tutorial — the guided lessons in the browser
+- `serve tutorial` shows the whole lesson catalogue: 42 lessons with each step's goal, the exact line to type, its hint and one extra command, plus per-lesson progress in the sidebar and totals for lessons, steps, done and remaining on the overview
+- Without `--full` nothing runs from the page: the learner types the steps in the ntc shell, where the tutorial lab still allowlists every command, and **Copy** hands over the command line so nothing has to be retyped
+- Starting the service materialises `<config>/ntc/tutorial` the same way `tutorial` does, so a lesson read here can be practised immediately, and the workspace path is shown in the sidebar
+- Progress is a tab-local convenience stored in `localStorage` (`ntc.tutorial.progress`) and can be reset from the sidebar; an `#<lesson>` hash reopens a lesson directly
+- The service serves the static catalogue read-only and starts on loopback
+- `serve tutorial --full` turns the page into the lab, and the lab is a **real shell**: the server keeps one `ntc` child per session, feeds it the typed lines and reads its output back, so the child keeps its working folder, aliases, variables and history for the whole lesson — a `cd` on step one is still in effect on step three
+- The lesson is opened by running `tutorial <lesson>` in that child, so the tutorial engine itself renders the steps, decides when a step is met and prints the next one; the page only mirrors what the shell reports, and **step done** therefore means the same thing it means in the terminal
+- The two halves talk through a new embedder protocol (`NTC_EMBED_MARKER`): the shell prints one status line after every scripted command carrying the working folder, whether the line failed and the lesson step, so a wrapper can split one reply from the next without parsing command output or re-implementing a single check
+- **Hint** still reveals the current nudge from the catalogue, **Skip step** sends `tutorial skip` and **Restart** lifts the fixtures back to the start and starts a fresh shell; the panel echoes the prompt and the typed line, so it reads like a terminal
+- The tutorial engine's allowlist applies to everything typed (aliases a lesson creates included, since the check runs after expansion), and commands that need a TTY (editors, monitors, pickers, servers) answer "run it in ntc itself"; `exit` / `quit` / `tutorial exit` are refused because they would end the session the page is talking to, and each line has a 20 s cap
+- A piped `ntc` no longer prints the welcome box, the logo or the startup directory tree: a script has no screen, and a wrapper reading its output would otherwise get them in every reply
+- `--full` refuses a non-loopback `--bind`, because it executes commands on this machine; without the flag every lab endpoint answers `403` and the page stays the read-only catalogue
+
+#### serve igcare — ignore/care list editor
+- `serve igcare` shows the global `config.toml` store next to the project's `ntconfig.toml`: an overview with a per-list count, then one list per view (ignored, cared and extra-supported directories, extensions and files) so the page never builds every list up front
+- Read-only by default; `serve igcare --allow-edit` (`-e`) enables add and remove on loopback binds, while a non-loopback `--bind` keeps the page read-only and prints a warning at startup
+- Writes reuse the `ignore` / `care` rules: inside one store an ignore drops the name from the cared and extra-supported lists and caring does the opposite, and extensions are normalized the same way (`ignore ext .LOG` stores `log`), so the browser and the CLI cannot disagree
+- Removing touches only the list you are in, so dropping an ignore never silently adds a care entry; the local store answers with a "run `local init`" message when the directory has no `ntconfig.toml`
+- Global/Local switches from the header and the URL hash (`#local/cared_exts`) reopens a view directly
+- The new **Files** view exports any store — or the effective global + local combination — as a `.ntc.igcare` document the browser downloads, and imports an uploaded document into either store through the same parser `igcare import` uses; exporting needs no edit access, importing needs `--allow-edit` on loopback
+
+#### serve mycom — machine dashboard
+- `serve mycom` opens a read-only dashboard laid out as a left sidebar over seven views: **Sys** (CPU, memory, swap, disk cards plus the per-core thread grid), **Pid** (process table, sortable by CPU or memory, filterable by pid or name), **This machine** (spec, GPUs, per-volume disk usage, user and uptime), **User path**, **System path**, **Startup** and **Env**
+- Only the open view fetches anything: the 2-second snapshot poll runs while **Sys** or **Pid** is visible and stops on every other view, and the URL hash (`#startup`) reopens a view directly
+- The CPU and memory cards keep their sparkline history, and the Spec section now reports GPU names and every mounted volume with filesystem, used, total and percentage
+- `serve mycom --allow-edit` (`-e`) turns **User path**, **System path** and **Startup** into editors: PATH rows gain add, remove and drag-and-drop reordering, startup entries gain add, remove, enable and disable
+- PATH writes need `--allow-edit` **and** an elevated shell (administrator or root), because both stores are privileged; without elevation the page says so and the endpoint answers `403` with the reason instead of writing
+- Startup writes need only `--allow-edit`: `HKCU` needs no elevation, `HKLM` still asks for one, and Startup-folder entries stay manual (the row says so)
+- The editors reuse the shell engines (`usrpath`/`syspath`, `autoup`, `spec`), so the browser and the terminal cannot drift; without the flag every edit request is refused and the page shows "Read-only. Start the dashboard with serve mycom --allow-edit to edit."
+- `serve mycom` still binds loopback by default; the page is themed like the other GUIs and collapses to a horizontal nav row and one card per row on narrow screens
+
+#### serve calmath — calculator and codec playground
+- `serve calmath` runs the shell's own engines in the browser: a **Math** view for one expression, and **Encode**, **Decode** and **Convert** views over every codec `cvcode` knows (`b64`, `hex`, `url`, `b2`, `b10`, `utf8`, `utf16`, `ascii` and `plaintext`)
+- The left sidebar groups them under Calculate and Codec, and every tool is built the first time it is opened, so the page does not initialise or render all four up front; `#convert` in the URL opens a tool directly
+- Math goes through the same evaluator as the shell's `math` command (same constants, functions and errors) and the response carries the expression, the result and, on failure, the evaluator's own error message, so the browser never reimplements the language
+- Convert chains decode and re-encode exactly like `cvcode <from> -to <to>`, reporting the byte count of the input
+- Like `serve theme` it holds no user data, so it binds `0.0.0.0` by default (`--bind` overrides it)
+
+#### serve ral / serve ran — browser alias studio and task dashboard
+- `serve ral` lists global and local run aliases, shows parsed `#param --hint-*` annotations and named hint lists, and previews a template with example arguments
+- The same page now creates, updates, renames and deletes aliases and imports/exports `.ntc.ral` files; writes reuse the shell's name, array-separator and hint validation, move hint specs with renames, bump `ALIAS_GENERATION` so completion and the hinter pick changes up immediately, and are serialized behind a write lock
+- Export is available from the header for both scopes, and the hint box suggests command parameters (`#name`), hint/select flags (`--hint-*`, `--select-*`) and named hint lists while typing
+- Alias writes are accepted on loopback binds only; `--bind` to a non-loopback address keeps the page read-only and says so in the header
+- `serve ran` inspects the current `NTCRANFILE` (TOML, JSON or YAML), reports validation problems with line/column, shows targets, dependencies and expanded commands, and returns a dry-run plan
+- `serve ran --allow-run` additionally runs a target on loopback: one run at a time, env from `[env]`, polled output streaming capped at 256 KiB, cancellation that kills the target's whole process tree, exit status and a 20-entry in-memory history; without the flag every run request is refused, and `--allow-run` is rejected on non-loopback binds
+- The run log renders ANSI true color (basic, 256-color and `38;2` RGB, bold/dim/italic/underline), follows new output automatically, and applies carriage-return overwrites so progress bars and spinner frames replace their line instead of piling up; the cancel button disables as soon as a cancel is sent and once the run ends
+- Running targets show a rotating spinner in the status line and on the running step chip; cancelling now terminates the shell wrapper's children too, so a cancelled run ends immediately instead of hanging on an open output pipe
+- `serve ral` and `serve ran` give every alias/target its own bordered row in the left list, and both pages theme their scrollbars to the page accent; `serve ran` shows a spinner on the target that is currently running and folds its dependencies behind a `[+]` / `[v]` toggle
+- `serve ran --allow-run` (`-r`) is now offered by completion and the hinter, so the execution switch is discoverable from the prompt
+- Each `serve` page now has its own accent palette and base font size: `ral` violet, `ran` teal, `config` blue, `git` green, `arc` orange, `mdview` pink, `ndb` sky, `backup` gold and `fake` magenta
+- Both services are registered in `serve`, `showcg`, `config serve` and completion, with embedded pages and no new dependencies
 
 #### Clipboard images — screenshot paste
 - Pasting a screenshot now saves it as the next `image_<n>.png` instead of failing as non-text clipboard content on Windows, macOS and Linux
@@ -141,7 +241,7 @@
 - `help skip`, compact help, the `help pipe` filter list and all four language packs document it
 - `| skip` joins the pipe-filter completion list, and `-x` / `--exclude` complete after the command
 
-#### plugin — out-of-process plugins (2.5.0)
+#### plugin — out-of-process plugins (2.5.1)
 - `plugin list|info|install|remove|trust|untrust|enable|disable|run` manages plugins stored under `<config>/ntc/plugins/<id>/`, and `plugin <id> <command> [args...]` is shorthand for `plugin run`
 - `plugin install` accepts a local directory or a git URL (`https://`, `git@`, `ssh://`, `file://`, `*.git`) and `--sha256 <hash>` verifies the manifest before anything is copied
 - A project's `.ntc/plugins` is discovered from the current directory upwards, but its plugins load only after `plugin trust <id>` records the manifest hash in the host config (never in the repository)
@@ -202,6 +302,13 @@
 - Endpoints accept `f|s|h` (first), `l|g|e` (last), `m` (middle), `fm|mf` (25%), `ml|lm` (75%), `ffm` (12.5%), `llm` (87.5%), `fml` (62.5%), `lmf` (37.5%) and whole percentages such as `10p`
 - Ranges resolve against the file's line count, so `betw f:10p`, `betw 10p:30p` and `betw 5:l` work on any file; a reversed range is reported as invalid
 - Help and all four language packs document the forms
+
+#### shell — history references, brace expansion and expansion previews
+- `!!` expands to the previous command, so `sudo !!` reruns the last line with elevated rights
+- Brace expansion supports numeric ranges (`{1..5}`), numeric steps (`{1..9..3}`), character ranges (`{a..e}`, `{A-Z}`) and comma lists (`{png,jpg,ico}`); each alternative becomes its own `;`-joined command because ntc file commands split operands on commas, so `rmf *.{png,jpg,ico}` runs `rmf *.png ; rmf *.jpg ; rmf *.ico`
+- `Alt+.` inserts the previous command's last argument, and `cd -` toggles between the last two directories like bash
+- `!!` always prints the rewritten line (`↳ …`) before running; brace expansion prints a preview only when the resulting command is destructive (`rmf`, `rmd`, `mv`, `cp`, `rm`, …), and scripted stdin stays quiet
+- The new `help expansion` topic documents every form, with aliases `expand`, `braces`, `history` and `shortcuts`
 
 #### shell — `a ; b` runs `b` even when `a` fails
 - `;` is a command separator with bash semantics: `a ; b` runs `b` whatever `a` did, while `&&` / `||` keep their conditional runs and `a ; b` is the only accepted spelling — `a;b`, `a; b` and `a ;b` stay one command's text, and a quoted `;` is data, exactly like `|`, `&&`, `>` and the rest
@@ -423,7 +530,7 @@
 - Completion is data-driven: each command owns a `CompletionSpec` tree instead of a giant `subcommands_for` match; the shell hinter was split into an orchestrator plus `tree`, `providers` and `files` modules
 - `commands/mod.rs` is trimmed to pipeline glue, the tutorial guard, the nested-shell guard and the system/math/teleport fallback; help-topic and contextual-root lookups go straight to the registry
 - The `serve` service table is shared by the dispatcher, `serve` help, `showcg` and `config serve`, and a test guards the completion root against drifting from it
-- A plugin seam is staged for 2.5.0 (out-of-process JSON-RPC contract, manifest parsing/validation, an empty process-wide registry and the reserved `plugin` namespace). No plugin command loads in this release and dispatch is unchanged; see `docs/architecture/plugins.md`
+- A plugin seam is staged for 2.5.1 (out-of-process JSON-RPC contract, manifest parsing/validation, an empty process-wide registry and the reserved `plugin` namespace). No plugin command loads in this release and dispatch is unchanged; see `docs/architecture/plugins.md`
 - Behaviour is preserved throughout: command dispatch, help output and completion are unchanged, and the help golden snapshots stay byte-identical
 
 #### src/ directory flatten — no user-facing command changes
@@ -433,7 +540,14 @@
 - No new `builtin/<cmd>/` directories were created; engines nest only inside wrappers that already exist
 - Behaviour is preserved throughout: dispatch, help output and completion are unchanged, the help golden snapshots stay byte-identical, and the full test suite passes with all features and with no default features
 
-## [2.5.0] - 2026-10-30
+### Fixes
+
+#### serve mycom — drag-and-drop PATH reordering
+- **User path** and **System path** rows are now dragged into place instead of moved with ↑/↓ buttons; the drop point decides the new position (above or below the hovered row), and the insert line shows where the row lands
+- The old ↑/↓ endpoints always acted on the first entry because the page sends `index` as a JSON number while the handler only read string fields, so every click swapped entries 1 and 2; numeric fields are now parsed as numbers (numeric strings still work)
+- The dashboard's PATH endpoint takes a single `move` action with `index` (source) and `to` (destination) positions, backed by a `path_env` reorder helper that ignores no-op moves and rejects out-of-range positions
+
+## [2.5.1] - 2026-10-30
 
 ### New Features
 

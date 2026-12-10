@@ -194,4 +194,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("math.times_up".into(), "Time's up!".into());
+
+    m.insert(
+        "math.empty_expression".into(),
+        "Empty expression: type something like 2^8 or sqrt(144)".into(),
+    );
 }

@@ -135,7 +135,7 @@ impl BackupDiff {
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| "project".to_string());
 
-        let ignored_dirs = Config::get_ignored_dirs_combined();
+        let eff = Config::effective_igcare();
         let fmt_cfg = FormatConfig::from_both();
 
         let mut backup_files: HashMap<String, String> = HashMap::new();
@@ -146,16 +146,9 @@ impl BackupDiff {
         }
 
         let mut current_files: HashMap<String, String> = HashMap::new();
-        let walker = WalkDir::new(project_root).into_iter().filter_entry(|e| {
-            if e.depth() == 0 {
-                return true;
-            }
-            if e.file_type().is_dir() {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                return !ignored_dirs.contains(&name);
-            }
-            true
-        });
+        let walker = WalkDir::new(project_root)
+            .into_iter()
+            .filter_entry(crate::filetype::make_ignored_dir_filter(&eff));
 
         for entry in walker.filter_map(|e| e.ok()) {
             if !entry.file_type().is_file() {
@@ -169,7 +162,7 @@ impl BackupDiff {
             let rel_str = rel_path.to_string_lossy().replace('\\', "/");
 
             let file_name = entry.file_name().to_string_lossy();
-            if fmt_cfg.ignored_files.contains(&file_name.to_string()) {
+            if fmt_cfg.is_file_ignored(&file_name) {
                 continue;
             }
             let ext = entry
@@ -177,7 +170,7 @@ impl BackupDiff {
                 .extension()
                 .and_then(|e| e.to_str())
                 .unwrap_or("");
-            if fmt_cfg.ignored_extensions.contains(&ext.to_lowercase()) {
+            if fmt_cfg.is_ext_ignored(ext) {
                 continue;
             }
 

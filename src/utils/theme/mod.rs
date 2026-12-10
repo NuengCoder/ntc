@@ -34,8 +34,14 @@ pub enum ThemeColor {
     BrightMagenta,
     BrightCyan,
     BrightWhite,
-    Rgb { r: u8, g: u8, b: u8 },
-    Ansi { code: u8 },
+    Rgb {
+        r: u8,
+        g: u8,
+        b: u8,
+    },
+    Ansi {
+        code: u8,
+    },
     /// Terminal default (no colour). The editor paints with this when colour
     /// is switched off so no theme hue leaks through.
     Reset,

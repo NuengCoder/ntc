@@ -56,11 +56,11 @@ pub fn scan_media(root: &Path, opts: &ScanOpts) -> Vec<MediaEntry> {
             .filter_map(|e| e.ok())
             .collect()
     } else {
-        let ignored = Config::get_ignored_dirs_combined();
+        let eff = Config::effective_igcare();
         WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()
-            .filter_entry(|e| (make_ignored_dir_filter(&ignored))(e))
+            .filter_entry(|e| (make_ignored_dir_filter(&eff))(e))
             .filter_map(|e| e.ok())
             .collect()
     };

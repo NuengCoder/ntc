@@ -6,14 +6,14 @@
 <title>ntc fake</title>
 <style>
   :root {
-    --bg: #0d1117; --panel: #161b22; --line: #30363d;
-    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
-    --ok: #3fb950; --bad: #f85149;
+    --bg: #140f16; --panel: #1e1622; --line: #3a2a40;
+    --text: #f3e8f6; --muted: #b09ab6; --accent: #e879f9;
+    --ok: #8bd17c; --bad: #ff7b7b;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 14.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   header {
     padding: 20px 28px; border-bottom: 1px solid var(--line);
@@ -30,7 +30,7 @@
   .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   .pad { padding: 14px; }
   input[type=text], input[type=number], select {
-    width: 100%; background: #0d1117; color: var(--text); border: 1px solid var(--line);
+    width: 100%; background: #140f16; color: var(--text); border: 1px solid var(--line);
     border-radius: 6px; padding: 7px 9px; font: inherit;
   }
   input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); }
@@ -38,20 +38,22 @@
     background: var(--accent); color: #04121f; border: 0; border-radius: 6px;
     padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer;
   }
-  button.secondary { background: #21262d; color: var(--text); border: 1px solid var(--line); }
+  button.secondary { background: #2a1d30; color: var(--text); border: 1px solid var(--line); }
   button:disabled { opacity: .5; cursor: progress; }
   .types { max-height: 62vh; overflow: auto; border-top: 1px solid var(--line); }
   .type {
     display: flex; gap: 9px; align-items: flex-start; padding: 6px 14px;
     border-bottom: 1px solid rgba(48,54,61,.5); cursor: pointer;
   }
-  .type:hover { background: #1c2129; }
+  .type:hover { background: #251a2b; }
   .type b { font-weight: 600; }
   .type small { display: block; color: var(--muted); font-size: 12px; }
   .type .cat { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
   .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .controls label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .group-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .group-actions button { flex: 1 1 auto; }
   #status { color: var(--muted); }
   #status.ok { color: var(--ok); }
   #status.bad { color: var(--bad); }
@@ -66,9 +68,62 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
   .tabs button.active { background: var(--accent); color: #04121f; }
   .empty { padding: 18px; color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  /* Create-group modal */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center; padding: 24px;
+    background: rgba(8, 4, 10, .72);
+  }
+  .modal-card {
+    width: min(580px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+    display: flex; flex-direction: column; gap: 15px; padding: 18px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .modal-head h2 { margin: 0; }
+  .modal-close {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--muted); padding: 3px 9px; font-size: 16px; line-height: 1;
+  }
+  .field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .hint { color: var(--muted); font-size: 12px; min-height: 16px; }
+  .hint.bad { color: var(--bad); }
+  .hint.ok { color: var(--ok); }
+  .columns-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 6px;
+  }
+  .columns-head span { color: var(--muted); font-size: 12px; }
+  .group-columns { display: flex; flex-direction: column; gap: 6px; }
+  .group-column {
+    display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+    border: 1px solid var(--line); border-radius: 6px; background: #140f16;
+  }
+  .group-column b { font-weight: 600; }
+  .group-column small { color: var(--muted); }
+  .group-column button {
+    margin-left: auto; background: transparent; border: 0;
+    color: var(--bad); padding: 2px 6px; font-size: 12px;
+  }
+  .column-form {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 10px; align-items: end; padding: 11px;
+    border: 1px dashed var(--line); border-radius: 8px;
+  }
+  .column-form .actions {
+    grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .column-form input[type=text] { width: 100%; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
   @media (max-width: 860px) {
     main { grid-template-columns: 1fr; }
     .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .column-form { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -83,6 +138,10 @@
       <h2>Saved groups</h2>
       <select id="group"><option value="">(none - use types)</option></select>
       <div class="hint" id="group-info" style="color:var(--muted);font-size:12px;margin-top:6px;"></div>
+      <div class="group-actions">
+        <button id="group-new" class="secondary" type="button">Create group</button>
+        <button id="group-remove" class="secondary" type="button" disabled>Remove group</button>
+      </div>
     </section>
 
     <section class="panel">
@@ -139,6 +198,54 @@
     </section>
   </div>
 </main>
+
+<div id="group-modal" class="modal" hidden aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="group-modal-title">
+    <div class="modal-head">
+      <h2 id="group-modal-title">Create fake group</h2>
+      <button id="group-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="field">
+      <label for="group-name">Group name</label>
+      <input type="text" id="group-name" placeholder="group name (letters, digits, - _)" autocomplete="off">
+      <div id="group-name-hint" class="hint"></div>
+    </div>
+    <div class="field">
+      <div class="columns-head">
+        <span>Columns</span>
+        <button id="column-add" class="secondary" type="button">Add</button>
+      </div>
+      <div id="group-columns" class="group-columns">
+        <div class="empty">No columns yet. Use Add to add one.</div>
+      </div>
+    </div>
+    <div id="column-form" class="column-form" hidden>
+      <div class="field">
+        <label for="column-type">Type</label>
+        <select id="column-type"></select>
+      </div>
+      <div class="field">
+        <label for="column-alias">Alias</label>
+        <input type="text" id="column-alias" placeholder="column name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="column-unique">Unique</label>
+        <input type="checkbox" id="column-unique">
+      </div>
+      <div class="actions">
+        <button id="column-cancel" class="secondary" type="button">Cancel</button>
+        <button id="column-confirm" type="button">Confirm</button>
+      </div>
+      <div id="column-status" class="hint" style="grid-column:1/-1"></div>
+    </div>
+    <div id="group-status" class="hint"></div>
+    <div class="modal-actions">
+      <button id="group-cancel" class="secondary" type="button">Cancel</button>
+      <button id="group-confirm" type="button" disabled>Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
@@ -156,6 +263,7 @@ const textBox = document.getElementById("text");
 let META = { types: [], groups: [], formats: [], locales: [] };
 let RESULT = null;
 let selected = new Set();
+let groupDraft = [];
 
 function setStatus(text, kind) {
   statusEl.textContent = text;
@@ -216,6 +324,8 @@ function renderTypes() {
 
 function updateGroupInfo() {
   const name = groupSelect.value;
+  const removeButton = document.getElementById("group-remove");
+  removeButton.disabled = !name;
   if (!name) {
     groupInfo.textContent = selected.size
       ? selected.size + " type(s) selected"
@@ -338,45 +448,252 @@ async function boot() {
     setStatus(e.message, "bad");
     return;
   }
-  const categories = Array.from(new Set(META.types.map((t) => t.category))).sort();
-  categories.forEach((cat) => {
-    const option = document.createElement("option");
-    option.value = cat;
-    option.textContent = cat;
-    categorySelect.appendChild(option);
-  });
-  META.groups.forEach((group) => {
-    const option = document.createElement("option");
-    option.value = group.name;
-    option.textContent = group.name + " (" + group.columns.length + " cols)";
-    groupSelect.appendChild(option);
-  });
-  META.formats.forEach((fmt) => {
-    const option = document.createElement("option");
-    option.value = fmt;
-    option.textContent = fmt;
-    formatSelect.appendChild(option);
-  });
-  META.locales.forEach((code) => {
-    const option = document.createElement("option");
-    option.value = code;
-    option.textContent = code;
-    localeSelect.appendChild(option);
-  });
+  applyMeta();
   renderTypes();
   updateGroupInfo();
 }
 
+/* Fill every picker from META; also used after a group is created. */
+function applyMeta() {
+  const keepCategory = categorySelect.value;
+  categorySelect.replaceChildren(new Option("All categories", ""));
+  groupSelect.replaceChildren(new Option("(none - use types)", ""));
+  formatSelect.replaceChildren();
+  localeSelect.replaceChildren();
+  const categories = Array.from(new Set(META.types.map((t) => t.category))).sort();
+  categories.forEach((cat) => {
+    categorySelect.appendChild(new Option(cat, cat));
+  });
+  if (keepCategory) categorySelect.value = keepCategory;
+  META.groups.forEach((group) => {
+    groupSelect.appendChild(
+      new Option(group.name + " (" + group.columns.length + " cols)", group.name)
+    );
+  });
+  META.formats.forEach((fmt) => {
+    formatSelect.appendChild(new Option(fmt, fmt));
+  });
+  META.locales.forEach((code) => {
+    localeSelect.appendChild(new Option(code, code));
+  });
+}
+
+/* ── Create-group modal ─────────────────────────────────────────────────── */
+
+function groupModalEl() {
+  return document.getElementById("group-modal");
+}
+
+function setGroupStatus(text, kind) {
+  const el = document.getElementById("group-status");
+  el.textContent = text || "";
+  el.className = "hint" + (kind ? " " + kind : "");
+}
+
+function setColumnStatus(text, kind) {
+  const el = document.getElementById("column-status");
+  el.textContent = text || "";
+  el.className = "hint" + (kind ? " " + kind : "");
+}
+
+function groupNameError() {
+  const raw = document.getElementById("group-name").value.trim();
+  if (!raw) return "Group name is required.";
+  if (raw.length > 64) return "Group name must be 64 characters or less.";
+  if (!/^[A-Za-z0-9_-]+$/.test(raw)) return "Use only letters, digits, '-' and '_'.";
+  if (META.groups.some((g) => g.name.toLowerCase() === raw.toLowerCase())) {
+    return "Group " + raw.toLowerCase() + " already exists.";
+  }
+  return "";
+}
+
+function refreshGroupModal() {
+  const hint = document.getElementById("group-name-hint");
+  const name = document.getElementById("group-name").value.trim();
+  const error = groupNameError();
+  if (!name) {
+    hint.textContent = "Letters, digits, '-' and '_'.";
+    hint.className = "hint";
+  } else if (error) {
+    hint.textContent = error;
+    hint.className = "hint bad";
+  } else {
+    hint.textContent = "Group name is available.";
+    hint.className = "hint ok";
+  }
+  document.getElementById("group-confirm").disabled = !!error || !groupDraft.length;
+}
+
+function populateColumnTypes() {
+  const select = document.getElementById("column-type");
+  select.replaceChildren();
+  if (!META.types.length) {
+    select.appendChild(new Option("No types available", ""));
+    return;
+  }
+  META.types.forEach((t) => {
+    select.appendChild(new Option(t.name + " · " + t.category, t.name));
+  });
+}
+
+function openColumnForm() {
+  populateColumnTypes();
+  document.getElementById("column-alias").value = "";
+  document.getElementById("column-unique").checked = false;
+  setColumnStatus("");
+  document.getElementById("column-form").hidden = false;
+  document.getElementById("column-alias").focus();
+}
+
+function closeColumnForm() {
+  document.getElementById("column-form").hidden = true;
+  setColumnStatus("");
+}
+
+function renderGroupColumns() {
+  const box = document.getElementById("group-columns");
+  box.replaceChildren();
+  if (!groupDraft.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No columns yet. Use Add to add one.";
+    box.appendChild(empty);
+    return;
+  }
+  groupDraft.forEach((col, index) => {
+    const row = document.createElement("div");
+    row.className = "group-column";
+    const alias = document.createElement("b");
+    alias.textContent = col.alias;
+    const type = document.createElement("small");
+    type.textContent = "as " + col.type + (col.unique ? " · unique" : "");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.title = "Remove this column";
+    remove.addEventListener("click", () => {
+      groupDraft.splice(index, 1);
+      renderGroupColumns();
+      refreshGroupModal();
+    });
+    row.append(alias, type, remove);
+    box.appendChild(row);
+  });
+}
+
+function confirmColumn() {
+  const type = document.getElementById("column-type").value;
+  const alias = document.getElementById("column-alias").value.trim();
+  if (!type) return setColumnStatus("Pick a type.", "bad");
+  if (!alias) return setColumnStatus("Alias is required.", "bad");
+  if (!/^[A-Za-z0-9_-]+$/.test(alias)) {
+    return setColumnStatus("Alias may only use letters, digits, '-' and '_'.", "bad");
+  }
+  if (groupDraft.some((c) => c.alias.toLowerCase() === alias.toLowerCase())) {
+    return setColumnStatus("Column " + alias + " is already in this group.", "bad");
+  }
+  groupDraft.push({
+    alias: alias,
+    type: type,
+    unique: document.getElementById("column-unique").checked,
+  });
+  renderGroupColumns();
+  closeColumnForm();
+  refreshGroupModal();
+}
+
+function openGroupModal() {
+  groupDraft = [];
+  document.getElementById("group-name").value = "";
+  setGroupStatus("");
+  closeColumnForm();
+  populateColumnTypes();
+  renderGroupColumns();
+  refreshGroupModal();
+  const modal = groupModalEl();
+  modal.hidden = false;
+  modal.setAttribute("aria-hidden", "false");
+  document.getElementById("group-name").focus();
+}
+
+function closeGroupModal() {
+  const modal = groupModalEl();
+  modal.hidden = true;
+  modal.setAttribute("aria-hidden", "true");
+  groupDraft = [];
+  setGroupStatus("");
+  closeColumnForm();
+  document.getElementById("group-confirm").textContent = "Confirm";
+}
+
+async function createGroup() {
+  const error = groupNameError();
+  if (error) return setGroupStatus(error, "bad");
+  if (!groupDraft.length) return setGroupStatus("Add at least one column.", "bad");
+
+  const name = document.getElementById("group-name").value.trim();
+  const spec = groupDraft
+    .map((c) => c.alias + " as " + c.type + (c.unique ? " !" : ""))
+    .join(", ");
+  const button = document.getElementById("group-confirm");
+  button.textContent = "Saving...";
+  button.disabled = true;
+  try {
+    META = await api("/api/group/create", { name: name, spec: spec });
+    applyMeta();
+    groupSelect.value = name.toLowerCase();
+    updateGroupInfo();
+    closeGroupModal();
+    setStatus("Created group " + name + ".", "ok");
+  } catch (e) {
+    setGroupStatus(e.message, "bad");
+    button.textContent = "Confirm";
+    refreshGroupModal();
+  }
+}
+
+async function removeGroup() {
+  const name = groupSelect.value;
+  if (!name) {
+    setStatus("Pick a saved group to remove.", "bad");
+    return;
+  }
+  if (!confirm(`Remove saved group "${name}"?`)) return;
+  const button = document.getElementById("group-remove");
+  button.disabled = true;
+  try {
+    META = await api("/api/group/remove", { name: name });
+    applyMeta();
+    updateGroupInfo();
+    setStatus("Removed group " + name + ".", "ok");
+  } catch (e) {
+    setStatus("Remove failed: " + e.message, "bad");
+    updateGroupInfo();
+  }
+}
+
 search.addEventListener("input", renderTypes);
 categorySelect.addEventListener("change", renderTypes);
-groupSelect.addEventListener("change", () => {
-  if (groupSelect.value) {
-    selected.clear();
-    renderTypes();
-  }
-  updateGroupInfo();
-});
+groupSelect.addEventListener("change", updateGroupInfo);
 document.getElementById("generate").addEventListener("click", generate);
+document.getElementById("group-new").addEventListener("click", openGroupModal);
+document.getElementById("group-remove").addEventListener("click", removeGroup);
+document.getElementById("group-close").addEventListener("click", closeGroupModal);
+document.getElementById("group-cancel").addEventListener("click", closeGroupModal);
+document.getElementById("group-confirm").addEventListener("click", createGroup);
+document.getElementById("group-name").addEventListener("input", refreshGroupModal);
+document.getElementById("column-add").addEventListener("click", openColumnForm);
+document.getElementById("column-cancel").addEventListener("click", closeColumnForm);
+document.getElementById("column-confirm").addEventListener("click", confirmColumn);
+document.getElementById("column-alias").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    confirmColumn();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !groupModalEl().hidden) closeGroupModal();
+});
 document.getElementById("tab-table").addEventListener("click", () => showTab("table"));
 document.getElementById("tab-text").addEventListener("click", () => showTab("text"));
 document.getElementById("copy").addEventListener("click", copy);

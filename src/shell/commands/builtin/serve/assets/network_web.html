@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc network</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6c37'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='15' font-weight='700' fill='%23fff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    /* Postman-style palette: neutral charcoal surfaces with the signature
+       orange accent (#FF6C37) and its yellow method colour. */
+    --bg: #1a1a1a; --panel: #212121; --panel-2: #2c2c2c; --line: #3d3d3d;
+    --text: #f2f2f2; --dim: #a6a6a6; --accent: #ff6c37; --accent-2: #ffb400;
+    --green: #6bbd5b; --red: #e64b3c; --amber: #ffb400; --blue: #4a90e2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; align-content: start; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff; }
+  .name { font-weight: 650; letter-spacing: .2px; }
+  .sub { font-size: 12px; color: var(--dim); }
+  .nav-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #8a8a8a; margin: 0 0 6px 8px; }
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    padding: 8px 10px; border: 1px solid transparent; border-radius: 9px;
+    background: none; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .nav-item .ico { width: 16px; text-align: center; color: var(--dim); }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.on { background: var(--panel-2); border-color: var(--line); }
+  .nav-item.on .ico { color: var(--accent); }
+  .hist { display: flex; flex-direction: column; gap: 2px; }
+  .hist-item { display: flex; gap: 7px; align-items: baseline; width: 100%; text-align: left;
+    background: none; border: 0; border-radius: 7px; padding: 5px 8px; color: var(--dim);
+    font: 12px/1.4 inherit; cursor: pointer; }
+  .hist-item:hover { background: var(--panel-2); color: var(--text); }
+  .hist-item .m { font-weight: 700; color: var(--dim); min-width: 38px; }
+  .hist-item .u { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-foot { margin-top: auto; font-size: 11px; color: #767676; }
+  main { min-width: 0; padding: 22px 26px 44px; }
+  .view[hidden] { display: none; }
+  h1 { font-size: 19px; margin: 0 0 3px; }
+  .lede { color: var(--dim); margin: 0 0 18px; font-size: 13px; }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  option { background: var(--bg); }
+  button { font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #555; background: var(--panel-2); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
+  button.primary:hover { background: #e85f2f; border-color: #e85f2f; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.ghost { background: none; color: var(--dim); border-color: transparent; }
+  .reqbar { display: flex; gap: 8px; align-items: stretch; }
+  .reqbar select { width: 108px; font-weight: 650; }
+  .reqbar input { flex: 1; min-width: 0; font-family: "Cascadia Code", "Consolas", ui-monospace, monospace; font-size: 13px; }
+  .reqbar button { min-width: 92px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px 14px; margin-top: 12px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -2px 0 12px; padding-bottom: 8px; flex-wrap: wrap; }
+  .tabs button { background: none; border: 1px solid transparent; color: var(--dim); padding: 5px 10px; }
+  .tabs button.on { color: var(--text); background: var(--panel-2); border-color: var(--line); }
+  .tab[hidden] { display: none; }
+  .grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) 32px; gap: 6px; }
+  .row input { width: 100%; font-size: 13px; }
+  .row button { padding: 0; color: var(--dim); }
+  .form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .form input { flex: 1; min-width: 180px; }
+  .opts { display: flex; gap: 14px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--dim); flex-wrap: wrap; }
+  .opts input { width: 74px; padding: 4px 8px; }
+  .resp { margin-top: 16px; }
+  .resp-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .status { font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+  .s2 { background: #1e3320; color: var(--green); border: 1px solid #2f5233; }
+  .s3 { background: #1c2b3d; color: var(--blue); border: 1px solid #2c4666; }
+  .s4 { background: #33290f; color: var(--amber); border: 1px solid #5a4715; }
+  .s5, .serr { background: #3a1a17; color: var(--red); border: 1px solid #5a2620; }
+  .meta { color: var(--dim); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .grow { flex: 1; }
+  .code { background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; margin: 12px 0 0; overflow: auto; max-height: 60vh;
+    font: 12.5px/1.55 "Cascadia Code", "Consolas", ui-monospace, monospace;
+    white-space: pre-wrap; word-break: break-word; }
+  .kv { color: #bdbdbd; }
+  .empty { color: var(--dim); }
+  .err { color: var(--red); margin-top: 12px; }
+  table.tbl { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .tbl th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: #8a8a8a; padding: 6px 10px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .tbl td { padding: 6px 10px; border-bottom: 1px solid var(--panel-2); font-variant-numeric: tabular-nums; }
+  .tbl td.mono { font-family: "Cascadia Code", "Consolas", ui-monospace, monospace; }
+  .qhead { display: flex; gap: 8px; align-items: baseline; margin-top: 18px; }
+  .qhead .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .dim { color: var(--dim); }
+  .check { display: inline-flex; gap: 6px; align-items: center; color: var(--dim); }
+  .check input { width: auto; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .tool-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg);
+    cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+  .tool-card:hover { border-color: #555; background: #262626; }
+  .tool-card.on { border-color: var(--accent); background: #2f211b; }
+  .tool-card .t { font-weight: 650; }
+  .tool-card .p { font: 11.5px/1.4 "Cascadia Code", "Consolas", ui-monospace, monospace; color: var(--dim);
+    word-break: break-all; }
+  .tool-card .miss { color: var(--amber); }
+  .tool-card .d { color: var(--dim); font-size: 12px; line-height: 1.45; }
+  .tool-help { margin: 10px 0 0; padding-left: 18px; color: var(--dim); font-size: 12.5px; line-height: 1.6; }
+  .tool-help strong { color: var(--text); }
+  .tool-ex { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .tool-ex button { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 7px 10px; }
+  .tool-ex .l { font-weight: 600; }
+  .tool-ex .c { color: var(--dim);
+    font: 11.5px/1.4 "Cascadia Code", "Consolas", ui-monospace, monospace; word-break: break-all; }
+  .spin { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid #4a4a4a; border-top-color: var(--accent); animation: spin .7s linear infinite;
+    vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line);
+      gap: 12px; padding: 14px; }
+    .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .nav-label { display: none; }
+    .nav-item { width: auto; flex: 0 0 auto; }
+    .hist { flex-direction: row; overflow-x: auto; }
+    .hist-item { width: auto; flex: 0 0 auto; }
+    .side-foot { display: none; }
+    main { padding: 16px 12px 36px; }
+    .reqbar { flex-wrap: wrap; }
+    .reqbar input { flex: 1 1 100%; order: 3; }
+    .reqbar button { margin-left: auto; }
+    .row { grid-template-columns: 1fr 1fr 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 8.4a16.5 16.5 0 0 1 19 0"></path>
+          <path d="M5.6 11.9a11.5 11.5 0 0 1 12.8 0"></path>
+          <path d="M8.8 15.4a6 6 0 0 1 6.4 0"></path>
+          <circle cx="12" cy="19" r="1.3" fill="#fff" stroke="none"></circle>
+        </svg>
+      </div>
+      <div>
+        <div class="name">ntc network</div>
+        <div class="sub">requests &amp; probes</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Tools">
+      <div class="nav-label">HTTP</div>
+      <button class="nav-item on" data-view="builder"><span class="ico">⇄</span>Request builder</button>
+      <div class="nav-label" style="margin-top:12px">Probe</div>
+      <button class="nav-item" data-view="dns"><span class="ico">◎</span>DNS lookup</button>
+      <button class="nav-item" data-view="scan"><span class="ico">⌁</span>Port scan</button>
+      <button class="nav-item" data-view="web"><span class="ico">⌗</span>Web scan</button>
+      <button class="nav-item" data-view="ping"><span class="ico">•</span>Ping</button>
+      <button class="nav-item" data-view="trace"><span class="ico">⇢</span>Trace</button>
+      <div class="nav-label" style="margin-top:12px">Move</div>
+      <button class="nav-item" data-view="dl"><span class="ico">↓</span>Download</button>
+      <button class="nav-item" data-view="up"><span class="ico">↑</span>Upload</button>
+      <button class="nav-item" data-view="smtp"><span class="ico">✉</span>SMTP test</button>
+      <div class="nav-label" style="margin-top:12px">Tools</div>
+      <button class="nav-item" data-view="tools"><span class="ico">⚒</span>External tools</button>
+    </nav>
+    <div>
+      <div class="nav-label">History</div>
+      <div class="hist" id="history"></div>
+    </div>
+    <div class="side-foot">Requests leave from this machine. History stays in this tab.</div>
+  </aside>
+  <main>
+    <section class="view" id="view-builder">
+      <h1>Request builder</h1>
+      <p class="lede">Compose an HTTP request and read the answer. Same engine as <code>ntc http</code>.</p>
+      <div class="reqbar">
+        <select id="method" aria-label="Method">
+          <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option>
+          <option>DELETE</option><option>HEAD</option><option>OPTIONS</option><option>QUERY</option>
+        </select>
+        <input id="url" placeholder="https://api.example.com/users" spellcheck="false" autocomplete="off">
+        <button class="primary" id="send">Send</button>
+      </div>
+      <div class="panel">
+        <div class="tabs" id="req-tabs">
+          <button data-tab="params" class="on">Params</button>
+          <button data-tab="headers">Headers</button>
+          <button data-tab="auth">Auth</button>
+          <button data-tab="body">Body</button>
+        </div>
+        <div class="tab" id="tab-params">
+          <div class="grid" id="param-rows"></div>
+          <button class="ghost" data-add="param">+ Add param</button>
+        </div>
+        <div class="tab" id="tab-headers" hidden>
+          <div class="grid" id="header-rows"></div>
+          <button class="ghost" data-add="header">+ Add header</button>
+        </div>
+        <div class="tab" id="tab-auth" hidden>
+          <div class="form">
+            <select id="auth-kind">
+              <option value="none">No auth</option>
+              <option value="bearer">Bearer token</option>
+              <option value="basic">Basic auth</option>
+            </select>
+            <input id="auth-token" placeholder="Token" spellcheck="false" hidden>
+            <input id="auth-user" placeholder="User" spellcheck="false" hidden>
+            <input id="auth-pass" placeholder="Password" type="password" hidden>
+          </div>
+        </div>
+        <div class="tab" id="tab-body" hidden>
+          <textarea id="body" rows="10" spellcheck="false"
+            placeholder='{"name":"ntc"}' style="width:100%;resize:vertical;font-family:'Cascadia Code','Consolas',ui-monospace,monospace;font-size:13px"></textarea>
+        </div>
+      </div>
+      <div class="opts">
+        <label>Timeout <input id="timeout" type="number" min="1" max="120" value="30"> s</label>
+        <span>Requests run as this machine, so only send them to hosts you trust.</span>
+      </div>
+      <div class="resp" id="resp">
+        <p class="empty">Send a request to see the response.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-dns" hidden>
+      <h1>DNS lookup</h1>
+      <p class="lede">Typed records through the same resolver as <code>ntc dns</code>.</p>
+      <div class="panel form">
+        <input id="dns-host" placeholder="example.com or 8.8.8.8" spellcheck="false" autocomplete="off">
+        <select id="dns-type">
+          <option>A</option><option>AAAA</option><option>MX</option><option>NS</option>
+          <option>CNAME</option><option>TXT</option><option>PTR</option><option>SOA</option>
+          <option value="ALL">ALL</option>
+        </select>
+        <button class="primary" id="dns-run">Look up</button>
+      </div>
+      <div id="dns-result"><p class="empty">Every record type it can ask for, one query per type.</p></div>
+    </section>
+
+    <section class="view" id="view-scan" hidden>
+      <h1>Port scan</h1>
+      <p class="lede">TCP connect sweep with the <code>scan port</code> engine. Up to 1024 ports per run.</p>
+      <div class="panel form">
+        <input id="scan-host" value="127.0.0.1" spellcheck="false" autocomplete="off">
+        <select id="scan-range">
+          <option value="20">Top 20 ports</option>
+          <option value="50">Top 50 ports</option>
+          <option value="100" selected>Top 100 ports</option>
+          <option value="custom">Custom range</option>
+        </select>
+        <input id="scan-ports" placeholder="22,80,443 or 1-1024" spellcheck="false" hidden>
+        <select id="scan-timeout">
+          <option value="200">200 ms</option>
+          <option value="400" selected>400 ms</option>
+          <option value="800">800 ms</option>
+          <option value="1500">1500 ms</option>
+        </select>
+        <button class="primary" id="scan-run">Scan</button>
+      </div>
+      <div id="scan-result"><p class="empty">Only ports that accept a TCP connection are listed.</p></div>
+    </section>
+
+    <section class="view" id="view-web" hidden>
+      <h1>Web scan</h1>
+      <p class="lede">Path enumeration with the <code>scan waep</code> engine: the built-in word list, the links on the page, and your extensions.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="web-target" placeholder="example.com or example.com/api" spellcheck="false" autocomplete="off">
+          <button class="primary" id="web-run">Scan</button>
+        </div>
+        <div class="form" style="margin-top:8px">
+          <select id="web-method" aria-label="Method">
+            <option value="GET" selected>GET</option>
+            <option value="HEAD">HEAD</option>
+          </select>
+          <input id="web-exts" placeholder="Extensions: php,html,json" spellcheck="false">
+          <input id="web-status" placeholder="Status: 200,301,403" spellcheck="false">
+          <label class="check"><input type="checkbox" id="web-recursive"> Recursive</label>
+          <select id="web-depth" aria-label="Depth">
+            <option value="2" selected>2 levels</option>
+            <option value="3">3 levels</option>
+          </select>
+        </div>
+        <details style="margin-top:8px">
+          <summary class="dim">Word list (one path per line, replaces the built-in list)</summary>
+          <textarea id="web-words" rows="6" spellcheck="false" placeholder="admin&#10;api&#10;login"
+            style="width:100%;margin-top:8px;resize:vertical;font-family:'Cascadia Code','Consolas',ui-monospace,monospace;font-size:13px"></textarea>
+        </details>
+      </div>
+      <div id="web-result"><p class="empty">Only paths the server answers for are listed; soft-404 fallbacks are dropped.</p></div>
+    </section>
+
+    <section class="view" id="view-ping" hidden>
+      <h1>Ping</h1>
+      <p class="lede">The platform <code>ping</code>, exactly as <code>ntc ping</code> runs it.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="ping-host" placeholder="example.com or 1.1.1.1" spellcheck="false" autocomplete="off">
+          <button class="primary" id="ping-run">Ping</button>
+        </div>
+        <div class="opts">
+          <label>Count <input id="ping-count" type="number" min="1" max="50" value="4"></label>
+          <label>Timeout <input id="ping-timeout" type="number" min="100" max="60000" step="100" value="2000"> ms</label>
+          <label>Size <input id="ping-size" type="number" min="1" max="65500" placeholder="—"> B</label>
+          <label>TTL <input id="ping-ttl" type="number" min="1" max="255" placeholder="—"></label>
+          <select id="ping-family" aria-label="Family">
+            <option value="" selected>Any family</option>
+            <option value="v4">IPv4</option>
+            <option value="v6">IPv6</option>
+          </select>
+        </div>
+      </div>
+      <div id="ping-result"><p class="empty">The reply shows the exact command and its output.</p></div>
+    </section>
+
+    <section class="view" id="view-trace" hidden>
+      <h1>Trace</h1>
+      <p class="lede">The platform traceroute through <code>ntc trace</code>; without one installed it walks the TTL instead.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="trace-host" placeholder="example.com or 8.8.8.8" spellcheck="false" autocomplete="off">
+          <button class="primary" id="trace-run">Trace</button>
+        </div>
+        <div class="opts">
+          <label>Max hops <input id="trace-hops" type="number" min="1" max="64" value="30"></label>
+          <label>Timeout <input id="trace-timeout" type="number" min="100" max="10000" step="100" value="2000"> ms</label>
+          <label class="check"><input type="checkbox" id="trace-numeric" checked> Numeric</label>
+          <label class="check"><input type="checkbox" id="trace-fallback" checked> TTL walk if no traceroute</label>
+          <select id="trace-family" aria-label="Family">
+            <option value="" selected>Any family</option>
+            <option value="v4">IPv4</option>
+            <option value="v6">IPv6</option>
+          </select>
+        </div>
+      </div>
+      <div id="trace-result"><p class="empty">Hops appear as they are answered.</p></div>
+    </section>
+
+    <section class="view" id="view-dl" hidden>
+      <h1>Download</h1>
+      <p class="lede">Fetch a URL straight into a file on this machine — no browser download folder, no second copy in memory.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="dl-url" placeholder="https://example.com/file.zip" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="dl-path" placeholder="Destination file, e.g. ./file.zip" spellcheck="false">
+          <button class="primary" id="dl-run">Download</button>
+        </div>
+      </div>
+      <div id="dl-result"><p class="empty">The transfer lands in <code>&lt;path&gt;.part</code> and is renamed when complete.</p></div>
+    </section>
+
+    <section class="view" id="view-up" hidden>
+      <h1>Upload</h1>
+      <p class="lede">Send a file from this machine through the <code>up</code> engine: multipart with a <code>file</code> field, or the raw bytes.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="up-url" placeholder="https://example.com/upload" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="up-path" placeholder="File on this machine, e.g. ./photo.png" spellcheck="false">
+          <select id="up-method" aria-label="Method">
+            <option value="POST" selected>POST</option>
+            <option value="PUT">PUT</option>
+          </select>
+          <label class="check"><input type="checkbox" id="up-raw"> Raw body</label>
+          <button class="primary" id="up-run">Upload</button>
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="up-bearer" placeholder="Bearer token (optional)" spellcheck="false">
+          <input id="up-timeout" type="number" min="1" max="300" value="300" style="max-width:110px">
+        </div>
+        <div class="grid" id="up-header-rows" style="margin-top:8px"></div>
+        <button class="ghost" data-add="up-header">+ Add header</button>
+      </div>
+      <div id="up-result"><p class="empty">The server's status and body come back here.</p></div>
+    </section>
+
+    <section class="view" id="view-smtp" hidden>
+      <h1>SMTP test</h1>
+      <p class="lede">Send one message with explicit credentials, through the same delivery path as <code>ntc smtp</code>. Port 465 uses implicit TLS, 587 uses STARTTLS.</p>
+      <div class="panel">
+        <div class="form">
+          <input id="smtp-server" placeholder="smtp.example.com" spellcheck="false" autocomplete="off">
+          <input id="smtp-port" type="number" min="1" max="65535" value="587" style="max-width:110px">
+          <input id="smtp-user" placeholder="From: me@example.com" spellcheck="false" autocomplete="off">
+          <input id="smtp-pass" placeholder="Password" type="password" autocomplete="off">
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="smtp-to" placeholder="To: you@example.com (comma separated)" spellcheck="false">
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="smtp-subject" placeholder="Subject" spellcheck="false">
+        </div>
+        <textarea id="smtp-body" rows="8" spellcheck="false" placeholder="Message body"
+          style="width:100%;margin-top:8px;resize:vertical;font-family:'Cascadia Code','Consolas',ui-monospace,monospace;font-size:13px"></textarea>
+        <div class="opts">
+          <label class="check"><input type="checkbox" id="smtp-html"> Send as HTML</label>
+          <button class="primary" id="smtp-run" style="margin-left:auto">Send</button>
+        </div>
+      </div>
+      <div id="smtp-result"><p class="empty">A test that succeeds here works from the shell too.</p></div>
+    </section>
+
+    <section class="view" id="view-tools" hidden>
+      <h1>External tools</h1>
+      <p class="lede">The tools this machine already has: <code>nmap</code>, <code>tshark</code>, <code>hashcat</code>, <code>sqlmap</code>. Pick a card to see what it does and run an example. Arguments go to the program directly, never through a shell.</p>
+      <div class="panel">
+        <div class="tool-grid" id="tool-list"><p class="empty">Checking what is installed…</p></div>
+      </div>
+      <div class="panel" id="tool-run-panel" hidden>
+        <p class="meta" id="tool-desc" style="margin:0 0 10px"></p>
+        <div class="form">
+          <input id="tool-target" placeholder="Target" spellcheck="false" autocomplete="off">
+          <button class="primary" id="tool-run">Run</button>
+        </div>
+        <div class="form" style="margin-top:8px">
+          <input id="tool-args" placeholder="Extra arguments, e.g. -sV -p 1-1024" spellcheck="false">
+        </div>
+        <ul class="tool-help">
+          <li><strong>Target</strong> is <span id="tool-arglabel"></span>; leave it empty when an example only needs flags.</li>
+          <li>Extra arguments are split like the shell and appended after the target. <code>$name</code> expands an ntc env var (<code>config env name=value</code>) and a leading <code>~</code> is your home directory.</li>
+          <li>The tool runs on the machine hosting <code>serve</code>: 120 s limit, 1 MB output cap, and interactive prompts cannot be answered.</li>
+        </ul>
+        <p class="meta" id="tool-note" style="margin:8px 0 0"></p>
+        <div class="tool-ex" id="tool-examples"></div>
+      </div>
+      <div id="tool-result"></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var HISTORY_KEY = "ntc.network.history";
+  var state = { view: "builder", response: null, responseTab: "body", history: [], tools: null, tool: "" };
+
+  function esc(text) {
+    return String(text === null || text === undefined ? "" : text)
+      .replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+  }
+  function $(id) { return document.getElementById(id); }
+
+  // ── usage histogram-free helpers ─────────────────────────────────────
+  function humanSize(bytes) {
+    if (!bytes) return "0 B";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+  function humanTime(ms) {
+    return ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(2) + " s";
+  }
+  function statusClass(status) {
+    if (status >= 500) return "s5";
+    if (status >= 400) return "s4";
+    if (status >= 300) return "s3";
+    return "s2";
+  }
+  function post(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        return data;
+      });
+    });
+  }
+
+  // ── views ────────────────────────────────────────────────────────────
+  function viewNames() {
+    return Array.prototype.map.call(document.querySelectorAll(".view"), function (section) {
+      return section.id.replace(/^view-/, "");
+    });
+  }
+  function show(view) {
+    var names = viewNames();
+    if (names.indexOf(view) < 0) view = "builder";
+    state.view = view;
+    names.forEach(function (name) {
+      document.getElementById("view-" + name).hidden = name !== view;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-item"), function (button) {
+      button.classList.toggle("on", button.dataset.view === view);
+    });
+    if (view === "builder") history.replaceState(null, "", location.pathname);
+    else history.replaceState(null, "", "#" + view);
+    if (view === "tools") loadTools();
+  }
+
+  // ── request tabs ─────────────────────────────────────────────────────
+  function tab(name) {
+    Array.prototype.forEach.call($("req-tabs").children, function (button) {
+      button.classList.toggle("on", button.dataset.tab === name);
+    });
+    ["params", "headers", "auth", "body"].forEach(function (key) {
+      $("tab-" + key).hidden = key !== name;
+    });
+  }
+
+  function addRow(container, name, value) {
+    var row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<input class="k" placeholder="name" spellcheck="false">' +
+      '<input class="v" placeholder="value" spellcheck="false" autocomplete="off">' +
+      '<button class="ghost" data-del="1" title="Remove">×</button>';
+    row.querySelector(".k").value = name || "";
+    row.querySelector(".v").value = value || "";
+    container.appendChild(row);
+    return row;
+  }
+  function seedRows() {
+    addRow($("param-rows"), "", "");
+    addRow($("header-rows"), "Accept", "*/*");
+    addRow($("up-header-rows"), "", "");
+  }
+  function readRows(container) {
+    var out = [];
+    Array.prototype.forEach.call(container.querySelectorAll(".row"), function (row) {
+      var name = row.querySelector(".k").value.trim();
+      var value = row.querySelector(".v").value;
+      if (name) out.push({ name: name, value: value });
+    });
+    return out;
+  }
+
+  // ── history ──────────────────────────────────────────────────────────
+  function loadHistory() {
+    try { state.history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+    catch (error) { state.history = []; }
+    renderHistory();
+  }
+  function remember(method, url) {
+    state.history = state.history.filter(function (item) {
+      return !(item.method === method && item.url === url);
+    });
+    state.history.unshift({ method: method, url: url });
+    state.history = state.history.slice(0, 20);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (error) {}
+    renderHistory();
+  }
+  function renderHistory() {
+    var box = $("history");
+    if (!state.history.length) {
+      box.innerHTML = '<p class="empty" style="font-size:12px;padding:0 8px">Nothing sent yet.</p>';
+      return;
+    }
+    box.innerHTML = state.history.map(function (item, index) {
+      return '<button class="hist-item" data-hist="' + index + '">' +
+        '<span class="m">' + esc(item.method) + '</span>' +
+        '<span class="u">' + esc(item.url) + '</span></button>';
+    }).join("");
+  }
+
+  // ── send ─────────────────────────────────────────────────────────────
+  function withQuery(url, params) {
+    var base = url.split("#")[0];
+    var hash = url.indexOf("#") >= 0 ? url.slice(url.indexOf("#")) : "";
+    if (!params.length) return base + hash;
+    var extra = params.map(function (pair) {
+      return encodeURIComponent(pair.name) + "=" + encodeURIComponent(pair.value);
+    }).join("&");
+    var sep = base.indexOf("?") >= 0 ? (/[?&]$/.test(base) ? "" : "&") : "?";
+    return base + sep + extra + hash;
+  }
+
+  function curlFor(request) {
+    var parts = ["curl -X " + request.method, "'" + request.url + "'"];
+    request.headers.forEach(function (header) {
+      parts.push("-H '" + header.name + ": " + header.value + "'");
+    });
+    if (request.body) parts.push("--data '" + request.body.split("'").join("'\\''") + "'");
+    return parts.join(" \\\n  ");
+  }
+
+  function send() {
+    var url = $("url").value.trim();
+    var button = $("send");
+    var output = $("resp");
+    if (!url) {
+      output.innerHTML = '<p class="err">Enter a URL first.</p>';
+      $("url").focus();
+      return;
+    }
+    var headers = readRows($("header-rows"));
+    var body = $("body").value;
+    var payload = {
+      method: $("method").value,
+      url: withQuery(url, readRows($("param-rows"))),
+      headers: headers,
+      body: body,
+      auth: $("auth-kind").value,
+      token: $("auth-token").value,
+      user: $("auth-user").value,
+      password: $("auth-pass").value,
+      timeout: Number($("timeout").value) || 30,
+    };
+    if (body.trim() && !headers.some(function (h) { return h.name.toLowerCase() === "content-type"; })) {
+      payload.headers = headers.concat([{ name: "Content-Type", value: "application/json" }]);
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Sending ' +
+      esc(payload.method) + " " + esc(payload.url) + "…</p>";
+    state.request = payload;
+    post("/api/network/http", payload)
+      .then(function (data) {
+        state.response = data;
+        state.responseTab = "body";
+        remember(payload.method, payload.url);
+        renderResponse();
+      })
+      .catch(function (error) {
+        state.response = null;
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Send";
+      });
+  }
+
+  function renderResponse() {
+    var data = state.response;
+    var output = $("resp");
+    if (!data) return;
+    var request = state.request || { method: data.method, url: data.url, headers: [], body: "" };
+    var head = '<div class="resp-head">' +
+      '<span class="status ' + statusClass(data.status) + '">' + data.status + " " + esc(data.status_text) + "</span>" +
+      '<span class="meta">' + humanTime(data.elapsed_ms) + " · " + humanSize(data.size) + "</span>" +
+      '<span class="grow"></span>' +
+      '<button data-copy-curl="1">Copy cURL</button>' +
+      '<button data-copy-body="1">Copy body</button>' +
+      "</div>";
+    var tabs = '<div class="tabs" id="resp-tabs" style="margin-top:12px">' +
+      '<button data-rtab="body"' + (state.responseTab === "body" ? ' class="on"' : "") + ">Body</button>" +
+      '<button data-rtab="headers"' + (state.responseTab === "headers" ? ' class="on"' : "") + ">Headers (" + data.headers.length + ")</button>" +
+      '<button data-rtab="raw"' + (state.responseTab === "raw" ? ' class="on"' : "") + ">Raw</button>" +
+      "</div>";
+    var pane;
+    if (state.responseTab === "headers") {
+      pane = '<table class="tbl"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>' +
+        data.headers.map(function (header) {
+          return "<tr><td class=\"mono\">" + esc(header[0]) + '</td><td class="mono">' + esc(header[1]) + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    } else if (state.responseTab === "raw") {
+      pane = '<pre class="code">' + esc(data.body) + "</pre>";
+    } else {
+      var body = data.body;
+      var looksJson = /^\s*[\{\[]/.test(body);
+      if (looksJson && data.json !== null && data.json !== undefined) {
+        try { body = JSON.stringify(data.json, null, 2); } catch (error) {}
+      }
+      pane = body ? '<pre class="code">' + esc(body) + "</pre>"
+        : '<p class="empty" style="margin-top:12px">Empty body.</p>';
+    }
+    var note = data.truncated ? '<p class="warn" style="font-size:12px;margin:8px 0 0">Body truncated to 1 MB.</p>' : "";
+    output.innerHTML = head + tabs + pane + note;
+    output.dataset.curl = curlFor(request);
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { if (done) done(); }, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); if (done) done(); } catch (error) {}
+      document.body.removeChild(area);
+    }
+  }
+  function flash(button, label) {
+    var original = button.textContent;
+    button.textContent = label;
+    setTimeout(function () { button.textContent = original; }, 1200);
+  }
+
+  // ── dns ──────────────────────────────────────────────────────────────
+  function runDns() {
+    var host = $("dns-host").value.trim();
+    var output = $("dns-result");
+    if (!host) {
+      output.innerHTML = '<p class="err">Enter a host or IP.</p>';
+      return;
+    }
+    var button = $("dns-run");
+    button.disabled = true;
+    button.textContent = "Looking up…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Resolving ' + esc(host) + "…</p>";
+    post("/api/network/dns", { host: host, type: $("dns-type").value })
+      .then(function (data) {
+        output.innerHTML = data.queries.map(function (query) {
+          var head = '<div class="qhead"><strong>' + esc(query.type) + '</strong>' +
+            '<span class="badge ' + (query.status === "ok" ? "ok" : "warn") + '">' +
+            (query.status === "ok" ? query.records.length + " record(s)" : esc(query.error.code)) + "</span></div>";
+          if (query.status !== "ok") {
+            return head + '<p class="err" style="margin-top:6px">' + esc(query.error.message) + "</p>";
+          }
+          if (!query.records.length) {
+            return head + '<p class="empty" style="font-size:13px">No records.</p>';
+          }
+          return head + '<table class="tbl"><thead><tr><th>Type</th><th>TTL</th><th>Value</th></tr></thead><tbody>' +
+            query.records.map(function (record) {
+              return "<tr><td class=\"mono\">" + esc(record.type) + "</td><td>" +
+                (record.ttl === null ? "—" : record.ttl + "s") + '</td><td class="mono">' +
+                esc(record.value) + "</td></tr>";
+            }).join("") + "</tbody></table>";
+        }).join("");
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Look up";
+      });
+  }
+
+  // ── scan ─────────────────────────────────────────────────────────────
+  function runScan() {
+    var host = $("scan-host").value.trim() || "127.0.0.1";
+    var range = $("scan-range").value;
+    var output = $("scan-result");
+    var button = $("scan-run");
+    var payload = { host: host, timeout_ms: Number($("scan-timeout").value) };
+    if (range === "custom") {
+      var spec = $("scan-ports").value.trim();
+      if (!spec) {
+        output.innerHTML = '<p class="err">Enter ports such as 22,80,443 or 1-1024.</p>';
+        return;
+      }
+      payload.ports = spec;
+    } else {
+      payload.top = Number(range);
+    }
+    button.disabled = true;
+    button.textContent = "Scanning…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Sweeping ' + esc(host) + "…</p>";
+    post("/api/network/scan", payload)
+      .then(function (data) {
+        var head = '<p class="meta" style="margin-top:12px">' + data.ips.length + " address(es) · " +
+          data.ports.length + " ports · " + data.count + " open</p>";
+        if (!data.open.length) {
+          output.innerHTML = head + '<p class="empty">No open ports in that range.</p>';
+          return;
+        }
+        output.innerHTML = head + '<table class="tbl"><thead><tr><th>Port</th><th>Service</th></tr></thead><tbody>' +
+          data.open.map(function (hit) {
+            return "<tr><td class=\"mono\">" + hit.port + '</td><td class="mono">' + esc(hit.service) + "</td></tr>";
+          }).join("") + "</tbody></table>";
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Scan";
+      });
+  }
+
+  // ── web scan ─────────────────────────────────────────────────────────
+  function statusKind(code) {
+    if (code >= 500) return "s5";
+    if (code >= 400) return "s4";
+    if (code >= 300) return "s3";
+    return "s2";
+  }
+  function runWeb() {
+    var target = $("web-target").value.trim();
+    var output = $("web-result");
+    if (!target) {
+      output.innerHTML = '<p class="err">Enter a target such as example.com or example.com/api.</p>';
+      $("web-target").focus();
+      return;
+    }
+    var payload = {
+      target: target,
+      method: $("web-method").value,
+      exts: $("web-exts").value.trim(),
+      status: $("web-status").value.trim(),
+      recursive: $("web-recursive").checked,
+      depth: Number($("web-depth").value),
+      words: $("web-words").value,
+    };
+    var button = $("web-run");
+    button.disabled = true;
+    button.textContent = "Scanning…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Sweeping ' + esc(target) + "…</p>";
+    post("/api/network/web", payload)
+      .then(function (data) {
+        var head = '<p class="meta" style="margin-top:12px">' + esc(data.target) + " · " +
+          data.words + " words · " + data.probed + " probes · " + data.hits.length + " hits · " +
+          humanTime(data.elapsed_ms) + "</p>";
+        if (!data.hits.length) {
+          output.innerHTML = head + '<p class="empty">' +
+            (data.reachable ? "Nothing answered with an accepted status." : "The target did not answer at all.") +
+            "</p>";
+          return;
+        }
+        output.innerHTML = head + '<table class="tbl"><thead><tr><th>Status</th><th>Path</th>' +
+          "<th>Time</th><th>Type</th></tr></thead><tbody>" +
+          data.hits.map(function (hit) {
+            return "<tr><td><span class=\"status " + statusKind(hit.status) + "\">" + hit.status +
+              "</span></td><td class=\"mono\">" + esc(hit.path) + "</td><td>" + hit.ms + " ms</td>" +
+              "<td class=\"mono\">" + esc(hit.location || hit.content_type) + "</td></tr>";
+          }).join("") + "</tbody></table>" +
+          (data.truncated ? '<p class="warn" style="font-size:12px;margin-top:8px">Result capped: narrow the word list or the depth for the rest.</p>' : "");
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Scan";
+      });
+  }
+
+  // ── ping / trace ─────────────────────────────────────────────────────
+  var PROBE_ENDPOINT = { ping: "/api/network/ping", trace: "/api/network/trace" };
+  function runProbe(kind) {
+    var host = $(kind + "-host").value.trim();
+    var output = $(kind + "-result");
+    if (!host) {
+      output.innerHTML = '<p class="err">Enter a host first.</p>';
+      $(kind + "-host").focus();
+      return;
+    }
+    var payload = { host: host, family: $(kind + "-family").value };
+    if (kind === "ping") {
+      payload.count = Number($("ping-count").value) || 4;
+      payload.timeout_ms = Number($("ping-timeout").value) || 2000;
+      if ($("ping-size").value) payload.size = Number($("ping-size").value);
+      if ($("ping-ttl").value) payload.ttl = Number($("ping-ttl").value);
+    } else {
+      payload.max_hops = Number($("trace-hops").value) || 30;
+      payload.timeout_ms = Number($("trace-timeout").value) || 2000;
+      payload.numeric = $("trace-numeric").checked;
+      payload.no_fallback = !$("trace-fallback").checked;
+    }
+    var button = $(kind + "-run");
+    button.disabled = true;
+    button.textContent = kind === "ping" ? "Pinging…" : "Tracing…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>' + esc(host) + "…</p>";
+    post(PROBE_ENDPOINT[kind], payload)
+      .then(function (data) {
+        var head = '<p class="meta" style="margin-top:12px"><code>' + esc(data.command) + "</code> · exit " +
+          data.exit + " · " + humanTime(data.elapsed_ms) + "</p>";
+        var note = "";
+        if (data.unsupported && data.unsupported.length) {
+          note = '<p class="warn" style="font-size:12px">Not supported on this system: ' +
+            esc(data.unsupported.join(", ")) + "</p>";
+        }
+        if (data.fallback) {
+          note += '<p class="warn" style="font-size:12px">No traceroute installed: hops come from a TTL walk.</p>';
+        }
+        output.innerHTML = head + note + '<pre class="code">' + esc(data.output || "(no output)") + "</pre>";
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = kind === "ping" ? "Ping" : "Trace";
+      });
+  }
+
+  // ── transfer ─────────────────────────────────────────────────────────
+  function runDownload() {
+    var url = $("dl-url").value.trim();
+    var path = $("dl-path").value.trim();
+    var output = $("dl-result");
+    if (!url) {
+      output.innerHTML = '<p class="err">Enter a URL to download.</p>';
+      return;
+    }
+    if (!path) {
+      output.innerHTML = '<p class="err">Enter the file to write.</p>';
+      return;
+    }
+    var button = $("dl-run");
+    button.disabled = true;
+    button.textContent = "Downloading…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Fetching ' + esc(url) + "…</p>";
+    post("/api/network/dl", { url: url, path: path })
+      .then(function (data) {
+        output.innerHTML = '<p class="ok" style="margin-top:12px">Saved ' + humanSize(data.size) +
+          " to <code>" + esc(data.path) + "</code></p>" +
+          '<p class="meta">' + data.status + " · " + humanTime(data.elapsed_ms) + "</p>";
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Download";
+      });
+  }
+
+  function runUpload() {
+    var url = $("up-url").value.trim();
+    var path = $("up-path").value.trim();
+    var output = $("up-result");
+    if (!url) {
+      output.innerHTML = '<p class="err">Enter the upload URL.</p>';
+      return;
+    }
+    if (!path) {
+      output.innerHTML = '<p class="err">Enter the file to send.</p>';
+      return;
+    }
+    var button = $("up-run");
+    button.disabled = true;
+    button.textContent = "Uploading…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Sending ' + esc(path) + "…</p>";
+    post("/api/network/up", {
+      url: url,
+      path: path,
+      method: $("up-method").value,
+      raw: $("up-raw").checked,
+      bearer: $("up-bearer").value.trim(),
+      timeout: Number($("up-timeout").value) || 300,
+      headers: readRows($("up-header-rows")),
+    })
+      .then(function (data) {
+        output.innerHTML = '<div class="resp-head" style="margin-top:12px">' +
+          '<span class="status ' + statusClass(data.status) + '">' + data.status + " " +
+          esc(data.status_text) + "</span>" +
+          '<span class="meta">' + esc(data.method) + " · " + humanTime(data.elapsed_ms) + "</span></div>" +
+          (data.body ? '<pre class="code">' + esc(data.body) + "</pre>" : "");
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Upload";
+      });
+  }
+
+  // ── smtp ─────────────────────────────────────────────────────────────
+  function runSmtp() {
+    var output = $("smtp-result");
+    var payload = {
+      server: $("smtp-server").value.trim(),
+      port: Number($("smtp-port").value) || 587,
+      user: $("smtp-user").value.trim(),
+      password: $("smtp-pass").value,
+      to: $("smtp-to").value.trim(),
+      subject: $("smtp-subject").value.trim(),
+      body: $("smtp-body").value,
+      html: $("smtp-html").checked,
+    };
+    if (!payload.server) {
+      output.innerHTML = '<p class="err">Enter the SMTP server.</p>';
+      return;
+    }
+    var button = $("smtp-run");
+    button.disabled = true;
+    button.textContent = "Sending…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Connecting to ' + esc(payload.server) + "…</p>";
+    post("/api/network/smtp", payload)
+      .then(function (data) {
+        output.innerHTML = '<p class="ok" style="margin-top:12px">Sent to ' + esc(data.to.join(", ")) +
+          "</p><p class=\"meta\">" + esc(data.server) + ":" + data.port + " · " +
+          humanTime(data.elapsed_ms) + "</p>";
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Send";
+      });
+  }
+
+  // ── external tools ───────────────────────────────────────────────────
+  function loadTools() {
+    var box = $("tool-list");
+    if (state.tools) {
+      renderTools();
+      return;
+    }
+    fetch("/api/network/tools")
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        state.tools = data.tools || [];
+        renderTools();
+      })
+      .catch(function (error) {
+        box.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      });
+  }
+  function renderTools() {
+    var box = $("tool-list");
+    if (!state.tools.length) {
+      box.innerHTML = '<p class="empty">No tools reported.</p>';
+      return;
+    }
+    box.innerHTML = state.tools.map(function (tool) {
+      var on = state.tool === tool.id ? " on" : "";
+      var state_ = tool.path
+        ? '<span class="p">' + esc(tool.path) + "</span>"
+        : '<span class="p miss">not installed — try <code>ntpkg install ' +
+          esc(tool.install || tool.id) + "</code></span>";
+      return '<button class="tool-card' + on + '" data-tool="' + esc(tool.id) + '">' +
+        '<span class="t">' + esc(tool.label) + "</span>" +
+        '<span class="d">' + esc(tool.description || "") + "</span>" +
+        state_ + "</button>";
+    }).join("");
+    var panel = $("tool-run-panel");
+    var picked = state.tools.filter(function (tool) { return tool.id === state.tool; })[0];
+    if (!picked) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    $("tool-desc").textContent = picked.description || "";
+    $("tool-target").placeholder = picked.arg_label;
+    $("tool-arglabel").textContent = picked.arg_label;
+    $("tool-note").textContent = picked.note;
+    $("tool-examples").innerHTML = (picked.examples || []).map(function (example, i) {
+      var parts = [];
+      if (picked.id === "sqlmap") parts.push("-u");
+      if (example.target) parts.push(example.target);
+      if (example.args) parts.push(example.args);
+      return '<button type="button" data-example="' + i + '">' +
+        '<span class="l">' + esc(example.label) + "</span>" +
+        '<span class="c">' + esc(parts.join(" ")) + "</span></button>";
+    }).join("");
+    $("tool-target").disabled = false;
+    $("tool-run").disabled = !picked.path;
+  }
+  function runTool() {
+    var output = $("tool-result");
+    var tool = state.tool;
+    if (!tool) return;
+    var payload = {
+      tool: tool,
+      target: $("tool-target").value.trim(),
+      args: $("tool-args").value.trim(),
+    };
+    if (!payload.target && !payload.args) {
+      output.innerHTML = '<p class="err">Give the tool a target or some arguments.</p>';
+      return;
+    }
+    var button = $("tool-run");
+    button.disabled = true;
+    button.textContent = "Running…";
+    output.innerHTML = '<p class="empty"><span class="spin"></span>Running ' + esc(tool) + "…</p>";
+    post("/api/network/tools", payload)
+      .then(function (data) {
+        var command = data.program + " " + data.argv.join(" ");
+        output.innerHTML = '<p class="meta" style="margin-top:12px"><code>' + esc(command) +
+          "</code> · exit " + data.exit + " · " + humanTime(data.elapsed_ms) + "</p>" +
+          '<pre class="code">' + esc(data.output || "(no output)") + "</pre>" +
+          (data.truncated ? '<p class="warn" style="font-size:12px">Output truncated.</p>' : "");
+      })
+      .catch(function (error) {
+        output.innerHTML = '<p class="err">' + esc(error.message) + "</p>";
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Run";
+      });
+  }
+
+  // ── wiring ───────────────────────────────────────────────────────────
+  document.addEventListener("click", function (event) {
+    var target = event.target.closest("button");
+    if (!target) return;
+
+    if (target.dataset.view) { show(target.dataset.view); return; }
+    if (target.dataset.tab) { tab(target.dataset.tab); return; }
+    if (target.dataset.tool) {
+      state.tool = target.dataset.tool;
+      $("tool-result").innerHTML = "";
+      renderTools();
+      return;
+    }
+    if (target.dataset.example) {
+      var picked = state.tools.filter(function (tool) { return tool.id === state.tool; })[0];
+      var example = picked && picked.examples && picked.examples[Number(target.dataset.example)];
+      if (example) {
+        $("tool-target").value = example.target;
+        $("tool-args").value = example.args;
+        $("tool-result").innerHTML = "";
+        (example.target ? $("tool-target") : $("tool-args")).focus();
+      }
+      return;
+    }
+    if (target.dataset.add) {
+      if (target.dataset.add === "up-header") addRow($("up-header-rows"), "", "");
+      else addRow(target.dataset.add === "param" ? $("param-rows") : $("header-rows"), "", "");
+      return;
+    }
+    if (target.dataset.del) {
+      var row = target.closest(".row");
+      var container = row.parentNode;
+      row.remove();
+      if (!container.querySelector(".row")) addRow(container, "", "");
+      return;
+    }
+    if (target.dataset.hist) {
+      var item = state.history[Number(target.dataset.hist)];
+      $("method").value = item.method;
+      $("url").value = item.url;
+      show("builder");
+      return;
+    }
+    if (target.dataset.rtab) {
+      state.responseTab = target.dataset.rtab;
+      renderResponse();
+      return;
+    }
+    if (target.dataset.copyCurl) {
+      copyText($("resp").dataset.curl || "", function () { flash(target, "Copied"); });
+      return;
+    }
+    if (target.dataset.copyBody) {
+      var body = state.response ? state.response.body : "";
+      copyText(body, function () { flash(target, "Copied"); });
+      return;
+    }
+    switch (target.id) {
+      case "send": send(); return;
+      case "dns-run": runDns(); return;
+      case "scan-run": runScan(); return;
+      case "web-run": runWeb(); return;
+      case "ping-run": runProbe("ping"); return;
+      case "trace-run": runProbe("trace"); return;
+      case "dl-run": runDownload(); return;
+      case "up-run": runUpload(); return;
+      case "smtp-run": runSmtp(); return;
+      case "tool-run": runTool(); return;
+    }
+  });
+
+  function onEnter(id, action) {
+    $(id).addEventListener("keydown", function (event) {
+      if (event.key === "Enter") action();
+    });
+  }
+  onEnter("url", send);
+  onEnter("dns-host", runDns);
+  onEnter("scan-host", runScan);
+  onEnter("web-target", runWeb);
+  onEnter("ping-host", function () { runProbe("ping"); });
+  onEnter("trace-host", function () { runProbe("trace"); });
+  onEnter("dl-url", runDownload);
+  onEnter("up-url", runUpload);
+  onEnter("smtp-server", runSmtp);
+  onEnter("tool-target", runTool);
+  onEnter("tool-args", runTool);
+  $("auth-kind").addEventListener("change", function () {
+    var kind = this.value;
+    $("auth-token").hidden = kind !== "bearer";
+    $("auth-user").hidden = kind !== "basic";
+    $("auth-pass").hidden = kind !== "basic";
+  });
+  $("scan-range").addEventListener("change", function () {
+    $("scan-ports").hidden = this.value !== "custom";
+  });
+
+  seedRows();
+  loadHistory();
+  var start = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  show(start || "builder");
+  window.addEventListener("hashchange", function () {
+    show(decodeURIComponent((location.hash || "").replace(/^#/, "")) || "builder");
+  });
+})();
+</script>
+</body>
+</html>

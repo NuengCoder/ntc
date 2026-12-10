@@ -3,32 +3,32 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.care.dir_desc".into(),
-        "care dir <name>[, ...] Stop ignoring directories".into(),
+        "care dir <name|pattern>[, ...] Stop ignoring directories".into(),
     );
 
     m.insert(
         "cmd.care.dir_usage".into(),
-        "Usage: care dir <name>[, <name>, ...]".into(),
+        "Usage: care dir <name|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(
         "cmd.care.ext_desc".into(),
-        "care ext <ext>[, ...] Add extra supported extensions".into(),
+        "care ext <ext|pattern>[, ...] Add extra supported extensions".into(),
     );
 
     m.insert(
         "cmd.care.ext_usage".into(),
-        "Usage: care ext <ext>[, <ext>, ...]".into(),
+        "Usage: care ext <ext|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(
         "cmd.care.file_desc".into(),
-        "care file <name>[, ...] Add extra supported files".into(),
+        "care file <name|pattern>[, ...] Add extra supported files".into(),
     );
 
     m.insert(
         "cmd.care.file_usage".into(),
-        "Usage: care file <name>[, <name>, ...]".into(),
+        "Usage: care file <name|pattern>[, ...]  (* and ? are wildcards)".into(),
     );
 
     m.insert(

@@ -167,19 +167,7 @@ pub(super) fn send_mail(
     )?;
 
     // Connect and send
-    let creds = Credentials::new(user.to_string(), password_plain);
-
-    let transport_result = if port == 465 {
-        SmtpTransport::relay(server).map(|b| b.credentials(creds).port(port).build())
-    } else if port == 587 {
-        SmtpTransport::starttls_relay(server).map(|b| b.credentials(creds).port(port).build())
-    } else {
-        SmtpTransport::starttls_relay(server)
-            .or_else(|_| SmtpTransport::relay(server))
-            .map(|b| b.credentials(creds).port(port).build())
-    };
-
-    let mailer = match transport_result {
+    let mailer = match mailer(server, port, user, password_plain) {
         Ok(m) => m,
         Err(e) => {
             print_error(&t!("cmd.smtp.transport_fail", e));
@@ -205,6 +193,59 @@ pub(super) fn send_mail(
     }
 
     Ok(false)
+}
+
+/// The SMTP transport for one server: implicit TLS on 465, STARTTLS on 587,
+/// and STARTTLS-then-plain for anything else. Shared by `smtp send` and the
+/// `serve network` mail tester, so a port means the same thing in both.
+fn mailer(
+    server: &str,
+    port: u16,
+    user: &str,
+    password_plain: String,
+) -> std::result::Result<SmtpTransport, lettre::transport::smtp::Error> {
+    let creds = Credentials::new(user.to_string(), password_plain);
+    if port == 465 {
+        SmtpTransport::relay(server).map(|b| b.credentials(creds).port(port).build())
+    } else if port == 587 {
+        SmtpTransport::starttls_relay(server).map(|b| b.credentials(creds).port(port).build())
+    } else {
+        SmtpTransport::starttls_relay(server)
+            .or_else(|_| SmtpTransport::relay(server))
+            .map(|b| b.credentials(creds).port(port).build())
+    }
+}
+
+/// Send one plain or HTML message with explicit credentials, reporting the
+/// outcome instead of printing it (`serve network`'s mail tester).
+pub(crate) fn send_test_mail(
+    server: &str,
+    port: u16,
+    user: &str,
+    password: &str,
+    to: &[String],
+    subject: &str,
+    body: &str,
+    html: bool,
+) -> Result<()> {
+    if to.is_empty() {
+        anyhow::bail!("{}", t!("cmd.smtp.need_recipient"));
+    }
+    if subject.is_empty() {
+        anyhow::bail!("{}", t!("cmd.smtp.need_subject"));
+    }
+    let mail_body = if html {
+        MailBody::from_html(body)
+    } else {
+        MailBody::from_text(body)
+    };
+    let message = build_message(user, to, &[], &[], subject, &mail_body, &[])?;
+    let mailer = mailer(server, port, user, password.to_string())
+        .map_err(|e| anyhow::anyhow!("{}", t!("cmd.smtp.transport_fail", e)))?;
+    mailer
+        .send(&message)
+        .map(|_| ())
+        .map_err(|e| anyhow::anyhow!("{}", t!("cmd.smtp.send_fail", e)))
 }
 
 /// Assemble the MIME message: `text/plain` for plain bodies, and

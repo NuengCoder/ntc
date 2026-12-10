@@ -24,6 +24,11 @@
   var pullButton = ui.button("Pull", doPull, null, "git pull --ff-only");
   var pushButton = ui.button("Push", doPush, null, "git push");
   var publishButton = ui.button("Publish branch", doPublish, null, "git push -u <remote> <branch>");
+  var removeRemoteButton = ui.button("Remove remote", doRemoveRemote, "mini", "git remote remove <remote>");
+
+  var newRemoteName = ui.input("remote name (e.g. upstream)");
+  var newRemoteUrl = ui.input("https://host/owner/repo.git");
+  var addRemoteButton = ui.button("Add remote", doAddRemote, "mini", "git remote add <name> <url>");
 
   function remotes() {
     return store.repo.remotes || [];
@@ -48,7 +53,7 @@
     if (!repo.branch) {
       syncLine.textContent = "Detached HEAD — check out a branch to fetch, pull or push.";
     } else if (!remotes().length) {
-      syncLine.textContent = "No remotes configured. Add one in the terminal: git remote add origin <url>";
+      syncLine.textContent = "No remotes configured. Add one below (name + URL).";
     } else if (!repo.upstream) {
       syncLine.textContent =
         "No upstream. Publish with: git push -u " + selectedRemote() + " " + repo.branch;
@@ -62,6 +67,38 @@
     publishButton.disabled = !remote || !repo.branch || !!repo.upstream;
     pushButton.disabled = !repo.upstream;
     pullButton.disabled = !repo.upstream;
+    removeRemoteButton.disabled = !remotes().length;
+  }
+
+  function doAddRemote() {
+    var name = (newRemoteName.value || "").trim();
+    var url = (newRemoteUrl.value || "").trim();
+    if (!name || !url) {
+      status.set("Remote name and URL are both required.", "err");
+      return;
+    }
+    NTC.mutate("/api/remote/add", { name: name, url: url }, "Added remote " + name + ".", [
+      "status"
+    ]).then(function (data) {
+      if (!data) return;
+      newRemoteName.value = "";
+      newRemoteUrl.value = "";
+      status.set("Added remote " + name + ".", "ok");
+      NTC.emit("git:changed");
+    });
+  }
+
+  function doRemoveRemote() {
+    var remote = selectedRemote();
+    if (!remote) return;
+    if (!global.confirm("Remove remote " + remote + "? Branches and history stay.")) return;
+    NTC.mutate("/api/remote/remove", { remote: remote }, "Removed remote " + remote + ".", [
+      "status"
+    ]).then(function (data) {
+      if (!data) return;
+      status.set("Removed remote " + remote + ".", "ok");
+      NTC.emit("git:changed");
+    });
   }
 
   function renderIncoming(data) {
@@ -166,6 +203,7 @@
       ui.row(el("span", { class: "muted", text: "Remote" }), remoteSelect)
     );
     panel.body.appendChild(ui.row(fetchButton, pullButton, pushButton, publishButton));
+    panel.body.appendChild(ui.row(removeRemoteButton));
     panel.body.appendChild(
       el("div", {
         class: "muted",
@@ -185,11 +223,15 @@
       )
     );
 
-    var notes = ui.panel("Remote URLs");
+    var notes = ui.panel("Add remote");
+    notes.body.appendChild(ui.row(newRemoteName, newRemoteUrl));
+    notes.body.appendChild(
+      ui.row(addRemoteButton, el("span", { class: "muted", text: "git remote add <name> <url>" }))
+    );
     notes.body.appendChild(
       el("div", {
         class: "muted",
-        text: "Adding, renaming and re-pointing remotes is not exposed yet. Use git remote -v / git remote add / git remote set-url in the terminal; the page picks the change up on the next refresh."
+        text: "Removing a remote only forgets its URL; commits, branches and tags stay. Re-point an existing name with git remote set-url in the terminal."
       })
     );
 

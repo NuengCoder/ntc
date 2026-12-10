@@ -1,4 +1,4 @@
-# ntc 2.5.0 — What It Is and Everything It Does
+# ntc 2.5.1 — What It Is and Everything It Does
 
 **ntc** (Navigate · Toolkit · Center) is one program that replaces a pile of small
 utilities with a single consistent, colourful command line. It is a shell, a toolkit,
@@ -143,6 +143,31 @@ These commands read from a pipe as happily as from a file:
 tl file src/main.rs | sort -n | tail 5
 ```
 
+### Shortcuts and expansions
+
+| Shortcut | What it does |
+|---|---|
+| `!!` | Replace with the previous command (`sudo !!`) |
+| `{1..5}` | Numeric range: `1 2 3 4 5` |
+| `{1..9..3}` | Numeric range with step: `1 4 7` |
+| `{a..e}` / `{A-Z}` | Character range |
+| `{png,jpg,ico}` | Comma-separated alternatives |
+| `Alt+.` | Insert the previous command's last argument |
+| `cd -` | Toggle between the last two directories |
+
+Each brace alternative becomes its own command, joined with ` ; `. This matters
+for ntc's file commands because they split operands on commas, not whitespace:
+
+```bash
+rmf *.{tmp,log}               # rmf *.tmp ; rmf *.log
+mkd pdir/shiyan{1..3}         # three mkdir commands
+cp report.{md,pdf} backup/    # two cp commands
+```
+
+`!!` always prints the rewritten line before it runs. Brace expansion prints a
+preview only for destructive commands (`rmf`, `rmd`, `mv`, `cp`, `rm`, …), so
+everyday `echo {1..3}` stays quiet. Run `help expansion` for the full reference.
+
 ### Ghost hints
 
 As you type, ntc shows a dimmed completion of what it thinks you mean. `Tab` cycles
@@ -244,6 +269,12 @@ txtf --betw 10:20 file.txt    # lines 10 to 20
 txtf --tail 20 file.txt
 txtc src/main.rs              # copy the content to the clipboard
 ```
+
+`txtf` also opens dotenv files (`.env`, `.env.local`, `prod.env`) even though they are
+not source formats. When ntc is **not** running as root/administrator, every value is
+replaced with `NAME=******` — keys, comments and blank lines stay readable — so a demo
+or a screen share cannot leak a token. Run it from an elevated shell when you genuinely
+need to read the values.
 
 `betw` accepts symbolic endpoints — `f`/`s`/`h` for first/start/head, `l`/`g`/`e` for
 last, `m` for middle, `fm`/`ml` for quarters, `Np` for a percentage:
@@ -593,7 +624,7 @@ nms scan -l 3mn            # only tracks longer than 3 minutes
 nms scan -s                # with sizes
 ```
 
-> `nms` is a **scanner**, not a player. Playback was removed in 2.5.0 because it
+> `nms` is a **scanner**, not a player. Playback was removed in 2.5.1 because it
 > required an OS audio backend that Windows 7 does not provide.
 
 ### SQLite
@@ -639,6 +670,7 @@ fake locales
 sys                        # live monitor; also `top`
 sys -d 2                   # refresh every 2 seconds
 sys --json
+sys --all                  # + GPU utilization and Wi-Fi signal/rx/tx
 spec                       # CPU, GPU, RAM, storage, OS, serial
 uptimi                     # uptime, time, load average
 showenv                    # environment and PATH
@@ -697,6 +729,11 @@ ne src/main.rs:120      # open at line 120
 ne --init script.ntc    # new file from a template
 ne --super main.mq5     # new file from the "super" template
 ```
+
+The welcome buffer is labelled `[welcome]`, lives in ntc's config directory
+(`<config>/ntc/welcome.ntcEditor`) rather than the current folder, and is rewritten on
+every `ne` when the shipped text changed — so `ne` in any project never creates files
+beside your code, and an old copy is refreshed instead of lingering.
 
 The full keymap is in the welcome screen and behind `?`. The essentials:
 
@@ -780,7 +817,7 @@ editor.
 
 ## 13. Serving things over HTTP
 
-`serve` is an embedded HTTP server with 11 services.
+`serve` is an embedded HTTP server with 19 services.
 
 ```bash
 serve files                          # browse and upload files
@@ -795,7 +832,44 @@ serve backup                         # browse backups
 serve fake                           # fake data API
 serve config                         # view config
 serve mdview                         # read Markdown
+serve ral                            # edit run aliases, preview expansions
+serve ran                            # inspect NTCRANFILE targets and dry-run plans
+serve ran --allow-run                # also run targets from the dashboard
+serve mycom                          # machine dashboard (Sys, Pid, This machine, …)
+serve mycom --all                    # + GPU utilization and Wi-Fi signal/rx/tx
+serve network                        # request builder, DNS, port/web scan, tools
+serve calmath                        # calculator
+serve igcare                         # care log
+serve deadlock                       # encrypted vault
+serve tutorial                       # guided tutorial
+serve ran help                       # full flags and examples for any service
 ```
+
+`serve <service> help` (same as `--help` / `-h`) prints that service's usage,
+every flag and its examples; a bare `serve` only lists the services. The hinter
+completes `help` after every service name.
+
+Like every service, `serve ral` and `serve ran` bind to loopback by default. `serve ral` lists both
+alias stores, parses `#param --hint-*` annotations, previews an expansion, and
+can create, update, rename, delete, import and export aliases. Export is in the
+header for either scope, and the hint box completes command parameters
+(`#name`), `--hint-*`/`--select-*` flags and named hint lists while you type.
+Writes run through the same name and hint validation as `ral add`/`ral edit`
+and apply immediately to the shell. On a non-loopback `--bind` the page stays
+read-only.
+
+`serve ran` shows validation problems, target dependencies, expanded commands
+and a dry-run plan. With `--allow-run` (loopback only) it can execute a target:
+one run at a time, output polled into the page, a Cancel button that kills the
+target's whole process tree, and a short in-memory history. Running targets show
+a rotating spinner. The log keeps ANSI true color, follows new output, and
+collapses `\r` progress frames onto one line; Cancel disables as soon as the
+request is sent. Without the flag every run request is refused. Both pages list
+each alias/target as its own bordered row and theme their scrollbars.
+
+Each `serve` page uses its own accent palette and base font size (`ral` violet,
+`ran` teal, `config` blue, `git` green, `arc` orange, `mdview` pink, `ndb` sky,
+`backup` gold, `fake` magenta) so the dashboards stay distinguishable.
 
 Common flags:
 
@@ -809,10 +883,58 @@ serve files --tunnel                 # expose it through cloudflared
 serve files --spa                    # single-page-app fallback
 ```
 
-> **Safety defaults:** content services (`files`, `git`, `http-server`, `arc`,
-> `theme`, `chess`) bind to `0.0.0.0`; mutating or private ones (`ndb`, `backup`,
-> `fake`, `config`, `mdview`) bind to `127.0.0.1`. `ndb` is read-only until you pass
+> **Safety defaults:** every service binds to loopback (`127.0.0.1`) until you pass
+> `--bind`. Each service also has its **own default port**, so two dashboards — or two
+> shells — run side by side without a bind conflict:
+
+| Service | Default |
+|---|---|
+| `http-server` | `127.0.0.1:5080` |
+| `files` | `127.0.0.1:5555` |
+| `fake` | `127.0.0.1:6115` |
+| `git` | `127.0.0.1:7124` |
+| `igcare` | `127.0.0.1:9730` |
+| `arc` | `127.0.0.1:10103` |
+| `tutorial` | `127.0.0.1:12345` |
+| `backup` | `127.0.0.1:21315` |
+| `mdview` | `127.0.0.1:24149` |
+| `theme` | `127.0.0.1:24855` |
+| `mycom` | `127.0.0.1:27342` |
+| `ral` | `127.0.0.1:30132` |
+| `ran` | `127.0.0.1:30134` |
+| `calmath` | `127.0.0.1:31239` |
+| `config` | `127.0.0.1:34366` |
+| `chess` | `127.0.0.1:38533` |
+| `ndb` | `127.0.0.1:44200` |
+| `deadlock` | `127.0.0.1:44444` |
+| `network` | `127.0.0.1:45559` |
+
+> Any of these can be overridden per run (`--port`, `--bind`) or permanently in
+> `serve config` / `config serve <service>`. `ndb` is read-only until you pass
 > `--write`.
+
+`serve files` logs every transfer and file operation as one access line, prefixed with
+the client IP — `IP - UPLOAD name (size)`, `IP - DOWNLOAD name (size)`, `IP - MKDIR
+name`, `IP - RENAME old -> new`, `IP - DELETE name`. `--quiet` / `--no-log` turns those
+lines off, which is what you want when the terminal is also a demo screen.
+
+`serve git` logs `IP - METHOD /api/...` for API traffic, and its **Remotes** tab can add
+and remove remotes from the browser (`POST /api/remote/add`, `/api/remote/remove`)
+instead of dropping back to the CLI.
+
+`serve network` expands ntc `$env` variables inside the tools argument form, so a saved
+command can carry `-H "$TOKEN"` without writing the secret into the page.
+
+`serve mycom` and `sys`/`top` share an optional `--all` switch that adds the hardware
+extras — every detected GPU adapter with its own utilization bar (the dashboard's
+**Sys** page draws one card per GPU, like the CPU threads, and refreshes the
+percentages with each poll), and the current Wi-Fi network (SSID, state, signal,
+received/sent kbps sampled over a quarter second) — to the page, the text report and
+the JSON output. On Windows the percentages come from the WDDM `GPU Engine`
+performance counters Task Manager reads, so AMD and Intel adapters report next to
+NVIDIA ones; `nvidia-smi` is the fallback, and Linux reads the `amdgpu` sysfs
+counter. Adapters with no counter at all (virtual displays) show `-` in the
+percentage slot.
 
 `--tunnel` needs `cloudflared` installed (`ntpkg install cloudflare`, or `pkg install
 cloudflared` on Termux). `--share` and `--qr` only advertise; they do not change auth.
@@ -856,6 +978,31 @@ ran --dry-run build
 ran fmt toml           # convert the file format
 ```
 
+Outside the ntc shell, prefix the command: `ntc ran build`. Inside the shell, the
+short form is enough. `ran help` prints the portable `ntc ran ...` usage lines,
+and adds a note about the short form only when you are already in the ntc shell.
+
+`ran fmt` cannot preserve free-form comments, but every converted file keeps a
+usage header at the top: comments in TOML/YAML, and a `usage` array in JSON
+(JSON has no comments). The header uses `ntc ran ...` so the file remains
+self-explanatory when opened from a normal shell. `ran init` uses the same
+`ntc ran ...` usage block.
+
+A target can carry two optional hooks:
+
+```toml
+[targets.build]
+deps = ["lint"]
+cmd = "cargo build --release"
+good = "echo build ok"       # runs after `ran build` succeeds
+bad = "echo build failed"    # runs after it fails, aborts or is cancelled
+```
+
+Hooks belong to the target you actually run: `ran build` runs `build`'s
+`good`/`bad`, but the `lint` dependency never runs its own hooks unless `ran
+lint` is typed. `ran list`, `ran info`, `ran --dry-run`, `ran check` and
+`serve ran` all understand the fields.
+
 ### Scripts (`.ntc`)
 
 A script is a file of ordinary command lines:
@@ -885,7 +1032,7 @@ math double 21
 
 ```bash
 todo add "write the docs"
-todo add "ship 2.5.0" -> 1     # insert at position 1
+todo add "ship 2.5.1" -> 1     # insert at position 1
 todo done 2
 todo move 3 1
 todo info
@@ -906,9 +1053,17 @@ clip clear
 git status             # also `git st`
 git branch -a          # also `git b`
 git log                # also `git l`
+git log --oneline --graph   # flags go to real git
+git switch -c feature
+git reset --hard HEAD~1
+git remote -v
 git diff
 git <anything else>    # passes through to real git
 ```
+
+The hinter completes the real flags of `branch`, `switch`, `log`, `reset` and
+`remote` (which also suggests its `add`/`set-url`/`prune`/… subcommands). A bare
+`git log` keeps the short ntc list; adding any flag hands the call to real git.
 
 ### Quick Command (QSC)
 
@@ -936,7 +1091,20 @@ ntpkg which node
 ntpkg search rust
 ntpkg available
 ntpx node npm init -y          # run a binary from an installed package
+ntpkg install docker           # Docker Desktop: real engine + GUI
+ntpkg install docker-cli       # standalone docker/dockerd binaries (mini Docker)
+ntpkg install postman          # Postman Desktop API client
 ```
+
+`docker` follows Docker's own per-platform releases (Windows installer with an
+elevated quiet install, macOS `Docker.dmg` copied to `/Applications`, Linux
+`.deb`), resolves the current version from Docker's appcast, and records the
+resulting CLI directory. `docker-cli` is the previous static-binary package and
+keeps the distro engine names in `devops-tool` and the package-manager hints.
+`postman` installs the evergreen desktop build: a silent per-user installer on
+Windows, a self-contained app on macOS/Linux. On Linux and macOS `ntpkg install`
+still recommends the system package manager unless you add `--force`; on Termux
+`docker` and `postman` have no Android build.
 
 ### Python virtual environments
 

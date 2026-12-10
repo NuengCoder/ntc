@@ -141,7 +141,7 @@ fn collect_files_with_metadata(
 ) -> Result<(Vec<serde_json::Value>, Vec<serde_json::Value>)> {
     let mut supported = Vec::new();
     let mut unsupported = Vec::new();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let max_depth = Config::global_get_max_depth();
 
     let walker = walkdir::WalkDir::new(dir_path)
@@ -153,9 +153,7 @@ fn collect_files_with_metadata(
             }
             if e.file_type().is_dir() {
                 let name = e.file_name().to_string_lossy();
-                if ignored_dirs.contains(&name.to_lowercase())
-                    || super::report_entry_ignored(&name, true)
-                {
+                if eff.dir_ignored(&name) || super::report_entry_ignored(&name, true) {
                     return false;
                 }
             }

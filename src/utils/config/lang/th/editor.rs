@@ -275,6 +275,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "เพิ่มเคอร์เซอร์แล้ว (รวม {})".into(),
     );
 
+    m.insert(
+        "editor.edit_no_line_below".into(),
+        "ไม่มีบรรทัดด้านล่างให้เพิ่มเคอร์เซอร์".into(),
+    );
+
     m.insert("editor.edit_already_selected".into(), "เลือกไว้แล้ว".into());
 
     m.insert(
@@ -1073,9 +1078,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.saved_marker".into(), " ".into());
 
-    m.insert("editor.scratch".into(), "[scratch]".into());
+    m.insert("editor.scratch".into(), "[welcome]".into());
 
-    m.insert("editor.scratch_label".into(), "[scratch]".into());
+    m.insert("editor.scratch_label".into(), "[welcome]".into());
 
     m.insert(
         "editor.search_pattern_not_found".into(),

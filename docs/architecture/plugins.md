@@ -1,6 +1,6 @@
-# Plugin architecture (2.5.0)
+# Plugin architecture (2.5.1)
 
-Status: **implemented in 2.5.0.** The `plugin` command, the on-disk store, the
+Status: **implemented in 2.5.1.** The `plugin` command, the on-disk store, the
 trust/enable gate, direct exported commands and the stdio JSON-RPC runtime all
 ship in this release. For user-facing usage, installation and a plugin-author
 walkthrough, see [plugins-guide.md](../plugins-guide.md).

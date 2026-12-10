@@ -21,10 +21,11 @@ use crate::config::{Config, ServeService};
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info};
 use crate::shell::commands::builtin::ndb::ndb::db::{self, Database, QueryResult};
+use crate::shell::commands::builtin::ndb::ndb::er;
 use crate::shell::commands::support::args::is_help_request;
 use crate::shell::commands::support::net::http::{
-    auth_matches, basic_expectation, parse_auth, respond, respond_unauthorized, url_decode,
-    write_all_retry,
+    auth_matches, basic_expectation, parse_auth, respond, respond_no_store, respond_unauthorized,
+    url_decode, write_all_retry,
 };
 use crate::shell::commands::support::net::tokenize;
 use crate::t;
@@ -288,6 +289,7 @@ fn route(stream: &mut TcpStream, method: &str, path: &str, query: &str, body: &[
         ("GET", "/api/tables") => api_tables(stream, query, app),
         ("GET", "/api/schema") => api_schema(stream, query, app),
         ("GET", "/api/rows") => api_rows(stream, query, app),
+        ("GET", "/api/er") => api_er(stream, query, app),
         ("POST", "/api/query") => api_query(stream, body, app),
         ("GET", "/api/export") => api_export(stream, query, app),
         // A known route with the wrong method is a 405; anything else is a
@@ -308,6 +310,7 @@ fn is_known_route(path: &str) -> bool {
             | "/api/tables"
             | "/api/schema"
             | "/api/rows"
+            | "/api/er"
             | "/api/query"
             | "/api/export"
     )
@@ -572,6 +575,29 @@ fn api_rows(stream: &mut TcpStream, query: &str, app: &App) {
                 "elapsed_ms": res.elapsed_ms,
             }),
         ),
+        Err(e) => json_resp(stream, 400, json!({ "error": e.to_string() })),
+    }
+}
+
+/// Render the ER diagram on demand. Unlike `ndb er`, this never writes a
+/// `<db>.er.html` file: the page is produced in memory and embedded by the
+/// web UI (or opened directly in a tab).
+fn api_er(stream: &mut TcpStream, query: &str, app: &App) {
+    let Some(path) = require_db(stream, query, app) else {
+        return;
+    };
+    let Some(db) = open_checked(stream, &path) else {
+        return;
+    };
+    // `embed=1` is used by the in-page iframe and drops the duplicate title;
+    // the plain URL (Open in new tab) renders the full standalone page.
+    let html = if query_param(query, "embed").as_deref() == Some("1") {
+        er::generate_er_html_embedded(&db)
+    } else {
+        er::generate_er_html(&db)
+    };
+    match html {
+        Ok(html) => respond_no_store(stream, "text/html; charset=utf-8", html.as_bytes()),
         Err(e) => json_resp(stream, 400, json!({ "error": e.to_string() })),
     }
 }
@@ -1082,9 +1108,70 @@ mod tests {
     fn page_has_picker_and_no_login_form() {
         assert!(PAGE.contains("NTC Database"));
         assert!(PAGE.contains("picker"));
-        assert!(PAGE.contains("Change database"));
+        assert!(PAGE.contains("change db"));
         assert!(!PAGE.contains("login-form"));
         assert!(!PAGE.contains("sessionStorage"));
+    }
+
+    #[test]
+    fn page_has_an_inline_er_panel() {
+        assert!(PAGE.contains("id=\"er-panel\""));
+        assert!(PAGE.contains("id=\"er-open\""));
+        assert!(PAGE.contains("id=\"er-frame\""));
+        assert!(PAGE.contains("/api/er"));
+        assert!(PAGE.contains("embed: \"1\""));
+        // The ER page is framed, never downloaded as a file.
+        assert!(!PAGE.contains(".er.html"));
+    }
+
+    #[test]
+    fn er_route_is_known() {
+        assert!(is_known_route("/api/er"));
+    }
+
+    #[test]
+    fn er_endpoint_serves_html_and_writes_no_file() {
+        use std::io::Write;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let cwd = tmp.path().canonicalize().unwrap();
+        make_db(&cwd, "app.db");
+        let app = App::new(cwd.clone(), false);
+
+        let request = |target: &str| {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = listener.local_addr().unwrap();
+            let req = format!("GET {} HTTP/1.1\r\nHost: localhost\r\n\r\n", target);
+            let client = std::thread::spawn(move || {
+                let mut stream = TcpStream::connect(addr).unwrap();
+                stream.write_all(req.as_bytes()).unwrap();
+                let mut response = Vec::new();
+                stream.read_to_end(&mut response).unwrap();
+                response
+            });
+            let (stream, _) = listener.accept().unwrap();
+            handle(stream, &app, None);
+            String::from_utf8_lossy(&client.join().unwrap()).to_string()
+        };
+
+        // The iframe variant drops the duplicate title but keeps the diagram.
+        let embedded = request("/api/er?embed=1&db=app.db");
+        assert!(embedded.starts_with("HTTP/1.1 200 OK"), "{embedded}");
+        assert!(embedded.contains("text/html; charset=utf-8"));
+        assert!(embedded.contains("class=\"embed\""));
+        assert!(!embedded.contains("<h1>"));
+        assert!(embedded.contains("id=\"canvas\""));
+        assert!(embedded.contains("data-table=\"users\""));
+
+        // The plain URL (Open in new tab) is the full standalone page.
+        let full = request("/api/er?db=app.db");
+        assert!(full.contains("<h1>app.db</h1>"));
+        assert!(!full.contains("class=\"embed\""));
+
+        assert!(
+            !cwd.join("app.er.html").exists(),
+            "serve ndb must render in memory, not write a file"
+        );
     }
 
     #[test]

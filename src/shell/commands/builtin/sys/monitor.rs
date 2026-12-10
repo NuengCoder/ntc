@@ -141,6 +141,10 @@ pub(super) struct SysMon {
     pub(super) show_cpu: bool,
     pub(super) show_disks: bool,
     pub(super) show_process: bool,
+    /// `--all`: also show the GPU and Wi-Fi hardware rows.
+    pub(super) show_all: bool,
+    /// Pre-computed `--all` rows (probing runs once, not on every frame).
+    pub(super) hardware: Vec<String>,
     /// Flat "full" list: every process on one level, no expand/collapse.
     pub(super) flat_view: bool,
     pub(super) filter: String,
@@ -186,6 +190,8 @@ impl SysMon {
             show_cpu: true,
             show_disks: true,
             show_process: true,
+            show_all: false,
+            hardware: Vec::new(),
             flat_view: false,
             filter: String::new(),
             filtering: false,

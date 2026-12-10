@@ -126,6 +126,8 @@ export interface CoachPayload {
   available: boolean
   ply?: number
   turn?: 'w' | 'b'
+  /// Engine evaluation in centipawns, from the side to move.
+  eval_cp?: number
   suggestion?: CoachSuggestion | null
   best_move?: CoachSuggestion | null
   grade?: CoachGrade | null

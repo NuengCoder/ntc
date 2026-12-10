@@ -2176,6 +2176,415 @@ mod tests {
     }
 
     #[test]
+    fn modified_click_extends_selection_from_the_cursor() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        // Shift is the conventional gesture but most terminals keep it for
+        // native selection, so Ctrl must work too; Alt is multi-cursor now.
+        for modifiers in [KeyModifiers::SHIFT, KeyModifiers::CONTROL] {
+            let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+            editor.term_h = 24;
+            editor.term_w = 80;
+            editor.sidebar.open = false;
+            editor.cursor.y = 0;
+            editor.cursor.byte = 1;
+
+            let click = |column: u16, row: u16, modifiers| MouseEvent {
+                kind: MouseEventKind::Down(MouseButton::Left),
+                column,
+                row,
+                modifiers,
+            };
+            // Text starts after the gutter; column offset 4 lands inside the
+            // line.
+            let column = (editor.editor_offset() + gutter_width(editor.lines.len()) + 4) as u16;
+
+            // A modified click selects from the old cursor to the clicked
+            // line.
+            editor.handle_mouse(click(column, 2, modifiers));
+            assert_eq!(editor.cursor.selection_anchor, Some((0, 1)));
+            assert_eq!(editor.cursor.y, 1);
+            assert!(editor.has_selection());
+
+            // The next modified click re-anchors at the cursor it extends
+            // from, instead of keeping the range that was already there.
+            let previous = (editor.cursor.y, editor.cursor.byte);
+            editor.handle_mouse(click(column, 3, modifiers));
+            assert_eq!(editor.cursor.selection_anchor, Some(previous));
+            assert_eq!(editor.cursor.y, 2);
+
+            // A plain click still drops the range and just moves the cursor.
+            editor.handle_mouse(click(column, 1, KeyModifiers::empty()));
+            assert_eq!(editor.cursor.selection_anchor, None);
+            assert_eq!(editor.cursor.y, 0);
+            assert!(!editor.has_selection());
+        }
+    }
+
+    #[test]
+    fn alt_click_adds_a_cursor_and_enters_multi_insert() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        // Every editing mode turns into multi-cursor insert; overlays are
+        // not part of this gesture.
+        for mode in [
+            Mode::Normal,
+            Mode::Visual,
+            Mode::Insert,
+            Mode::InsertMulti,
+            Mode::Nfe,
+        ] {
+            let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+            editor.term_h = 24;
+            editor.term_w = 80;
+            editor.sidebar.open = false;
+            editor.mode = mode.clone();
+            editor.cursor.y = 0;
+            editor.cursor.byte = 0;
+            editor.cursor.selection_anchor = Some((0, 0));
+
+            let click = |column: u16, row: u16, modifiers| MouseEvent {
+                kind: MouseEventKind::Down(MouseButton::Left),
+                column,
+                row,
+                modifiers,
+            };
+            // Text starts after the gutter; column offset 4 lands inside the
+            // line, row 3 is the third line.
+            let column = (editor.editor_offset() + gutter_width(editor.lines.len()) + 4) as u16;
+            let extra = |editor: &Editor| {
+                editor
+                    .cursor
+                    .extra_cursors
+                    .iter()
+                    .map(|c| (c.y, c.byte))
+                    .collect::<Vec<_>>()
+            };
+
+            editor.handle_mouse(click(column, 3, KeyModifiers::ALT));
+            assert_eq!(editor.mode, Mode::InsertMulti);
+            assert_eq!(editor.cursor.selection_anchor, None);
+            // The primary cursor stays where it was; the click adds a second.
+            assert_eq!((editor.cursor.y, editor.cursor.byte), (0, 0));
+            assert_eq!(extra(&editor), vec![(2, 4)]);
+
+            // A second Alt+click adds another…
+            editor.handle_mouse(click(column, 2, KeyModifiers::ALT));
+            assert_eq!(extra(&editor), vec![(2, 4), (1, 4)]);
+            // …and repeating it on an existing cursor takes it away again
+            // (VSCode toggles the gesture), keeping the primary and the rest.
+            editor.handle_mouse(click(column, 2, KeyModifiers::ALT));
+            assert_eq!(extra(&editor), vec![(2, 4)]);
+            assert_eq!(editor.mode, Mode::InsertMulti);
+        }
+    }
+
+    #[test]
+    fn alt_click_removing_the_last_extra_leaves_multi_insert() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.term_h = 24;
+        editor.term_w = 80;
+        editor.sidebar.open = false;
+        editor.mode = Mode::InsertMulti;
+        editor.cursor.y = 0;
+        editor.cursor.byte = 0;
+        editor.cursor.extra_cursors.push(CursorPos {
+            y: 1,
+            byte: 2,
+            anchor: None,
+        });
+
+        let click = |column: u16, row: u16, modifiers| MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers,
+        };
+        let column = (editor.editor_offset() + gutter_width(editor.lines.len()) + 2) as u16;
+        // The click lands exactly on the extra cursor: the extras go, the
+        // primary caret does not move and the editor is plain Insert again.
+        editor.handle_mouse(click(column, 2, KeyModifiers::ALT));
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+        assert_eq!((editor.cursor.y, editor.cursor.byte), (0, 0));
+    }
+
+    #[test]
+    fn alt_click_outside_the_text_keeps_the_click_working() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.term_h = 24;
+        editor.term_w = 80;
+        editor.sidebar.open = false;
+        editor.mode = Mode::Insert;
+        editor.cursor.y = 0;
+        editor.cursor.byte = 0;
+
+        let click = |column: u16, row: u16, modifiers| MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers,
+        };
+        let column = (editor.editor_offset() + gutter_width(editor.lines.len()) + 4) as u16;
+
+        // Alt+click on the tab bar is a tab gesture, not a cursor split.
+        editor.handle_mouse(click(column, 0, KeyModifiers::ALT));
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+
+        // Alt+click past the last line has no text to split at either.
+        editor.handle_mouse(click(column, 12, KeyModifiers::ALT));
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+    }
+
+    #[test]
+    fn clicks_outside_the_text_leave_multi_insert() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let click = |column: u16, row: u16| MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::empty(),
+        };
+
+        let seed = |editor: &mut Editor| {
+            editor.term_h = 24;
+            editor.term_w = 80;
+            editor.cursor.y = 0;
+            editor.cursor.byte = 0;
+            editor.mode = Mode::InsertMulti;
+            editor.cursor.extra_cursors.push(CursorPos {
+                y: 1,
+                byte: 2,
+                anchor: None,
+            });
+            editor.cursor.last_added_cursor_idx = Some(0);
+        };
+
+        // Tab bar: a tab click is a single-cursor gesture too.
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.sidebar.open = false;
+        seed(&mut editor);
+        editor.handle_mouse(click(editor.editor_offset() as u16, 0));
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(!editor.has_multiple_cursors());
+
+        // Sidebar: selecting a file collapses the extras as well.
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.sidebar.open = true;
+        editor.sidebar.nodes = vec![
+            crate::shell::commands::builtin::ne::editor::types::FileNode {
+                name: "test_editor.txt".into(),
+                path: editor.path.clone(),
+                is_dir: false,
+                expanded: false,
+                depth: 0,
+            },
+        ];
+        seed(&mut editor);
+        editor.handle_mouse(click(0, 2));
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(!editor.has_multiple_cursors());
+
+        // Gutter: clicking the line numbers moves the caret there.
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.sidebar.open = false;
+        seed(&mut editor);
+        let gutter_col = (editor.editor_offset() + gutter_width(editor.lines.len())) as u16;
+        editor.handle_mouse(click(gutter_col, 3));
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.cursor.y, 2);
+
+        // Vertical scrollbar: only present when the buffer overflows.
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.sidebar.open = false;
+        editor.term_h = 8;
+        editor.term_w = 40;
+        seed(&mut editor);
+        if let Some((bar_col, rows)) = editor.editor_vscroll_geom() {
+            editor.handle_mouse(click(bar_col as u16, 2));
+            assert!(!editor.has_multiple_cursors());
+            assert_eq!(editor.mode, Mode::Insert);
+            assert!(rows > 0);
+        }
+    }
+
+    #[test]
+    fn dragging_leaves_multi_insert() {
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.term_h = 24;
+        editor.term_w = 80;
+        editor.sidebar.open = false;
+        editor.mode = Mode::InsertMulti;
+        editor.cursor.y = 0;
+        editor.cursor.byte = 0;
+        editor.cursor.extra_cursors.push(CursorPos {
+            y: 1,
+            byte: 2,
+            anchor: None,
+        });
+
+        // A drag selects with one caret, so the extras cannot survive it.
+        editor.handle_mouse(MouseEvent {
+            kind: MouseEventKind::Drag(MouseButton::Left),
+            column: 12,
+            row: 3,
+            modifiers: KeyModifiers::empty(),
+        });
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(editor.has_selection());
+    }
+
+    #[test]
+    fn add_cursor_below_walks_down_instead_of_stacking() {
+        let mut editor = test_editor(&["alpha", "bravo", "charlie", "delta"]);
+        editor.sidebar.open = false;
+        editor.cursor.y = 1;
+        editor.cursor.byte = 5;
+        editor.mode = Mode::Insert;
+        assert!(editor.add_cursor_below());
+        assert_eq!(editor.cursor.extra_cursors.len(), 1);
+        assert_eq!(
+            (
+                editor.cursor.extra_cursors[0].y,
+                editor.cursor.extra_cursors[0].byte
+            ),
+            (2, 5)
+        );
+        // Repeating walks down from the last added cursor, not the primary.
+        assert!(editor.add_cursor_below());
+        assert_eq!(
+            (
+                editor.cursor.extra_cursors[1].y,
+                editor.cursor.extra_cursors[1].byte
+            ),
+            (3, 5)
+        );
+        // Typing lands once per cursor: no stacked duplicate double-inserts.
+        editor.handle_char_input('X');
+        assert_eq!(editor.lines[1], "bravoX");
+        assert_eq!(editor.lines[2], "charlXie");
+        assert_eq!(editor.lines[3], "deltaX");
+        // The last line has nothing below it: no cursor is added.
+        let before = editor.cursor.extra_cursors.len();
+        editor.add_cursor_below();
+        assert_eq!(editor.cursor.extra_cursors.len(), before);
+    }
+
+    #[test]
+    fn key_gestures_that_use_one_caret_leave_multi_insert() {
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.term_h = 24;
+        editor.term_w = 80;
+        editor.sidebar.open = false;
+        let mut out = stdout_sink();
+
+        let seed = |editor: &mut Editor| {
+            editor.mode = Mode::InsertMulti;
+            editor.cursor.y = 1;
+            editor.cursor.byte = 3;
+            editor.cursor.extra_cursors = vec![CursorPos {
+                y: 2,
+                byte: 3,
+                anchor: None,
+            }];
+            editor.cursor.last_added_cursor_idx = Some(0);
+        };
+
+        // Shift+arrow starts a one-caret selection: multi-cursor ends with it,
+        // so the status bar can never say `[Insert *]` over a single caret.
+        seed(&mut editor);
+        editor
+            .handle_insert_multi_event(press_mod(KeyCode::Left, KeyModifiers::SHIFT), &mut out)
+            .unwrap();
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(editor.has_selection());
+
+        // Ctrl+A selects everything with the primary caret.
+        seed(&mut editor);
+        editor
+            .handle_insert_multi_event(
+                press_mod(KeyCode::Char('a'), KeyModifiers::CONTROL),
+                &mut out,
+            )
+            .unwrap();
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(editor.has_selection());
+
+        // Esc still leaves multi-cursor for plain Insert.
+        seed(&mut editor);
+        editor
+            .handle_insert_multi_event(press(KeyCode::Esc), &mut out)
+            .unwrap();
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!(editor.mode, Mode::Insert);
+    }
+
+    #[test]
+    fn click_in_multi_insert_drops_back_to_insert() {
+        use crate::shell::commands::builtin::ne::editor::gutter_width;
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let mut editor = test_editor(&["alpha", "bravo", "charlie"]);
+        editor.term_h = 24;
+        editor.term_w = 80;
+        editor.sidebar.open = false;
+        editor.cursor.y = 0;
+        editor.cursor.byte = 0;
+
+        let click = |column: u16, row: u16, modifiers| MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers,
+        };
+        let column = (editor.editor_offset() + gutter_width(editor.lines.len()) + 4) as u16;
+
+        editor.mode = Mode::InsertMulti;
+        editor.cursor.extra_cursors.push(CursorPos {
+            y: 1,
+            byte: 2,
+            anchor: None,
+        });
+        editor.cursor.last_added_cursor_idx = Some(0);
+        editor.handle_mouse(click(column, 3, KeyModifiers::empty()));
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!((editor.cursor.y, editor.cursor.byte), (2, 4));
+        assert_eq!(editor.cursor.selection_anchor, None);
+
+        // Even a click that does not move the cursor leaves multi-cursor.
+        editor.mode = Mode::InsertMulti;
+        editor.cursor.extra_cursors.push(CursorPos {
+            y: 1,
+            byte: 2,
+            anchor: None,
+        });
+        editor.cursor.last_added_cursor_idx = Some(0);
+        editor.handle_mouse(click(column, 3, KeyModifiers::empty()));
+        assert_eq!(editor.mode, Mode::Insert);
+        assert!(!editor.has_multiple_cursors());
+        assert_eq!((editor.cursor.y, editor.cursor.byte), (2, 4));
+    }
+
+    #[test]
     fn member_dot_flow_lists_accepts_signals() {
         let mut editor = mql_editor(&[
             "class O {",

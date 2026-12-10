@@ -259,6 +259,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "已添加光标（共 {} 个）".into(),
     );
 
+    m.insert(
+        "editor.edit_no_line_below".into(),
+        "下面没有行了，无法再加光标".into(),
+    );
+
     m.insert("editor.edit_already_selected".into(), "已选中".into());
 
     m.insert(
@@ -386,7 +391,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "editor.hint_insert_multi".into(),
-        " Insert* — Esc=退出多光标 ^D=下一处".into(),
+        " Insert* — Esc 或单击=退出多光标 Alt+单击=切换 ^D=下一处".into(),
     );
 
     m.insert(
@@ -997,9 +1002,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("editor.saved_marker".into(), " ".into());
 
-    m.insert("editor.scratch".into(), "[草稿]".into());
+    m.insert("editor.scratch".into(), "[欢迎]".into());
 
-    m.insert("editor.scratch_label".into(), "[临时]".into());
+    m.insert("editor.scratch_label".into(), "[欢迎]".into());
 
     m.insert(
         "editor.search_pattern_not_found".into(),

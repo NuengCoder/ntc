@@ -40,6 +40,7 @@ pub(crate) use helpers::{gutter_width, prompt_yes_no, sel_range, set_status_bar}
 
 pub use template::{
     edit_file, edit_file_with_session, init_file, init_super_file, refresh_welcome_file,
+    welcome_file_path,
 };
 #[allow(unused_imports)] // retained public re-exports
 pub use template::{

@@ -12,11 +12,11 @@ dir
 ext
 file
 === ignore dir ===
-ignore dir <dir_name>
+ignore dir <name|pattern>
 === ignore dir foo ===
 <cr> press enter to run it
 === care ext ===
-care ext <ext>
+care ext <ext|pattern>
 === tp ===
 add
 jump

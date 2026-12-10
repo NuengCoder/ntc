@@ -1,7 +1,32 @@
 //! Help sections owned by the `betw` command module: the `betw` reference and
-//! the `pipe` operator documentation topic.
+//! the `pipe` / shell-expansion operator documentation topics.
 
 use crate::shell::help::format::print_section;
+
+/// `expansion` documents shell syntax and readline shortcuts, like `pipe`.
+pub(crate) fn print_expansion_help_section() {
+    print_section(
+        "help.expansion.title",
+        &[
+            "help.expansion.history",
+            "help.expansion.range",
+            "help.expansion.step",
+            "help.expansion.chars",
+            "help.expansion.list",
+            "help.expansion.lastarg",
+            "help.expansion.lastargref",
+            "help.expansion.cdback",
+        ],
+        &["help.expansion.preview", "help.expansion.note"],
+        &[
+            "help.expansion.example1",
+            "help.expansion.example2",
+            "help.expansion.example3",
+            "help.expansion.example4",
+            "help.expansion.example5",
+        ],
+    );
+}
 
 /// `pipe` is operator documentation, not a registry command.
 pub(crate) fn print_pipe_help_section() {

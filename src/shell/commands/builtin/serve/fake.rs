@@ -156,6 +156,8 @@ fn route(stream: &mut TcpStream, method: &str, path: &str, body: &[u8]) {
         }
         ("GET", "/api/meta") => json_resp(stream, 200, meta()),
         ("POST", "/api/generate") => api_generate(stream, body),
+        ("POST", "/api/group/create") => api_group_create(stream, body),
+        ("POST", "/api/group/remove") => api_group_remove(stream, body),
         _ => json_resp(stream, 404, json!({ "error": "not found" })),
     }
 }
@@ -201,6 +203,77 @@ fn meta() -> Value {
         "locales": locales,
         "formats": ["txt", "json", "csv", "sql"],
     })
+}
+
+/// `{ name, spec }` for the page's "Create group" form. `spec` is the same
+/// `alias as type, …` column list `fake group add` takes, so the browser and
+/// the CLI create identical groups.
+fn parse_group_request(
+    body: &[u8],
+) -> std::result::Result<(String, Vec<crate::config::FakeColumn>), String> {
+    let request: Value = serde_json::from_slice(body).map_err(|_| "invalid json".to_string())?;
+    let name = request
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+        .ok_or_else(|| "group name is required".to_string())?;
+    if name.len() > 64
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
+    {
+        return Err("group name may only contain letters, digits, '-' and '_'".to_string());
+    }
+    let spec = request.get("spec").and_then(Value::as_str).unwrap_or("");
+    let columns = group::parse_columns(spec)?;
+    Ok((name.to_string(), columns))
+}
+
+fn api_group_create(stream: &mut TcpStream, body: &[u8]) {
+    let (name, columns) = match parse_group_request(body) {
+        Ok(pair) => pair,
+        Err(e) => return json_resp(stream, 400, json!({ "error": e })),
+    };
+    if Config::get_fake_group(&name).is_some() {
+        return json_resp(
+            stream,
+            409,
+            json!({ "error": format!("group already exists: {}", name) }),
+        );
+    }
+    match Config::add_fake_group(&name, &columns) {
+        // Reply with the refreshed catalogue so the page can re-render the
+        // saved-group picker without a second request.
+        Ok(_) => json_resp(stream, 200, meta()),
+        Err(e) => json_resp(stream, 400, json!({ "error": e.to_string() })),
+    }
+}
+
+/// `{ name }` for the page's "Remove group" button.
+fn api_group_remove(stream: &mut TcpStream, body: &[u8]) {
+    let request: Value = match serde_json::from_slice(body) {
+        Ok(v) => v,
+        Err(_) => return json_resp(stream, 400, json!({ "error": "invalid json" })),
+    };
+    let Some(name) = request
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+    else {
+        return json_resp(stream, 400, json!({ "error": "group name is required" }));
+    };
+    match Config::remove_fake_group(name) {
+        // Reply with the refreshed catalogue like create does.
+        Ok(true) => json_resp(stream, 200, meta()),
+        Ok(false) => json_resp(
+            stream,
+            404,
+            json!({ "error": format!("group not found: {}", name) }),
+        ),
+        Err(e) => json_resp(stream, 400, json!({ "error": e.to_string() })),
+    }
 }
 
 fn api_generate(stream: &mut TcpStream, body: &[u8]) {
@@ -298,6 +371,13 @@ mod tests {
         assert!(PAGE.contains("ntc fake"));
         assert!(PAGE.contains("/api/generate"));
         assert!(!PAGE.contains("<script src="));
+        // The create-group form lives in a centered modal, not inline.
+        assert!(PAGE.contains("id=\"group-modal\""));
+        assert!(PAGE.contains("id=\"group-new\""));
+        assert!(PAGE.contains("id=\"group-remove\""));
+        assert!(PAGE.contains("id=\"column-confirm\""));
+        assert!(!PAGE.contains("id=\"group-spec\""));
+        assert!(PAGE.contains("/api/group/remove"));
     }
 
     #[test]
@@ -322,6 +402,34 @@ mod tests {
             assert_eq!(out["format"], fmt.ext());
             assert!(!out["text"].as_str().unwrap().is_empty());
         }
+    }
+
+    #[test]
+    fn group_request_parses_cli_column_specs() {
+        let (name, cols) =
+            parse_group_request(br#"{"name":"users","spec":"id as uuid, email as email !"}"#)
+                .unwrap();
+        assert_eq!(name, "users");
+        assert_eq!(cols.len(), 2);
+        assert_eq!(cols[0].alias, "id");
+        assert!(cols[1].unique, "trailing ! marks the column unique");
+        // Bad names and specs are rejected before anything is written.
+        assert!(parse_group_request(br#"{"name":"a b","spec":"id as number"}"#).is_err());
+        assert!(parse_group_request(br#"{"name":"ok","spec":""}"#).is_err());
+        assert!(parse_group_request(br#"{"spec":"id as uuid"}"#).is_err());
+        assert!(parse_group_request(b"nope").is_err());
+    }
+
+    #[test]
+    fn saved_group_can_be_removed() {
+        Config::with_test_config(Config::new(), || {
+            let columns = vec![crate::config::FakeColumn::new("id", "uuid")];
+            Config::add_fake_group("temporary", &columns).unwrap();
+            assert!(Config::get_fake_group("temporary").is_some());
+            assert!(Config::remove_fake_group("temporary").unwrap());
+            assert!(Config::get_fake_group("temporary").is_none());
+            assert!(!Config::remove_fake_group("temporary").unwrap());
+        });
     }
 
     #[test]

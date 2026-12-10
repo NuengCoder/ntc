@@ -5,6 +5,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ranfile.depends_on".into(), " ─> 依赖：".into());
 
+    m.insert("ranfile.on_good".into(), "    成功时：{}".into());
+
+    m.insert("ranfile.on_bad".into(), "    失败时：{}".into());
+
     m.insert("ranfile.env_title".into(), "环境变量：".into());
 
     m.insert(

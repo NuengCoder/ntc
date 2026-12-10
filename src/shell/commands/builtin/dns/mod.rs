@@ -108,7 +108,7 @@ pub fn cmd_dns(args: &str, _nav: &mut Navigator) -> Result<bool> {
 }
 
 /// Success record for one query type.
-fn query_ok(rtype: &str, records: Vec<(String, Option<u32>)>) -> Value {
+pub(crate) fn query_ok(rtype: &str, records: Vec<(String, Option<u32>)>) -> Value {
     json!({
         "type": rtype,
         "status": "ok",
@@ -122,7 +122,7 @@ fn query_ok(rtype: &str, records: Vec<(String, Option<u32>)>) -> Value {
 
 /// Failed query. `code` is a stable machine identifier; `message` is the
 /// localized human text.
-fn query_error(rtype: &str, code: &str, message: &str) -> Value {
+pub(crate) fn query_error(rtype: &str, code: &str, message: &str) -> Value {
     json!({
         "type": rtype,
         "status": "error",
@@ -195,7 +195,7 @@ fn print_dns_records(host: &str, rtype: dns::RRType, json_mode: bool, out: &mut 
 }
 
 /// Stable machine code for a DNS failure.
-fn dns_code(error: &dns::DnsError) -> &'static str {
+pub(crate) fn dns_code(error: &dns::DnsError) -> &'static str {
     match error {
         dns::DnsError::Rcode(1) => "form_err",
         dns::DnsError::Rcode(2) => "servfail",
@@ -209,7 +209,7 @@ fn dns_code(error: &dns::DnsError) -> &'static str {
     }
 }
 
-fn dns_error_text(error: &dns::DnsError) -> String {
+pub(crate) fn dns_error_text(error: &dns::DnsError) -> String {
     match error {
         dns::DnsError::Rcode(code) => {
             t!("dl.dns_rcode", code, dns::rcode_name(*code))

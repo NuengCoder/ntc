@@ -80,6 +80,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ເຂົ້າລະຫັດ hex, base64, URL, binary".into(),
     );
 
+    m.insert(
+        "help.compact.enhash".into(),
+        "ແຮຊຂໍ້ຄວາມ, ໄຟລ໌, ຫຼື input ຈາກ pipe".into(),
+    );
+
     m.insert("help.compact.exit".into(), "ອອກຈາກ ntc".into());
 
     m.insert(
@@ -218,6 +223,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.ping".into(), "Ping ໂຮສ".into());
+
+    m.insert(
+        "help.compact.expansion".into(),
+        "Shell expansions and readline shortcuts".into(),
+    );
 
     m.insert(
         "help.compact.pipe".into(),

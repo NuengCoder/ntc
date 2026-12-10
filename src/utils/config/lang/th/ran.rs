@@ -64,6 +64,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ran.dry_run.env".into(), "ตัวแปรสภาพแวดล้อม: {}".into());
 
+    m.insert("ran.dry_run.good".into(), "  เมื่อสำเร็จ: {}".into());
+
+    m.insert("ran.dry_run.bad".into(), "  เมื่อล้มเหลว/ถูกยกเลิก: {}".into());
+
     m.insert(
         "ran.dry_run.summary".into(),
         "ทั้งหมด {} target ตามลำดับ: {}".into(),
@@ -82,56 +86,69 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_deinit_fmt".into(),
-        " ran deinit ลบ {} ออกจากไดเรกทอรีปัจจุบัน".into(),
+        " ntc ran deinit ลบ {} ออกจากไดเรกทอรีปัจจุบัน".into(),
     );
 
     m.insert(
         "ran.help_dry_run".into(),
-        " ran --dry-run [target] แสดงสิ่งที่จะรันโดยไม่เรียกจริง".into(),
+        " ntc ran --dry-run [target] แสดงสิ่งที่จะรันโดยไม่เรียกจริง".into(),
     );
 
-    m.insert("ran.help_help".into(), " ran help แสดงความช่วยเหลือนี้".into());
+    m.insert(
+        "ran.help_help".into(),
+        " ntc ran help แสดงความช่วยเหลือนี้".into(),
+    );
 
     m.insert(
         "ran.help_init_fmt".into(),
-        " ran init สร้าง {} ในไดเรกทอรีปัจจุบัน".into(),
+        " ntc ran init สร้าง {} ในไดเรกทอรีปัจจุบัน".into(),
     );
 
     m.insert(
         "ran.help_info".into(),
-        " ran info <target> แสดงไฟล์ deps คำสั่ง และลำดับการรันของ target".into(),
+        " ntc ran info <target> แสดงไฟล์ deps คำสั่ง และลำดับการรันของ target".into(),
     );
 
     m.insert(
         "ran.help_list".into(),
-        " ran list แสดง target ที่มีทั้งหมด".into(),
+        " ntc ran list แสดง target ที่มีทั้งหมด".into(),
     );
 
-    m.insert("ran.info_usage".into(), "วิธีใช้: ran info <target>".into());
+    m.insert(
+        "ran.info_usage".into(),
+        "วิธีใช้: ntc ran info <target>".into(),
+    );
     m.insert("ran.info_title".into(), "เป้าหมาย: {}".into());
     m.insert("ran.info_file".into(), "  ไฟล์: {}".into());
     m.insert("ran.info_deps".into(), "  deps: {}".into());
     m.insert("ran.info_order".into(), "  ลำดับ: {}".into());
     m.insert("ran.info_command".into(), "  คำสั่ง:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
+    m.insert("ran.info_good".into(), "  เมื่อสำเร็จ: {}".into());
+    m.insert("ran.info_bad".into(), "  เมื่อล้มเหลว: {}".into());
     m.insert("ran.info_none".into(), "(ไม่มี)".into());
 
     m.insert(
         "ran.help_standalone".into(),
-        " ran เรียก target 'standalone' (ค่าเริ่มต้น)".into(),
+        " ntc ran เรียก target 'standalone' (ค่าเริ่มต้น)".into(),
     );
 
     m.insert(
         "ran.help_target".into(),
-        " ran <target> เรียก target เฉพาะ".into(),
+        " ntc ran <target> เรียก target เฉพาะ".into(),
     );
 
     m.insert(
         "ran.help_title".into(),
-        "ran \u{2014} ตัวเรียกงานของ ntc (เหมือน Make แต่เป็น ntc-native)".into(),
+        "ntc ran \u{2014} ตัวเรียกงานของ ntc (เหมือน Make แต่เป็น ntc-native)".into(),
     );
 
     m.insert("ran.help_usage".into(), "การใช้งาน:".into());
+
+    m.insert(
+        "ran.help_shell_note".into(),
+        "ใน ntc shell ไม่ต้องพิมพ์ `ntc`: `ran ...` ใช้ได้เช่นกัน".into(),
+    );
 
     m.insert("ran.not_found".into(), "ไม่พบ {} ใน {}".into());
 
@@ -144,6 +161,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.section_deps".into(), "Dependencies:".into());
 
     m.insert("ran.section_env".into(), "ตัวแปรสภาพแวดล้อม:".into());
+
+    m.insert("ran.section_hooks".into(), "Hooks:".into());
+
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good runs after the target succeeds; bad runs when it fails or is aborted. Only the target you run carries its hooks — dependencies never do.".into(),
+    );
+
+    m.insert("ran.hook_good".into(), "on success".into());
+    m.insert("ran.hook_bad".into(), "on failure".into());
+    m.insert("ran.good_failed".into(), "[{}] good hook failed".into());
+    m.insert("ran.bad_failed".into(), "[{}] bad hook failed".into());
 
     m.insert("ran.section_note".into(), "หมายเหตุ:".into());
 
@@ -165,12 +194,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.help_check_fmt".into(),
-        " ran check วิเคราะห์ {} และรายงานทุกปัญหาพร้อมบรรทัด".into(),
+        " ntc ran check วิเคราะห์ {} และรายงานทุกปัญหาพร้อมบรรทัด".into(),
     );
 
     m.insert(
         "ran.help_fmt".into(),
-        " ran fmt <toml|json|yaml> แปลง ranfile (-o <ไฟล์>, -y ข้ามคำถาม)".into(),
+        " ntc ran fmt <toml|json|yaml> แปลง ranfile (-o <ไฟล์>, -y ข้ามคำถาม)".into(),
     );
 
     m.insert(

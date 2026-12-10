@@ -18,6 +18,7 @@ pub(crate) fn print_ndb_help_section() {
     usage("help.ndb.db_tables");
     usage("help.ndb.db_tablef");
     usage("help.ndb.db_schema");
+    usage("help.ndb.db_er");
     usage("help.ndb.db_write");
     usage("help.ndb.db_edit");
     usage("help.ndb.db_backup");

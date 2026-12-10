@@ -1,5 +1,5 @@
-//! Plugin manifest types (the 2.5.0 contract, parsed but never loaded in
-//! 2.5.0). See `docs/architecture/plugins.md` for the full transport and
+//! Plugin manifest types (the 2.5.1 contract, parsed but never loaded in
+//! 2.5.1). See `docs/architecture/plugins.md` for the full transport and
 //! trust model.
 //!
 //! A manifest is TOML, one per plugin directory:
@@ -22,7 +22,7 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-/// Host API major version this build speaks. The 2.5.0 handshake returns the
+/// Host API major version this build speaks. The 2.5.1 handshake returns the
 /// host's supported range; a manifest whose `abi` does not match is rejected.
 pub(crate) const HOST_ABI: u32 = 1;
 

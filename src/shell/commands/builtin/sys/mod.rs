@@ -45,12 +45,17 @@ impl Drop for TerminalGuard {
 pub fn cmd_sys(args: &str, nav: &mut crate::navigator::Navigator) -> Result<bool> {
     let json = no_tui::json_requested(args);
     let no_tui = json || no_tui::requested(args);
+    let all = no_tui::all_requested(args);
     let log_interval = parse_log_flags(args)?;
     if no_tui {
-        no_tui::print_report(json)?;
+        no_tui::print_report(json, all)?;
         return Ok(false);
     }
     let mut sm = SysMon::new();
+    if all {
+        sm.show_all = true;
+        sm.hardware = hardware_rows();
+    }
     if let Some(interval) = log_interval {
         let cwd = nav.current_path().to_path_buf();
         sm.start_logging(&cwd, interval).with_context(|| {
@@ -140,7 +145,37 @@ pub fn cmd_sys(args: &str, nav: &mut crate::navigator::Navigator) -> Result<bool
     Ok(false)
 }
 
-/// Parse `sys [-l|--log] [-d|--delay [seconds]] [--no-tui] [--json]`.
+/// The `--all` rows: one row per detected GPU (with a utilization bar when the
+/// driver reports it) and the current Wi-Fi association plus its rx/tx rate.
+/// Probed once at startup so the monitor's refresh loop never has to shell out.
+fn hardware_rows() -> Vec<String> {
+    let gpus = crate::utils::gpu::gpu_adapters();
+    let name_w = gpus
+        .iter()
+        .map(|gpu| gpu.name.chars().count())
+        .max()
+        .unwrap_or(0);
+    let mut rows: Vec<String> = if gpus.is_empty() {
+        vec![" GPU  no GPU reported".to_string()]
+    } else {
+        gpus.iter()
+            .map(|gpu| {
+                format!(
+                    " GPU  {:<name_w$}  {}",
+                    gpu.name,
+                    render::usage_bar(gpu.usage)
+                )
+            })
+            .collect()
+    };
+    let wifi = crate::utils::wifi::wifi_info()
+        .map(|w| w.summary())
+        .unwrap_or_else(|| "no Wi-Fi adapter".to_string());
+    rows.push(format!(" WIFI {}", wifi));
+    rows
+}
+
+/// Parse `sys [-l|--log] [-d|--delay [seconds]] [--no-tui] [--json] [--all]`.
 ///
 /// `--log` is a switch and takes no value; the write interval comes from
 /// `--delay`, whose own value defaults to -1 (the built-in interval) when it is

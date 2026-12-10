@@ -234,7 +234,7 @@ pub(super) fn cmd_scan_ext(tokens: &[String], nav: &mut Navigator) -> Result<boo
     };
 
     let root = nav.current_path().to_path_buf();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let max_depth = parsed.max_depth.unwrap_or(Config::global_get_max_depth());
 
     let mut entries: Vec<(String, u64)> = Vec::new();
@@ -263,7 +263,7 @@ pub(super) fn cmd_scan_ext(tokens: &[String], nav: &mut Navigator) -> Result<boo
         let walker = WalkDir::new(&root)
             .max_depth(max_depth)
             .into_iter()
-            .filter_entry(|e| (make_ignored_dir_filter(&ignored_dirs))(e));
+            .filter_entry(|e| (make_ignored_dir_filter(&eff))(e));
         for entry in walker.filter_map(|e| e.ok()) {
             if !entry.file_type().is_file() {
                 continue;
@@ -366,8 +366,8 @@ pub(super) fn walk_matching(
             }
         }
     } else {
-        let ignored_dirs = Config::get_ignored_dirs_combined();
-        let dir_filter = make_ignored_dir_filter(&ignored_dirs);
+        let eff = Config::effective_igcare();
+        let dir_filter = make_ignored_dir_filter(&eff);
         let walker = WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()
@@ -461,8 +461,8 @@ pub(super) fn walk_all_files(
             files.push((rel, size));
         }
     } else {
-        let ignored_dirs = Config::get_ignored_dirs_combined();
-        let dir_filter = make_ignored_dir_filter(&ignored_dirs);
+        let eff = Config::effective_igcare();
+        let dir_filter = make_ignored_dir_filter(&eff);
         let walker = WalkDir::new(root)
             .max_depth(max_depth)
             .into_iter()

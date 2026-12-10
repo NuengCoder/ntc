@@ -1,4 +1,5 @@
-use crate::config::Config;
+use crate::config::{normalize_ext_value, Config, EffectiveIgcare};
+use crate::utils::pattern::matches_any;
 use std::collections::HashSet;
 use std::path::Path;
 use walkdir::DirEntry;
@@ -113,26 +114,43 @@ const KNOWN_UNSUPPORTED_EXTENSIONS: &[&str] = &[
 /// Fetch this once before a walk and pass it to
 /// `is_supported_format_with_config` for every file — avoids acquiring the
 /// global RwLock and cloning four HashSets on every single file.
+#[derive(Debug, Clone, Default)]
 pub struct FormatConfig {
     pub ignored_files: HashSet<String>,
     pub extra_files: HashSet<String>,
     pub ignored_extensions: HashSet<String>,
     pub extra_extensions: HashSet<String>,
+    pub cared_files: HashSet<String>,
+    pub cared_extensions: HashSet<String>,
 }
 
 impl FormatConfig {
-    /// Load all four sets from the global config in one go (4 lock acquisitions).
+    /// Load all sets from the global config in one go.
     pub fn from_global() -> Self {
         let cfg = Config::read_global();
         Self {
             ignored_files: cfg.ignored_files.clone(),
             extra_files: cfg.extra_supported_files.clone(),
-            ignored_extensions: cfg.ignored_extensions.clone(),
-            extra_extensions: cfg.extra_supported_extensions.clone(),
+            ignored_extensions: cfg
+                .ignored_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            extra_extensions: cfg
+                .extra_supported_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            cared_files: cfg.cared_files.clone(),
+            cared_extensions: cfg
+                .cared_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
         }
     }
 
-    /// Load all four sets combining both global AND local (ntconfig.toml) configs.
+    /// Load all sets combining both global AND local (ntconfig.toml) configs.
     /// Local config stays independent — its values are never written into global.
     pub fn from_both() -> Self {
         let eff = Config::effective_igcare();
@@ -141,6 +159,8 @@ impl FormatConfig {
             extra_files: eff.extra_supported_files,
             ignored_extensions: eff.ignored_extensions,
             extra_extensions: eff.extra_supported_extensions,
+            cared_files: eff.cared_files,
+            cared_extensions: eff.cared_extensions,
         }
     }
 
@@ -154,7 +174,32 @@ impl FormatConfig {
             extra_files: eff.extra_supported_files,
             ignored_extensions: HashSet::new(),
             extra_extensions: eff.extra_supported_extensions,
+            cared_files: eff.cared_files,
+            cared_extensions: eff.cared_extensions,
         }
+    }
+
+    /// True when the filename is explicitly treated as supported (care or a
+    /// user-added extra). Care always wins over ignored patterns.
+    pub fn is_file_extra(&self, name: &str) -> bool {
+        matches_any(&self.cared_files, name) || matches_any(&self.extra_files, name)
+    }
+
+    /// True when the extension is explicitly treated as supported.
+    pub fn is_ext_extra(&self, ext: &str) -> bool {
+        let ext = normalize_ext_value(ext);
+        matches_any(&self.cared_extensions, &ext) || matches_any(&self.extra_extensions, &ext)
+    }
+
+    /// True when the filename is hidden by the ignore lists.
+    pub fn is_file_ignored(&self, name: &str) -> bool {
+        !self.is_file_extra(name) && matches_any(&self.ignored_files, name)
+    }
+
+    /// True when the extension is hidden by the ignore lists.
+    pub fn is_ext_ignored(&self, ext: &str) -> bool {
+        let ext = normalize_ext_value(ext);
+        !self.is_ext_extra(&ext) && matches_any(&self.ignored_extensions, &ext)
     }
 }
 
@@ -164,27 +209,27 @@ impl FormatConfig {
 pub fn is_supported_format_with_config(path: &Path, cfg: &FormatConfig) -> bool {
     let filename = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
 
-    // 0. Specific ignored files — never supported.
-    if cfg.ignored_files.contains(filename) {
-        return false;
-    }
-
-    // 0b. Specific extra-supported files — always supported.
-    if cfg.extra_files.contains(filename) {
+    // 0. Specific cared/extra-supported files — always supported.
+    if cfg.is_file_extra(filename) {
         return true;
     }
 
-    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-        let ext_lower = ext.to_lowercase();
+    // 0b. Specific ignored files — never supported.
+    if cfg.is_file_ignored(filename) {
+        return false;
+    }
 
-        // 1. Ignored extensions — never supported.
-        if cfg.ignored_extensions.contains(&ext_lower) {
-            return false;
+    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        let ext_lower = normalize_ext_value(ext);
+
+        // 1. Cared/extra supported extensions.
+        if cfg.is_ext_extra(&ext_lower) {
+            return true;
         }
 
-        // 2. Extra supported extensions.
-        if cfg.extra_extensions.contains(&ext_lower) {
-            return true;
+        // 2. Ignored extensions — never supported.
+        if cfg.is_ext_ignored(&ext_lower) {
+            return false;
         }
 
         // 3. Built-in text extensions.
@@ -358,19 +403,16 @@ pub fn is_finder_hidden(path: &Path) -> bool {
 }
 
 /// Create a WalkDir `filter_entry` closure that filters out ignored directories.
-/// `ignored_dirs` is a set of lowercase directory names to exclude.
-/// The closure returns `true` to include the entry, `false` to exclude it.
-/// The root entry (depth 0) is always included.
-pub fn make_ignored_dir_filter(ignored_dirs: &HashSet<String>) -> impl Fn(&DirEntry) -> bool + '_ {
+/// `igcare` carries both the ignore and care values, so care patterns override
+/// broader ignore patterns. The root entry (depth 0) is always included.
+pub fn make_ignored_dir_filter(igcare: &EffectiveIgcare) -> impl Fn(&DirEntry) -> bool + '_ {
     move |e: &DirEntry| {
         if e.depth() == 0 {
             return true;
         }
         if e.file_type().is_dir() {
-            let name = e.file_name().to_string_lossy().to_lowercase();
-            if ignored_dirs.contains(&name) {
-                return false;
-            }
+            let name = e.file_name().to_string_lossy();
+            return !igcare.dir_ignored(&name);
         }
         true
     }

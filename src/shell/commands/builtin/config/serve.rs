@@ -103,6 +103,14 @@ fn print_serve_config_all() {
     print_serve_config_one(ServeService::Fake);
     print_serve_config_one(ServeService::Config);
     print_serve_config_one(ServeService::Mdview);
+    print_serve_config_one(ServeService::Ral);
+    print_serve_config_one(ServeService::Ran);
+    print_serve_config_one(ServeService::Mycom);
+    print_serve_config_one(ServeService::Calmath);
+    print_serve_config_one(ServeService::Igcare);
+    print_serve_config_one(ServeService::Deadlock);
+    print_serve_config_one(ServeService::Tutorial);
+    print_serve_config_one(ServeService::Network);
 }
 
 fn print_serve_config_help() {

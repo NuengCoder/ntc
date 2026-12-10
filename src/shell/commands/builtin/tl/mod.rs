@@ -160,7 +160,7 @@ fn cmd_tl_ext(rest: &str, nav: &Navigator) -> Result<bool> {
 
     let raw_ext = ext_arg.trim_start_matches('.');
     let root = nav.current_path().to_path_buf();
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let fmt_cfg = FormatConfig::from_both();
 
     let mut total_lines = 0u64;
@@ -170,7 +170,7 @@ fn cmd_tl_ext(rest: &str, nav: &Navigator) -> Result<bool> {
 
     let walker = WalkDir::new(&root)
         .into_iter()
-        .filter_entry(|e| (make_ignored_dir_filter(&ignored_dirs))(e));
+        .filter_entry(|e| (make_ignored_dir_filter(&eff))(e));
 
     for entry in walker.filter_map(|e| e.ok()) {
         if entry.file_type().is_file() {
@@ -255,14 +255,14 @@ fn cmd_tl_dir(rest: &str, nav: &Navigator) -> Result<bool> {
         return Ok(false);
     }
 
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let fmt_cfg = FormatConfig::from_both();
 
     let mut ext_map: BTreeMap<String, (u64, u64)> = BTreeMap::new();
 
     let walker = WalkDir::new(&dir)
         .into_iter()
-        .filter_entry(|e| (make_ignored_dir_filter(&ignored_dirs))(e));
+        .filter_entry(|e| (make_ignored_dir_filter(&eff))(e));
 
     for entry in walker.filter_map(|e| e.ok()) {
         if entry.file_type().is_file() {

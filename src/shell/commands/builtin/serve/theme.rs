@@ -778,6 +778,10 @@ mod tests {
         assert!(PAGE.contains("/api/update"));
         assert!(PAGE.contains("id=\"drop-overlay\""));
         assert!(PAGE.contains("window.addEventListener(\"drop\""));
+        // The swatch rail spans the whole document, not just the viewport.
+        assert!(PAGE.contains("rail.style.height = Math.max(editor.scrollHeight"));
+        // Picker writes stay parseable as ThemeColor values.
+        assert!(PAGE.contains("function rgbTable("));
     }
 
     #[test]

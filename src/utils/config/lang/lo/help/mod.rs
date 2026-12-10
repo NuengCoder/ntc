@@ -23,6 +23,7 @@ pub(crate) mod dns;
 pub(crate) mod doctor;
 pub(crate) mod ds;
 pub(crate) mod encode;
+pub(crate) mod enhash;
 pub(crate) mod exit;
 pub(crate) mod explorer;
 pub(crate) mod fake;
@@ -123,6 +124,71 @@ pub(crate) mod r#where;
 pub(crate) mod wi;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert(
+        "help.expansion.title".into(),
+        "SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:".into(),
+    );
+    m.insert(
+        "help.expansion.history".into(),
+        "!! ## Replace with the previous command".into(),
+    );
+    m.insert(
+        "help.expansion.range".into(),
+        "{1..5} ## 1 2 3 4 5 (numeric range)".into(),
+    );
+    m.insert(
+        "help.expansion.step".into(),
+        "{1..9..2} ## 1 3 5 7 9 (range with step)".into(),
+    );
+    m.insert(
+        "help.expansion.chars".into(),
+        "{a..e} / {A-Z} ## Character ranges".into(),
+    );
+    m.insert(
+        "help.expansion.list".into(),
+        "{png,jpg,ico} ## Comma-separated alternatives".into(),
+    );
+    m.insert(
+        "help.expansion.lastarg".into(),
+        "Alt+. ## Insert previous command's last argument".into(),
+    );
+    m.insert(
+        "help.expansion.lastargref".into(),
+        "!? ## ໃສ່ argument ສຸດທ້າຍຂອງຄຳສັ່ງກ່ອນໃນແຖວ".into(),
+    );
+    m.insert(
+        "help.expansion.cdback".into(),
+        "cd - ## Toggle between the last two directories".into(),
+    );
+    m.insert(
+        "help.expansion.preview".into(),
+        "Previews appear for !! and !? and for destructive brace-expanded commands".into(),
+    );
+    m.insert(
+        "help.expansion.note".into(),
+        "Each brace alternative becomes its own command, joined with ' ; '".into(),
+    );
+    m.insert(
+        "help.expansion.example1".into(),
+        "sudo !! ## Repeat the previous command with sudo".into(),
+    );
+    m.insert(
+        "help.expansion.example2".into(),
+        "mkd pdir/shiyan{1..3} ## Create pdir/shiyan1, shiyan2 and shiyan3".into(),
+    );
+    m.insert(
+        "help.expansion.example3".into(),
+        "cp report.{md,pdf} backup/ ## Two cp commands (one per file)".into(),
+    );
+    m.insert(
+        "help.expansion.example4".into(),
+        "cd src ; cd - ## Go to src, then back to the previous directory".into(),
+    );
+    m.insert(
+        "help.expansion.example5".into(),
+        "cd !? ## ໄປຫາ argument ສຸດທ້າຍຂອງຄຳສັ່ງກ່ອນ".into(),
+    );
+
     m.insert("help.examples_header".into(), "ຕົວຢ່າງ:".into());
 
     m.insert(

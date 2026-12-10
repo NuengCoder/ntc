@@ -354,12 +354,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ntpkg.src_docker".into(),
-        "Docker - Container runtime".into(),
+        "Docker Desktop - ເອນຈິນ container + GUI (engine, compose, Kubernetes)".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_docker_cli".into(),
+        "Docker CLI - ໄບນາຣີ docker/dockerd ແບບດ່ຽວ (mini Docker)".into(),
     );
 
     m.insert(
         "ntpkg.src_docker_compose".into(),
         "Docker Compose - ການຈັດການ multi-container".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_postman".into(),
+        "Postman - ໂປຣແກຣມ API ສຳລັບສ້າງ ແລະ ທົດສອບ HTTP API".into(),
     );
 
     m.insert(

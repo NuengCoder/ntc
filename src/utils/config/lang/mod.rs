@@ -344,6 +344,8 @@ mod tests {
         "ran.info_order",
         "ran.info_command",
         "ran.info_env",
+        "ran.info_good",
+        "ran.info_bad",
         "ran.info_none",
         "help.ran.info",
     ];
@@ -354,6 +356,29 @@ mod tests {
         assert_keys_present(super::zh::build_map(), "chinese", RAN_INFO_KEYS);
         assert_keys_present(super::th::build_map(), "thai", RAN_INFO_KEYS);
         assert_keys_present(super::lo::build_map(), "lao", RAN_INFO_KEYS);
+    }
+
+    /// Every hook key must exist in all four bundled language packs.
+    const RAN_HOOK_KEYS: &[&str] = &[
+        "ran.dry_run.good",
+        "ran.dry_run.bad",
+        "ran.section_hooks",
+        "ran.desc_hooks",
+        "ran.hook_good",
+        "ran.hook_bad",
+        "ran.good_failed",
+        "ran.bad_failed",
+        "ranfile.on_good",
+        "ranfile.on_bad",
+        "help.ran.hooks",
+    ];
+
+    #[test]
+    fn ran_hook_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", RAN_HOOK_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", RAN_HOOK_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", RAN_HOOK_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", RAN_HOOK_KEYS);
     }
 
     /// Every `ran fmt` key must exist in all four bundled language packs.
@@ -963,7 +988,11 @@ mod tests {
         "ndb.cwd_line",
         "ndb.db_files_header",
         "ndb.editor_fail",
+        "ndb.er_saved",
+        "ndb.er_failed",
+        "ndb.er_needs_db",
         "ndb.help_db_clear",
+        "ndb.help_db_er",
         "ndb.help_db_exit",
         "ndb.help_db_help",
         "ndb.help_db_indexes",
@@ -984,6 +1013,7 @@ mod tests {
         "ndb.help_note",
         "ndb.help_readonly",
         "ndb.help_root_clear",
+        "ndb.help_root_er",
         "ndb.help_root_exit",
         "ndb.help_root_help",
         "ndb.help_root_interface",
@@ -1064,6 +1094,7 @@ mod tests {
         "help.ndb.db_schema",
         "help.ndb.db_write",
         "help.ndb.db_edit",
+        "help.ndb.db_er",
         "help.ndb.db_backup",
         "help.ndb.db_tablef",
         "help.ndb.db_tables",
@@ -1289,6 +1320,265 @@ mod tests {
         assert_keys_present(super::lo::build_map(), "lao", SERVE_MDVIEW_KEYS);
     }
 
+    /// `serve ral` and `serve ran` rows, help and `showcg` labels must exist in
+    /// every bundled language pack.
+    const SERVE_RAL_RAN_KEYS: &[&str] = &[
+        "cmd.serve.services_row_ral",
+        "cmd.serve.services_row_ran",
+        "cmd.serve.ral_title",
+        "cmd.serve.ral_usage",
+        "cmd.serve.ral_help_port",
+        "cmd.serve.ral_help_bind",
+        "cmd.serve.ral_example",
+        "cmd.serve.ral_serving",
+        "cmd.serve.ral_local_warning",
+        "cmd.serve.ral_read_only_warning",
+        "cmd.serve.ran_title",
+        "cmd.serve.ran_usage",
+        "cmd.serve.ran_help_port",
+        "cmd.serve.ran_help_bind",
+        "cmd.serve.ran_help_allow_run",
+        "cmd.serve.ran_example",
+        "cmd.serve.ran_example_run",
+        "cmd.serve.ran_run_enabled",
+        "cmd.serve.ran_run_loopback",
+        "cmd.serve.ran_serving",
+        "cmd.serve.ran_local_warning",
+        "msg.showcg.label_serve_ral",
+        "msg.showcg.label_serve_ran",
+    ];
+
+    #[test]
+    fn serve_ral_ran_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_RAL_RAN_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_RAL_RAN_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_RAL_RAN_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_RAL_RAN_KEYS);
+    }
+
+    /// `serve mycom` help and its `serve` / `showcg` rows must exist in all
+    /// four bundled language packs.
+    const SERVE_MYCOM_KEYS: &[&str] = &[
+        "cmd.serve.services_row_mycom",
+        "cmd.serve.mycom_title",
+        "cmd.serve.mycom_usage",
+        "cmd.serve.mycom_help_port",
+        "cmd.serve.mycom_help_bind",
+        "cmd.serve.mycom_example",
+        "cmd.serve.mycom_serving",
+        "cmd.serve.mycom_local_warning",
+        "cmd.serve.mycom_help_allow_edit",
+        "cmd.serve.mycom_help_all",
+        "cmd.serve.mycom_edit_disabled",
+        "cmd.serve.mycom_edit_needs_admin",
+        "cmd.serve.mycom_bad_level",
+        "cmd.serve.mycom_unknown_action",
+        "cmd.serve.mycom_path_entry_required",
+        "cmd.serve.mycom_path_entry_invalid",
+        "cmd.serve.mycom_path_index_required",
+        "cmd.serve.mycom_startup_name_required",
+        "cmd.serve.mycom_startup_command_invalid",
+        "msg.showcg.label_serve_mycom",
+    ];
+
+    #[test]
+    fn serve_mycom_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_MYCOM_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_MYCOM_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_MYCOM_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_MYCOM_KEYS);
+    }
+
+    /// `serve calmath` help, its error messages and its `serve` / `showcg`
+    /// rows must exist in all four bundled language packs.
+    const SERVE_CALMATH_KEYS: &[&str] = &[
+        "cmd.serve.services_row_calmath",
+        "cmd.serve.calmath_title",
+        "cmd.serve.calmath_usage",
+        "cmd.serve.calmath_help_port",
+        "cmd.serve.calmath_help_bind",
+        "cmd.serve.calmath_example",
+        "cmd.serve.calmath_serving",
+        "cmd.serve.calmath_empty_expression",
+        "cmd.serve.calmath_expression_too_long",
+        "cmd.serve.calmath_unknown_mode",
+        "msg.showcg.label_serve_calmath",
+    ];
+
+    #[test]
+    fn serve_calmath_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_CALMATH_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_CALMATH_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_CALMATH_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_CALMATH_KEYS);
+    }
+
+    /// `serve igcare` help, its error messages and its `serve` / `showcg`
+    /// rows must exist in all four bundled language packs.
+    const SERVE_IGCARE_KEYS: &[&str] = &[
+        "cmd.serve.services_row_igcare",
+        "cmd.serve.igcare_title",
+        "cmd.serve.igcare_usage",
+        "cmd.serve.igcare_help_port",
+        "cmd.serve.igcare_help_bind",
+        "cmd.serve.igcare_help_allow_edit",
+        "cmd.serve.igcare_example",
+        "cmd.serve.igcare_serving",
+        "cmd.serve.igcare_loopback_warning",
+        "cmd.serve.igcare_edit_disabled",
+        "cmd.serve.igcare_unknown_store",
+        "cmd.serve.igcare_unknown_list",
+        "cmd.serve.igcare_unknown_action",
+        "cmd.serve.igcare_value_required",
+        "cmd.serve.igcare_value_invalid",
+        "cmd.serve.igcare_no_local_config",
+        "cmd.serve.igcare_import_empty",
+        "cmd.serve.igcare_import_too_large",
+        "cmd.serve.igcare_import_failed",
+        "msg.showcg.label_serve_igcare",
+    ];
+
+    #[test]
+    fn serve_igcare_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_IGCARE_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_IGCARE_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_IGCARE_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_IGCARE_KEYS);
+    }
+
+    /// `serve deadlock` help, its refusals and its `serve` / `showcg` rows
+    /// must exist in all four bundled language packs.
+    const SERVE_DEADLOCK_KEYS: &[&str] = &[
+        "cmd.serve.services_row_deadlock",
+        "cmd.serve.deadlock_title",
+        "cmd.serve.deadlock_usage",
+        "cmd.serve.deadlock_help_port",
+        "cmd.serve.deadlock_help_bind",
+        "cmd.serve.deadlock_example",
+        "cmd.serve.deadlock_serving",
+        "cmd.serve.deadlock_loopback_only",
+        "cmd.serve.deadlock_master_required",
+        "cmd.serve.deadlock_wrong_master",
+        "cmd.serve.deadlock_no_vault",
+        "cmd.serve.deadlock_vault_error",
+        "cmd.serve.deadlock_name_required",
+        "cmd.serve.deadlock_name_invalid",
+        "cmd.serve.deadlock_password_required",
+        "cmd.serve.deadlock_password_invalid",
+        "cmd.serve.deadlock_secret_missing",
+        "msg.showcg.label_serve_deadlock",
+    ];
+
+    #[test]
+    fn serve_deadlock_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_DEADLOCK_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_DEADLOCK_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_DEADLOCK_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_DEADLOCK_KEYS);
+    }
+
+    /// `serve tutorial` help, its workspace warning and its `serve` / `showcg`
+    /// rows must exist in all four bundled language packs.
+    const SERVE_TUTORIAL_KEYS: &[&str] = &[
+        "cmd.serve.services_row_tutorial",
+        "cmd.serve.tutorial_title",
+        "cmd.serve.tutorial_usage",
+        "cmd.serve.tutorial_help_port",
+        "cmd.serve.tutorial_help_bind",
+        "cmd.serve.tutorial_help_full",
+        "cmd.serve.tutorial_example",
+        "cmd.serve.tutorial_example_full",
+        "cmd.serve.tutorial_serving",
+        "cmd.serve.tutorial_workspace_error",
+        "cmd.serve.tutorial_full_on",
+        "cmd.serve.tutorial_full_loopback",
+        "cmd.serve.tutorial_full_off",
+        "cmd.serve.tutorial_unknown_lesson",
+        "cmd.serve.tutorial_line_required",
+        "cmd.serve.tutorial_line_too_long",
+        "cmd.serve.tutorial_no_lesson",
+        "cmd.serve.tutorial_lesson_done",
+        "cmd.serve.tutorial_blocked",
+        "cmd.serve.tutorial_terminal_only",
+        "cmd.serve.tutorial_timeout",
+        "cmd.serve.tutorial_no_output",
+        "cmd.serve.tutorial_reset_failed",
+        "cmd.serve.tutorial_no_dir",
+        "cmd.serve.tutorial_outside",
+        "cmd.serve.tutorial_skipped",
+        "cmd.serve.tutorial_shell_failed",
+        "cmd.serve.tutorial_shell_gone",
+        "cmd.serve.tutorial_shell_gone_err",
+        "cmd.serve.tutorial_shell_confused",
+        "cmd.serve.tutorial_shell_kept",
+        "msg.showcg.label_serve_tutorial",
+    ];
+
+    #[test]
+    fn serve_tutorial_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_TUTORIAL_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_TUTORIAL_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_TUTORIAL_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_TUTORIAL_KEYS);
+    }
+
+    /// `serve network` help, every refusal it can answer with and its
+    /// `serve` / `showcg` rows must exist in all four bundled language packs.
+    const SERVE_NETWORK_KEYS: &[&str] = &[
+        "cmd.serve.services_row_network",
+        "cmd.serve.network_title",
+        "cmd.serve.network_usage",
+        "cmd.serve.network_help_port",
+        "cmd.serve.network_help_bind",
+        "cmd.serve.network_example",
+        "cmd.serve.network_serving",
+        "cmd.serve.network_invalid_payload",
+        "cmd.serve.network_bad_method",
+        "cmd.serve.network_url_required",
+        "cmd.serve.network_url_too_long",
+        "cmd.serve.network_url_scheme",
+        "cmd.serve.network_body_too_large",
+        "cmd.serve.network_headers_invalid",
+        "cmd.serve.network_token_required",
+        "cmd.serve.network_user_required",
+        "cmd.serve.network_request_failed",
+        "cmd.serve.network_host_required",
+        "cmd.serve.network_bad_record",
+        "cmd.serve.network_bad_ports",
+        "cmd.serve.network_too_many_ports",
+        "cmd.serve.network_resolve_failed",
+        "cmd.serve.network_local_only",
+        "cmd.serve.network_local_off",
+        "cmd.serve.network_target_required",
+        "cmd.serve.network_bad_target",
+        "cmd.serve.network_path_required",
+        "cmd.serve.network_path_is_dir",
+        "cmd.serve.network_file_required",
+        "cmd.serve.network_file_missing",
+        "cmd.serve.network_write_failed",
+        "cmd.serve.network_transfer_failed",
+        "cmd.serve.network_transfer_status",
+        "cmd.serve.network_smtp_server",
+        "cmd.serve.network_smtp_user",
+        "cmd.serve.network_smtp_to",
+        "cmd.serve.network_smtp_subject",
+        "cmd.serve.network_smtp_failed",
+        "cmd.serve.network_tool_unknown",
+        "cmd.serve.network_tool_args",
+        "cmd.serve.network_tool_target",
+        "cmd.serve.network_tool_missing",
+        "cmd.serve.network_tool_failed",
+        "msg.showcg.label_serve_network",
+    ];
+
+    #[test]
+    fn serve_network_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_NETWORK_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_NETWORK_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_NETWORK_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_NETWORK_KEYS);
+    }
+
     /// Every `serve config` / `config serve` key must exist in all four
     /// bundled language packs.
     const SERVE_CONFIG_KEYS: &[&str] = &[
@@ -1350,7 +1640,9 @@ mod tests {
         "cmd.serve.backup_no_dir",
         "cmd.serve.services_example_files",
         "cmd.serve.services_example_http",
-        "cmd.serve.services_example_config",
+        "cmd.serve.services_example_network",
+        "cmd.serve.services_example_calmath",
+        "cmd.serve.services_example_ndb",
     ];
 
     #[test]

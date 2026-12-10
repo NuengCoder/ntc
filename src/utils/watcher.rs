@@ -281,9 +281,9 @@ pub fn start_watcher(path: &Path) -> Result<WatcherHandle> {
         };
 
         // Filter: skip paths that belong to an ignored directory segment.
-        let ignored = Config::get_ignored_dirs_combined();
+        let eff = Config::effective_igcare();
         for path in &event.paths {
-            if is_in_ignored_dir(path, &ignored) {
+            if is_in_ignored_dir(path, &eff) {
                 continue;
             }
             let name = path
@@ -319,11 +319,12 @@ pub fn start_watcher(path: &Path) -> Result<WatcherHandle> {
 // Helper: ignored-dir check
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Returns true if any component of `path` matches an ignored directory name.
-fn is_in_ignored_dir(path: &Path, ignored: &std::collections::HashSet<String>) -> bool {
+/// Returns true if any component of `path` matches an ignored directory
+/// name/pattern. Care patterns override ignores.
+fn is_in_ignored_dir(path: &Path, igcare: &crate::config::EffectiveIgcare) -> bool {
     path.components().any(|c| {
         let s = c.as_os_str().to_string_lossy();
-        ignored.contains(s.as_ref())
+        igcare.dir_ignored(&s)
     })
 }
 

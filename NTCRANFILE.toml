@@ -1,95 +1,83 @@
 # NTCRANFILE — ntc task runner configuration
-# Usage:
-#   ran                     → runs [targets.standalone]
-#   ran <name>              → runs a specific target
-#   ran --dry-run [target]  → shows what would run, executes nothing
-#   ran list                → lists all targets
-#   ran info <name>         → shows one target's deps, command and run order
-#   ran init                → creates this file
-#   ran check               → validates this file and points at problems
-#   ran fmt <fmt>           → converts this file to toml / json / yaml
-#   ran help                → shows full usage with examples
-#
-# Outside the ntc shell (bash, zsh, PowerShell), prefix every command with
-# `ntc` — for example `ntc ran build` is the same as `ran build` here.
-
-# ── Variables ──────────────────────────────────────────────────────────
-# Define variables here and reference them with $(VAR_NAME) in commands.
-#
-# Example:
-#   CC     = "gcc"
-#   FLAGS  = "-Wall -O2"
-#   OUTDIR = "dist"
-#
-# Then use them: cmd = "$(CC) $(FLAGS) main.c -o $(OUTDIR)/app"
+# Usage (from a normal shell):
+#   ntc ran                     -> run the `standalone` target
+#   ntc ran <target>            -> run a named target
+#   ntc ran --dry-run [target]  -> show the plan, execute nothing
+#   ntc ran list                -> list all targets
+#   ntc ran info <target>       -> show a target's deps, command and order
+#   ntc ran init                -> create a ranfile
+#   ntc ran check               -> validate this file
+#   ntc ran fmt <fmt>           -> convert this file to toml / json / yaml
+#   ntc ran help                -> show full usage
+# Inside the ntc shell, omit the `ntc` prefix: `ran <target>` works too.
 
 [vars]
-# CC = "gcc"
-# FLAGS = "-O2"
-ver = "2.5.0"
-lux = "ntc-v$(ver)-linux-x86_64.tar.gz"
-lux_arm = "ntc-v$(ver)-linux-aarch64.tar.gz"
-adb = "ntc-v$(ver)-aarch64-linux-android.tar.gz"
-win = "ntc-v$(ver)-windows-x86_64.zip"
-deb = "ntc_$(ver)-1_amd64.deb"
-wini = "ntc-installer-$(ver).exe"
-winiu = "ntc-installer-$(ver)-user.exe"
-wini7 = "ntc-installer-$(ver)-win7-x64.exe"
-wini7u = "ntc-installer-$(ver)-win7-x64-user.exe"
-winiz = "ntc-installer-$(ver).zip"
-winizu = "ntc-installer-$(ver)-user.zip"
-winiz7 = "ntc-installer-$(ver)-win7-x64.zip"
-winiz7u = "ntc-installer-$(ver)-win7-x64-user.zip"
-win_arm = "ntc-v$(ver)-windows-arm64.zip"
-win7amd = "ntc-v$(ver)-windows7-x86_64.zip"
-win7arm = "ntc-v$(ver)-windows7-arm64.zip"
-
-lux_w = "target/release"
-lux_arm_w = "target/aarch64-unknown-linux-gnu/release"
+adb = "ntc-v2.5.1-aarch64-linux-android.tar.gz"
 adb_w = "target/aarch64-linux-android/release"
-win_w = "target/release/ntc.exe"
-deb_w = "target/debian/ntc_$(ver)-1_amd64.deb"
-wini_w = "installer/ntc-installer-$(ver).exe"
-winiu_w = "installer/ntc-installer-$(ver)-user.exe"
-wini7_w = "installer/ntc-installer-$(ver)-win7-x64.exe"
-wini7u_w = "installer/ntc-installer-$(ver)-win7-x64-user.exe"
-win_arm_w = "target/aarch64-pc-windows-msvc/release/ntc.exe"
+apimg = "ntc.AppImage"
+apimg_w = "target/AppImage/ntc.AppImage"
+deb = "ntc_2.5.1-1_amd64.deb"
+deb_w = "target/debian/ntc_2.5.1-1_amd64.deb"
+docv = "1"
+lux = "ntc-v2.5.1-linux-x86_64.tar.gz"
+lux_arm = "ntc-v2.5.1-linux-aarch64.tar.gz"
+lux_arm_w = "target/aarch64-unknown-linux-gnu/release"
+lux_w = "target/release"
+rpm = "ntc-2.5.1-1.x86_64.rpm"
+rpm_w = "target/generate-rpm/ntc-2.5.1-1.x86_64.rpm"
+ver = "2.5.1"
+win = "ntc-v2.5.1-windows-x86_64.zip"
+win7amd = "ntc-v2.5.1-windows7-x86_64.zip"
 win7amd_dir = "target/win7-amd64"
 win7amd_w = "target/win7-amd64/x86_64-win7-windows-msvc/release/ntc.exe"
+win7arm = "ntc-v2.5.1-windows7-arm64.zip"
 win7arm_dir = "target/win7-arm64"
 win7arm_w = "target/win7-arm64/aarch64-win7-windows-msvc/release/ntc.exe"
-# NOTE: the Win7-x64 build uses the official x86_64-win7-windows-msvc
-# target (see packaging/build_win7amd.cmd): vendor="win7" switches std
-# (GetSystemTimeAsFileTime, not Win8+ Precise) and getrandom to legacy.
-# The RUSTFLAGS getrandom_backend cfg lives in that .cmd (raw quotes).
-# Both ARM64 builds additionally need clang.exe on PATH: ring 0.17 forces
-# clang for every aarch64 + windows target (packaging/find_clang.cmd adds
-# the Visual Studio / LLVM install to PATH).
-# The Win7-ARM64 build needs no RUSTFLAGS: it uses the custom
-# aarch64-win7-windows-msvc target whose win7 vendor switches std and
-# getrandom to the legacy backend automatically.
-# Do NOT inline them into a ran cmd: quotes get backslash-escaped on the
-# TOML -> ntc -> cmd /C path and rustc rejects them.
+win_arm = "ntc-v2.5.1-windows-arm64.zip"
+win_arm_w = "target/aarch64-pc-windows-msvc/release/ntc.exe"
+win_w = "target/release/ntc.exe"
+wini = "ntc-installer-2.5.1.exe"
+wini7 = "ntc-installer-2.5.1-win7-x64.exe"
+wini7_w = "installer/ntc-installer-2.5.1-win7-x64.exe"
+wini7u = "ntc-installer-2.5.1-win7-x64-user.exe"
+wini_w = "installer/ntc-installer-2.5.1.exe"
+winiu = "ntc-installer-2.5.1-user.exe"
+winiz = "ntc-installer-2.5.1.zip"
+winiz7 = "ntc-installer-2.5.1-win7-x64.zip"
 
-# ── Targets ────────────────────────────────────────────────────────────
-# Each target can have:
-#   deps — list of other targets that must run first
-#   cmd  — shell command to execute (goes through ntc's alias system, so
-#          run aliases, @teleports, and system commands all work)
-
-[targets]
-
-[targets.standalone]
-# Default target — runs when `ran` is typed without arguments
+[targets.aarch64_linux]
 deps = []
-cmd = "cargo build --release && echo done...!"
+cmd = "cross build --target aarch64-unknown-linux-gnu --release"
+
+[targets.all1]
+deps = [
+    "android",
+    "win32",
+    "win7amd",
+    "win7arm",
+]
+cmd = "echo all done!"
+
+[targets.all2]
+deps = [
+    "debian",
+    "aarch64_linux",
+    "appimg",
+]
+cmd = "cargo build --release && strip target/release/ntc && cargo generate-rpm"
+
+[targets.android]
+deps = []
+cmd = "cargo ndk --target aarch64-linux-android --platform 26 build --release"
+
+[targets.appimg]
+deps = []
+cmd = "cargo appimage"
 
 [targets.build]
 deps = []
 cmd = "cargo build --release && start installer.iss"
 
-# Per-user installer (no UAC): for standard user accounts, installs into
-# %LOCALAPPDATA%\Programs\ntc with a per-user PATH entry.
 [targets.build-user]
 deps = []
 cmd = "cargo build --release && iscc /DUSERINSTALL installer.iss"
@@ -102,39 +90,104 @@ cmd = "iscc win7amd.iss"
 deps = ["win7amd"]
 cmd = "iscc /DUSERINSTALL win7amd.iss"
 
-[targets.reset]
+[targets.clean]
 deps = []
-cmd = "cargo clean && cargo build --release"
+cmd = "cargo clean ; cleantmp ; cleancrash"
 
-[targets.win32]
+[targets.cpapimg]
 deps = []
-cmd = "packaging\\build_win32.cmd"
+cmd = "cp $(apimg_w) ."
 
-[targets.aarch64_linux]
+[targets.cpdeb]
 deps = []
-cmd = "cross build --target aarch64-unknown-linux-gnu --release"
+cmd = "cp $(deb_w) ."
 
-[targets.android]
+[targets.cprpm]
 deps = []
-# cpal 0.18.2 uses AAudio on Android (ndk feature api-level-26), and the NDK
-# only ships libaaudio.so in the 26+ sysroot. API 26 = Android 8.0+.
-cmd = "cargo ndk --target aarch64-linux-android --platform 26 build --release"
+cmd = "cp $(rpm_w) ."
+
+[targets.cpwin]
+deps = []
+cmd = "cp $(wini_w) . && arc create $(winiz) $(wini) && rmf $(wini)"
+
+[targets.cpwin7]
+deps = []
+cmd = "cp $(wini7_w) . && arc create $(winiz7) $(wini7) && rmf $(wini7)"
 
 [targets.debian]
 deps = []
 cmd = "cargo deb"
 
-[targets.all1]
-deps = ["reset","android","win32","win7amd","win7arm"]
-cmd = "echo all done!"
+[targets.git]
+deps = []
+cmd = "git add . && git commit -m $(ver)"
 
-[targets.all2]
-deps = ["debian","aarch64_linux"]
-cmd = "cargo build --release"
+[targets.padb]
+deps = []
+cmd = "adb push ntc-v$(ver)-aarch64-linux-android.tar.gz /sdcard/Download/"
+
+[targets.pull]
+deps = []
+cmd = "git pull origin main --rebase"
+
+[targets.push]
+deps = []
+cmd = "git add . && git commit -m $(ver) && git tag v$(ver) && git push origin main --tags"
+
+[targets.push_noCI]
+deps = []
+cmd = 'git add . && git commit -m "$(ver)_$(docv) [skip ci]" && git push'
+
+[targets.repush]
+deps = []
+cmd = "git push origin --delete v$(ver) && git push origin main --tags"
+
+[targets.reset]
+deps = []
+cmd = "cargo clean && cargo build --release"
+
+[targets.rmpack]
+deps = []
+cmd = "rmf $(lux) ,  $(adb) , $(lux_arm) ,  $(win) , $(apimg) ,  $(deb) , $(rpm) ,  $(win_arm) ,  $(win7amd) , $(win7arm) , $(winiz) ,$(winiz7)"
+
+[targets.rmtag]
+deps = []
+cmd = "git tag -d v$(ver) && git push origin --delete v$(ver)"
+
+[targets.setpack]
+deps = [
+    "tar",
+    "zip",
+    "zip_arm",
+    "zip_win7amd",
+    "zip_win7arm",
+    "cpapimg",
+    "cpdeb",
+    "cprpm",
+    "cpwin",
+    "cpwin7",
+]
+cmd = "echo pack setup completed!"
+
+[targets.standalone]
+deps = []
+cmd = "cargo build --release && echo done...!"
 
 [targets.tar]
 deps = []
 cmd = "arc create $(adb) $(adb_w)/ntc ; arc create $(lux) $(lux_w)/ntc ; arc create $(lux_arm) $(lux_arm_w)/ntc"
+
+[targets.win32]
+deps = []
+cmd = 'packaging\build_win32.cmd'
+
+[targets.win7amd]
+deps = []
+cmd = 'packaging\build_win7amd.cmd'
+
+[targets.win7arm]
+deps = []
+cmd = 'packaging\build_win7arm.cmd'
 
 [targets.zip]
 deps = []
@@ -144,70 +197,10 @@ cmd = "arc create $(win) $(win_w)"
 deps = []
 cmd = "arc create $(win_arm) $(win_arm_w)"
 
-[targets.win7amd]
-deps = []
-cmd = "packaging\\build_win7amd.cmd"
-
 [targets.zip_win7amd]
 deps = ["win7amd"]
 cmd = "arc create $(win7amd) $(win7amd_w)"
 
-[targets.win7arm]
-deps = []
-cmd = "packaging\\build_win7arm.cmd"
-
 [targets.zip_win7arm]
 deps = ["win7arm"]
 cmd = "arc create $(win7arm) $(win7arm_w)"
-
-[targets.cpdeb]
-deps = []
-cmd = "cp $(deb_w) ."
-
-[targets.cpwin]
-deps = []
-cmd = "cp $(wini_w) . && arc create $(winiz) $(wini) && rmf $(wini)"
-
-[targets.cpwinu]
-deps = []
-cmd = "cp $(winiu_w) . && arc create $(winizu) $(winiu) && rmf $(winiu)"
-
-[targets.cpwin7]
-deps = []
-cmd = "cp $(wini7_w) . && arc create $(winiz7) $(wini7) && rmf $(wini7)"
-
-[targets.cpwin7u]
-deps = []
-cmd = "cp $(wini7u_w) . && arc create $(winiz7u) $(wini7u) && rmf $(wini7u)"
-
-[targets.setpack]
-deps = ["tar","zip","zip_arm","zip_win7amd","zip_win7arm","cpdeb","cpwin","cpwinu","cpwin7","cpwin7u"]
-cmd = "echo pack setup completed!"
-
-[targets.rmpack]
-deps = []
-cmd = "rmf $(lux) ,  $(adb) , $(lux_arm) ,  $(win) ,  $(deb) ,  $(win_arm) ,  $(win7amd) , $(win7arm) , $(winiz) , $(winizu) , $(winiz7) , $(winiz7u)"
-
-[targets.padb]
-deps = []
-cmd = "adb push ntc-v$(ver)-aarch64-linux-android.tar.gz /sdcard/Download/"
-
-[targets.push]
-deps = []
-cmd = "git add . && git commit -m $(ver) && git tag v$(ver) && git push origin main --tags"
-
-[targets.rmtag]
-deps = []
-cmd = "git tag -d v$(ver) && git push origin --delete v$(ver)"
-
-[targets.repush]
-deps = []
-cmd = "git push origin --delete v$(ver) && git push origin main --tags"
-
-[targets.pull]
-deps = []
-cmd = "git pull origin main --rebase"
-
-[targets.clean]
-deps = []
-cmd = "cargo clean ; cleantmp ; cleancrash"

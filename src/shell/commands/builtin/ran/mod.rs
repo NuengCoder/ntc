@@ -379,6 +379,10 @@ fn print_ran_usage() {
     println!("{}", t!("ran.help_check_fmt", parser::ranfile_names()));
     println!("{}", t!("ran.help_fmt"));
     println!("{}", t!("ran.help_help"));
+    if crate::shell::entry::in_interactive_shell() {
+        println!();
+        println!("{}", t!("ran.help_shell_note").dimmed());
+    }
     println!();
     println!(
         "{}",
@@ -400,6 +404,8 @@ fn print_ran_usage() {
     println!("  [targets.build]");
     println!("  deps = [\"lint\"]");
     println!("  cmd = \"$(CC) $(FLAGS) main.c -o app\"");
+    println!("  good = \"echo build ok\"");
+    println!("  bad = \"echo build failed\"");
     println!();
     println!("  [targets.clean]");
     println!("  deps = []");
@@ -411,6 +417,9 @@ fn print_ran_usage() {
     println!();
     println!("{}", t!("ran.section_env").yellow());
     println!("{}", t!("ran.desc_env"));
+    println!();
+    println!("{}", t!("ran.section_hooks").yellow());
+    println!("{}", t!("ran.desc_hooks"));
     println!();
     println!("{}", t!("ran.section_deps").yellow());
     println!("{}", t!("ran.desc_deps"));

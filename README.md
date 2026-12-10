@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
+  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
 </p>
 
-<h1 align="center">ntc 2.5.0</h1>
+<h1 align="center">ntc 2.5.1</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -46,6 +46,12 @@ A multi CLI tool gathered in one CLI tool, with nice navigation commands.
 | `gosc` | Continuous navigation |
 | `fake` | Fake data generator |
 | `serve files` | Serve your own drive through your device |
+| `serve mycom` | Machine dashboard: CPU, memory, disks, processes, PATH, startup, env |
+| `serve calmath` | Calculator: math, encode, decode and format conversion |
+| `serve igcare` | Ignore/care list editor: global and project stores, import/export |
+| `serve deadlock` | Encrypted password vault, unlocked with the master password |
+| `serve tutorial` | Guided lessons in the browser; `--full` opens a real shell for the steps |
+| `serve network` | Network bench: HTTP, DNS, port and web scans, ping/trace, transfer, mail, external tools |
 
 …and more.
 
@@ -55,10 +61,76 @@ A multi CLI tool gathered in one CLI tool, with nice navigation commands.
 
 ---
 
+## Shell shortcuts
+
+| Shortcut | What it does |
+| -------- | ------------ |
+| `!!` | Repeat the previous command (`sudo !!`) |
+| `{1..5}` | Numeric range: `1 2 3 4 5` |
+| `{1..9..3}` | Numeric range with step: `1 4 7` |
+| `{a..e}` / `{A-Z}` | Character range |
+| `{png,jpg,ico}` | Alternatives; each becomes its own command |
+| `Alt+.` | Insert the previous command's last argument |
+| `cd -` | Jump back to the previous directory |
+
+```bash
+sudo !!                       # repeat the previous command with sudo
+rmf *.{tmp,log}               # rmf *.tmp ; rmf *.log
+mkd pdir/shiyan{1..3}         # create shiyan1, shiyan2 and shiyan3
+cp report.{md,pdf} backup/    # two copy commands, one per file
+```
+
+`ntc` prints the rewritten line (`↳ …`) before running `!!` and before
+destructive brace-expanded commands, so you can see what will happen. Run
+`help expansion` for the full reference.
+
+---
+
 ## What's new
 
+- Every `serve` service now has its **own default port** and binds `127.0.0.1`
+  (http-server 5080, files 5555, fake 6115, git 7124, igcare 9730, …); nothing is
+  reachable on the LAN until you pass `--bind`.
+- `serve files` prints an access line with the client IP for every upload,
+  download, folder, rename and delete; `--quiet` / `--no-log` silence it.
+- `serve mycom --all` (also `sys --all` / `top --all`) adds the GPU list and the
+  current Wi-Fi network to the page, the text report and the JSON.
+- `txtf` shows dotenv values as `NAME=******` unless ntc runs as root or
+  administrator.
 - `config env NAME=value` is now accepted as the same thing as
   `config env NAME value`.
+- `ntpkg` installs **Docker Desktop** as `docker`; the previous standalone
+  static CLI package is now `docker-cli`, and `postman` joins the package list.
+- `serve <service> help` prints any service's flags and examples (the hinter
+  suggests `help` after every service name too).
+- The `git` hinter completes the flags of `branch`, `switch`, `log`, `reset`
+  and `remote`, and `git log <flags>` now runs real git.
+- `serve mycom` is a machine dashboard with a left sidebar (**Sys**, **Pid**,
+  **This machine**, **User path**, **System path**, **Startup**, **Env**);
+  `--allow-edit` unlocks startup edits, and PATH edits also need an elevated
+  shell.
+- `serve calmath` runs the shell's math engine in the browser and encodes,
+  decodes or converts between formats.
+- `serve igcare` edits the ignore/care lists of both stores in the browser
+  (plus `.ntc.igcare` import and export); `--allow-edit` adds and removes
+  entries on loopback.
+- `serve deadlock` unlocks the encrypted vault in the browser: the master
+  password stays in the tab and is re-sent with every request, and the
+  listener is loopback only.
+- `serve tutorial` reads the guided lessons in the browser — each step's goal,
+  the line to type, its hint and one extra command — and prepares the sandbox
+  the terminal `tutorial` uses; progress is kept in the tab.
+- `serve tutorial --full` opens a real shell in the page (loopback only): the
+  server keeps one `ntc` child per session, so `cd`, aliases and variables
+  carry from step to step, and the tutorial itself marks a step done when the
+  command meets its goal. Hint, skip and restart stay, and the terminal
+  allowlist still applies.
+- `serve network` is a Postman-style bench: a request builder (method, URL,
+  params, headers, auth, body, timeout) with a response inspector and a `curl`
+  copy, typed DNS lookups and port sweeps, web-path scans, ping and trace,
+  downloads into a file and uploads from one, an SMTP test, and nmap / tshark /
+  hashcat / sqlmap when they are installed. Everything that runs a local
+  program or touches the filesystem needs a loopback bind.
 
 ---
 
@@ -131,6 +203,8 @@ GitHub Release binaries for those.
 - GitHub Releases — prebuilt binaries for every supported platform:
   https://github.com/NuengCoder/ntc/releases
 - Windows installer — see the table below.
+- Discord — questions, feedback and release news:
+  https://discord.gg/gpUxpVuyV
 
 ---
 
@@ -162,10 +236,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. provenance
 cosign verify-blob \
-  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.0-linux-x86_64.tar.gz
+  ntc-v2.5.1-linux-x86_64.tar.gz
 ```
 
 **macOS:** the Mach-O is unsigned because there is no free Apple Developer ID or notarization. npm and curl downloads do not set the quarantine attribute, so most users never see Gatekeeper. For a browser download, use **System Settings → Privacy & Security → Open Anyway** (macOS 15+ removed the right-click bypass).
@@ -191,5 +265,6 @@ ntc
 <p align="center">
   <a href="https://github.com/NuengCoder/ntc">GitHub</a> ·
   <a href="https://github.com/NuengCoder/ntc/releases">Releases</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://discord.gg/gpUxpVuyV">Discord</a>
 </p>

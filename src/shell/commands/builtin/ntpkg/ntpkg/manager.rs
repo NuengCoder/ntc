@@ -104,7 +104,8 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "sqlite" => "sqlite3",
             "lua" => "lua5.4",
             "dotnet" => "dotnet-sdk-8.0",
-            "docker" => "docker.io",
+            "docker" => "docker-desktop",
+            "docker-cli" => "docker.io",
             "docker-compose" => "docker-compose-v2",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract-ocr",
@@ -116,7 +117,8 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "python" => "python3",
             "java" => "java-17-openjdk",
             "dotnet" => "dotnet-sdk-8.0",
-            "docker" => "moby-engine",
+            "docker" => "docker-desktop",
+            "docker-cli" => "moby-engine",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract",
             "imagemagick" => "ImageMagick",
@@ -127,6 +129,7 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "node" => "nodejs",
             "java" => "jdk-openjdk",
             "gh" => "github-cli",
+            "docker" => "docker-desktop",
             "docker-compose" => "docker-compose",
             "dotnet" => "dotnet-sdk",
             "rust" => "rustup",
@@ -139,12 +142,13 @@ fn system_package_name(manager: SystemPackageManager, name: &str) -> String {
             "python" => "python3",
             "java" => "openjdk17",
             "lua" => "lua5.4",
-            "docker" => "docker-cli",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract-ocr",
             other => other,
         },
         SystemPackageManager::Brew => match name {
+            "docker" => "--cask docker",
+            "docker-cli" => "docker",
             "java" => "openjdk",
             "cloudflare" => "cloudflared",
             "tesseract" => "tesseract",
@@ -481,6 +485,8 @@ mod tests {
             "usernames",
             "wireshark",
             "john-the-ripper",
+            "docker",
+            "postman",
         ];
         for name in super::super::registry::names() {
             let hint = termux_pkg_hint(name);
@@ -498,7 +504,9 @@ mod tests {
         assert_eq!(termux_pkg_hint("go"), Some("golang"));
         assert_eq!(termux_pkg_hint("lua"), Some("lua54"));
         assert_eq!(termux_pkg_hint("dotnet"), Some("dotnet-sdk-10.0"));
-        assert_eq!(termux_pkg_hint("docker"), Some("docker-cli"));
+        assert_eq!(termux_pkg_hint("docker-cli"), Some("docker-cli"));
+        assert_eq!(termux_pkg_hint("docker"), None);
+        assert_eq!(termux_pkg_hint("postman"), None);
         assert_eq!(termux_pkg_hint("cloudflare"), Some("cloudflared"));
         assert_eq!(termux_pkg_hint("java"), Some("openjdk-17"));
         assert_eq!(termux_pkg_hint("msys2"), None);

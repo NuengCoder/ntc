@@ -602,6 +602,12 @@ fn serial_number() -> Option<String> {
     }
 }
 
+/// Graphics adapters as reported by the platform, in display order. Exposed
+/// so `serve mycom` can show the same list `spec` prints.
+pub(crate) fn gpu_names() -> Vec<String> {
+    gpu_info()
+}
+
 fn gpu_info() -> Vec<String> {
     #[cfg(windows)]
     {

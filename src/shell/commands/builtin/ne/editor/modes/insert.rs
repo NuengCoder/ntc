@@ -178,8 +178,7 @@ impl Editor {
                         }
                     }
                     (true, true, _, KeyCode::Char('d')) => {
-                        self.split_primary_cursor();
-                        if self.has_multiple_cursors() {
+                        if self.add_cursor_below() {
                             self.mode = Mode::InsertMulti;
                         }
                     }

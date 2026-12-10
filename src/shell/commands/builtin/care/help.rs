@@ -11,6 +11,6 @@ pub(crate) fn print_care_help_section() {
             "help.care.care_file",
         ],
         &[],
-        &["help.care.example1"],
+        &["help.care.example1", "help.care.example2"],
     );
 }

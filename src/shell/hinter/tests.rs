@@ -1376,6 +1376,11 @@ fn serve_flags_include_auth() {
         .candidates_for("serve --")
         .contains(&"--https".to_string()));
     assert!(h.candidates_for("serve --ht").is_empty());
+    // `serve ran` has the opt-in execution switch; `serve ral` does not.
+    assert!(h
+        .candidates_for("serve ran --a")
+        .contains(&"--allow-run".to_string()));
+    assert!(h.candidates_for("serve ral --a").is_empty());
     // `--lock` (serve files read-only) completes on both arms.
     assert!(h.candidates_for("serve --").contains(&"--lock".to_string()));
     assert!(h
@@ -2157,6 +2162,7 @@ fn pipe_stage_offers_only_the_pipe_filters() {
         "trim".to_string(),
         "line".to_string(),
         "encode".to_string(),
+        "enhash".to_string(),
         "qel".to_string(),
         "qur".to_string(),
         "clip".to_string(),
@@ -2173,7 +2179,10 @@ fn pipe_stage_offers_only_the_pipe_filters() {
     assert_eq!(h.candidates_for("gs main | be"), vec!["betw".to_string()]);
     assert_eq!(h.candidates_for("gs main | tr"), vec!["trim".to_string()]);
     assert_eq!(h.candidates_for("gs main | li"), vec!["line".to_string()]);
-    assert_eq!(h.candidates_for("gs main | e"), vec!["encode".to_string()]);
+    assert_eq!(
+        h.candidates_for("gs main | e"),
+        vec!["encode".to_string(), "enhash".to_string()]
+    );
     assert_eq!(
         h.candidates_for("gs main | q"),
         vec!["qel".to_string(), "qur".to_string()]
@@ -2360,6 +2369,53 @@ fn ghost_remainder_adds_a_space_after_a_bare_operator() {
         ghost_remainder("ran reset &&", "tl"),
         Some(" tl".to_string())
     );
+}
+
+#[test]
+fn git_flags_complete_for_branch_switch_remote_reset_and_log() {
+    let h = NtcHinter::new();
+    for (line, expected) in [
+        ("git branch --a", "--all"),
+        ("git switch --d", "--detach"),
+        ("git log --on", "--oneline"),
+        ("git reset --ha", "--hard"),
+        ("git remote set", "set-url"),
+    ] {
+        assert!(
+            h.candidates_for(line).contains(&expected.to_string()),
+            "{line} does not suggest {expected}"
+        );
+    }
+    // `git remote` offers both its subcommands and its flags.
+    assert!(h.candidates_for("git remote ").contains(&"add".to_string()));
+    assert!(h
+        .candidates_for("git remote ")
+        .contains(&"--verbose".to_string()));
+}
+
+#[test]
+fn serve_every_service_offers_help() {
+    let h = NtcHinter::new();
+    for service in [
+        "files",
+        "http-server",
+        "chess",
+        "git",
+        "arc",
+        "theme",
+        "ndb",
+        "backup",
+        "fake",
+        "config",
+        "ral",
+        "ran",
+    ] {
+        assert!(
+            h.candidates_for(&format!("serve {service} "))
+                .contains(&"help".to_string()),
+            "serve {service} does not suggest help"
+        );
+    }
 }
 
 #[test]

@@ -4,6 +4,7 @@ import {
   getPosition,
   getSettings,
   getState,
+  postAnalysis,
   postBotMove,
   postCoach,
   postDraw,
@@ -51,6 +52,7 @@ export interface GameTransport {
   newGame?(tc: string): Promise<GameState>
   botMove?(ply: number): Promise<GameState>
   getCoach?(signal?: AbortSignal): Promise<CoachPayload>
+  getAnalysis?(ply: number): Promise<CoachPayload>
 }
 
 // Move-badge labels. `alright` is shown as a plain Good move.
@@ -84,6 +86,7 @@ const LOCAL_TRANSPORT: GameTransport = {
   newGame: postNew,
   botMove: postBotMove,
   getCoach: postCoach,
+  getAnalysis: postAnalysis,
 }
 
 // Standard material values (kings excluded — priceless).
@@ -248,13 +251,16 @@ export default function GameScreen({
   transport = LOCAL_TRANSPORT,
   capabilities = LOCAL_CAPABILITIES,
   onRoomGone,
+  initialState = null,
 }: {
   onExit(): void
   transport?: GameTransport
   capabilities?: GameCapabilities
   onRoomGone?(): void
+  /// State already fetched by the launcher (Play / Resume).
+  initialState?: GameState | null
 }) {
-  const [state, setState] = useState<GameState | null>(null)
+  const [state, setState] = useState<GameState | null>(initialState)
   const [selected, setSelected] = useState<string | null>(null)
   const [targets, setTargets] = useState<LegalTarget[]>([])
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null)
@@ -299,6 +305,14 @@ export default function GameScreen({
   const [viewPly, setViewPly] = useState<number | null>(null)
   const [preview, setPreview] = useState<PositionPreview | null>(null)
   const previewPly = useRef<number | null>(null)
+  // Game-over overview: replay the finished game with eval bar, coach arrows
+  // and play/pause. Independent of the live/time-travel preview state above.
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const [reviewPlaying, setReviewPlaying] = useState(false)
+  const [analysisNow, setAnalysisNow] = useState<CoachPayload | null>(null)
+  const [analysisBefore, setAnalysisBefore] = useState<CoachPayload | null>(null)
+  const [analysisBusy, setAnalysisBusy] = useState(false)
+  const analysisCache = useRef(new Map<number, CoachPayload>())
 
   // Board-highlight display filters from Settings (server still computes
   // hot/pinned/silver every position; we just choose what to paint).
@@ -593,7 +607,7 @@ export default function GameScreen({
       return
     }
     const cur = stateRef.current
-    if (!cur || ply < 1 || ply > cur.moves.length) return
+    if (!cur || ply < 0 || ply > cur.moves.length) return
     if (previewPly.current === ply) return
     previewPly.current = ply
     try {
@@ -609,6 +623,95 @@ export default function GameScreen({
       if (previewPly.current === ply) previewPly.current = null
       setNotice(e instanceof Error ? e.message : 'Preview failed')
     }
+  }
+
+  // Game overview: fetch the engine's view of the viewed position and the
+  // position before the last move. Cache per ply so stepping back and forth
+  // never re-runs the engine.
+  useEffect(() => {
+    if (!reviewOpen || viewPly === null || !transport.getAnalysis) {
+      setAnalysisNow(null)
+      setAnalysisBefore(null)
+      setAnalysisBusy(false)
+      return
+    }
+    let cancelled = false
+    const ply = viewPly
+    async function load(ply: number): Promise<CoachPayload> {
+      const cached = analysisCache.current.get(ply)
+      if (cached) return cached
+      const payload = await transport.getAnalysis!(ply)
+      analysisCache.current.set(ply, payload)
+      return payload
+    }
+    async function run() {
+      setAnalysisNow(null)
+      setAnalysisBefore(null)
+      setAnalysisBusy(true)
+      try {
+        const [now, before] = await Promise.all([
+          load(ply),
+          ply > 0 ? load(ply - 1) : Promise.resolve(null),
+        ])
+        if (!cancelled) {
+          setAnalysisNow(now)
+          setAnalysisBefore(before)
+        }
+      } catch {
+        if (!cancelled) {
+          setAnalysisNow(null)
+          setAnalysisBefore(null)
+        }
+      } finally {
+        if (!cancelled) setAnalysisBusy(false)
+      }
+    }
+    void run()
+    return () => {
+      cancelled = true
+    }
+  }, [reviewOpen, viewPly, transport])
+
+  // Auto-play in overview: advance one ply once its analysis is ready.
+  useEffect(() => {
+    if (!reviewOpen || !reviewPlaying || viewPly === null) return
+    const last = stateRef.current?.moves.length ?? 0
+    if (viewPly >= last) {
+      setReviewPlaying(false)
+      return
+    }
+    if (analysisBusy) return
+    const t = window.setTimeout(() => {
+      void selectPly(viewPly + 1)
+    }, 1100)
+    return () => window.clearTimeout(t)
+  }, [reviewOpen, reviewPlaying, viewPly, analysisBusy])
+
+  function openReview() {
+    if (!stateRef.current || stateRef.current.moves.length === 0) return
+    setReviewOpen(true)
+    setReviewPlaying(false)
+    setConfirmResign(false)
+    setPromo(null)
+    void selectPly(1)
+  }
+
+  function exitReview() {
+    setReviewOpen(false)
+    setReviewPlaying(false)
+    previewPly.current = null
+    setPreview(null)
+    setViewPly(null)
+    setAnim(null)
+    setSelected(null)
+    setTargets([])
+  }
+
+  function reviewStep(delta: number) {
+    const cur = stateRef.current
+    if (!cur || viewPly === null) return
+    const next = Math.min(cur.moves.length, Math.max(1, viewPly + delta))
+    void selectPly(next)
   }
 
   function toggleFlip() {
@@ -961,11 +1064,14 @@ export default function GameScreen({
       const ns = await transport.newGame(tc)
       if (ns.sfx) playSfx(ns.sfx)
       if (ns.abandoned) setNotice('Previous game abandoned — side to move forfeits')
+      analysisCache.current.clear()
       setState(ns)
       setSelected(null)
       setTargets([])
       setPromo(null)
       setConfirmResign(false)
+      setReviewOpen(false)
+      setReviewPlaying(false)
       suppressPollUntil.current = Date.now() + 1200
       pendingRef.current = null
       setAnim(null)
@@ -981,11 +1087,14 @@ export default function GameScreen({
     markMutating()
     try {
       const ns = await transport.rematch()
+      analysisCache.current.clear()
       setState(ns)
       setSelected(null)
       setTargets([])
       setPromo(null)
       setConfirmResign(false)
+      setReviewOpen(false)
+      setReviewPlaying(false)
       setNotice(null)
       suppressPollUntil.current = Date.now() + 1200
       pendingRef.current = null
@@ -1048,6 +1157,25 @@ export default function GameScreen({
   const coachVisible = coachShow && !!coach?.available && coachFresh
   const coachSuggestion = coachVisible ? coach?.suggestion ?? null : null
   const coachGrade = coach?.available ? coach.grade ?? null : null
+  // Overview: the arrow from the position *before* the viewed move. If that
+  // move was the engine's choice, no correction arrow is shown.
+  const reviewBest = analysisBefore?.available ? analysisBefore.best_move ?? null : null
+  const reviewPlayed = isPreview && preview ? preview.last_move : null
+  const reviewArrow =
+    reviewOpen &&
+    reviewBest &&
+    reviewPlayed &&
+    !(reviewBest.from === reviewPlayed.from && reviewBest.to === reviewPlayed.to)
+      ? reviewBest
+      : null
+  let whitePct = 50
+  let evalLabel = 'n/a'
+  const evalKnown = !!(analysisNow?.available && typeof analysisNow.eval_cp === 'number')
+  if (analysisNow?.available && typeof analysisNow.eval_cp === 'number') {
+    const cp = analysisNow.turn === 'b' ? -analysisNow.eval_cp : analysisNow.eval_cp
+    whitePct = Math.max(3, Math.min(97, Math.round((1 / (1 + Math.exp(-cp / 400))) * 100)))
+    evalLabel = `${cp >= 0 ? '+' : ''}${(cp / 100).toFixed(1)}`
+  }
   const coachLeft = coach?.coach_uses_left ?? online?.coach_uses_left ?? 0
   const canCoachHere =
     capabilities.canCoach && (!online || !!online.coach_allowed)
@@ -1171,6 +1299,7 @@ export default function GameScreen({
               score={topPlayer.score}
             />
 
+            <div className="board-wrap">
             <Board
               board={showBoard}
               turn={state.turn}
@@ -1182,8 +1311,12 @@ export default function GameScreen({
               hotSquares={
                 isPreview || !highlights.danger ? [] : (state.hot ?? [])
               }
-              coachFrom={isPreview ? null : (coachSuggestion?.from ?? null)}
-              coachTo={isPreview ? null : (coachSuggestion?.to ?? null)}
+              coachFrom={
+                reviewOpen ? (reviewArrow?.from ?? null) : isPreview ? null : (coachSuggestion?.from ?? null)
+              }
+              coachTo={
+                reviewOpen ? (reviewArrow?.to ?? null) : isPreview ? null : (coachSuggestion?.to ?? null)
+              }
               pinnedSquares={isPreview || !highlights.pinned ? [] : (state.pinned ?? [])}
               silverSquares={isPreview || !highlights.pinned ? [] : (state.silver ?? [])}
               anim={isPreview ? null : anim}
@@ -1214,6 +1347,18 @@ export default function GameScreen({
                 setAnim(null)
               }}
             />
+            {reviewOpen && (
+              <div className="eval-bar" title="Engine evaluation">
+                <div
+                  className="eval-white"
+                  style={{ height: evalKnown ? `${whitePct}%` : '0%' }}
+                />
+                <span className="eval-label">
+                  {analysisBusy ? '…' : evalLabel}
+                </span>
+              </div>
+            )}
+            </div>
 
             <PlayerBar
               side={bottomSide}
@@ -1231,6 +1376,46 @@ export default function GameScreen({
               Flip board
             </button>
           </div>
+          {reviewOpen && (
+            <div className="review-bar">
+              <div className="review-controls">
+                <button
+                  className="action-button"
+                  onClick={() => reviewStep(-1)}
+                  disabled={viewPly === null || viewPly <= 1}
+                  title="Previous move"
+                >
+                  ◀
+                </button>
+                <button
+                  className="action-button review-play"
+                  onClick={() => {
+                    if (!reviewPlaying && viewPly !== null && viewPly >= state.moves.length) {
+                      void selectPly(1)
+                    }
+                    setReviewPlaying((p) => !p)
+                  }}
+                  disabled={viewPly === null}
+                >
+                  {reviewPlaying ? 'Pause' : 'Play'}
+                </button>
+                <button
+                  className="action-button"
+                  onClick={() => reviewStep(1)}
+                  disabled={viewPly === null || viewPly >= state.moves.length}
+                  title="Next move"
+                >
+                  ▶
+                </button>
+                <span className="review-counter">
+                  Move {viewPly ?? 0} / {state.moves.length}
+                </span>
+                <button className="link-btn" onClick={exitReview}>
+                  Exit overview
+                </button>
+              </div>
+            </div>
+          )}
         </main>
 
         <aside className="game-side">
@@ -1369,8 +1554,13 @@ export default function GameScreen({
 
           {over && (
             <div className="side-actions">
+              {state.moves.length > 0 && (
+                <button className="primary action-button" onClick={openReview}>
+                  Overview
+                </button>
+              )}
               {capabilities.canRematch && (
-                <button className="primary action-button" onClick={rematch}>
+                <button className="action-button" onClick={rematch}>
                   Rematch
                 </button>
               )}
@@ -1426,14 +1616,19 @@ export default function GameScreen({
         </div>
       )}
 
-      {over && (
+      {over && !reviewOpen && (
         <div className="modal-back">
           <div className="modal game-over-modal">
             <span className="modal-kicker">Game over</span>
             <div className="modal-title">{statusText(state)}</div>
+            {state.moves.length > 0 && (
+              <button className="primary overview-button" onClick={openReview}>
+                Overview
+              </button>
+            )}
             <div className="btn-row">
               {capabilities.canRematch && (
-                <button className="primary" onClick={rematch}>
+                <button className={state.moves.length > 0 ? '' : 'primary'} onClick={rematch}>
                   Rematch
                 </button>
               )}

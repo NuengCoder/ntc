@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version 2.5.0"/>
+  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
 </p>
 
-<h1 align="center">ntc 2.5.0</h1>
+<h1 align="center">ntc 2.5.1</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -46,6 +46,12 @@
 | `gosc` | การนำทางต่อเนื่อง |
 | `fake` | ตัวสร้างข้อมูลจำลอง |
 | `serve files` | ให้บริการไดรฟ์ของคุณผ่านอุปกรณ์ |
+| `serve mycom` | แดชบอร์ดเครื่อง: CPU, หน่วยความจำ, ดิสก์, โปรเซส, PATH, สตาร์ทอัป, env |
+| `serve calmath` | เครื่องคิดเลข: คณิต, เข้ารหัส, ถอดรหัส และแปลงรูปแบบ |
+| `serve igcare` | ตัวแก้ไขรายการ ignore/care: ที่เก็บส่วนกลางและในโปรเจกต์ พร้อม import/export |
+| `serve deadlock` | ตู้รหัสผ่านแบบเข้ารหัส ปลดล็อกด้วยรหัสหลัก |
+| `serve tutorial` | บทเรียนแบบแนะนำในเบราว์เซอร์; `--full` รันแต่ละขั้นได้ใน lab บนหน้าเว็บ |
+| `serve network` | ตัวสร้างคำขอ: HTTP, ค้นหา DNS และสแกนพอร์ตในเบราว์เซอร์ |
 
 …และอื่น ๆ อีกมากมาย
 
@@ -55,9 +61,60 @@
 
 ---
 
+## ทางลัดของเชลล์
+
+| ทางลัด | สิ่งที่ทำ |
+| ------ | --------- |
+| `!!` | ใช้คำสั่งก่อนหน้าแทน (`sudo !!`) |
+| `{1..5}` | ช่วงตัวเลข: `1 2 3 4 5` |
+| `{1..9..3}` | ช่วงตัวเลขพร้อมก้าว: `1 4 7` |
+| `{a..e}` / `{A-Z}` | ช่วงตัวอักษร |
+| `{png,jpg,ico}` | ตัวเลือกหลายค่า; แต่ละค่าจะกลายเป็นคำสั่งแยก |
+| `Alt+.` | แทรกอาร์กิวเมนต์สุดท้ายของคำสั่งก่อนหน้า |
+| `cd -` | กลับไปยังไดเรกทอรีก่อนหน้า |
+
+```bash
+sudo !!                       # ทำคำสั่งก่อนหน้าซ้ำด้วย sudo
+rmf *.{tmp,log}               # rmf *.tmp ; rmf *.log
+mkd pdir/shiyan{1..3}         # สร้าง shiyan1, shiyan2 และ shiyan3
+cp report.{md,pdf} backup/    # คำสั่ง cp สองคำสั่ง ไฟล์ละหนึ่งครั้ง
+```
+
+`ntc` จะพิมพ์บรรทัดที่ถูกเขียนใหม่ (`↳ …`) ก่อนรัน `!!` และก่อนคำสั่งที่ขยายวงเล็บปีกกาแล้วเป็นคำสั่งอันตราย เพื่อให้เห็นสิ่งที่จะเกิดขึ้น พิมพ์ `help expansion` เพื่อดูข้อมูลอ้างอิงทั้งหมด
+
+---
+
 ## มีอะไรใหม่
 
+- `serve` แต่ละบริการมี**พอร์ตดีฟอลต์ของตัวเอง**และผูกกับ `127.0.0.1`
+  (http-server 5080, files 5555, fake 6115, git 7124, igcare 9730, …)
+  จะเข้าถึงจาก LAN ได้เมื่อใส่ `--bind` เท่านั้น
+- `serve files` พิมพ์บรรทัด log พร้อม IP ของไคลเอนต์ทุกครั้งที่อัปโหลด ดาวน์โหลด
+  สร้างโฟลเดอร์ เปลี่ยนชื่อ และลบ; `--quiet` / `--no-log` ปิดได้
+- `serve mycom --all` (รวมถึง `sys --all` / `top --all`) เพิ่มรายการ GPU และ
+  เครือข่าย Wi-Fi ปัจจุบันในหน้าเว็บ รายงานข้อความ และ JSON
+- `txtf` แสดงค่าใน `.env` เป็น `NAME=******` เมื่อ ntc ไม่ได้รันเป็น root/ผู้ดูแลระบบ
 - `config env NAME=value` ใช้งานได้เหมือน `config env NAME value` แล้ว
+- `ntpkg` ติดตั้ง **Docker Desktop** ในชื่อ `docker` แล้ว ส่วนแพ็กเกจไบนารี CLI
+  แบบเดิมเปลี่ยนเป็น `docker-cli` และเพิ่ม `postman` เข้าไปในรายการแพ็กเกจ
+- `serve <service> help` แสดงแฟล็กและตัวอย่างของบริการนั้น (hinter เติม `help`
+  ให้หลังชื่อบริการทุกตัว)
+- hinter ของ `git` เติมแฟล็กให้ `branch`, `switch`, `log`, `reset` และ `remote`
+  และ `git log <flags>` เรียก git จริงแล้ว
+- `serve mycom` เป็นแดชบอร์ดเครื่องแบบมีแถบนำทางด้านซ้าย (**Sys**, **Pid**,
+  **This machine**, **User path**, **System path**, **Startup**, **Env**);
+  `--allow-edit` ปลดล็อกการแก้ไข startup ส่วนการแก้ PATH ต้องมีสิทธิ์ผู้ดูแลระบบ/root ด้วย
+- `serve calmath` รันเอนจินคณิตของ shell ในเบราว์เซอร์ และเข้ารหัส ถอดรหัส หรือแปลงรูปแบบข้อมูลได้
+- `serve igcare` แก้ไขรายการ ignore/care ของทั้งสองที่เก็บได้ในเบราว์เซอร์ พร้อม import/export
+  ไฟล์ `.ntc.igcare` โดย `--allow-edit` (เฉพาะ loopback) ใช้เพิ่มและลบรายการ
+- `serve deadlock` ปลดล็อกตู้รหัสผ่านแบบเข้ารหัสในเบราว์เซอร์ รหัสหลักเก็บไว้ในแท็บเท่านั้น
+  และส่งไปกับทุกคำขอ ส่วนที่อยู่ที่ฟังจำกัดเฉพาะ loopback
+- `serve tutorial` อ่านบทเรียนแบบแนะนำในเบราว์เซอร์ ทั้งเป้าหมายของแต่ละขั้น คำสั่งที่ต้องพิมพ์
+  คำใบ้ และคำสั่งเสริม พร้อมเตรียมแซนด์บ็อกซ์ให้ `tutorial` ในเทอร์มินัลใช้ ความคืบหน้าเก็บไว้ในแท็บ
+- `serve tutorial --full` เพิ่มแผง lab ที่รันแต่ละขั้นบนหน้าเว็บได้เลย (เฉพาะ loopback)
+  พร้อมคำใบ้ ข้ามขั้น และเริ่มใหม่ โดยใช้รายการที่อนุญาตชุดเดียวกับบทเรียนในเทอร์มินัล
+- `serve network` เป็นตัวสร้างคำขอแบบ Postman (เมธอด, URL, พารามิเตอร์, เฮดเดอร์, การยืนยันตัวตน,
+  เนื้อหาคำขอ, timeout) พร้อมหน้าดูคำตอบและคัดลอกเป็น cURL; หน้าเดียวกันยังค้นหา DNS และสแกนพอร์ตได้
 
 ---
 
@@ -161,10 +218,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. ตรวจสอบแหล่งที่มา
 cosign verify-blob \
-  --bundle ntc-v2.5.0-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.0-linux-x86_64.tar.gz
+  ntc-v2.5.1-linux-x86_64.tar.gz
 ```
 
 **macOS:** ไฟล์ Mach-O ไม่ได้ลงนาม เพราะไม่มี Apple Developer ID หรือ notarization แบบฟรี ดาวน์โหลดผ่าน npm และ curl จะไม่ตั้งค่า quarantine ผู้ใช้ส่วนใหญ่จึงไม่เห็น Gatekeeper สำหรับการดาวน์โหลดผ่านเบราว์เซอร์ ให้ใช้ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ได้ยกเลิกวิธีกดคลิกขวาแล้ว)

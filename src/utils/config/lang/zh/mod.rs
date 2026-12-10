@@ -25,6 +25,7 @@ pub(crate) mod dns;
 pub(crate) mod doctor;
 pub(crate) mod editor;
 pub(crate) mod encode;
+pub(crate) mod enhash;
 pub(crate) mod entry;
 pub(crate) mod error;
 pub(crate) mod fmt;
@@ -121,6 +122,7 @@ pub fn build_map() -> HashMap<String, String> {
     doctor::fill(&mut m);
     editor::fill(&mut m);
     encode::fill(&mut m);
+    enhash::fill(&mut m);
     entry::fill(&mut m);
     error::fill(&mut m);
     fmt::fill(&mut m);
@@ -150,6 +152,7 @@ pub fn build_map() -> HashMap<String, String> {
     help::doctor::fill(&mut m);
     help::ds::fill(&mut m);
     help::encode::fill(&mut m);
+    help::enhash::fill(&mut m);
     help::exit::fill(&mut m);
     help::explorer::fill(&mut m);
     help::fake::fill(&mut m);

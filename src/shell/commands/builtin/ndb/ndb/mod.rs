@@ -14,6 +14,7 @@
 
 pub mod db;
 pub mod dbal;
+pub mod er;
 pub mod hinter;
 pub mod render;
 
@@ -827,6 +828,15 @@ fn show_indexes(db: &Database, table: Option<&str>) {
     println!();
 }
 
+/// `er` / `gener` / `generate` — write a self-contained HTML ER diagram next
+/// to the database in the current directory.
+fn cmd_generate_er(db: &Database, cwd: &Path) {
+    match er::write_er_diagram(db, cwd) {
+        Ok(dest) => print_success(&t!("ndb.er_saved", dest.display())),
+        Err(e) => print_error(&t!("ndb.er_failed", e)),
+    }
+}
+
 // ============================================================================
 // Safe-write helpers (`edit` / `write` / `backup`)
 // ============================================================================
@@ -954,6 +964,7 @@ fn print_root_help() {
         "ndb.help_root_view",
         "ndb.help_root_interface",
         "ndb.help_root_sql",
+        "ndb.help_root_er",
         "ndb.help_dbal",
         "ndb.help_root_clear",
         "ndb.help_root_exit",
@@ -982,6 +993,7 @@ fn print_db_help() {
         "ndb.help_db_more",
         "ndb.help_db_indexes",
         "ndb.help_db_info",
+        "ndb.help_db_er",
         "ndb.help_dbal",
         "ndb.help_db_interface",
         "ndb.help_db_clear",
@@ -1026,6 +1038,10 @@ fn handle_root(command: &NdbCommand, cwd: &Path) -> Action {
         }
         "sql" | "query" | "info" | "indexes" | "more" | "next" => {
             print_error(&t!("ndb.sql_needs_db"));
+            Action::Stay
+        }
+        "er" | "gener" | "generate" => {
+            print_error(&t!("ndb.er_needs_db"));
             Action::Stay
         }
         "dbal" => {
@@ -1134,6 +1150,10 @@ fn handle_db(
         }
         "info" => {
             show_db_info(db);
+            Action::Stay
+        }
+        "er" | "gener" | "generate" => {
+            cmd_generate_er(db, cwd);
             Action::Stay
         }
         "interface" | "use" | "open" | "in" | "i" => {
@@ -1869,6 +1889,51 @@ mod tests {
             handle_db(&c, &mut db, tmp.path(), &mut page),
             Action::Stay
         ));
+    }
+
+    #[test]
+    fn er_command_writes_html_and_stays() {
+        let tmp = tempfile::tempdir().unwrap();
+        let db_path = tmp.path().join("app.db");
+        let conn = rusqlite::Connection::open(&db_path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT);
+             CREATE TABLE books (
+               id INTEGER PRIMARY KEY,
+               author_id INTEGER REFERENCES authors (id)
+             );",
+        )
+        .unwrap();
+        drop(conn);
+        let mut db = Database::open(&db_path).unwrap();
+        let mut page = None;
+
+        let c = parse_command("er");
+        assert!(matches!(
+            handle_db(&c, &mut db, tmp.path(), &mut page),
+            Action::Stay
+        ));
+        let out = tmp.path().join("app.er.html");
+        assert!(out.exists(), "er must write app.er.html");
+        let html = std::fs::read_to_string(&out).unwrap();
+        assert!(html.contains("authors") && html.contains("books"));
+        assert!(html.contains("author_id"));
+
+        // The two aliases write the same file.
+        for line in ["gener", "generate"] {
+            let c = parse_command(line);
+            assert!(matches!(
+                handle_db(&c, &mut db, tmp.path(), &mut page),
+                Action::Stay
+            ));
+        }
+        assert!(out.exists());
+        assert!(page.is_none(), "er must not touch paging state");
+
+        // At the root level it asks for an open database first.
+        let c = parse_command("gener");
+        assert!(matches!(handle_root(&c, tmp.path()), Action::Stay));
+        assert!(!tmp.path().join("gener.er.html").exists());
     }
 
     #[test]

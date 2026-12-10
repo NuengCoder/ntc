@@ -179,6 +179,15 @@ h2 { margin: 8px 0 16px; }
   box-sizing: border-box;
   pointer-events: none;
 }
+.coach-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
 
 .clock-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px; }
 .tray { display: flex; align-items: center; gap: 2px; min-height: 24px; }
@@ -887,6 +896,47 @@ h2 { margin: 8px 0 16px; }
 .player-clock.active { background: #81b64c; color: #fff; }
 
 .board-caption { display: flex; align-items: center; justify-content: space-between; width: min(100%, 690px); padding: 9px 2px 0; color: #8f8c88; font-size: 11px; }
+.board-wrap { position: relative; }
+.eval-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 10px;
+  overflow: visible;
+  border-radius: 3px;
+  background: #1d1c1a;
+  border: 1px solid #4a4845;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 6;
+}
+.eval-white { width: 100%; background: #f1f1f1; border-radius: 0 0 2px 2px; transition: height 0.35s ease; }
+.eval-label {
+  position: absolute;
+  top: 4px;
+  left: 14px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: rgba(20, 19, 18, 0.82);
+  color: #e9e7e3;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.review-bar { width: min(100%, 690px); padding: 10px 0 0; }
+.review-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px 10px; background: #262421; border: 1px solid var(--line); border-radius: 6px; }
+.review-controls .action-button { flex: 0 0 auto; min-width: 58px; }
+.review-controls .review-play { min-width: 70px; }
+.review-counter { flex: 1; color: #c8c6c2; font-size: 12px; font-variant-numeric: tabular-nums; }
+.overview-button { width: 100%; margin-top: 14px; padding: 10px 14px; }
+@media (max-width: 700px) {
+  .eval-bar { left: 2px; }
+  .eval-label { left: 16px; }
+}
 .link-btn { padding: 0; background: none; border: 0; color: #a3a3a3; font-size: 11px; font-weight: 600; }
 .link-btn:hover:not(:disabled) { background: none; color: #fff; }
 

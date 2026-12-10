@@ -4,6 +4,7 @@ use ntc::cli;
 use ntc::shell;
 use ntc::utils;
 use ntc::Config;
+use std::io::IsTerminal;
 
 fn run() -> Result<(bool, i32)> {
     utils::theme::ThemeManager::ensure_default_themes();
@@ -89,8 +90,10 @@ fn main() -> Result<()> {
     let (launch_interactive, exit_code) = run()?;
     if launch_interactive {
         // `config intro_view off` suppresses the whole startup intro
-        // (logo here; ntpkg/watcher notices in the shell entry).
-        if Config::global_get_intro_view_enabled() {
+        // (logo here; ntpkg/watcher notices in the shell entry). Piped input
+        // is a script, not a welcome: a wrapper reading the output (see
+        // `shell::embed`) would get the logo in every reply.
+        if Config::global_get_intro_view_enabled() && std::io::stdin().is_terminal() {
             println!();
             print_logo();
             println!();

@@ -22,6 +22,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.db_er".into(),
+        "er ## สร้างแผนภาพ ER เป็นไฟล์ HTML แบบสมบูรณ์ของฐานข้อมูลที่เปิดอยู่".into(),
+    );
+
+    m.insert(
         "help.ndb.db_tablef".into(),
         "tablef <table> ## แสดงแถวของตาราง (เหมือน txtf)".into(),
     );

@@ -88,9 +88,19 @@ pub(crate) fn display_txtf_file(
     lines: Option<bool>,
 ) -> Result<()> {
     if target.is_file() {
-        if is_supported_format(target) {
+        // Dotenv files are shown even though they are not "source" formats,
+        // but their values are masked unless the caller is root/administrator
+        // (see `mask_dotenv`).
+        let env_file = is_dotenv(target);
+        if is_supported_format(target) || env_file {
             let show_lines = lines.unwrap_or_else(Config::global_get_show_line_numbers);
-            crate::output::cat_file_with_syntax_range(target, show_lines, range)?;
+            if env_file && !super::path_env::is_privileged() {
+                let content = crate::output::read_file_as_string(target)?;
+                let masked = mask_dotenv(&content);
+                crate::output::cat_content_with_syntax_range(target, &masked, show_lines, range)?;
+            } else {
+                crate::output::cat_file_with_syntax_range(target, show_lines, range)?;
+            }
         } else {
             print_warning(&t!("cmd.report.skipped_unsupported", label));
         }
@@ -100,9 +110,65 @@ pub(crate) fn display_txtf_file(
     Ok(())
 }
 
+/// `.env`, `.env.local`, `.env.production`, `prod.env`, …
+fn is_dotenv(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    name == ".env" || name.starts_with(".env.") || name.ends_with(".env")
+}
+
+/// Hide every dotenv value: `NAME=secret` becomes `NAME=******`. Comments,
+/// blank lines and lines without `=` are left exactly as written.
+pub(crate) fn mask_dotenv(content: &str) -> String {
+    let mut out = String::with_capacity(content.len());
+    for line in content.lines() {
+        let trimmed = line.trim_start();
+        let masked = if trimmed.is_empty() || trimmed.starts_with('#') {
+            line.to_string()
+        } else {
+            match line.split_once('=') {
+                Some((key, _value)) if !key.trim().is_empty() => {
+                    format!("{}******", &line[..key.len() + 1])
+                }
+                _ => line.to_string(),
+            }
+        };
+        out.push_str(&masked);
+        out.push('\n');
+    }
+    // Preserve the original "no trailing newline" shape.
+    if !content.ends_with('\n') && out.ends_with('\n') {
+        out.pop();
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dotenv_values_are_masked_but_keys_and_comments_survive() {
+        let raw = "# comment\nAPI_KEY=super-secret\nEMPTY=\nexport TOKEN=abc\nNO_EQUALS\n";
+        assert_eq!(
+            mask_dotenv(raw),
+            "# comment\nAPI_KEY=******\nEMPTY=******\nexport TOKEN=******\nNO_EQUALS\n"
+        );
+        // No trailing newline stays that way.
+        assert_eq!(mask_dotenv("A=1"), "A=******");
+    }
+
+    #[test]
+    fn dotenv_file_names_are_recognized() {
+        assert!(is_dotenv(Path::new(".env")));
+        assert!(is_dotenv(Path::new(".env.local")));
+        assert!(is_dotenv(Path::new("prod.env")));
+        assert!(!is_dotenv(Path::new("env.txt")));
+        assert!(!is_dotenv(Path::new("notes.md")));
+    }
 
     #[test]
     fn parse_txtf_args_file_and_flags_any_order() {

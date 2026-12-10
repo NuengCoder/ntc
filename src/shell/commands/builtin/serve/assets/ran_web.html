@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc ran</title>
+<style>
+  :root { color-scheme: dark; --bg:#0e1517; --panel:#162126; --line:#26363c; --text:#dfe9ea; --muted:#8fa3a6; --accent:#2dd4bf; --accent-2:#14b8a6; --warn:#ffb86b; --bad:#ff7b7b; --good:#8bd17c; }
+  * { box-sizing: border-box; }
+  * { scrollbar-width:thin; scrollbar-color:#31474e transparent; }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:#31474e; border:2px solid var(--bg); border-radius:999px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--accent); }
+  body { margin:0; font:13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--bg); color:var(--text); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; }
+  h1 { font-size:17px; margin:0; letter-spacing:.04em; color:var(--accent); }
+  .muted { color:var(--muted); }
+  main { display:grid; grid-template-columns: 360px minmax(0,1fr); min-height:calc(100vh - 55px); }
+  aside { border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  section { padding:18px; overflow:auto; }
+  button { background:#1d2b30; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 12px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { border-color:var(--accent); color:var(--accent); background:rgba(45,212,191,.08); }
+  button.danger { border-color:var(--bad); color:var(--bad); }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .target { padding:10px; border:1px solid var(--line); border-left:3px solid #31474e; border-radius:6px; cursor:pointer; margin-bottom:6px; background:rgba(45,212,191,.02); }
+  .target:hover { border-color:var(--accent); border-left-color:var(--accent); }
+  .target.active { background:var(--panel); border-color:var(--accent); box-shadow:0 0 0 1px rgba(45,212,191,.25); }
+  .target .name { color:var(--accent); }
+  .spinner { display:inline-block; width:11px; height:11px; margin-right:7px; vertical-align:-1px; border-radius:50%; border:2px solid rgba(45,212,191,.25); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  .target-line { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .target-line .spinner { margin-right:0; flex:0 0 auto; }
+  .deps-toggle { margin-top:7px; padding:1px 7px; font-size:11px; line-height:1.5; background:transparent; color:var(--muted); border-color:var(--line); font-family:inherit; }
+  .deps-toggle:hover:not(:disabled) { color:var(--accent); border-color:var(--accent); }
+  .deps-list { display:none; margin:7px 0 0; padding-left:20px; color:var(--muted); font-size:12px; }
+  .deps-list.open { display:block; }
+  .deps-list li { margin:1px 0; }
+  .deps-list li::marker { color:var(--accent); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration:2.4s; } }
+  .badge { font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 6px; margin-left:6px; }
+  .badge.bad { color:var(--bad); border-color:var(--bad); }
+  .badge.good { color:var(--good); border-color:var(--good); }
+  .row { display:grid; grid-template-columns: 130px minmax(0,1fr); gap:12px; margin:0 0 12px; }
+  .row label { color:var(--muted); padding-top:8px; }
+  pre { background:#081011; border:1px solid var(--line); border-radius:6px; padding:12px; white-space:pre-wrap; word-break:break-word; }
+  #run-output { max-height:46vh; overflow:auto; margin:8px 0 0; }
+  .section-title { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.08em; margin:18px 0 8px; }
+  .empty { color:var(--muted); padding:16px 8px; }
+  .problem { border-left:3px solid var(--bad); padding:6px 10px; margin:8px 0; background:#241a1a; }
+  .problem .where { color:var(--bad); }
+  .warn { border-left:3px solid var(--warn); background:#241f16; padding:8px 12px; margin:0 0 14px; }
+  .ok { color:var(--good); }
+  .err { color:var(--bad); }
+  .steps { display:flex; gap:6px; flex-wrap:wrap; }
+  .step { border:1px solid var(--line); border-radius:6px; padding:3px 8px; color:var(--muted); }
+  .step.Succeeded { color:var(--good); border-color:var(--good); }
+  .step.Failed { color:var(--bad); border-color:var(--bad); }
+  .step.Cancelled { color:var(--warn); border-color:var(--warn); }
+  .step.Running { color:var(--accent); border-color:var(--accent); }
+  .history div { padding:3px 0; }
+  @media (min-width: 761px) {
+    body { height:100vh; display:flex; flex-direction:column; }
+    header { flex:0 0 auto; }
+    main { flex:1 1 auto; min-height:0; }
+    aside, section { min-height:0; overflow:auto; }
+  }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } aside { border-right:0; border-bottom:1px solid var(--line); max-height:38vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ntc ran</h1>
+  <span id="file" class="muted">Loading...</span>
+  <span id="mode" class="badge"></span>
+</header>
+<main>
+  <aside>
+    <div id="list" class="empty">Loading targets...</div>
+  </aside>
+  <section id="detail">
+    <div class="empty">Select a target to inspect its plan.</div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+let history = [];
+let selected = null;
+let currentRunId = null;
+let outputCursor = 0;
+let pollTimer = null;
+let logDoneHtml = "";
+let logPending = "";
+let followOutput = true;
+let cancelRequested = false;
+let runningTarget = null;
+const expandedDeps = new Set();
+
+const C16 = [
+  "#000000", "#cd3131", "#0dbc79", "#e5e510", "#2472c8", "#bc3fbc", "#11a8cd", "#e5e5e5",
+  "#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#ffffff"
+];
+const ansi = { fg: null, bg: null, bold: false, dim: false, italic: false, underline: false, strike: false };
+
+function resetAnsi() {
+  ansi.fg = null; ansi.bg = null;
+  ansi.bold = false; ansi.dim = false; ansi.italic = false;
+  ansi.underline = false; ansi.strike = false;
+}
+
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function xterm256(n) {
+  if (n < 16) return C16[n] || null;
+  if (n >= 232) {
+    const v = 8 + (n - 232) * 10;
+    return `rgb(${v},${v},${v})`;
+  }
+  const i = n - 16;
+  const steps = [0, 95, 135, 175, 215, 255];
+  const r = steps[Math.floor(i / 36) % 6];
+  const g = steps[Math.floor(i / 6) % 6];
+  const b = steps[i % 6];
+  return `rgb(${r},${g},${b})`;
+}
+
+function applySgr(params) {
+  if (!params.length) params = [0];
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    if (p === 0) resetAnsi();
+    else if (p === 1) ansi.bold = true;
+    else if (p === 2) ansi.dim = true;
+    else if (p === 3) ansi.italic = true;
+    else if (p === 4) ansi.underline = true;
+    else if (p === 7) ansi.bg = ansi.bg || "#334";
+    else if (p === 9) ansi.strike = true;
+    else if (p === 22) { ansi.bold = false; ansi.dim = false; }
+    else if (p === 23) ansi.italic = false;
+    else if (p === 24) ansi.underline = false;
+    else if (p === 27) ansi.bg = null;
+    else if (p === 29) ansi.strike = false;
+    else if (p === 39) ansi.fg = null;
+    else if (p === 49) ansi.bg = null;
+    else if (p >= 30 && p <= 37) ansi.fg = C16[p - 30];
+    else if (p >= 90 && p <= 97) ansi.fg = C16[p - 90 + 8];
+    else if (p >= 40 && p <= 47) ansi.bg = C16[p - 40];
+    else if (p >= 100 && p <= 107) ansi.bg = C16[p - 100 + 8];
+    else if (p === 38 || p === 48) {
+      const key = p === 38 ? "fg" : "bg";
+      const mode = params[++i];
+      if (mode === 5) {
+        const color = xterm256(params[++i]);
+        if (color) ansi[key] = color;
+      } else if (mode === 2) {
+        const r = params[++i], g = params[++i], b = params[++i];
+        if ([r, g, b].every(v => Number.isFinite(v))) ansi[key] = `rgb(${r},${g},${b})`;
+      }
+    }
+  }
+}
+
+function ansiStyle() {
+  const parts = [];
+  if (ansi.fg) parts.push("color:" + ansi.fg);
+  if (ansi.bg) parts.push("background:" + ansi.bg);
+  if (ansi.bold) parts.push("font-weight:700");
+  if (ansi.dim) parts.push("opacity:.7");
+  if (ansi.italic) parts.push("font-style:italic");
+  if (ansi.underline) parts.push("text-decoration:underline");
+  if (ansi.strike) parts.push("text-decoration:line-through");
+  return parts.join(";");
+}
+
+// Render one chunk of text (with SGR escapes) to HTML, mutating `state`.
+function renderAnsi(text, state) {
+  let html = "";
+  let plain = "";
+  const flush = () => {
+    if (!plain) return;
+    const style = ansiStyle();
+    html += style ? `<span style="${style}">${esc(plain)}</span>` : esc(plain);
+    plain = "";
+  };
+  const saved = ansi;
+  ansi.fg = state.fg; ansi.bg = state.bg;
+  ansi.bold = state.bold; ansi.dim = state.dim;
+  ansi.italic = state.italic; ansi.underline = state.underline; ansi.strike = state.strike;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch !== "\u001b") { plain += ch; continue; }
+    flush();
+    const next = text[i + 1];
+    if (next === "[") {
+      let j = i + 2;
+      while (j < text.length && !/[@-~]/.test(text[j])) j++;
+      const body = text.slice(i + 2, j);
+      if (text[j] === "m") {
+        applySgr(body.split(";").map(v => parseInt(v, 10)).map(v => Number.isFinite(v) ? v : 0));
+      }
+      i = j;
+    } else if (next === "]") {
+      let j = i + 2;
+      while (j < text.length && text[j] !== "\u0007" && !(text[j] === "\u001b" && text[j + 1] === "\\")) j++;
+      i = text[j] === "\u0007" ? j : j + 1;
+    } else {
+      i += 1;
+    }
+  }
+  flush();
+  state.fg = ansi.fg; state.bg = ansi.bg;
+  state.bold = ansi.bold; state.dim = ansi.dim;
+  state.italic = ansi.italic; state.underline = ansi.underline; state.strike = ansi.strike;
+  ansi.fg = saved.fg; ansi.bg = saved.bg;
+  ansi.bold = saved.bold; ansi.dim = saved.dim;
+  ansi.italic = saved.italic; ansi.underline = saved.underline; ansi.strike = saved.strike;
+  return html;
+}
+
+function resetLog() {
+  logDoneHtml = "";
+  logPending = "";
+  followOutput = true;
+  resetAnsi();
+  if ($("log-done")) $("log-done").innerHTML = "";
+  if ($("log-line")) $("log-line").innerHTML = "";
+}
+
+// Feed a polled chunk: complete lines go into the transcript, the trailing
+// partial line is re-rendered in place so `\r`-driven progress output (and
+// spinner frames) overwrite instead of piling up.
+function feedLog(chunk) {
+  if (!chunk) return;
+  const text = logPending + chunk;
+  const lastNewline = text.lastIndexOf("\n");
+  if (lastNewline >= 0) {
+    const complete = text.slice(0, lastNewline);
+    logPending = text.slice(lastNewline + 1);
+    for (const raw of complete.split("\n")) {
+      const line = raw.slice(raw.lastIndexOf("\r") + 1);
+      logDoneHtml += renderAnsi(line, ansi) + "\n";
+    }
+    if ($("log-done")) $("log-done").innerHTML = logDoneHtml;
+  } else {
+    logPending = text;
+    // A spinner can redraw for minutes without ever emitting a newline.
+    if (logPending.length > 8192) logPending = logPending.slice(-8192);
+  }
+  const latestFrame = logPending.endsWith("\r") ? logPending.slice(0, -1) : logPending;
+  const pendingLine = latestFrame.slice(latestFrame.lastIndexOf("\r") + 1);
+  if ($("log-line")) {
+    const snapshot = { ...ansi };
+    $("log-line").innerHTML = renderAnsi(pendingLine, snapshot);
+  }
+  if (followOutput && $("run-output")) {
+    $("run-output").scrollTop = $("run-output").scrollHeight;
+  }
+}
+
+function renderHeader() {
+  if (!state.found) {
+    $("file").textContent = "No ranfile found";
+  } else {
+    $("file").textContent = `${state.path} (${state.format})`;
+  }
+  $("mode").textContent = state.allow_run ? "execution enabled" : "inspect only";
+  $("mode").className = "badge " + (state.allow_run ? "good" : "");
+}
+
+function renderProblems(where) {
+  if (!state.problems || !state.problems.length) return;
+  const html = state.problems.map(p => `
+    <div class="problem">
+      <div class="where">line ${p.line}:${p.column}</div>
+      <div>${esc(p.message)}</div>
+      ${p.hint ? `<div class="muted">${esc(p.hint)}</div>` : ""}
+    </div>`).join("");
+  where.insertAdjacentHTML("beforeend", `<div class="section-title">Problems</div>${html}`);
+}
+
+function renderList() {
+  if (!state.found) {
+    $("list").innerHTML = `<div class="empty">No ranfile. Accepted names: ${esc(state.candidates)}</div>`;
+    return;
+  }
+  if (!state.targets.length) {
+    $("list").innerHTML = '<div class="empty">This ranfile has no usable targets.</div>';
+    return;
+  }
+  $("list").innerHTML = state.targets.map(t => {
+    const active = selected === t.name ? " active" : "";
+    const spinner = runningTarget === t.name ? '<span class="spinner"></span>' : "";
+    const open = expandedDeps.has(t.name);
+    const deps = t.deps.length
+      ? `<button type="button" class="deps-toggle" data-deps="${esc(t.name)}" aria-expanded="${open}">${open ? "[v]" : "[+]"} deps (${t.deps.length})</button>
+         <ul class="deps-list${open ? " open" : ""}">${t.deps.map(dep => `<li>${esc(dep)}</li>`).join("")}</ul>`
+      : "";
+    const bad = t.order_error ? '<span class="badge bad">order error</span>' : "";
+    return `<div class="target${active}" data-name="${esc(t.name)}">
+      <div class="target-line">${spinner}<span class="name">${esc(t.name)}</span>${bad}</div>
+      ${deps}
+    </div>`;
+  }).join("");
+}
+
+function setRunningTarget(name) {
+  if (runningTarget === name) return;
+  runningTarget = name;
+  if (state && state.found) renderList();
+}
+
+function renderHistory() {
+  const el = $("history");
+  if (!el) return;
+  el.innerHTML = history.length
+    ? history.map(r => `<div><span class="ok">${esc(r.target)}</span> <span class="muted">${esc(r.status)} &middot; ${esc(new Date(r.started_at * 1000).toLocaleTimeString())}</span></div>`).join("")
+    : '<div class="muted">No runs yet.</div>';
+}
+
+function renderDetail() {
+  if (!selected) { $("detail").innerHTML = '<div class="empty">Select a target to inspect its plan.</div>'; return; }
+  const t = state.targets.find(x => x.name === selected);
+  if (!t) { $("detail").innerHTML = '<div class="empty">Target not found.</div>'; return; }
+  $("detail").innerHTML = `
+    <div class="row"><label>Target</label><div><strong>${esc(t.name)}</strong></div></div>
+    <div class="row"><label>Dependencies</label><div>${esc(t.deps.join(", ")) || "&mdash;"}</div></div>
+    <div class="row"><label>Run order</label><div>${esc((t.order || []).join(" -> ")) || "&mdash;"}</div></div>
+    <div class="row"><label>Command</label><div><pre>${esc(t.command)}</pre></div></div>
+    <div class="row"><label>Expanded</label><div><pre>${esc(t.expanded)}</pre></div></div>
+    ${(t.good_expanded || "").trim() ? `<div class="row"><label>On success</label><div><pre>${esc(t.good_expanded)}</pre></div></div>` : ""}
+    ${(t.bad_expanded || "").trim() ? `<div class="row"><label>On failure</label><div><pre>${esc(t.bad_expanded)}</pre></div></div>` : ""}
+    ${(t.good_expanded || "").trim() || (t.bad_expanded || "").trim() ? '<div class="muted">Hooks run only when this target is run directly; dependencies never carry their hooks.</div>' : ""}
+    <div class="toolbar"><button id="plan">Show dry-run plan</button></div>
+    <div id="plan-out"></div>
+    <div class="section-title">Run</div>
+    ${state.allow_run
+      ? `<div class="toolbar">
+           <button id="run" class="primary">Run ${esc(t.name)}</button>
+           <button id="cancel" class="danger" disabled>Cancel run</button>
+         </div>`
+      : `<div class="warn">Inspection only. Restart with <code>ntc serve ran --allow-run</code> (loopback only) to run targets.</div>`}
+    <div id="run-status" class="muted"></div>
+    <div id="run-steps" class="steps"></div>
+    <pre id="run-output" hidden><span id="log-done"></span><span id="log-line"></span></pre>
+    <div class="section-title">Recent runs</div>
+    <div id="history" class="history"></div>`;
+  const out = $("run-output");
+  out.addEventListener("scroll", () => {
+    followOutput = out.scrollHeight - out.scrollTop - out.clientHeight < 24;
+  });
+  $("plan").onclick = () => loadPlan(t.name);
+  if (state.allow_run) {
+    $("run").onclick = () => startRun(t.name);
+    $("cancel").onclick = () => cancelRun();
+  }
+  renderHistory();
+  if (currentRunId) {
+    $("run-status").innerHTML = '<span class="spinner"></span>A run is active; showing its output below.';
+    $("cancel").disabled = cancelRequested;
+    $("run-output").hidden = false;
+    resetLog();
+    outputCursor = 0;
+    pollRun();
+  }
+}
+
+async function loadPlan(name) {
+  const res = await fetch("/api/ran/plan?target=" + encodeURIComponent(name));
+  const data = await res.json();
+  if (res.ok) {
+    const lines = data.steps.map((s, i) => `${i + 1}. ${s.name}\n   ${s.command}`);
+    if (data.good) lines.push(`On success (${data.target}):\n   ${data.good}`);
+    if (data.bad) lines.push(`On failure or abort (${data.target}):\n   ${data.bad}`);
+    $("plan-out").innerHTML = `<div class="section-title">Dry run &mdash; nothing executes</div>
+       <pre>${esc(lines.join("\n\n"))}</pre>`;
+  } else {
+    $("plan-out").innerHTML = `<pre>${esc(data.error || "plan failed")}</pre>`;
+  }
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch("/api/ran/runs");
+    if (!res.ok) return;
+    history = (await res.json()).runs || [];
+    renderHistory();
+  } catch (_) {}
+}
+
+async function startRun(name) {
+  const res = await fetch("/api/ran/run", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ target: name })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("run-status").textContent = data.error || "run failed to start";
+    $("run-status").className = "err";
+    return;
+  }
+  currentRunId = data.id;
+  cancelRequested = false;
+  outputCursor = 0;
+  setRunningTarget(name);
+  $("run-status").innerHTML = '<span class="spinner"></span>Starting...';
+  $("run-status").className = "muted";
+  $("run-output").hidden = false;
+  $("run-output").dataset.steps = "";
+  $("run-steps").innerHTML = "";
+  resetLog();
+  if ($("cancel")) {
+    $("cancel").disabled = false;
+    $("cancel").textContent = "Cancel run";
+  }
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollRun, 400);
+  pollRun();
+}
+
+async function pollRun() {
+  if (!currentRunId) return;
+  if (!$("run-output")) return; // switched to another target; keep polling quietly
+  try {
+    const res = await fetch(`/api/ran/run?id=${currentRunId}&since=${outputCursor}`);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      $("run-status").textContent = data.error || "run status failed";
+      $("run-status").className = "err";
+      stopPolling();
+      return;
+    }
+    const data = await res.json();
+    if (data.id !== currentRunId) return;
+    if (data.output) feedLog(data.output);
+    outputCursor = data.cursor;
+    const summary = `${data.status} · exit ${data.exit_code == null ? "—" : data.exit_code}${data.truncated ? " · output truncated" : ""}`;
+    $("run-status").innerHTML = (data.running ? '<span class="spinner"></span>' : "") + esc(summary);
+    $("run-status").className = data.status === "Succeeded" ? "ok" : (data.status === "Running" ? "muted" : "err");
+    $("run-steps").innerHTML = (data.steps || []).map(s => {
+      const spin = s.status === "Running" ? '<span class="spinner"></span>' : "";
+      return `<span class="step ${esc(s.status)}">${spin}${esc(s.name)} · ${esc(s.status)}</span>`;
+    }).join("");
+    setRunningTarget(data.running ? data.target : null);
+    const cancel = $("cancel");
+    if (cancel) {
+      cancel.disabled = !data.running || cancelRequested;
+      cancel.textContent = data.running
+        ? (cancelRequested ? "Cancelling..." : "Cancel run")
+        : "Run finished";
+    }
+    if (!data.running) {
+      stopPolling();
+      loadHistory();
+    }
+  } catch (err) {
+    $("run-status").textContent = String(err);
+    $("run-status").className = "err";
+  }
+}
+
+function stopPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+  currentRunId = null;
+  setRunningTarget(null);
+}
+
+async function cancelRun() {
+  if (!currentRunId || cancelRequested) return;
+  cancelRequested = true;
+  const cancel = $("cancel");
+  if (cancel) { cancel.disabled = true; cancel.textContent = "Cancelling..."; }
+  const res = await fetch("/api/ran/cancel", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ id: currentRunId })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("run-status").textContent = data.error || "cancel failed";
+    $("run-status").className = "err";
+    cancelRequested = false;
+    if (cancel) { cancel.disabled = false; cancel.textContent = "Cancel run"; }
+    return;
+  }
+  pollRun();
+}
+
+$("list").addEventListener("click", (event) => {
+  const toggle = event.target.closest(".deps-toggle");
+  if (toggle) {
+    const name = toggle.dataset.deps;
+    if (expandedDeps.has(name)) expandedDeps.delete(name);
+    else expandedDeps.add(name);
+    renderList();
+    return;
+  }
+  const item = event.target.closest(".target");
+  if (!item) return;
+  selected = item.dataset.name;
+  renderList();
+  renderDetail();
+});
+
+fetch("/api/ran/state").then(r => r.json()).then(data => {
+  state = data;
+  renderHeader();
+  renderList();
+  loadHistory();
+  if (!data.found) {
+    $("detail").innerHTML = `<div class="empty">Run <code>ntc ran init</code> to create a ranfile, then reload.</div>`;
+  } else if (data.problems && data.problems.length) {
+    renderProblems($("detail"));
+  }
+}).catch(err => { $("detail").innerHTML = `<pre>${esc(err)}</pre>`; });
+</script>
+</body>
+</html>

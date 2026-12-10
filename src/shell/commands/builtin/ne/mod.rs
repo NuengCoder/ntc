@@ -131,7 +131,9 @@ pub(crate) fn launch_ne_editor(raw_path: PathBuf, line: Option<usize>) {
             .store(line, std::sync::atomic::Ordering::SeqCst);
     }
     let path = if raw_path.is_dir() {
-        let welcome = raw_path.join("welcome.ntcEditor");
+        // The welcome buffer is one generated file in ntc's config directory,
+        // never a new file dropped into the folder being opened.
+        let welcome = crate::shell::commands::builtin::ne::editor::welcome_file_path();
         let _ = crate::shell::commands::builtin::ne::editor::refresh_welcome_file(&welcome);
         welcome
     } else {
@@ -147,7 +149,7 @@ pub(crate) fn launch_ne_editor(raw_path: PathBuf, line: Option<usize>) {
     }
 }
 
-pub(crate) fn cmd_ne(args: &str, nav: &mut Navigator) -> Result<bool> {
+pub(crate) fn cmd_ne(args: &str, _nav: &mut Navigator) -> Result<bool> {
     // Refuse nested editors inside the editor's embedded ntc shell
     // (spawned with `NTC_IN_EDITOR=1`).
     if std::env::var("NTC_IN_EDITOR").is_ok() {
@@ -156,10 +158,11 @@ pub(crate) fn cmd_ne(args: &str, nav: &mut Navigator) -> Result<bool> {
     }
     match parse_ne_action(args) {
         NeAction::Welcome => {
-            let cwd = nav.current_path();
-            let welcome = cwd.join("welcome.ntcEditor");
+            let welcome = crate::shell::commands::builtin::ne::editor::welcome_file_path();
+            // Rewritten on every `ne` so updated help text always lands.
             let _ = crate::shell::commands::builtin::ne::editor::refresh_welcome_file(&welcome);
-            print_info(&t!("misc.ne.opened_welcome", nav.current_path().display()));
+            let shown = welcome.parent().unwrap_or(&welcome).display().to_string();
+            print_info(&t!("misc.ne.opened_welcome", shown));
             launch_ne_editor(welcome, None);
         }
         NeAction::Open { path, line } => {

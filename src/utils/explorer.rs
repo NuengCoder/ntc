@@ -1,5 +1,6 @@
-use crate::config::Config;
+use crate::config::{Config, EffectiveIgcare};
 use crate::filetype::{is_supported_format_with_config, make_ignored_dir_filter, FormatConfig};
+use crate::utils::pattern::glob_match;
 use indicatif::ProgressBar;
 use rayon::iter::ParallelBridge;
 use rayon::prelude::*;
@@ -116,21 +117,6 @@ pub struct TreeNode {
     pub size: Option<u64>,
 }
 
-/// True when a file is excluded by the effective ignore lists (filename or
-/// extension). Used to annotate ignored files instead of dropping them.
-fn file_matches_ignore(
-    name: &str,
-    path: &Path,
-    ignored_files: &HashSet<String>,
-    ignored_extensions: &HashSet<String>,
-) -> bool {
-    ignored_files.contains(name)
-        || path
-            .extension()
-            .map(|ext| ignored_extensions.contains(&ext.to_string_lossy().to_lowercase()))
-            .unwrap_or(false)
-}
-
 /// Tree-render phase timings go to stderr when `config debug ON` is set.
 /// `NTC_TREE_TIMING=1` forces them on for a single run without changing the
 /// saved config. Off by default, so normal output is unchanged.
@@ -217,7 +203,7 @@ pub fn generate_tree(
         .max_depth(max_depth)
         .sort_by(|a, b| a.file_name().cmp(b.file_name()))
         .into_iter()
-        .filter_entry(make_ignored_dir_filter(&igcare.ignored_directory_names));
+        .filter_entry(make_ignored_dir_filter(&igcare));
 
     for entry in walker {
         if let Some(pb) = pb {
@@ -253,12 +239,12 @@ pub fn generate_tree(
             Some(is_supported_format_with_config(entry.path(), &fmt_cfg))
         };
         let is_ignored = !is_dir
-            && file_matches_ignore(
-                &name,
-                entry.path(),
-                &igcare.ignored_files,
-                &igcare.ignored_extensions,
-            );
+            && (fmt_cfg.is_file_ignored(&name)
+                || entry
+                    .path()
+                    .extension()
+                    .map(|ext| fmt_cfg.is_ext_ignored(&ext.to_string_lossy()))
+                    .unwrap_or(false));
 
         let idx = flat.len();
         flat.push(FlatNode {
@@ -356,9 +342,8 @@ pub fn generate_tree(
         for entry in entries.filter_map(|e| e.ok()) {
             if let Ok(ft) = entry.file_type() {
                 if ft.is_dir() {
-                    let name_lower = entry.file_name().to_string_lossy().to_lowercase();
-                    if igcare.ignored_directory_names.contains(&name_lower) {
-                        let name_orig = entry.file_name().to_string_lossy().to_string();
+                    let name_orig = entry.file_name().to_string_lossy().to_string();
+                    if igcare.dir_ignored(&name_orig) {
                         root_node.children.push(TreeNode {
                             name: name_orig,
                             path: entry.path().to_string_lossy().to_string(),
@@ -535,8 +520,8 @@ pub fn compute_tree_sizes(node: &mut TreeNode, pb: Option<&ProgressBar>, care: b
 /// Count files (respects ignored dirs). Streamed: counting a big tree must
 /// not build a `Vec` of every path.
 pub fn count_files(path: &Path) -> u64 {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    file_walker(path, &ignored_dirs).count() as u64
+    let eff = Config::effective_igcare();
+    file_walker(path, &eff).count() as u64
 }
 
 /// Size of one file, memoized in the bounded size cache.
@@ -552,7 +537,7 @@ fn path_size(path: &Path) -> u64 {
 /// Walk the files under `path`, skipping ignored directories.
 fn file_walker<'a>(
     path: &'a Path,
-    ignored_dirs: &'a HashSet<String>,
+    eff: &'a EffectiveIgcare,
 ) -> impl Iterator<Item = walkdir::DirEntry> + Send + 'a {
     WalkDir::new(path)
         .into_iter()
@@ -561,8 +546,7 @@ fn file_walker<'a>(
                 return true;
             }
             if e.file_type().is_dir() {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                return !ignored_dirs.contains(&name);
+                return !eff.dir_ignored(&e.file_name().to_string_lossy());
             }
             true
         })
@@ -581,8 +565,8 @@ where
 
 /// Calculate total size of a directory (parallel with rayon)
 pub fn calculate_dir_size(path: &Path) -> u64 {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    par_size_sum(file_walker(path, &ignored_dirs))
+    let eff = Config::effective_igcare();
+    par_size_sum(file_walker(path, &eff))
 }
 
 /// Calculate total size ignoring all exclude rules (cares about everything)
@@ -626,7 +610,7 @@ pub fn calculate_target_size_filtered(path: &Path, care: bool, rules: &IgnoreRul
     if path.is_file() {
         return calculate_file_size(path);
     }
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     par_size_sum(
         WalkDir::new(path)
             .into_iter()
@@ -640,7 +624,7 @@ pub fn calculate_target_size_filtered(path: &Path, care: bool, rules: &IgnoreRul
                         return false;
                     }
                     if !care {
-                        return !ignored_dirs.contains(&name.to_lowercase());
+                        return !eff.dir_ignored(&name);
                     }
                     true
                 } else {
@@ -654,8 +638,8 @@ pub fn calculate_target_size_filtered(path: &Path, care: bool, rules: &IgnoreRul
 
 /// Calculate total size with progress bar (parallel)
 pub fn calculate_dir_size_with_progress(path: &Path, pb: &ProgressBar) -> u64 {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
-    file_walker(path, &ignored_dirs)
+    let eff = Config::effective_igcare();
+    file_walker(path, &eff)
         .par_bridge()
         .map(|e| {
             pb.inc(1);
@@ -1398,27 +1382,31 @@ mod tests {
     }
 
     #[test]
-    fn file_matches_ignore_detects_name_and_extension() {
-        let ignored_files = HashSet::from(["Cargo.lock".to_string()]);
-        let ignored_extensions = HashSet::from(["log".to_string()]);
-        assert!(file_matches_ignore(
-            "Cargo.lock",
-            Path::new("Cargo.lock"),
-            &ignored_files,
-            &ignored_extensions
-        ));
-        assert!(file_matches_ignore(
-            "app.log",
-            Path::new("app.log"),
-            &ignored_files,
-            &ignored_extensions
-        ));
-        assert!(!file_matches_ignore(
-            "main.rs",
-            Path::new("main.rs"),
-            &ignored_files,
-            &ignored_extensions
-        ));
+    fn format_config_detects_name_and_extension_ignores() {
+        let cfg = FormatConfig {
+            ignored_files: HashSet::from(["Cargo.lock".to_string()]),
+            ignored_extensions: HashSet::from(["log".to_string()]),
+            ..Default::default()
+        };
+        assert!(cfg.is_file_ignored("Cargo.lock"));
+        assert!(cfg.is_ext_ignored("log"));
+        assert!(cfg.is_ext_ignored(".LOG"));
+        assert!(!cfg.is_file_ignored("main.rs"));
+        assert!(!cfg.is_ext_ignored("rs"));
+    }
+
+    #[test]
+    fn format_config_supports_wildcard_ignore_patterns() {
+        let cfg = FormatConfig {
+            ignored_files: HashSet::from(["*.lock".to_string()]),
+            ignored_extensions: HashSet::from(["log*".to_string()]),
+            ..Default::default()
+        };
+        assert!(cfg.is_file_ignored("Cargo.lock"));
+        assert!(cfg.is_ext_ignored("log"));
+        assert!(cfg.is_ext_ignored("log.1"));
+        assert!(!cfg.is_file_ignored("Cargo.toml"));
+        assert!(!cfg.is_ext_ignored("rs"));
     }
 
     #[test]
@@ -1805,34 +1793,6 @@ fn push_ignore_pattern(list: &mut Vec<String>, pattern: &str) {
     if !pattern.is_empty() && !list.contains(&pattern) {
         list.push(pattern);
     }
-}
-
-/// Case-insensitive `*` / `?` match; `*` spans any run, including empty.
-fn glob_match(pattern: &str, text: &str) -> bool {
-    let pattern: Vec<char> = pattern.chars().flat_map(char::to_lowercase).collect();
-    let text: Vec<char> = text.chars().flat_map(char::to_lowercase).collect();
-    let (mut pi, mut ti) = (0usize, 0usize);
-    let (mut star, mut mark) = (None::<usize>, 0usize);
-    while ti < text.len() {
-        if pi < pattern.len() && (pattern[pi] == '?' || pattern[pi] == text[ti]) {
-            pi += 1;
-            ti += 1;
-        } else if pi < pattern.len() && pattern[pi] == '*' {
-            star = Some(pi);
-            mark = ti;
-            pi += 1;
-        } else if let Some(start) = star {
-            pi = start + 1;
-            mark += 1;
-            ti = mark;
-        } else {
-            return false;
-        }
-    }
-    while pi < pattern.len() && pattern[pi] == '*' {
-        pi += 1;
-    }
-    pi == pattern.len()
 }
 
 /// Drop nodes matched by `rules`: an ignored directory disappears with its

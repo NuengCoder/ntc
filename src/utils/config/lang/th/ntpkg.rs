@@ -361,11 +361,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "เครื่องมือ CLI ของ Azure DevOps".into(),
     );
 
-    m.insert("ntpkg.src_docker".into(), "Docker - รันไทม์คอนเทนเนอร์".into());
+    m.insert(
+        "ntpkg.src_docker".into(),
+        "Docker Desktop - เอนจินคอนเทนเนอร์ + GUI (engine, compose, Kubernetes)".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_docker_cli".into(),
+        "Docker CLI - ไบนารี docker/dockerd แบบสแตนด์อโลน (มินิ Docker)".into(),
+    );
 
     m.insert(
         "ntpkg.src_docker_compose".into(),
         "Docker Compose - การจัดวงคอนเทนเนอร์หลายตัว".into(),
+    );
+
+    m.insert(
+        "ntpkg.src_postman".into(),
+        "Postman - ไคลเอนต์ API สำหรับสร้างและทดสอบ HTTP API".into(),
     );
 
     m.insert(

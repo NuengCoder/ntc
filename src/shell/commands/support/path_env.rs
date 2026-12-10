@@ -24,7 +24,9 @@ use crate::output::{print_info, print_success};
 use crate::t;
 #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
 use crate::utils::theme::style::ThemeColorize;
-#[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+// `anyhow!` is needed on every platform: the supported branches below use it,
+// and so does the `platform_unsupported` fallback compiled for targets such as
+// Android. Gating this import on windows/linux/macos breaks that fallback.
 use anyhow::anyhow;
 use anyhow::Result;
 #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
@@ -700,6 +702,120 @@ fn split_path(value: &str) -> Vec<String> {
         .collect()
 }
 
+/// Read the stored `PATH` entries of one level (user or system) without
+/// editing anything, for read-only displays such as `serve mycom`.
+/// `None` when this platform keeps no editable `PATH` store.
+pub(crate) fn read_entries(user: bool) -> Option<Vec<String>> {
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+    {
+        let level = if user { Level::User } else { Level::System };
+        read_path(level).ok().map(|value| split_path(&value))
+    }
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+    {
+        let _ = user;
+        None
+    }
+}
+
+/// True when this process can write privileged stores: an elevated
+/// administrator on Windows, root elsewhere.
+pub(crate) fn is_privileged() -> bool {
+    #[cfg(windows)]
+    {
+        std::process::Command::new("whoami")
+            .args(["/groups"])
+            .output()
+            .ok()
+            .map(|out| String::from_utf8_lossy(&out.stdout).contains("S-1-16-12288"))
+            .unwrap_or(false)
+    }
+    #[cfg(unix)]
+    {
+        // SAFETY: `geteuid` takes no arguments and has no preconditions.
+        unsafe { libc::geteuid() == 0 }
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        false
+    }
+}
+
+/// Move the entry at `from` to position `to`, both 0-based positions in the
+/// resulting list. Used by the dashboard's drag-and-drop editor.
+#[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+fn reorder_entries(entries: &mut Vec<String>, from: usize, to: usize) -> Result<()> {
+    if from >= entries.len() {
+        return Err(anyhow!(
+            "{}",
+            t!("cmd.pathman.idx_out_of_range", from + 1, entries.len())
+        ));
+    }
+    if to >= entries.len() {
+        return Err(anyhow!(
+            "{}",
+            t!("cmd.pathman.idx_out_of_range", to + 1, entries.len())
+        ));
+    }
+    if from != to {
+        let entry = entries.remove(from);
+        entries.insert(to, entry);
+    }
+    Ok(())
+}
+
+/// Apply one edit to a level's stored `PATH` and write it back, returning the
+/// new entry list. `serve mycom --allow-edit` uses this so the browser and the
+/// `usrpath` / `syspath` commands share one implementation; the CLI keeps its
+/// own printing of hints. `target` is the destination of a `move`.
+pub(crate) fn edit_entries(
+    user: bool,
+    action: &str,
+    value: &str,
+    index: usize,
+    target: usize,
+) -> Result<Vec<String>> {
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+    {
+        let level = if user { Level::User } else { Level::System };
+        let mut entries = split_path(&read_path(level)?);
+        let needle = normalize_path(value);
+        match action {
+            "add" => {
+                if value.trim().is_empty() {
+                    return Err(anyhow!("{}", t!("cmd.pathman.empty_path")));
+                }
+                if entries.iter().any(|entry| normalize_path(entry) == needle) {
+                    return Err(anyhow!(
+                        "{}",
+                        t!("cmd.pathman.already_in_path", value.trim())
+                    ));
+                }
+                entries.push(value.trim().to_string());
+            }
+            "remove" => {
+                let before = entries.len();
+                entries.retain(|entry| normalize_path(entry) != needle);
+                if entries.len() == before {
+                    return Err(anyhow!(
+                        "{}",
+                        t!("cmd.pathman.not_found_in_path", value.trim())
+                    ));
+                }
+            }
+            "move" => reorder_entries(&mut entries, index, target)?,
+            other => return Err(anyhow!("unknown PATH action: {}", other)),
+        }
+        write_path(level, &join_path(&entries))?;
+        Ok(entries)
+    }
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+    {
+        let _ = (user, action, value, index, target);
+        Err(anyhow!("{}", t!("cmd.pathman.platform_unsupported")))
+    }
+}
+
 #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
 fn join_path(entries: &[String]) -> String {
     entries.join(&PATH_SEP.to_string())
@@ -717,6 +833,44 @@ fn normalize_path(s: &str) -> String {
     #[cfg(not(windows))]
     {
         trimmed.to_string()
+    }
+}
+
+#[cfg(all(test, any(windows, target_os = "linux", target_os = "macos")))]
+mod reorder_tests {
+    use super::*;
+
+    fn entries() -> Vec<String> {
+        ["a", "b", "c", "d"].iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn moving_down_places_the_entry_at_the_destination() {
+        let mut list = entries();
+        reorder_entries(&mut list, 0, 2).unwrap();
+        assert_eq!(list, vec!["b", "c", "a", "d"]);
+    }
+
+    #[test]
+    fn moving_up_places_the_entry_at_the_destination() {
+        let mut list = entries();
+        reorder_entries(&mut list, 3, 1).unwrap();
+        assert_eq!(list, vec!["a", "d", "b", "c"]);
+    }
+
+    #[test]
+    fn moving_to_the_same_position_is_a_no_op() {
+        let mut list = entries();
+        reorder_entries(&mut list, 2, 2).unwrap();
+        assert_eq!(list, entries());
+    }
+
+    #[test]
+    fn out_of_range_positions_are_rejected_without_changing_the_list() {
+        let mut list = entries();
+        assert!(reorder_entries(&mut list, 4, 0).is_err());
+        assert!(reorder_entries(&mut list, 0, 4).is_err());
+        assert_eq!(list, entries());
     }
 }
 

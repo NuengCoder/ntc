@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc tutorial</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b7cf6'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='15' font-weight='700' fill='%23fff' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #11161d; --panel-2: #151c25; --line: #1f2733;
+    --text: #e6edf3; --dim: #8b98a5; --accent: #8b7cf6; --accent-2: #5eead4;
+    --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    /* Overwritten from /api/tutorial/info with the active ntc theme. */
+    --term-bg: #0a0f15; --term-fg: #c7d2de; --term-muted: #5c6875;
+    --term-prompt: #5eead4; --term-arrow: #5eead4; --term-error: #f0a3a3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  /* align-content:start keeps the rows from stretching on short pages. */
+  .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; align-content: start; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #0b0f14; }
+  .name { font-weight: 650; letter-spacing: .2px; }
+  .sub { font-size: 12px; color: var(--dim); }
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #64707d; margin: 0 0 6px 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    padding: 7px 9px; border: 1px solid transparent; border-radius: 9px;
+    background: none; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .nav-item .num { min-width: 18px; font-size: 11px; color: #64707d; font-variant-numeric: tabular-nums; }
+  .nav-item .key { font-weight: 600; font-size: 13px; }
+  .nav-item .cnt { margin-left: auto; font-size: 11px; color: #64707d; font-variant-numeric: tabular-nums; }
+  .nav-item .cnt.full { color: var(--green); }
+  .nav-item .cnt.live { color: var(--accent-2); }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.on { background: #1b2230; border-color: #2a3547; }
+  .nav-item.on .num, .nav-item.on .cnt { color: var(--accent-2); }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px;
+    display: flex; flex-direction: column; gap: 8px; }
+  .ws { font-size: 11px; color: var(--dim); word-break: break-all; }
+  .ws code { color: #c7d2de; }
+  main { min-width: 0; padding: 26px 30px 48px; }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  .lede { color: var(--dim); margin: 0 0 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .howto { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin: 18px 0 22px; }
+  .howto h2 { font-size: 13px; margin: 0 0 8px; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+  .howto ol { margin: 0; padding-left: 18px; color: #c7d2de; }
+  .howto code { background: #0e141b; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .lesson-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .lesson-card:hover { border-color: #33405a; background: var(--panel-2); }
+  .lesson-card .top { display: flex; align-items: baseline; gap: 8px; }
+  .lesson-card .key { font-weight: 650; }
+  .lesson-card .title { color: var(--dim); font-size: 13px; }
+  .lesson-card .summary { color: #9aa7b4; font-size: 12.5px; }
+  .bar { height: 4px; border-radius: 3px; background: #1d2531; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .bar > i.full { background: var(--green); }
+  .lesson-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
+  .lesson-head .grow { flex: 1; min-width: 0; }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+    color: var(--dim); white-space: nowrap; }
+  .pill.full { color: var(--green); border-color: #1d4d3a; }
+  .pill.live { color: var(--accent-2); border-color: #234a52; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin: 14px 0 18px; flex-wrap: wrap; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #2a3547;
+    border-radius: 12px; padding: 15px 17px; margin-bottom: 12px; }
+  .step.done { border-left-color: var(--green); background: #101a16; }
+  .step.current { border-left-color: var(--accent); box-shadow: 0 0 0 1px #2a3547 inset; }
+  .step-head { display: flex; align-items: center; gap: 10px; }
+  .step-head .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .step-head .done-btn { margin-left: auto; }
+  .goal { margin: 8px 0 10px; }
+  .cmd { display: flex; align-items: stretch; gap: 8px; }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: pre; background: #0e141b;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; color: var(--accent-2);
+    font: 13px/1.4 "Cascadia Code", "Consolas", ui-monospace, monospace; }
+  button {
+    font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 11px; cursor: pointer; white-space: nowrap;
+  }
+  button:hover { border-color: #33405a; background: #1a2230; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0b0f14; font-weight: 650; }
+  button.primary:hover { background: #9d90f8; }
+  button.ghost { background: none; color: var(--dim); }
+  button:disabled { opacity: .55; cursor: default; }
+  .hint { margin-top: 10px; }
+  .hint summary { cursor: pointer; color: var(--dim); font-size: 12.5px; }
+  .hint p { margin: 6px 0 0; color: #c7d2de; }
+  .also { margin: 10px 0 0; font-size: 12.5px; color: var(--dim); }
+  .also code { color: #c7d2de; }
+  .lab { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 12px 14px 14px; margin: 0 0 18px; }
+  .lab.good { border-left-color: var(--green); }
+  .lab.bad { border-left-color: var(--red); }
+  .lab-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+  .lab-head .path { font: 12px/1.4 "Cascadia Code", "Consolas", ui-monospace, monospace; color: var(--accent-2); }
+  .lab-head .grow { flex: 1; }
+  .lab-out { background: var(--term-bg); border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 12px; height: 320px; overflow: auto; margin: 0; color: var(--term-fg);
+    font: 12.5px/1.5 "Cascadia Code", "Consolas", ui-monospace, monospace;
+    white-space: pre-wrap; word-break: break-word; }
+  .lab-out.bad { color: var(--term-error); }
+  .lab-out:empty { color: var(--term-muted); }
+  .lab-out:empty::before { content: "Run a step to see its output here."; }
+  .lab-run { display: flex; gap: 8px; margin-top: 9px; }
+  .lab-run .ps { color: var(--term-prompt); font: 13px/1.5 "Cascadia Code", "Consolas", ui-monospace, monospace;
+    align-self: center; white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+  .lab-run .ps .arrow { color: var(--term-arrow); }
+  .lab-run input { flex: 1; min-width: 0; font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    font-size: 13px; }
+  .toast { position: fixed; right: 18px; bottom: 18px; background: var(--panel-2);
+    border: 1px solid var(--line); border-left: 3px solid var(--accent-2); border-radius: 9px;
+    padding: 9px 14px; opacity: 0; transform: translateY(8px); transition: .18s ease; pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; }
+  .empty { color: var(--dim); }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line);
+      gap: 12px; padding: 14px; }
+    .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .nav-label, .side-foot .ws { display: none; }
+    .nav-item { width: auto; flex: 0 0 auto; }
+    .nav-item .cnt { margin-left: 6px; }
+    .side-foot { margin: 0; border: 0; padding: 0; }
+    main { padding: 18px 14px 40px; }
+    .cards { grid-template-columns: 1fr; }
+    .lab-run { flex-wrap: wrap; }
+    .lab-run input { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <div class="name">ntc tutorial</div>
+        <div class="sub">guided lessons</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Lessons">
+      <div class="nav-label">Lessons</div>
+    </nav>
+    <div class="side-foot">
+      <div class="ws">Workspace: <code id="ws">…</code></div>
+      <button class="ghost" id="reset">Reset progress</button>
+    </div>
+  </aside>
+  <main id="main">
+    <p class="empty">Loading lessons…</p>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "ntc.tutorial.progress";
+  var state = {
+    lessons: [], workspace: "", view: "overview", progress: {},
+    full: false, lab: null, log: "", tone: "", busy: false, theme: null
+  };
+
+  function esc(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // ── theme ───────────────────────────────────────────────────────────────
+  // A terminal's named SGR codes (30..37 / 90..97) mean "palette entry N".
+  // ntc theme colours are themselves named palette entries, so these xterm
+  // values are what a theme resolves to; applyTheme fills them in from the
+  // server, and truecolor / 256-colour escapes carry their own RGB.
+  var ANSI_16 = [
+    "#000000", "#800000", "#008000", "#808000", "#000080", "#800080", "#008080", "#c0c0c0",
+    "#808080", "#ff0000", "#00ff00", "#ffff00", "#0000ff", "#ff00ff", "#00ffff", "#ffffff"
+  ];
+
+  function applyTheme(theme) {
+    if (!theme) return;
+    var root = document.documentElement;
+    var terminal = theme.terminal || {};
+    if (terminal.bg) root.style.setProperty("--term-bg", terminal.bg);
+    if (terminal.fg) root.style.setProperty("--term-fg", terminal.fg);
+    var ansi = theme.ansi || [];
+    for (var i = 0; i < ansi.length && i < 16; i++) {
+      root.style.setProperty("--ansi-" + i, ansi[i]);
+    }
+    var roles = theme.shell || {};
+    var map = {
+      prompt: "--term-prompt", arrow: "--term-arrow", success: "--term-success",
+      error: "--term-error", warning: "--term-warning", info: "--term-info",
+      muted: "--term-muted"
+    };
+    Object.keys(map).forEach(function (key) {
+      if (roles[key]) root.style.setProperty(map[key], roles[key]);
+    });
+  }
+
+  // xterm-256 index to CSS, matching the Rust `ansi_rgb` used by the theme.
+  function ansi256(n) {
+    if (n === undefined || isNaN(n)) return null;
+    if (n < 16) return "var(--ansi-" + n + ", " + ANSI_16[n] + ")";
+    if (n < 232) {
+      var x = n - 16;
+      var step = function (v) { return v === 0 ? 0 : 55 + v * 40; };
+      return "rgb(" + step(Math.floor(x / 36)) + "," +
+        step(Math.floor((x % 36) / 6)) + "," + step(x % 6) + ")";
+    }
+    var grey = 8 + (n - 232) * 10;
+    return "rgb(" + grey + "," + grey + "," + grey + ")";
+  }
+
+  // ANSI SGR sequences -> HTML spans, escaped and styled from the theme.
+  function ansiToHtml(text) {
+    var source = String(text == null ? "" : text);
+    var out = "";
+    var open = false;
+    var fg = null, bg = null;
+    var bold = false, dim = false, italic = false, underline = false, inverse = false;
+
+    function reset() {
+      fg = null; bg = null;
+      bold = dim = italic = underline = inverse = false;
+    }
+
+    function styleAttr() {
+      var css = [];
+      if (inverse) {
+        css.push("color:" + (bg || "var(--term-bg, #0a0f15)"));
+        css.push("background:" + (fg || "var(--term-fg, #c7d2de)"));
+      } else {
+        if (fg) css.push("color:" + fg);
+        if (bg) css.push("background:" + bg);
+      }
+      if (bold) css.push("font-weight:700");
+      if (dim) css.push("opacity:.72");
+      if (italic) css.push("font-style:italic");
+      if (underline) css.push("text-decoration:underline");
+      return css.join(";");
+    }
+
+    function emit(chunk) {
+      if (!chunk) return;
+      var css = styleAttr();
+      if (css) {
+        if (open) out += "</span>";
+        out += '<span style="' + css + '">';
+        open = true;
+      } else if (open) {
+        out += "</span>";
+        open = false;
+      }
+      out += esc(chunk);
+    }
+
+    function applySgr(params) {
+      var codes = params === "" ? [0] : params.split(";").map(function (value) {
+        return value === "" ? 0 : Number(value);
+      });
+      for (var i = 0; i < codes.length; i++) {
+        var code = codes[i];
+        if (code === 0) reset();
+        else if (code === 1) bold = true;
+        else if (code === 2) dim = true;
+        else if (code === 3) italic = true;
+        else if (code === 4) underline = true;
+        else if (code === 7) inverse = true;
+        else if (code === 22) { bold = false; dim = false; }
+        else if (code === 23) italic = false;
+        else if (code === 24) underline = false;
+        else if (code === 27) inverse = false;
+        else if (code >= 30 && code <= 37) {
+          fg = "var(--ansi-" + (code - 30) + ", " + ANSI_16[code - 30] + ")";
+        } else if (code === 39) fg = null;
+        else if (code >= 40 && code <= 47) {
+          bg = "var(--ansi-" + (code - 40) + ", " + ANSI_16[code - 40] + ")";
+        } else if (code === 49) bg = null;
+        else if (code >= 90 && code <= 97) {
+          var hi = code - 90 + 8;
+          fg = "var(--ansi-" + hi + ", " + ANSI_16[hi] + ")";
+        } else if (code >= 100 && code <= 107) {
+          var hib = code - 100 + 8;
+          bg = "var(--ansi-" + hib + ", " + ANSI_16[hib] + ")";
+        } else if (code === 38 || code === 48) {
+          var mode = codes[i + 1];
+          var value = null;
+          if (mode === 5) {
+            value = ansi256(codes[i + 2]);
+            i += 2;
+          } else if (mode === 2) {
+            value = "rgb(" + (codes[i + 2] || 0) + "," + (codes[i + 3] || 0) + "," +
+              (codes[i + 4] || 0) + ")";
+            i += 4;
+          }
+          if (value) {
+            if (code === 38) fg = value; else bg = value;
+          }
+        }
+      }
+    }
+
+    var i = 0;
+    while (i < source.length) {
+      var start = source.indexOf("\x1b", i);
+      if (start < 0) { emit(source.slice(i)); break; }
+      emit(source.slice(i, start));
+      var kind = source[start + 1];
+      if (kind === "[") {
+        var end = start + 2;
+        while (end < source.length && !(source[end] >= "@" && source[end] <= "~")) end++;
+        if (end >= source.length) break;
+        if (source[end] === "m") applySgr(source.slice(start + 2, end));
+        i = end + 1;
+      } else if (kind === "]") {
+        var bell = source.indexOf("\x07", start + 2);
+        var terminator = source.indexOf("\x1b\\", start + 2);
+        if (bell < 0 && terminator < 0) break;
+        i = (bell < 0 || (terminator >= 0 && terminator < bell))
+          ? terminator + 2
+          : bell + 1;
+      } else {
+        i = start + 2;
+      }
+    }
+    if (open) out += "</span>";
+    return out;
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state.progress)); } catch (e) {}
+  }
+  function doneSet(key) {
+    return new Set(state.progress[key] || []);
+  }
+  function activeLab(lesson) {
+    return state.full && state.lab && state.lab.lesson === lesson.key ? state.lab : null;
+  }
+  function doneCount(lesson) {
+    var lab = activeLab(lesson);
+    if (lab) return lab.step;
+    if (state.full) return 0;
+    return doneSet(lesson.key).size;
+  }
+  function totalSteps() {
+    return state.lessons.reduce(function (n, l) { return n + l.steps.length; }, 0);
+  }
+  function totalDone() {
+    return state.lessons.reduce(function (n, l) { return n + doneCount(l); }, 0);
+  }
+  function byKey(key) {
+    for (var i = 0; i < state.lessons.length; i++) {
+      if (state.lessons[i].key === key) return state.lessons[i];
+    }
+    return null;
+  }
+  function toast(message) {
+    var el = document.getElementById("toast");
+    el.textContent = message;
+    el.classList.add("on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { el.classList.remove("on"); }, 1600);
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); toast("Copied"); } catch (e) { toast("Copy failed"); }
+      document.body.removeChild(area);
+    }
+  }
+  function post(path, payload) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {})
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        return data;
+      });
+    });
+  }
+
+  // ── lab ───────────────────────────────────────────────────────────────
+  function appendLog(text) {
+    if (!text) return;
+    state.log = (state.log ? state.log + "\n" : "") + text;
+  }
+  function applyLab(data) {
+    state.lab = {
+      lesson: data.lesson, step: data.step, steps: data.steps,
+      cwd: data.cwd, done: data.lesson_done
+    };
+  }
+  function labPath(cwd) {
+    return !cwd || cwd === "." ? "lab" : "lab/" + cwd;
+  }
+  function prompt() {
+    return state.lab ? labPath(state.lab.cwd) + " $" : "$";
+  }
+  function promptHtml() {
+    if (!state.lab) return '<span class="arrow">$</span>';
+    return '<span class="path">' + esc(labPath(state.lab.cwd)) + '</span> ' +
+      '<span class="arrow">$</span>';
+  }
+  function openLesson(key) {
+    if (!state.full) return;
+    state.lab = null;
+    state.log = "";
+    state.tone = "";
+    state.busy = true;
+    render();
+    post("/api/tutorial/open", { lesson: key })
+      .then(function (data) {
+        applyLab(data);
+        appendLog(prompt() + " tutorial " + data.lesson);
+        if (data.output) appendLog(data.output);
+        state.tone = data.failed ? "bad" : "";
+      })
+      .catch(function (error) {
+        appendLog(error.message);
+        state.tone = "bad";
+      })
+      .then(function () {
+        state.busy = false;
+        render();
+        focusInput();
+      });
+  }
+  function focusInput() {
+    var input = document.getElementById("lab-in");
+    if (input) input.focus();
+  }
+  function runLine() {
+    var input = document.getElementById("lab-in");
+    if (!state.lab || state.busy || !input) return;
+    var line = input.value.trim();
+    if (!line) return;
+    if (line === "clear" || line === "cls") {
+      state.log = "";
+      input.value = "";
+      render();
+      focusInput();
+      return;
+    }
+    input.value = "";
+    appendLog(prompt() + " " + line);
+    state.busy = true;
+    state.tone = "";
+    render();
+    var before = state.lab.step;
+    post("/api/tutorial/run", { line: line })
+      .then(function (data) {
+        applyLab(data);
+        // The tutorial engine prints the "step done" line and the next step
+        // itself, so the reply is all the page needs to show.
+        if (data.output) appendLog(data.output);
+        state.tone = data.failed ? "bad" : data.step > before ? "good" : "";
+      })
+      .catch(function (error) {
+        appendLog(error.message);
+        state.tone = "bad";
+      })
+      .then(function () {
+        state.busy = false;
+        render();
+        focusInput();
+      });
+  }
+  function skipStep() {
+    if (!state.lab || state.busy) return;
+    state.busy = true;
+    appendLog(prompt() + " tutorial skip");
+    post("/api/tutorial/skip", {})
+      .then(function (data) {
+        applyLab(data);
+        if (data.output) appendLog(data.output);
+        state.tone = data.failed ? "bad" : "";
+      })
+      .catch(function (error) {
+        appendLog(error.message);
+        state.tone = "bad";
+      })
+      .then(function () {
+        state.busy = false;
+        render();
+        focusInput();
+      });
+  }
+  function showHint() {
+    var hint = document.querySelector(".step.current .hint");
+    if (!hint) {
+      toast("No open step");
+      return;
+    }
+    hint.open = true;
+    hint.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  // ── rendering ────────────────────────────────────────────────────────
+  function renderNav() {
+    var nav = document.getElementById("nav");
+    var html = '<div class="nav-label">Lessons</div>';
+    html += '<button class="nav-item' + (state.view === "overview" ? " on" : "") +
+      '" data-view="overview"><span class="num">◎</span><span class="key">Overview</span></button>';
+    state.lessons.forEach(function (lesson, i) {
+      var done = doneCount(lesson);
+      var full = done === lesson.steps.length;
+      var live = !!activeLab(lesson);
+      html += '<button class="nav-item' + (state.view === lesson.key ? " on" : "") +
+        '" data-view="' + esc(lesson.key) + '">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="key">' + esc(lesson.key) + '</span>' +
+        '<span class="cnt' + (full ? " full" : live ? " live" : "") + '">' + done + "/" + lesson.steps.length + '</span>' +
+        '</button>';
+    });
+    nav.innerHTML = html;
+  }
+
+  function renderOverview() {
+    var done = totalDone();
+    var total = totalSteps();
+    var html = "<h1>Guided tutorial</h1>";
+    if (state.full) {
+      html += '<p class="lede">Pick a lesson and type its commands in the shell panel — it is a real ntc shell, ' +
+        'so `cd`, aliases and variables carry from one step to the next.</p>';
+    } else {
+      html += '<p class="lede">Read a lesson here, then practise it in the ntc shell — the page never runs a command for you.</p>';
+    }
+    html += '<div class="cards">' +
+      '<div class="stat"><div class="v">' + state.lessons.length + '</div><div class="k">lessons</div></div>' +
+      '<div class="stat"><div class="v">' + total + '</div><div class="k">steps</div></div>' +
+      '<div class="stat"><div class="v">' + done + '</div><div class="k">done</div></div>' +
+      '<div class="stat"><div class="v">' + (total - done) + '</div><div class="k">remaining</div></div>' +
+      '</div>';
+    html += '<div class="howto"><h2>How to practise</h2><ol>' +
+      '<li>Open a lesson and read the step.</li>' +
+      (state.full
+        ? '<li>Type the command into the shell panel and press Enter — the shell runs it.</li>' +
+          '<li>The step is marked done by the tutorial itself; <strong>Hint</strong> reveals one nudge and <strong>Skip step</strong> moves on.</li>'
+        : '<li>Run <code>tutorial &lt;lesson&gt;</code> in the ntc shell (for example <code>tutorial cd</code>).</li>' +
+          '<li>Type the step command yourself; <code>tutorial hint</code> nudges, <code>tutorial skip</code> moves on.</li>') +
+      '</ol></div>';
+    html += '<div class="cards">';
+    state.lessons.forEach(function (lesson, i) {
+      var count = doneCount(lesson);
+      var pct = Math.round((count / lesson.steps.length) * 100);
+      html += '<div class="lesson-card" data-view="' + esc(lesson.key) + '">' +
+        '<div class="top"><span class="key">' + (i + 1) + '. ' + esc(lesson.key) + '</span>' +
+        '<span class="title">' + esc(lesson.title) + '</span></div>' +
+        '<div class="summary">' + esc(lesson.summary) + '</div>' +
+        '<div class="bar"><i class="' + (count === lesson.steps.length ? "full" : "") +
+        '" style="width:' + pct + '%"></i></div>' +
+        '<div class="summary">' + count + " / " + lesson.steps.length +
+        (state.full ? ' steps' : ' steps done') + '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+    document.getElementById("main").innerHTML = html;
+  }
+
+  function labPanel(lesson) {
+    var lab = activeLab(lesson);
+    var tone = state.tone ? " " + state.tone : "";
+    var html = '<div class="lab' + tone + '">';
+    html += '<div class="lab-head"><strong>Shell</strong>' +
+      '<span class="path">' + (lab ? esc(labPath(lab.cwd)) : state.busy ? "starting…" : "not started") +
+      '</span><span class="grow"></span>';
+    if (lab) {
+      html += '<button class="ghost" data-lab="hint"' + (lab.done ? " disabled" : "") + '>Hint</button>' +
+        '<button class="ghost" data-lab="skip"' + (lab.done || state.busy ? " disabled" : "") + '>Skip step</button>' +
+        '<button class="ghost" data-lab="clear"' + (state.busy ? " disabled" : "") + '>Clear</button>' +
+        '<button class="ghost" data-lab="restart"' + (state.busy ? " disabled" : "") + '>Restart</button>';
+    } else {
+      html += '<button class="primary" data-lab="start"' + (state.busy ? " disabled" : "") + '>Start lesson in the shell</button>';
+    }
+    html += "</div>";
+    html += '<pre class="lab-out' + (tone === " bad" ? " bad" : "") + '" id="lab-out">' + ansiToHtml(state.log) + "</pre>";
+    if (lab && !lab.done) {
+      html += '<div class="lab-run"><span class="ps">' + promptHtml() + '</span>' +
+        '<input id="lab-in" placeholder="Type the step command and press Enter" ' +
+        'autocomplete="off" spellcheck="false" autofocus>' +
+        '<button class="primary" data-lab="run"' + (state.busy ? " disabled" : "") + '>Run</button></div>';
+    } else if (lab && lab.done) {
+      html += '<p class="also">Lesson complete — open another lesson from the sidebar.</p>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderLesson(lesson) {
+    var lab = activeLab(lesson);
+    var done = state.full ? new Set() : doneSet(lesson.key);
+    var complete = lab ? lab.done : done.size === lesson.steps.length;
+    var pill = lab
+      ? '<span class="pill live">step ' + Math.min(lab.step + 1, lesson.steps.length) + " / " + lesson.steps.length + "</span>"
+      : '<span class="pill' + (complete ? " full" : "") + '">' + done.size + " / " +
+        lesson.steps.length + " done</span>";
+    var html = '<div class="lesson-head"><div class="grow"><h1>' + esc(lesson.key) + ' · ' +
+      esc(lesson.title) + '</h1><p class="lede">' + esc(lesson.summary) + '</p></div>' + pill + '</div>';
+    html += '<div class="toolbar">' + (state.full
+      ? '<button class="primary" data-lab="' + (lab ? "restart" : "start") + '">' +
+        (lab ? "Restart lesson" : "Start lesson in the shell") + '</button>'
+      : '<button class="primary" data-copy="' + esc("tutorial " + lesson.key) + '">Copy “tutorial ' +
+        esc(lesson.key) + '”</button>') +
+      '<button class="ghost" data-view="overview">All lessons</button></div>';
+    if (state.full) html += labPanel(lesson);
+    lesson.steps.forEach(function (step, i) {
+      var mark = "";
+      if (lab) {
+        if (i < lab.step) mark = " done";
+        else if (i === lab.step) mark = " current";
+      } else if (!state.full && done.has(i)) {
+        mark = " done";
+      }
+      var isDone = state.full ? !!lab && i < lab.step : done.has(i);
+      html += '<article class="step' + mark + '">' +
+        '<div class="step-head"><span class="label">Step ' + (i + 1) + " of " + lesson.steps.length +
+        '</span>' +
+        (state.full
+          ? ""
+          : '<button class="' + (isDone ? "ghost" : "") + ' done-btn" data-done="' + i + '">' +
+            (isDone ? "Done ✓" : "Mark done") + '</button>') +
+        '</div>' +
+        '<p class="goal">' + esc(step.goal) + '</p>' +
+        '<div class="cmd"><code>' + esc(step.command) + '</code>' +
+        '<button data-copy="' + esc(step.command) + '">Copy</button></div>' +
+        '<details class="hint"><summary>Hint</summary><p>' + esc(step.hint) + '</p></details>' +
+        (step.also_try && step.also_try.trim()
+          ? '<p class="also">Also try: <code>' + esc(step.also_try) + '</code></p>'
+          : "") +
+        '</article>';
+    });
+    document.getElementById("main").innerHTML = html;
+    var out = document.getElementById("lab-out");
+    if (out) out.scrollTop = out.scrollHeight;
+  }
+
+  function render() {
+    renderNav();
+    if (state.view === "overview") {
+      renderOverview();
+    } else {
+      var lesson = byKey(state.view);
+      if (lesson) renderLesson(lesson); else renderOverview();
+    }
+  }
+
+  function go(view) {
+    state.view = view;
+    if (view === "overview") {
+      history.replaceState(null, "", location.pathname);
+    } else {
+      history.replaceState(null, "", "#" + view);
+    }
+    if (state.full && view !== "overview") {
+      var lesson = byKey(view);
+      if (lesson && !activeLab(lesson)) {
+        openLesson(view);
+        return;
+      }
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function toggle(lesson, index) {
+    var done = doneSet(lesson.key);
+    if (done.has(index)) done.delete(index); else done.add(index);
+    state.progress[lesson.key] = Array.from(done).sort(function (a, b) { return a - b; });
+    save();
+    render();
+  }
+
+  document.addEventListener("click", function (event) {
+    var target = event.target.closest("[data-view],[data-copy],[data-done],[data-lab]");
+    if (!target || target.disabled) return;
+    if (target.dataset.copy !== undefined) {
+      copy(target.dataset.copy);
+      return;
+    }
+    if (target.dataset.done !== undefined) {
+      toggle(byKey(state.view), Number(target.dataset.done));
+      return;
+    }
+    if (target.dataset.lab) {
+      var lesson = byKey(state.view);
+      switch (target.dataset.lab) {
+        case "start":
+        case "restart":
+          if (lesson) openLesson(lesson.key);
+          break;
+        case "run":
+          runLine();
+          break;
+        case "skip":
+          skipStep();
+          break;
+        case "clear":
+          state.log = "";
+          state.tone = "";
+          render();
+          focusInput();
+          break;
+        case "hint":
+          showHint();
+          break;
+      }
+      return;
+    }
+    go(target.dataset.view);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.target && event.target.id === "lab-in" && event.key === "Enter") {
+      event.preventDefault();
+      runLine();
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (state.full) {
+      if (state.lab && window.confirm("Lift the fixtures back to their start and restart this lesson?")) {
+        openLesson(state.lab.lesson);
+      }
+      return;
+    }
+    if (!window.confirm("Clear the step progress saved in this browser?")) return;
+    state.progress = {};
+    save();
+    render();
+    toast("Progress cleared");
+  });
+
+  function start() {
+    var wanted = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    state.progress = load();
+    fetch("/api/tutorial/info")
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        state.lessons = data.lessons || [];
+        state.workspace = data.workspace || "";
+        state.full = !!data.full;
+        state.theme = data.theme || null;
+        applyTheme(state.theme);
+        document.getElementById("ws").textContent = state.workspace;
+        document.getElementById("reset").textContent = state.full ? "Restart lesson" : "Reset progress";
+        state.view = byKey(wanted) ? wanted : "overview";
+        if (state.full && state.view !== "overview") {
+          openLesson(state.view);
+        } else {
+          render();
+        }
+      })
+      .catch(function (error) {
+        document.getElementById("main").innerHTML =
+          '<p class="empty">Could not load the lessons: ' + esc(error.message) + "</p>";
+      });
+  }
+
+  window.addEventListener("hashchange", function () {
+    var wanted = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (byKey(wanted) || wanted === "" || wanted === "overview") {
+      state.view = byKey(wanted) ? wanted : "overview";
+      if (state.full && state.view !== "overview") {
+        var lesson = byKey(state.view);
+        if (lesson && !activeLab(lesson)) openLesson(state.view);
+        else render();
+      } else {
+        render();
+      }
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

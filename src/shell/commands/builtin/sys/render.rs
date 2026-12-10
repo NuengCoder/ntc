@@ -27,6 +27,16 @@ pub(super) fn render_text_bar(pct: usize) -> String {
     format!("[{}{} {:>3}%]", "-".repeat(fill), " ".repeat(empty), pct)
 }
 
+/// A GPU's utilization in the same `[----  12%]` shape as the CPU grid. A
+/// driver that exposes no counter (integrated GPUs on Windows) shows `-` in
+/// the percentage slot so the columns stay aligned.
+pub(super) fn usage_bar(usage: Option<u64>) -> String {
+    match usage {
+        Some(pct) => render_text_bar(pct as usize),
+        None => format!("[{} {:>4}]", " ".repeat(10), "-"),
+    }
+}
+
 /// Cell width of one core in the CPU grid: `C 1 ` + bar + two-space gap.
 const CPU_CORE_LABEL_W: usize = 4;
 const CPU_CELL_GAP: usize = 2;
@@ -240,6 +250,13 @@ impl SysMon {
                     ),
                     fg,
                 ));
+            }
+        }
+
+        // ── `--all` hardware extras: GPU + Wi-Fi ──
+        if self.show_all {
+            for row in &self.hardware {
+                body.push(BodyLine::colored(row.clone(), fg_info));
             }
         }
 

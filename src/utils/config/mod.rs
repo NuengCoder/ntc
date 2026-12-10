@@ -31,6 +31,14 @@ pub enum ServeService {
     Fake,
     Config,
     Mdview,
+    Ral,
+    Ran,
+    Mycom,
+    Calmath,
+    Igcare,
+    Deadlock,
+    Tutorial,
+    Network,
 }
 
 impl ServeService {
@@ -48,6 +56,14 @@ impl ServeService {
             "fake" => Some(ServeService::Fake),
             "config" => Some(ServeService::Config),
             "mdview" | "md" => Some(ServeService::Mdview),
+            "ral" => Some(ServeService::Ral),
+            "ran" => Some(ServeService::Ran),
+            "mycom" => Some(ServeService::Mycom),
+            "calmath" | "cal-math" => Some(ServeService::Calmath),
+            "igcare" => Some(ServeService::Igcare),
+            "deadlock" => Some(ServeService::Deadlock),
+            "tutorial" => Some(ServeService::Tutorial),
+            "network" => Some(ServeService::Network),
             _ => None,
         }
     }
@@ -65,6 +81,14 @@ impl ServeService {
             ServeService::Fake => "fake",
             ServeService::Config => "config",
             ServeService::Mdview => "mdview",
+            ServeService::Ral => "ral",
+            ServeService::Ran => "ran",
+            ServeService::Mycom => "mycom",
+            ServeService::Calmath => "calmath",
+            ServeService::Igcare => "igcare",
+            ServeService::Deadlock => "deadlock",
+            ServeService::Tutorial => "tutorial",
+            ServeService::Network => "network",
         }
     }
 }
@@ -83,36 +107,65 @@ pub struct ServeServiceConfig {
 /// Per-service `serve` defaults container.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ServeConfig {
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_files")]
     pub files: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_http")]
     pub http_server: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_chess")]
     pub chess: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_git")]
     pub git: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_arc")]
     pub arc: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config")]
+    #[serde(default = "default_serve_theme")]
     pub theme: ServeServiceConfig,
     /// `serve ndb` defaults to loopback: the database is content, not a
     /// shared drive, so it is never exposed to the LAN by accident.
-    #[serde(default = "default_serve_service_config_loopback")]
+    #[serde(default = "default_serve_ndb")]
     pub ndb: ServeServiceConfig,
     /// `serve fake` generates data only; keep it local unless asked otherwise.
     /// `serve backup` can restore or delete project files, so it is local-only
     /// unless the user deliberately binds it to the LAN.
-    #[serde(default = "default_serve_service_config_loopback")]
+    #[serde(default = "default_serve_backup")]
     pub backup: ServeServiceConfig,
-    #[serde(default = "default_serve_service_config_loopback")]
+    #[serde(default = "default_serve_fake")]
     pub fake: ServeServiceConfig,
     /// `serve config` writes the global config, so it stays local by default.
-    #[serde(default = "default_serve_service_config_loopback")]
+    #[serde(default = "default_serve_service_config")]
     pub config: ServeServiceConfig,
     /// `serve mdview` writes markdown files in the folder it serves, so it is
     /// loopback-only unless the user opts into the LAN.
-    #[serde(default = "default_serve_service_config_loopback")]
+    #[serde(default = "default_serve_mdview")]
     pub mdview: ServeServiceConfig,
+    /// `serve ral` exposes the user's alias store; keep it local by default.
+    #[serde(default = "default_serve_ral")]
+    pub ral: ServeServiceConfig,
+    /// `serve ran` will eventually run project commands; start local-only.
+    #[serde(default = "default_serve_ran")]
+    pub ran: ServeServiceConfig,
+    /// `serve mycom` exposes this machine's process table and environment, so
+    /// it stays local unless the user deliberately shares it.
+    #[serde(default = "default_serve_mycom")]
+    pub mycom: ServeServiceConfig,
+    /// `serve calmath` is a stateless calculator (no host data, nothing
+    /// written), so it keeps its own default port like every other service.
+    #[serde(default = "default_serve_calmath")]
+    pub calmath: ServeServiceConfig,
+    /// `serve igcare` can rewrite the ignore/care stores, so it starts on
+    /// loopback; a non-loopback bind keeps the page read-only.
+    #[serde(default = "default_serve_igcare")]
+    pub igcare: ServeServiceConfig,
+    /// `serve deadlock` serves the encrypted vault; loopback only, always.
+    #[serde(default = "default_serve_deadlock")]
+    pub deadlock: ServeServiceConfig,
+    /// `serve tutorial` shows the lesson catalogue and where the lab lives, so
+    /// it starts on loopback; nothing is ever written from the page.
+    #[serde(default = "default_serve_tutorial")]
+    pub tutorial: ServeServiceConfig,
+    /// `serve network` sends requests from this machine, so it starts on
+    /// loopback: a shared bind would turn it into an open proxy.
+    #[serde(default = "default_serve_network")]
+    pub network: ServeServiceConfig,
 }
 
 /// One column of a `fake` group: the output column name (`alias`) plus the
@@ -157,6 +210,14 @@ impl ServeConfig {
             ServeService::Fake => &self.fake,
             ServeService::Config => &self.config,
             ServeService::Mdview => &self.mdview,
+            ServeService::Ral => &self.ral,
+            ServeService::Ran => &self.ran,
+            ServeService::Mycom => &self.mycom,
+            ServeService::Calmath => &self.calmath,
+            ServeService::Igcare => &self.igcare,
+            ServeService::Deadlock => &self.deadlock,
+            ServeService::Tutorial => &self.tutorial,
+            ServeService::Network => &self.network,
         }
     }
 
@@ -173,6 +234,14 @@ impl ServeConfig {
             ServeService::Fake => &mut self.fake,
             ServeService::Config => &mut self.config,
             ServeService::Mdview => &mut self.mdview,
+            ServeService::Ral => &mut self.ral,
+            ServeService::Ran => &mut self.ran,
+            ServeService::Mycom => &mut self.mycom,
+            ServeService::Calmath => &mut self.calmath,
+            ServeService::Igcare => &mut self.igcare,
+            ServeService::Deadlock => &mut self.deadlock,
+            ServeService::Tutorial => &mut self.tutorial,
+            ServeService::Network => &mut self.network,
         }
     }
 }
@@ -236,6 +305,17 @@ pub struct Config {
     /// Specific filenames to always treat as supported
     #[serde(default)]
     pub extra_supported_files: HashSet<String>,
+    /// Directory names/patterns that override the ignore lists globally.
+    /// Unlike the local store, the global config keeps these as a separate
+    /// layer so a care pattern can override a broader ignore pattern.
+    #[serde(default, skip_serializing_if = "HashSet::is_empty")]
+    pub cared_directory_names: HashSet<String>,
+    /// Extension names/patterns that override the ignore lists globally.
+    #[serde(default, skip_serializing_if = "HashSet::is_empty")]
+    pub cared_extensions: HashSet<String>,
+    /// File names/patterns that override the ignore lists globally.
+    #[serde(default, skip_serializing_if = "HashSet::is_empty")]
+    pub cared_files: HashSet<String>,
     /// Custom history file path (None = default location)
     #[serde(default)]
     pub history_path: Option<PathBuf>,
@@ -530,45 +610,81 @@ fn default_snip_name() -> String {
     DEFAULT_SNIP_NAME.to_string()
 }
 
-fn default_serve_port() -> u16 {
-    8080
-}
-
+/// Every serve service binds to loopback by default; a service only becomes
+/// reachable on the LAN when the user sets `--bind` explicitly.
 fn default_serve_bind() -> String {
-    // Read-only content (files, http-server, chess, git, arc, theme) is
-    // reachable on the LAN by default; mutating services pin loopback below.
-    "0.0.0.0".to_string()
+    "127.0.0.1".to_string()
 }
 
-fn default_serve_service_config() -> ServeServiceConfig {
+/// Fallback for a service table that exists but omits `port`.
+fn default_serve_port() -> u16 {
+    5555
+}
+
+fn serve_config_at(port: u16) -> ServeServiceConfig {
     ServeServiceConfig {
-        port: default_serve_port(),
+        port,
         bind: default_serve_bind(),
     }
 }
 
-/// Like the shared default, but bound to loopback: services that expose a whole
-/// database or edit stored settings must be opted into LAN access explicitly.
-fn default_serve_service_config_loopback() -> ServeServiceConfig {
-    ServeServiceConfig {
-        port: default_serve_port(),
-        bind: "127.0.0.1".to_string(),
-    }
+/// One constructor per service so each has its own default port. Ports are
+/// distinct on purpose: two services (or two shells) can run side by side
+/// without a bind conflict, and a config file predating a service table still
+/// gets that service's own port through the serde defaults below.
+macro_rules! serve_service_defaults {
+    ($($fn_name:ident => $port:expr),* $(,)?) => {
+        $(
+            fn $fn_name() -> ServeServiceConfig {
+                serve_config_at($port)
+            }
+        )*
+    };
+}
+
+serve_service_defaults! {
+    default_serve_files => 5555,
+    default_serve_http => 5080,
+    default_serve_chess => 38533,
+    default_serve_git => 7124,
+    default_serve_arc => 10103,
+    default_serve_theme => 24855,
+    default_serve_ndb => 44200,
+    default_serve_backup => 21315,
+    default_serve_fake => 6115,
+    default_serve_service_config => 34366,
+    default_serve_mdview => 24149,
+    default_serve_ral => 30132,
+    default_serve_ran => 30134,
+    default_serve_mycom => 27342,
+    default_serve_calmath => 31239,
+    default_serve_igcare => 9730,
+    default_serve_deadlock => 44444,
+    default_serve_tutorial => 12345,
+    default_serve_network => 45559,
 }
 
 fn default_serve_config() -> ServeConfig {
     ServeConfig {
-        files: default_serve_service_config(),
-        http_server: default_serve_service_config(),
-        chess: default_serve_service_config(),
-        git: default_serve_service_config(),
-        arc: default_serve_service_config(),
-        theme: default_serve_service_config(),
-        ndb: default_serve_service_config_loopback(),
-        backup: default_serve_service_config_loopback(),
-        fake: default_serve_service_config_loopback(),
-        config: default_serve_service_config_loopback(),
-        mdview: default_serve_service_config_loopback(),
+        files: default_serve_files(),
+        http_server: default_serve_http(),
+        chess: default_serve_chess(),
+        git: default_serve_git(),
+        arc: default_serve_arc(),
+        theme: default_serve_theme(),
+        ndb: default_serve_ndb(),
+        backup: default_serve_backup(),
+        fake: default_serve_fake(),
+        config: default_serve_service_config(),
+        mdview: default_serve_mdview(),
+        ral: default_serve_ral(),
+        ran: default_serve_ran(),
+        mycom: default_serve_mycom(),
+        calmath: default_serve_calmath(),
+        igcare: default_serve_igcare(),
+        deadlock: default_serve_deadlock(),
+        tutorial: default_serve_tutorial(),
+        network: default_serve_network(),
     }
 }
 
@@ -582,6 +698,18 @@ fn default_ignored_dirs() -> HashSet<String> {
     s.insert("logs".to_string());
     s.insert(".git".to_string());
     s
+}
+
+/// Normalize one extension value or pattern: trim, strip a leading `*.` or
+/// `.`, and lowercase. `log`, `.log`, `.LOG` and `*.log` all become `log`;
+/// wildcard patterns such as `log*` or `*log` are preserved.
+pub(crate) fn normalize_ext_value(raw: &str) -> String {
+    let trimmed = raw.trim();
+    let without_star_dot = trimmed.strip_prefix("*.").unwrap_or(trimmed);
+    without_star_dot
+        .strip_prefix('.')
+        .unwrap_or(without_star_dot)
+        .to_lowercase()
 }
 
 impl Config {
@@ -613,6 +741,9 @@ impl Config {
             extra_supported_extensions: HashSet::new(),
             ignored_files: HashSet::new(),
             extra_supported_files: HashSet::new(),
+            cared_directory_names: HashSet::new(),
+            cared_extensions: HashSet::new(),
+            cared_files: HashSet::new(),
             history_path: None,
             history_enabled: default_history_enabled(),
             file_watcher_enabled: false,
@@ -677,6 +808,11 @@ impl Config {
         }
     }
 
+    /// Path of the global `config.toml`, for display in the browser GUIs.
+    pub fn global_config_path() -> Option<PathBuf> {
+        Self::config_path()
+    }
+
     /// Load config from disk, then merge .ntconfig if present in current dir
     pub fn load() -> Self {
         let mut loaded_from_file = false;
@@ -713,8 +849,8 @@ impl Config {
         // as the default, which left modern terminals colourless. Apply the
         // platform default once and persist the marker, so a deliberate
         // `setc OFF` afterwards sticks.
-        let migrated = loaded_from_file
-            && cfg.migrate_color_default(crate::utils::terminal::color_default());
+        let migrated =
+            loaded_from_file && cfg.migrate_color_default(crate::utils::terminal::color_default());
 
         // Auto-detect terminal capabilities. Ensure VT was attempted first
         // (matters when the lib is used without main()'s init call).
@@ -798,24 +934,20 @@ impl Config {
         true
     }
 
-    /// Check if a directory name is ignored by either global or local config.
+    /// Check if a directory name/pattern is ignored by the effective config.
+    /// Care patterns win over ignore patterns.
     pub fn is_dir_ignored(name: &str) -> bool {
-        Self::effective_igcare()
-            .ignored_directory_names
-            .contains(name)
+        Self::effective_igcare().dir_ignored(name)
     }
 
-    /// Check if a file extension is ignored by either global or local config.
+    /// Check if a file extension/pattern is ignored by the effective config.
     pub fn is_extension_ignored(ext: &str) -> bool {
-        let ext_lower = ext.to_lowercase();
-        Self::effective_igcare()
-            .ignored_extensions
-            .contains(&ext_lower)
+        Self::effective_igcare().ext_ignored(ext)
     }
 
-    /// Check if a filename is ignored by either global or local config.
+    /// Check if a filename/pattern is ignored by the effective config.
     pub fn is_file_ignored(name: &str) -> bool {
-        Self::effective_igcare().ignored_files.contains(name)
+        Self::effective_igcare().file_ignored(name)
     }
 
     /// Effective ignore/care sets for the current directory.
@@ -824,14 +956,32 @@ impl Config {
     /// local "cared" name is never ignored (even when the global config
     /// ignores it) while every name the local config does not mention keeps
     /// the global behaviour. The global config file is never modified.
+    ///
+    /// Values are stored verbatim and may contain `*` / `?` globs; matching is
+    /// performed by the `EffectiveIgcare` helpers below.
     pub fn effective_igcare() -> EffectiveIgcare {
         let cfg = Self::read_global();
         let mut eff = EffectiveIgcare {
             ignored_directory_names: cfg.ignored_directory_names.clone(),
-            ignored_extensions: cfg.ignored_extensions.clone(),
-            extra_supported_extensions: cfg.extra_supported_extensions.clone(),
+            ignored_extensions: cfg
+                .ignored_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            extra_supported_extensions: cfg
+                .extra_supported_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
             ignored_files: cfg.ignored_files.clone(),
             extra_supported_files: cfg.extra_supported_files.clone(),
+            cared_directory_names: cfg.cared_directory_names.clone(),
+            cared_extensions: cfg
+                .cared_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            cared_files: cfg.cared_files.clone(),
         };
         drop(cfg);
 
@@ -841,11 +991,11 @@ impl Config {
             }
             if let Some(ref exts) = local.ignored_extensions {
                 eff.ignored_extensions
-                    .extend(exts.iter().map(|e| e.to_lowercase()));
+                    .extend(exts.iter().map(|e| normalize_ext_value(e)));
             }
             if let Some(ref exts) = local.extra_supported_extensions {
                 eff.extra_supported_extensions
-                    .extend(exts.iter().map(|e| e.to_lowercase()));
+                    .extend(exts.iter().map(|e| normalize_ext_value(e)));
             }
             if let Some(ref files) = local.ignored_files {
                 eff.ignored_files.extend(files.iter().cloned());
@@ -853,26 +1003,32 @@ impl Config {
             if let Some(ref files) = local.extra_supported_files {
                 eff.extra_supported_files.extend(files.iter().cloned());
             }
-
-            // A locally cared name wins over every ignore list.
             if let Some(ref dirs) = local.cared_directory_names {
-                for d in dirs {
-                    eff.ignored_directory_names.remove(d);
-                }
+                eff.cared_directory_names.extend(dirs.iter().cloned());
             }
             if let Some(ref exts) = local.cared_extensions {
-                for e in exts {
-                    let lower = e.to_lowercase();
-                    eff.ignored_extensions.remove(&lower);
-                    eff.extra_supported_extensions.insert(lower);
-                }
+                eff.cared_extensions
+                    .extend(exts.iter().map(|e| normalize_ext_value(e)));
             }
             if let Some(ref files) = local.cared_files {
-                for f in files {
-                    eff.ignored_files.remove(f);
-                    eff.extra_supported_files.insert(f.clone());
-                }
+                eff.cared_files.extend(files.iter().cloned());
             }
+        }
+
+        // Cared extensions/files are also treated as supported text formats,
+        // and an exact cared value overrides an exact ignored value.
+        eff.extra_supported_extensions
+            .extend(eff.cared_extensions.iter().cloned());
+        eff.extra_supported_files
+            .extend(eff.cared_files.iter().cloned());
+        for dir in eff.cared_directory_names.clone() {
+            eff.ignored_directory_names.remove(&dir);
+        }
+        for ext in eff.cared_extensions.clone() {
+            eff.ignored_extensions.remove(&ext);
+        }
+        for file in eff.cared_files.clone() {
+            eff.ignored_files.remove(&file);
         }
         eff
     }
@@ -907,13 +1063,25 @@ impl Config {
         let cfg = Self::read_global();
         IgcareSets {
             ignored_directory_names: cfg.ignored_directory_names.clone(),
-            ignored_extensions: cfg.ignored_extensions.clone(),
-            extra_supported_extensions: cfg.extra_supported_extensions.clone(),
+            ignored_extensions: cfg
+                .ignored_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            extra_supported_extensions: cfg
+                .extra_supported_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
             ignored_files: cfg.ignored_files.clone(),
             extra_supported_files: cfg.extra_supported_files.clone(),
-            cared_directory_names: HashSet::new(),
-            cared_extensions: HashSet::new(),
-            cared_files: HashSet::new(),
+            cared_directory_names: cfg.cared_directory_names.clone(),
+            cared_extensions: cfg
+                .cared_extensions
+                .iter()
+                .map(|e| normalize_ext_value(e))
+                .collect(),
+            cared_files: cfg.cared_files.clone(),
         }
     }
 
@@ -928,10 +1096,11 @@ impl Config {
             sets.ignored_directory_names = v.into_iter().collect();
         }
         if let Some(v) = local.ignored_extensions {
-            sets.ignored_extensions = v.into_iter().map(|e| e.to_lowercase()).collect();
+            sets.ignored_extensions = v.into_iter().map(|e| normalize_ext_value(&e)).collect();
         }
         if let Some(v) = local.extra_supported_extensions {
-            sets.extra_supported_extensions = v.into_iter().map(|e| e.to_lowercase()).collect();
+            sets.extra_supported_extensions =
+                v.into_iter().map(|e| normalize_ext_value(&e)).collect();
         }
         if let Some(v) = local.ignored_files {
             sets.ignored_files = v.into_iter().collect();
@@ -943,7 +1112,7 @@ impl Config {
             sets.cared_directory_names = v.into_iter().collect();
         }
         if let Some(v) = local.cared_extensions {
-            sets.cared_extensions = v.into_iter().map(|e| e.to_lowercase()).collect();
+            sets.cared_extensions = v.into_iter().map(|e| normalize_ext_value(&e)).collect();
         }
         if let Some(v) = local.cared_files {
             sets.cared_files = v.into_iter().collect();
@@ -1100,6 +1269,60 @@ pub struct LocalConfig {
     pub env: Option<HashMap<String, String>>,
 }
 
+/// One of the eight ignore/care lists a store can hold, named the way the web
+/// dashboard and its JSON API spell it (`ignored_dirs`, `cared_exts`, …).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IgcareList {
+    IgnoredDirs,
+    IgnoredExts,
+    IgnoredFiles,
+    CaredDirs,
+    CaredExts,
+    CaredFiles,
+    SupportedExts,
+    SupportedFiles,
+}
+
+impl IgcareList {
+    /// Parse the API name of a list (`ignored_dirs` and `ignored_directory_names`
+    /// both work, so hand-written requests can use the config field names).
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_lowercase().as_str() {
+            "ignored_dirs" | "ignored_directory_names" => Some(IgcareList::IgnoredDirs),
+            "ignored_exts" | "ignored_extensions" => Some(IgcareList::IgnoredExts),
+            "ignored_files" => Some(IgcareList::IgnoredFiles),
+            "cared_dirs" | "cared_directory_names" => Some(IgcareList::CaredDirs),
+            "cared_exts" | "cared_extensions" => Some(IgcareList::CaredExts),
+            "cared_files" => Some(IgcareList::CaredFiles),
+            "supported_exts" | "extra_supported_extensions" => Some(IgcareList::SupportedExts),
+            "supported_files" | "extra_supported_files" => Some(IgcareList::SupportedFiles),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            IgcareList::IgnoredDirs => "ignored_dirs",
+            IgcareList::IgnoredExts => "ignored_exts",
+            IgcareList::IgnoredFiles => "ignored_files",
+            IgcareList::CaredDirs => "cared_dirs",
+            IgcareList::CaredExts => "cared_exts",
+            IgcareList::CaredFiles => "cared_files",
+            IgcareList::SupportedExts => "supported_exts",
+            IgcareList::SupportedFiles => "supported_files",
+        }
+    }
+
+    /// True for the extension lists, which store bare extensions (`log`, not
+    /// `.log`) the same way `ignore ext` does.
+    pub fn is_ext(self) -> bool {
+        matches!(
+            self,
+            IgcareList::IgnoredExts | IgcareList::CaredExts | IgcareList::SupportedExts
+        )
+    }
+}
+
 /// Raw ignore/care sets of one config store (global or local), used by the
 /// `igcared` listing to show each source separately.
 #[derive(Debug, Clone, Default)]
@@ -1115,6 +1338,62 @@ pub struct IgcareSets {
     pub cared_files: HashSet<String>,
 }
 
+impl IgcareSets {
+    /// Render this store as a `.ntc.igcare` document — the same headings and
+    /// field order `igcare import` reads and `igcare export` writes.
+    pub fn to_export_toml(&self) -> String {
+        let mut out = String::from(
+            "# ntc ignore/care settings export\n# Import with: igcare import <file>\n\n",
+        );
+        for (name, set) in [
+            ("ignored_directory_names", &self.ignored_directory_names),
+            ("ignored_extensions", &self.ignored_extensions),
+            (
+                "extra_supported_extensions",
+                &self.extra_supported_extensions,
+            ),
+            ("ignored_files", &self.ignored_files),
+            ("extra_supported_files", &self.extra_supported_files),
+            ("cared_directory_names", &self.cared_directory_names),
+            ("cared_extensions", &self.cared_extensions),
+            ("cared_files", &self.cared_files),
+        ] {
+            out.push_str(&format!("{} = {}\n\n", name, export_set(set)));
+        }
+        out
+    }
+
+    /// The effective (global + local) view of this directory, used by the
+    /// `combined` export.
+    pub fn from_effective(eff: &EffectiveIgcare) -> Self {
+        IgcareSets {
+            ignored_directory_names: eff.ignored_directory_names.clone(),
+            ignored_extensions: eff.ignored_extensions.clone(),
+            extra_supported_extensions: eff.extra_supported_extensions.clone(),
+            ignored_files: eff.ignored_files.clone(),
+            extra_supported_files: eff.extra_supported_files.clone(),
+            cared_directory_names: eff.cared_directory_names.clone(),
+            cared_extensions: eff.cared_extensions.clone(),
+            cared_files: eff.cared_files.clone(),
+        }
+    }
+}
+
+/// Render one set as a TOML array, sorted, one item per line.
+fn export_set(items: &HashSet<String>) -> String {
+    if items.is_empty() {
+        return "[]".to_string();
+    }
+    let mut sorted: Vec<&String> = items.iter().collect();
+    sorted.sort();
+    let mut out = String::from("[\n");
+    for item in sorted {
+        out.push_str(&format!("    {:?},\n", item));
+    }
+    out.push(']');
+    out
+}
+
 /// Effective ignore/care sets for the current directory: the global sets with
 /// the local sets applied on top (local "cared" names win over every ignore).
 #[derive(Debug, Clone, Default)]
@@ -1124,6 +1403,51 @@ pub struct EffectiveIgcare {
     pub extra_supported_extensions: HashSet<String>,
     pub ignored_files: HashSet<String>,
     pub extra_supported_files: HashSet<String>,
+    /// Values that override the ignore lists, including both global and local
+    /// care entries. Care always wins over ignore.
+    pub cared_directory_names: HashSet<String>,
+    pub cared_extensions: HashSet<String>,
+    pub cared_files: HashSet<String>,
+}
+
+impl EffectiveIgcare {
+    /// True when a directory name/pattern is hidden by the ignore lists.
+    pub fn dir_ignored(&self, name: &str) -> bool {
+        if crate::utils::pattern::matches_any(&self.cared_directory_names, name) {
+            return false;
+        }
+        crate::utils::pattern::matches_any(&self.ignored_directory_names, name)
+    }
+
+    /// True when a file extension/pattern is hidden by the ignore lists.
+    pub fn ext_ignored(&self, ext: &str) -> bool {
+        let ext = normalize_ext_value(ext);
+        if self.ext_extra_supported(&ext) {
+            return false;
+        }
+        crate::utils::pattern::matches_any(&self.ignored_extensions, &ext)
+    }
+
+    /// True when a filename/pattern is hidden by the ignore lists.
+    pub fn file_ignored(&self, name: &str) -> bool {
+        if self.file_extra_supported(name) {
+            return false;
+        }
+        crate::utils::pattern::matches_any(&self.ignored_files, name)
+    }
+
+    /// True when an extension is explicitly treated as a supported format.
+    pub fn ext_extra_supported(&self, ext: &str) -> bool {
+        let ext = normalize_ext_value(ext);
+        crate::utils::pattern::matches_any(&self.cared_extensions, &ext)
+            || crate::utils::pattern::matches_any(&self.extra_supported_extensions, &ext)
+    }
+
+    /// True when a filename is explicitly treated as a supported format.
+    pub fn file_extra_supported(&self, name: &str) -> bool {
+        crate::utils::pattern::matches_any(&self.cared_files, name)
+            || crate::utils::pattern::matches_any(&self.extra_supported_files, name)
+    }
 }
 
 #[cfg(test)]
@@ -1198,7 +1522,7 @@ mod tests {
         ] {
             assert!(!validate_alias_name(name), "'{name}' must stay reserved");
         }
-        // The 2.5.0 plugin namespace is reserved before the command exists,
+        // The 2.5.1 plugin namespace is reserved before the command exists,
         // in any case, so an alias can never shadow it.
         for name in ["plugin", "PLUGIN", "Plugin"] {
             assert!(!validate_alias_name(name), "'{name}' must be reserved");
@@ -1309,6 +1633,8 @@ mod tests {
         assert_eq!(ServeService::parse("fake"), Some(ServeService::Fake));
         assert_eq!(ServeService::parse("FAKE"), Some(ServeService::Fake));
         assert_eq!(ServeService::parse("config"), Some(ServeService::Config));
+        assert_eq!(ServeService::parse("ral"), Some(ServeService::Ral));
+        assert_eq!(ServeService::parse("RAN"), Some(ServeService::Ran));
         assert_eq!(ServeService::parse("nope"), None);
         assert_eq!(ServeService::parse(""), None);
         assert_eq!(ServeService::Files.name(), "files");
@@ -1319,33 +1645,46 @@ mod tests {
         assert_eq!(ServeService::Backup.name(), "backup");
         assert_eq!(ServeService::Fake.name(), "fake");
         assert_eq!(ServeService::Config.name(), "config");
+        assert_eq!(ServeService::Ral.name(), "ral");
+        assert_eq!(ServeService::Ran.name(), "ran");
     }
 
     #[test]
     fn test_serve_defaults() {
         let cfg = Config::new();
-        assert_eq!(cfg.serve.files.port, 8080);
-        assert_eq!(cfg.serve.files.bind, "0.0.0.0");
-        assert_eq!(cfg.serve.http_server.port, 8080);
-        assert_eq!(cfg.serve.http_server.bind, "0.0.0.0");
-        assert_eq!(cfg.serve.chess.port, 8080);
-        assert_eq!(cfg.serve.chess.bind, "0.0.0.0");
-        assert_eq!(cfg.serve.theme.port, 8080);
-        assert_eq!(cfg.serve.theme.bind, "0.0.0.0");
-        // `serve ndb`, `serve fake` and `serve config` are loopback-only.
-        assert_eq!(cfg.serve.ndb.port, 8080);
-        assert_eq!(cfg.serve.ndb.bind, "127.0.0.1");
-        assert_eq!(cfg.serve.backup.bind, "127.0.0.1");
-        assert_eq!(cfg.serve.fake.bind, "127.0.0.1");
-        assert_eq!(cfg.serve.config.bind, "127.0.0.1");
-        assert_eq!(cfg.serve.for_service(ServeService::Files).port, 8080);
-        assert_eq!(cfg.serve.for_service(ServeService::Http).bind, "0.0.0.0");
-        assert_eq!(cfg.serve.for_service(ServeService::Ndb).bind, "127.0.0.1");
-        assert_eq!(cfg.serve.for_service(ServeService::Fake).bind, "127.0.0.1");
-        assert_eq!(
-            cfg.serve.for_service(ServeService::Config).bind,
-            "127.0.0.1"
-        );
+        // Every service is loopback-only by default and owns a distinct port.
+        let expected = [
+            (ServeService::Files, 5555),
+            (ServeService::Http, 5080),
+            (ServeService::Chess, 38533),
+            (ServeService::Git, 7124),
+            (ServeService::Arc, 10103),
+            (ServeService::Theme, 24855),
+            (ServeService::Ndb, 44200),
+            (ServeService::Backup, 21315),
+            (ServeService::Fake, 6115),
+            (ServeService::Config, 34366),
+            (ServeService::Mdview, 24149),
+            (ServeService::Ral, 30132),
+            (ServeService::Ran, 30134),
+            (ServeService::Mycom, 27342),
+            (ServeService::Calmath, 31239),
+            (ServeService::Igcare, 9730),
+            (ServeService::Deadlock, 44444),
+            (ServeService::Tutorial, 12345),
+            (ServeService::Network, 45559),
+        ];
+        for (svc, port) in expected {
+            let row = cfg.serve.for_service(svc);
+            assert_eq!(row.port, port, "{} default port", svc.name());
+            assert_eq!(row.bind, "127.0.0.1", "{} default bind", svc.name());
+        }
+        // Distinct ports: no two services collide on a fresh install.
+        let mut ports: Vec<u16> = expected.iter().map(|(_, p)| *p).collect();
+        ports.sort_unstable();
+        let unique = ports.len();
+        ports.dedup();
+        assert_eq!(ports.len(), unique, "default ports must be unique");
     }
 
     #[test]
@@ -1365,8 +1704,10 @@ mod tests {
         // Old config.toml files have no [serve] table at all.
         let cfg: Config = toml::from_str("max_depth = 3\n").unwrap();
         assert_eq!(cfg.max_depth, 3);
-        assert_eq!(cfg.serve.files.port, 8080);
-        assert_eq!(cfg.serve.http_server.bind, "0.0.0.0");
+        assert_eq!(cfg.serve.files.port, 5555);
+        assert_eq!(cfg.serve.http_server.port, 5080);
+        assert_eq!(cfg.serve.http_server.bind, "127.0.0.1");
+        assert_eq!(cfg.serve.ndb.port, 44200);
         assert_eq!(cfg.serve.ndb.bind, "127.0.0.1");
     }
 
@@ -1379,7 +1720,7 @@ mod tests {
         let back: Config = toml::from_str(&s).unwrap();
         assert_eq!(back.serve.files.port, 9000);
         assert_eq!(back.serve.http_server.bind, "127.0.0.1");
-        assert_eq!(back.serve.http_server.port, 8080);
+        assert_eq!(back.serve.http_server.port, 5080);
     }
 
     #[test]
@@ -1393,7 +1734,7 @@ mod tests {
                 Config::global_get_serve_bind(ServeService::Http),
                 "127.0.0.1"
             );
-            assert_eq!(Config::global_get_serve_port(ServeService::Http), 8080);
+            assert_eq!(Config::global_get_serve_port(ServeService::Http), 5080);
         });
     }
 }

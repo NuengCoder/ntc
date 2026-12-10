@@ -8,18 +8,27 @@ pub(crate) mod help;
 
 pub(crate) mod arc;
 pub(crate) mod backup;
+pub(crate) mod calmath;
 pub(crate) mod chess;
 pub(crate) mod config;
+pub(crate) mod deadlock;
 pub(crate) mod fake;
 pub(crate) mod files;
 pub(crate) mod git;
 pub(crate) mod http_server;
+pub(crate) mod igcare;
 pub(crate) mod mdview;
+pub(crate) mod mycom;
 pub(crate) mod ndb;
+pub(crate) mod network;
+pub(crate) mod ral;
+pub(crate) mod ran;
 pub(crate) mod service;
 pub(crate) mod share;
 pub(crate) mod theme;
 pub(crate) mod tunnel;
+pub(crate) mod tutorial;
+pub(crate) mod web;
 
 pub(crate) mod completion;
 
@@ -58,6 +67,7 @@ fn print_serve_services() {
     println!();
     println!("{}", t!("cmd.serve.usage_title").cyan().bold());
     println!("  {}", t!("cmd.serve.services_usage"));
+    println!("  {}", t!("cmd.serve.services_help_usage"));
     println!();
     println!("{}", t!("cmd.serve.services_header").cyan().bold());
     for spec in service::SERVICES {
@@ -69,7 +79,9 @@ fn print_serve_services() {
     println!("  {}", t!("cmd.serve.services_example_http"));
     println!("  {}", t!("cmd.serve.services_example_fake"));
     println!("  {}", t!("cmd.serve.services_example_backup"));
-    println!("  {}", t!("cmd.serve.services_example_config"));
+    println!("  {}", t!("cmd.serve.services_example_network"));
+    println!("  {}", t!("cmd.serve.services_example_calmath"));
+    println!("  {}", t!("cmd.serve.services_example_ndb"));
 }
 
 pub(crate) static SPEC: CommandSpec = CommandSpec {

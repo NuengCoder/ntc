@@ -21,7 +21,7 @@ struct FileInfo {
 }
 
 fn collect_all_files(dir_path: &Path, max_depth: usize) -> Vec<FileInfo> {
-    let ignored_dirs = Config::get_ignored_dirs_combined();
+    let eff = Config::effective_igcare();
     let fmt_cfg = FormatConfig::from_both();
 
     let mut raw: Vec<PathBuf> = Vec::new();
@@ -33,8 +33,8 @@ fn collect_all_files(dir_path: &Path, max_depth: usize) -> Vec<FileInfo> {
                 return true;
             }
             if e.file_type().is_dir() {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                return !ignored_dirs.contains(&name);
+                let name = e.file_name().to_string_lossy();
+                return !eff.dir_ignored(&name);
             }
             true
         });

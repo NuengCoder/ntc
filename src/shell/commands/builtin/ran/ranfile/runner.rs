@@ -44,6 +44,8 @@ pub(crate) fn run_target(
     let _env_scope = EnvScope::apply(&ranfile.env);
 
     // Execute each target in order
+    let mut failed = false;
+    let mut failure_error: Option<anyhow::Error> = None;
     for target_name in &order {
         let target = &ranfile.targets[target_name];
         let cmd = expand_command(&target.cmd, &ranfile);
@@ -53,18 +55,74 @@ pub(crate) fn run_target(
             print_info(&format!("[{}] Executing: {}", target_name, cmd));
             println!();
 
-            let ok = exec_fn(&cmd, cwd)?;
-
-            if !ok {
-                print_error(&format!("[{}] Command failed — aborting", target_name));
-                return Ok(false);
+            match exec_fn(&cmd, cwd) {
+                Ok(true) => {}
+                Ok(false) => {
+                    print_error(&format!("[{}] Command failed — aborting", target_name));
+                    failed = true;
+                    break;
+                }
+                Err(error) => {
+                    print_error(&format!("[{}] Command failed — aborting", target_name));
+                    failed = true;
+                    failure_error = Some(error);
+                    break;
+                }
             }
-        } else if target.deps.is_empty() {
+        } else if target.deps.is_empty()
+            && target.good.trim().is_empty()
+            && target.bad.trim().is_empty()
+        {
             // Target with no cmd and no deps — nothing to do
             print_warning(&format!("[{}] No command or dependencies", target_name));
         } else {
             print_info(&format!("[{}] Dependencies satisfied", target_name));
         }
+    }
+
+    // Hooks belong to the target the user asked for: a dependency's hooks are
+    // never carried into this run. `good` runs after a clean plan, `bad` after
+    // any failure or abort.
+    let root = &ranfile.targets[name];
+    let (hook, label) = if failed {
+        (&root.bad, t!("ran.hook_bad"))
+    } else {
+        (&root.good, t!("ran.hook_good"))
+    };
+    if !hook.trim().is_empty() {
+        let cmd = expand_command(hook, &ranfile);
+        println!();
+        print_info(&format!("[{}] {}: {}", name, label, cmd));
+        println!();
+        let message = if failed {
+            t!("ran.bad_failed", name)
+        } else {
+            t!("ran.good_failed", name)
+        };
+        match exec_fn(&cmd, cwd) {
+            Ok(true) => {}
+            Ok(false) => {
+                print_error(&message);
+                // Keep the original failure if there was one; otherwise the
+                // hook failure is what makes this run fail.
+                if failure_error.is_none() {
+                    return Ok(false);
+                }
+            }
+            Err(error) => {
+                print_error(&message);
+                if failure_error.is_none() {
+                    failure_error = Some(error);
+                }
+            }
+        }
+    }
+
+    if let Some(error) = failure_error {
+        return Err(error);
+    }
+    if failed {
+        return Ok(false);
     }
 
     print_success(&format!("Target '{}' completed successfully.", name));
@@ -114,6 +172,10 @@ pub(crate) fn print_target_info(name: &str, cwd: &Path) -> Result<bool> {
     } else {
         println!("    {}", cmd.dimmed());
     }
+    let good = expanded_or_none(&target.good, &ranfile, &none);
+    let bad = expanded_or_none(&target.bad, &ranfile, &none);
+    println!("{}", t!("ran.info_good", good).dimmed());
+    println!("{}", t!("ran.info_bad", bad).dimmed());
 
     if !ranfile.env.is_empty() {
         let mut env: Vec<String> = ranfile
@@ -126,6 +188,15 @@ pub(crate) fn print_target_info(name: &str, cwd: &Path) -> Result<bool> {
     }
 
     Ok(true)
+}
+
+/// Expanded command, or the localized "(none)" placeholder.
+fn expanded_or_none(cmd: &str, ranfile: &Ranfile, none: &str) -> String {
+    if cmd.trim().is_empty() {
+        none.to_string()
+    } else {
+        expand_command(cmd, ranfile)
+    }
 }
 
 /// Print what `run_target` would do, in execution order.
@@ -147,6 +218,22 @@ fn print_plan(name: &str, cwd: &Path, ranfile: &Ranfile, order: &[String]) {
         if !cmd.is_empty() {
             println!("    {}", cmd.dimmed());
         }
+    }
+
+    // Only the requested target carries its hooks; dependencies never do.
+    let root = &ranfile.targets[name];
+    if !root.good.trim().is_empty() {
+        println!();
+        println!(
+            "{}",
+            t!("ran.dry_run.good", expand_command(&root.good, ranfile)).dimmed()
+        );
+    }
+    if !root.bad.trim().is_empty() {
+        println!(
+            "{}",
+            t!("ran.dry_run.bad", expand_command(&root.bad, ranfile)).dimmed()
+        );
     }
 
     println!();
@@ -258,6 +345,8 @@ mod tests {
             RanTarget {
                 deps: vec!["lint".to_string()],
                 cmd: "echo build".to_string(),
+                good: String::new(),
+                bad: String::new(),
             },
         );
         targets.insert(
@@ -265,6 +354,8 @@ mod tests {
             RanTarget {
                 deps: vec![],
                 cmd: "echo lint".to_string(),
+                good: String::new(),
+                bad: String::new(),
             },
         );
         let rf = Ranfile {
@@ -337,6 +428,8 @@ cmd = "echo build"
             RanTarget {
                 deps: vec!["nonexistent".to_string()],
                 cmd: String::new(),
+                good: String::new(),
+                bad: String::new(),
             },
         );
         let rf = Ranfile {
@@ -346,5 +439,113 @@ cmd = "echo build"
         };
 
         assert!(resolve_order("build", &rf).is_err());
+    }
+
+    const HOOKS_GRAPH: &str = r#"
+[targets.build]
+deps = ["lint"]
+cmd = "echo build"
+good = "echo good"
+bad = "echo bad"
+
+[targets.lint]
+deps = []
+cmd = "echo lint"
+good = "echo lint-good"
+bad = "echo lint-bad"
+
+[targets.standalone]
+deps = []
+cmd = "echo standalone"
+good = "echo standalone-good"
+"#;
+
+    /// Run `target` with a fake executor, returning the commands it ran and
+    /// the overall result.
+    fn run_with(
+        target: &str,
+        dir: &Path,
+        mut decide: impl FnMut(&str) -> bool,
+    ) -> (Vec<String>, bool) {
+        let mut calls = Vec::new();
+        let ok = run_target(target, dir, false, &mut |cmd, _| {
+            calls.push(cmd.to_string());
+            Ok(decide(cmd))
+        })
+        .expect("run");
+        (calls, ok)
+    }
+
+    #[test]
+    fn good_hook_runs_after_the_requested_target_succeeds() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let (calls, ok) = run_with("build", dir.path(), |_| true);
+
+        assert!(ok);
+        assert_eq!(calls, vec!["echo lint", "echo build", "echo good"]);
+        assert!(
+            !calls.iter().any(|cmd| cmd == "echo lint-good"),
+            "a dependency carried its own good hook: {calls:?}"
+        );
+    }
+
+    #[test]
+    fn bad_hook_runs_when_a_dependency_fails() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let (calls, ok) = run_with("build", dir.path(), |cmd| cmd != "echo lint");
+
+        assert!(!ok);
+        assert_eq!(calls, vec!["echo lint", "echo bad"]);
+        assert!(
+            !calls.iter().any(|cmd| cmd == "echo lint-bad"),
+            "a dependency carried its own bad hook: {calls:?}"
+        );
+    }
+
+    #[test]
+    fn bad_hook_runs_when_the_requested_target_fails() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let (calls, ok) = run_with("build", dir.path(), |cmd| cmd != "echo build");
+
+        assert!(!ok);
+        assert_eq!(calls, vec!["echo lint", "echo build", "echo bad"]);
+    }
+
+    #[test]
+    fn bad_hook_runs_when_the_executor_errors() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let mut calls = Vec::new();
+        let result = run_target("build", dir.path(), false, &mut |cmd, _| {
+            calls.push(cmd.to_string());
+            if cmd == "echo lint" {
+                return Err(anyhow::anyhow!("boom"));
+            }
+            Ok(true)
+        });
+
+        assert!(result.is_err());
+        assert_eq!(calls, vec!["echo lint", "echo bad"]);
+    }
+
+    #[test]
+    fn a_failed_good_hook_fails_the_run_without_running_bad() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let (calls, ok) = run_with("build", dir.path(), |cmd| cmd != "echo good");
+
+        assert!(!ok);
+        assert_eq!(calls, vec!["echo lint", "echo build", "echo good"]);
+        assert!(
+            !calls.iter().any(|cmd| cmd == "echo bad"),
+            "good failure is not a target failure: {calls:?}"
+        );
+    }
+
+    #[test]
+    fn standalone_when_run_directly_carries_its_own_hooks() {
+        let dir = ranfile_fixture(HOOKS_GRAPH);
+        let (calls, ok) = run_with("standalone", dir.path(), |_| true);
+
+        assert!(ok);
+        assert_eq!(calls, vec!["echo standalone", "echo standalone-good"]);
     }
 }

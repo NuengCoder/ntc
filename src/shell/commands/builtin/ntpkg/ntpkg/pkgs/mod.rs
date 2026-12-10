@@ -12,6 +12,7 @@ mod aircrack_ng;
 mod cloudflare;
 mod devops_tool;
 mod docker;
+mod docker_cli;
 mod docker_compose;
 mod dotnet;
 mod ffmpeg;
@@ -40,6 +41,7 @@ mod node;
 mod omniroute;
 mod opencode;
 mod php;
+mod postman;
 mod python;
 mod ruby;
 mod rust;
@@ -116,6 +118,7 @@ pub(crate) static PACKAGES: &[&Pkg] = &[
     &seclists::COMMON_PASSWORDS_PKG,
     &devops_tool::PKG,
     &docker::PKG,
+    &docker_cli::PKG,
     &docker_compose::PKG,
     &dotnet::PKG,
     &ffmpeg::PKG,
@@ -144,6 +147,7 @@ pub(crate) static PACKAGES: &[&Pkg] = &[
     &omniroute::PKG,
     &opencode::PKG,
     &php::PKG,
+    &postman::PKG,
     &python::PKG,
     &seclists::ROCKYOU_PKG,
     &ruby::PKG,
@@ -219,7 +223,7 @@ mod tests {
 
     #[test]
     fn package_set_is_unique_and_complete() {
-        assert_eq!(PACKAGES.len(), 51, "supported package count drifted");
+        assert_eq!(PACKAGES.len(), 53, "supported package count drifted");
         let mut seen = std::collections::HashSet::new();
         for pkg in PACKAGES {
             assert!(!pkg.name.is_empty(), "package with empty name");

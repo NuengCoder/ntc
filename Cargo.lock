@@ -3030,7 +3030,7 @@ dependencies = [
 
 [[package]]
 name = "ntc"
-version = "2.5.0"
+version = "2.5.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -3038,6 +3038,7 @@ dependencies = [
  "argon2",
  "base64 0.22.1",
  "bindgen",
+ "blake2",
  "chrono",
  "colored",
  "comrak",
@@ -3053,6 +3054,7 @@ dependencies = [
  "indicatif",
  "lettre",
  "libc",
+ "md5",
  "mime_guess",
  "network-interface",
  "notify",
@@ -3078,7 +3080,9 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "sevenz-rust",
+ "sha1 0.10.6",
  "sha2 0.10.9",
+ "sha3 0.11.0",
  "sysinfo",
  "tar",
  "tempfile",

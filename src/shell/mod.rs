@@ -3,7 +3,9 @@
 
 pub(crate) mod alias;
 pub(crate) mod commands;
+pub(crate) mod embed;
 pub(crate) mod entry;
+pub(crate) mod expand;
 pub(crate) mod ext_complete;
 pub(crate) mod help;
 pub(crate) mod helpers;

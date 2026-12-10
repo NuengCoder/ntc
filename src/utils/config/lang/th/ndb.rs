@@ -158,6 +158,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "ndb.help_root_er".into(),
+        "er | gener                 สร้างแผนภาพ ER เป็น HTML (interface ก่อน)".into(),
+    );
+
+    m.insert(
         "ndb.help_root_clear".into(),
         "clear | cls                ล้างจอและแสดงฐานข้อมูลอีกครั้ง".into(),
     );
@@ -230,6 +235,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ndb.help_db_info".into(),
         "info                     แสดงไฟล์ เอนจิน และจำนวนออบเจกต์".into(),
+    );
+
+    m.insert(
+        "ndb.help_db_er".into(),
+        "er | gener | generate     สร้างแผนภาพ ER ของฐานข้อมูลนี้เป็น HTML".into(),
     );
 
     m.insert(
@@ -525,4 +535,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.backup_done".into(), "บันทึกสำรองแล้ว: {}".into());
 
     m.insert("ndb.backup_failed".into(), "สำรองไม่สำเร็จ: {}".into());
+
+    m.insert("ndb.er_saved".into(), "บันทึกแผนภาพ ER แล้ว: {}".into());
+
+    m.insert("ndb.er_failed".into(), "สร้างแผนภาพ ER ไม่สำเร็จ: {}".into());
+
+    m.insert(
+        "ndb.er_needs_db".into(),
+        "เปิดฐานข้อมูลก่อน: interface <file.db>".into(),
+    );
 }

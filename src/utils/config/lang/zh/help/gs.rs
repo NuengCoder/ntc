@@ -64,4 +64,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gs.example7".into(),
         "gs -z Main -h ## 区分大小写：以 'Main' 开头的行".into(),
     );
+
+    m.insert(
+        "help.gs.ignore".into(),
+        "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## 跳过匹配的文件和目录子树；-i 仍是旧的翻页别名，请用 --ignore；-c 也会搜索通常被忽略的条目".into(),
+    );
+
 }

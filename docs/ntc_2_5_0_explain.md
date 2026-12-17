@@ -153,10 +153,11 @@ tl file src/main.rs | sort -n | tail 5
 | `{a..e}` / `{A-Z}` | Character range |
 | `{png,jpg,ico}` | Comma-separated alternatives |
 | `Alt+.` | Insert the previous command's last argument |
+| `$(cmd)` | Run a command and splice its output into the line |
 | `cd -` | Toggle between the last two directories |
 
-Each brace alternative becomes its own command, joined with ` ; `. This matters
-for ntc's file commands because they split operands on commas, not whitespace:
+Each brace alternative becomes its own command, joined with ` ; `, so every
+alternative is a command of its own:
 
 ```bash
 rmf *.{tmp,log}               # rmf *.tmp ; rmf *.log
@@ -164,9 +165,33 @@ mkd pdir/shiyan{1..3}         # three mkdir commands
 cp report.{md,pdf} backup/    # two cp commands
 ```
 
+`$(…)` is command substitution, the way bash does it: the inner text runs as
+its own ntc command line (built-ins, run aliases, `@teleport` paths, system
+programs and pipes all work) and its output — trailing newlines dropped —
+replaces the reference.
+
+```bash
+cd $(where)                          # the directory holding the ntc binary
+say nice: $(spec | enhash sha256)     # nice: <hash of the spec table>
+mkf "$(gs -l 1 pattern)"              # quote it when the output has spaces
+```
+
+Several references on one line expand left to right, nested ones work, single
+quotes keep `$(…)` literal, and a command that fails leaves the reference
+exactly as typed — so a ranfile `$(VAR)` on the command line is never eaten.
+It also applies to one-shot `ntc <command>` runs.
+
 `!!` always prints the rewritten line before it runs. Brace expansion prints a
 preview only for destructive commands (`rmf`, `rmd`, `mv`, `cp`, `rm`, …), so
 everyday `echo {1..3}` stays quiet. Run `help expansion` for the full reference.
+
+Brace groups also work in one-shot commands outside ntc's shell:
+`ntc mkf file{1..10}` creates ten files. bash expands the group before
+ntc starts; cmd passes it through and ntc expands it. Windows PowerShell hands
+an unquoted group over as an encoded ScriptBlock, which ntc restores, so the
+same command works there too. In PowerShell, quote forms it cannot parse or
+would truncate: `ntc mkd 'pdir/{a,b}'` and any group followed by more text,
+such as `ntc mkf 'file{1..10}.txt'`.
 
 ### Ghost hints
 
@@ -199,6 +224,10 @@ Missing translations fall back to English rather than showing a blank.
 | `fgo` | — | Find a file, then jump to its parent directory. |
 | `tp` | — | Teleports — named saved paths. |
 | `tpb` | — | Teleport back to where you were. |
+
+Outside the ntc shell, `ntc tp` prints only the chosen path; `ntc gos` and
+`ntc gosc` print it after their menu and skip the tree. So
+`cd "$(ntc tp work)"` works in bash, zsh, cmd and PowerShell.
 
 ### Teleports — the feature you will use most
 
@@ -423,9 +452,15 @@ rmf old.txt
 rmd olddir
 rnmf old.txt new.txt
 rnmd olddir newdir
+rnmf "* *.{mp3,mp4}" "*_*.{mp3,mp4}"   # several '*' and {a,b} extension sets
+rnmf -s " " -rp "_" -e "{mp3,mp4}"     # replace every space in matching names
+rnmd -s " " -rp "_"                    # same for folder names
 ```
 
-Wildcards expand **after** a confirmation, so nothing surprising happens.
+Wildcards expand **after** a confirmation, so nothing surprising happens. Names
+with spaces can be quoted, matched with more than one `*`, or rewritten with
+`-s <text> -rp <replacement>` and an optional `-e|--ext <ext,...>` filter; the
+substitution only edits the name, so a file never loses its extension.
 
 ### Copying and moving
 
@@ -976,6 +1011,8 @@ ran info build
 ran check              # validate the file
 ran --dry-run build
 ran fmt toml           # convert the file format
+ran add build -c "cargo build" -d lint   # create or update one target
+ran edit build -c "cargo build --release" # change only the fields you pass
 ```
 
 Outside the ntc shell, prefix the command: `ntc ran build`. Inside the shell, the
@@ -1002,6 +1039,30 @@ Hooks belong to the target you actually run: `ran build` runs `build`'s
 `good`/`bad`, but the `lint` dependency never runs its own hooks unless `ran
 lint` is typed. `ran list`, `ran info`, `ran --dry-run`, `ran check` and
 `serve ran` all understand the fields.
+
+A target can also name the platforms it belongs to:
+
+```toml
+[targets.win32]
+os = ["windows"]
+cmd = "build.cmd"
+```
+
+`os` accepts `windows`, `linux`, `mac`, `android`, `termux` and `wsl`; omit it, or use
+`any`, for every platform. One distribution narrows it further:
+
+```toml
+[targets.appimg]
+os = ["linux@arch"]
+cmd = "appimagetool dist/AppDir"
+```
+
+`linux@<distro>` takes the `ID` or `ID_LIKE` value from `os-release`, so
+`linux@debian` also matches Ubuntu and Mint. A target for another platform is
+refused with the reason, and a dependency that does not apply is skipped with its
+own subtree — so one ranfile can drive a release on every OS. `ran list` shows the
+targets that can run here and names the rest, dimmed, and `ran check` reports a
+misspelled platform or distro.
 
 ### Scripts (`.ntc`)
 
@@ -1033,11 +1094,23 @@ math double 21
 ```bash
 todo add "write the docs"
 todo add "ship 2.5.1" -> 1     # insert at position 1
+todo append 1 "with more detail"  # add text to task 1
 todo done 2
 todo move 3 1
 todo info
 todo clear
 ```
+
+### Hashes and checksums
+
+```bash
+enhash sha256 file.txt
+gs error | enhash crc
+enhash ck "123456789"       # 930766865 9
+```
+
+`crc` prints CRC-32/IEEE as 8 hex digits; `ck` prints the POSIX `cksum`
+value and the byte count.
 
 ### Clipboard history
 
@@ -1163,8 +1236,9 @@ config env FOO bar -g
 ```
 
 Useful keys: `output`, `depth`, `linenumbers`, `color`, `threads`, `history`,
-`autosuggest`, `idle`, `git`, `dir_view`, `intro_view`, `todo format`, `lang`,
-`serve`, `update_check`, `integration_shell`, `code_tools`.
+`autosuggest`, `idle`, `git`, `dir_view`, `file_view`, `info`, `auto_clear_screen`
+(`acs`), `intro_view`, `todo format`, `lang`, `serve`, `update_check`,
+`integration_shell`, `code_tools`.
 
 ### Per-directory config
 

@@ -57,12 +57,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ral".into(),
-        "serve ral ## Inspect run aliases, hints and expansion previews (read-only)".into(),
+        "serve ral ## 查看运行别名、提示与展开预览（只读）".into(),
     );
 
     m.insert(
         "help.serve.ran".into(),
-        "serve ran ## Inspect NTCRANFILE targets, dependencies and dry-run plans".into(),
+        "serve ran ## 查看 NTCRANFILE 目标、依赖与试运行计划".into(),
     );
 
     m.insert(

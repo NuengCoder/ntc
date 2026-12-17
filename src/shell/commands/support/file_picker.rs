@@ -46,7 +46,7 @@ pub(crate) fn show_file_selection_menu_range(
     _nav: &Navigator,
     files: Vec<(String, PathBuf)>,
     copy_mode: bool,
-    range: Option<crate::output::FileLineRange>,
+    range: Option<crate::output::RangeSpec>,
     lines: Option<bool>,
 ) -> Result<()> {
     let title = if copy_mode {
@@ -71,7 +71,11 @@ pub(crate) fn show_file_selection_menu_range(
             // `txtc --line/--no-line` must win over the config default here
             // too, so the picker behaves exactly like `txtf`'s picker.
             let show_lines = lines.unwrap_or_else(Config::global_get_show_line_numbers);
-            let content = crate::output::cat_file_with_line_numbers(path, show_lines)?;
+            let Some(content) =
+                crate::output::cat_file_with_line_numbers_range(path, show_lines, range)?
+            else {
+                return Ok(());
+            };
             crate::output::copy_to_clipboard(&content, "TXT")?;
             print_success(&format!("File '{}' copied to clipboard!", name));
         } else {

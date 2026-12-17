@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.footer".into(),
-        "พิมพ์ 'help <คำสั่ง>' เพื่อดูรายละเอียด, 'help --all' เพื่อดูทั้งหมด.".into(),
+        "พิมพ์ 'help <คำสั่ง>' เพื่อดูรายละเอียด, 'help --category' เพื่อดูกลุ่มคำสั่ง, 'help --all' เพื่อดูทั้งหมด.".into(),
     );
 
     m.insert("help.compact.arc".into(), "สร้างไฟล์บีบอัด".into());
@@ -389,7 +389,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "แสดงเนื้อหาไฟล์หรือเลือกไฟล์จากไดเรกทอรี (เลขบรรทัดเดิม)".into(),
     );
 
-    m.insert("help.compact.ui".into(), "แสดงโหมด UI ปัจจุบัน".into());
+    m.insert("help.compact.ui".into(), "สลับโหมด UI (normal|modern)".into());
 
     m.insert("help.compact.up".into(), "อัปโหลดไฟล์".into());
 
@@ -429,4 +429,19 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.line".into(), "ใส่เลขทุกบรรทัด".into());
+
+    m.insert(
+        "help.compact.expansion".into(),
+        "การขยายเชลล์และทางลัด readline".into(),
+    );
+
+    m.insert(
+        "help.compact.open".into(),
+        "เปิดไฟล์ในเอดิเตอร์ หรือหน้า/โฟลเดอร์/สื่อในแอปของมัน".into(),
+    );
+
+    m.insert(
+        "help.compact.plugin".into(),
+        "ติดตั้ง ไว้ใจ และรันปลั๊กอิน".into(),
+    );
 }

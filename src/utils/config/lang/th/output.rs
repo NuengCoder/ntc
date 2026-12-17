@@ -31,4 +31,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("output.write_failed".into(), "ไม่สามารถเขียนไฟล์: {}".into());
+
+    m.insert("output.line_prefix".into(), "บรรทัด {}>>".into());
 }

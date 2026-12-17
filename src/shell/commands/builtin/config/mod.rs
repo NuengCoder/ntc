@@ -18,10 +18,10 @@ use env::{config_env, config_rmenv};
 use runtime::{config_history, config_lang, config_qsc, config_threads, config_watch};
 use serve::config_serve;
 use settings::{
-    config_autosuggest, config_code_tools, config_color, config_debug, config_depth,
-    config_dir_view, config_file_view, config_git, config_idle_hint, config_integration_shell,
-    config_intro_view, config_linenumbers, config_output, config_size, config_snip_name,
-    config_todo, config_update_check,
+    config_auto_clear_screen, config_autosuggest, config_code_tools, config_color, config_debug,
+    config_depth, config_dir_view, config_exec_info, config_file_view, config_git,
+    config_idle_hint, config_integration_shell, config_intro_view, config_linenumbers, config_nfe,
+    config_output, config_size, config_snip_name, config_todo, config_update_check,
 };
 
 pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
@@ -49,8 +49,10 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
         "watch" | "w" => config_watch(subargs),
         "git" => config_git(subargs),
         "debug" | "dbg" => config_debug(subargs),
+        "info" => config_exec_info(subargs),
         "dir_view" | "dv" => config_dir_view(subargs),
         "file_view" | "fv" => config_file_view(subargs),
+        "auto_clear_screen" | "auto-clear-screen" | "acs" => config_auto_clear_screen(subargs),
         "todo" | "td" => config_todo(subargs),
         "size" | "s" => config_size(subargs),
         "snip_name" => config_snip_name(subargs),
@@ -58,6 +60,7 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
         "intro_view" | "iv" => config_intro_view(subargs),
         "integration_shell" | "int_shell" | "is" => config_integration_shell(subargs),
         "code_tools" | "ct" => config_code_tools(subargs),
+        "nfe" | "nf" => config_nfe(subargs),
         "qsc" => config_qsc(subargs),
         "serve" => config_serve(subargs),
         "lang" | "language" => config_lang(subargs),
@@ -75,8 +78,10 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
             println!("  {}", t!("help.config.idle"));
             println!("  {}", t!("help.config.git"));
             println!("  {}", t!("help.config.debug"));
+            println!("  {}", t!("help.config.info"));
             println!("  {}", t!("help.config.dir_view"));
             println!("  {}", t!("help.config.file_view"));
+            println!("  {}", t!("help.config.auto_clear_screen"));
             println!("  {}", t!("help.config.todo"));
             println!("  {}", t!("help.config.size"));
             println!("  {}", t!("help.config.snip_name"));
@@ -84,6 +89,7 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
             println!("  {}", t!("help.config.intro_view"));
             println!("  {}", t!("help.config.integration_shell"));
             println!("  {}", t!("help.config.code_tools"));
+            println!("  {}", t!("help.config.nfe"));
             println!("  {}", t!("help.config.threads"));
             println!("  {}", t!("help.config.history"));
             println!("  {}", t!("help.config.watch"));
@@ -313,6 +319,42 @@ mod tests {
             assert!(cmd_config("gt", &mut nav).is_ok());
             assert!(cmd_config("gt maybe", &mut nav).is_ok());
             assert!(!Config::global_get_idle_hint_enabled());
+        });
+    }
+
+    /// `config info` gates the Executing/completion/exit notices around
+    /// external commands. Defaults to ON (old behaviour).
+    #[test]
+    fn exec_info_switch_defaults_on_and_toggles() {
+        let mut nav = Navigator::new().unwrap();
+        Config::with_test_config(Config::new(), || {
+            assert!(Config::global_get_exec_info_enabled());
+            cmd_config("info off", &mut nav).unwrap();
+            assert!(!Config::global_get_exec_info_enabled());
+            cmd_config("info on", &mut nav).unwrap();
+            assert!(Config::global_get_exec_info_enabled());
+            // Bare form reports, junk is refused and changes nothing.
+            assert!(cmd_config("info", &mut nav).is_ok());
+            assert!(cmd_config("info maybe", &mut nav).is_ok());
+            assert!(Config::global_get_exec_info_enabled());
+        });
+    }
+
+    /// `config acs` / `config auto_clear_screen` gate the screen wipe that
+    /// `cd`, `tp`, `tpb` and `gos` perform. Defaults to ON (old behaviour).
+    #[test]
+    fn auto_clear_screen_switch_defaults_on_and_toggles() {
+        let mut nav = Navigator::new().unwrap();
+        Config::with_test_config(Config::new(), || {
+            assert!(Config::global_get_auto_clear_screen());
+            cmd_config("acs off", &mut nav).unwrap();
+            assert!(!Config::global_get_auto_clear_screen());
+            cmd_config("auto_clear_screen on", &mut nav).unwrap();
+            assert!(Config::global_get_auto_clear_screen());
+            // Bare form reports, junk is refused and changes nothing.
+            assert!(cmd_config("acs", &mut nav).is_ok());
+            assert!(cmd_config("acs maybe", &mut nav).is_ok());
+            assert!(Config::global_get_auto_clear_screen());
         });
     }
 }

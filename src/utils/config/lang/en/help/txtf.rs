@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtf.usage".into(),
-        "txtf [--head N|--tail N|--betw A:B] [--line|--no-line] [file|dir|@tp/file|@tp/dir] ## Display file content or pick a file from a directory (--line/--no-line override the line-number setting)".into(),
+        "txtf [--head N|--tail N|--betw A[:B]] [--line|--no-line] [file|dir|@tp/file|@tp/dir] ## Display file content or pick a file from a directory (--betw accepts the same forms as betw: f/l/m, Np, ...)".into(),
     );
 
     m.insert(
@@ -15,7 +15,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtf.example2".into(),
-        "txtf --betw 10:20 main.rs ## Lines 10-20 of main.rs".into(),
+        "txtf --betw 10:20 main.rs ## Lines 10-20 of main.rs (or: --betw f:50p)".into(),
     );
 
     m.insert(

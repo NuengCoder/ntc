@@ -3,7 +3,7 @@
 pub(crate) mod help;
 
 use super::super::support::file_ops::{
-    expand_glob_in_dir_filtered, is_deadlock_vault_dir, is_root_or_admin, split_args,
+    expand_glob_in_dir_filtered, is_deadlock_vault_dir, is_root_or_admin, split_operands,
 };
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_success};
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 
 pub(crate) fn cmd_rmd(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let items = split_args(args);
+    let items = split_operands(args);
     if items.is_empty() {
         print_error(&t!("misc.rmd.missing"));
         return Ok(false);

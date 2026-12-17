@@ -9,10 +9,10 @@ use crate::t;
 use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
-use super::super::support::file_ops::split_args;
+use super::super::support::file_ops::split_operands;
 
 pub(crate) fn cmd_mkd(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let items = split_args(args);
+    let items = split_operands(args);
     if items.is_empty() {
         print_error(&t!("misc.mkd.missing"));
         return Ok(false);

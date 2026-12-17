@@ -27,4 +27,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ignore.example2".into(),
         "ignore ext .log ## ບໍ່ສົນໃຈໄຟລ໌ .log".into(),
     );
+
+    m.insert(
+        "help.ignore.example3".into(),
+        "ignore dir .release* ## ຍັງຂ້າມໂຟນເດີ .release* ໃໝ່".into(),
+    );
 }

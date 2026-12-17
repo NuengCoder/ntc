@@ -27,6 +27,20 @@ impl Editor {
         self.mark_all_dirty();
     }
 
+    /// Drop the search-mode highlight (`query` + `matches`) and repaint the
+    /// affected rows. No-op when there is nothing highlighted.
+    pub(crate) fn clear_search_highlight(&mut self) {
+        if self.search.query.is_empty() && self.search.matches.is_empty() {
+            return;
+        }
+        self.search.query.clear();
+        self.search.matches.clear();
+        self.search.match_idx = 0;
+        self.search.cached_query.clear();
+        self.search.dirty = false;
+        self.mark_all_dirty();
+    }
+
     pub(crate) fn jump_to_match(&mut self, idx: usize) {
         if self.search.matches.is_empty() {
             return;

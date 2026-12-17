@@ -33,7 +33,8 @@ use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 use rustyline::error::ReadlineError;
-use rustyline::DefaultEditor;
+use rustyline::history::FileHistory;
+use rustyline::{Config as RlConfig, Editor, EventHandler, KeyCode, KeyEvent, Modifiers};
 use std::sync::{LazyLock, Mutex};
 use vault::{UnlockError, Vault, DEFAULT_MASTER};
 
@@ -498,8 +499,28 @@ fn deadlock_history_path(base: &std::path::Path) -> std::path::PathBuf {
 }
 
 fn shell_loop(vault: &mut Vault) -> Result<()> {
-    let mut rl =
-        DefaultEditor::new().map_err(|e| anyhow::anyhow!("{}", t!("deadlock.editor_fail", e)))?;
+    let mut rl = Editor::<super::hinter::DeadlockHelper, FileHistory>::with_config(
+        RlConfig::default(),
+    )
+    .map_err(|e| anyhow::anyhow!("{}", t!("deadlock.editor_fail", e)))?;
+    let helper = super::hinter::DeadlockHelper::new();
+    let tab_next = helper.tab_handler(1);
+    let tab_prev = helper.tab_handler(-1);
+    // Ghost hints plus Tab cycling over the deadlock commands, like the ntc
+    // and secops prompts: Tab / Shift-Tab cycle the ghost in place, Right
+    // / End / Ctrl+E accept it.
+    rl.set_helper(Some(helper));
+    rl.bind_sequence(
+        KeyEvent(KeyCode::Tab, Modifiers::NONE),
+        EventHandler::Conditional(Box::new(tab_next)),
+    );
+    rl.bind_sequence(
+        KeyEvent(KeyCode::BackTab, Modifiers::NONE),
+        EventHandler::Conditional(Box::new(tab_prev)),
+    );
+    let accept_hint = || EventHandler::Conditional(Box::new(super::hinter::AcceptHintOrEnd));
+    rl.bind_sequence(KeyEvent(KeyCode::End, Modifiers::NONE), accept_hint());
+    rl.bind_sequence(KeyEvent(KeyCode::Char('e'), Modifiers::CTRL), accept_hint());
     let history_path = crate::config::Config::read_global()
         .resolve_history_path()
         .map(|p| deadlock_history_path(&p));

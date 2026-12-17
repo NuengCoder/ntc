@@ -1,5 +1,7 @@
+use crate::config::Config;
 use crate::output::{print_error, print_info, print_success, print_warning};
 use crate::shell::commands::builtin::ran::ranfile::parser::{expand_command, parse, resolve};
+use crate::shell::commands::builtin::ran::ranfile::platform;
 use crate::shell::commands::builtin::ran::ranfile::types::Ranfile;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
@@ -25,6 +27,13 @@ pub(crate) fn run_target(
         return Ok(false);
     }
 
+    // A target that belongs to another platform is refused, not attempted: its
+    // command is written for that OS and would fail somewhere confusing.
+    if let Some(message) = os_refusal(name, &ranfile.targets[name].os) {
+        print_error(&message);
+        return Ok(false);
+    }
+
     // Resolve topological order
     let order = match resolve_order(name, &ranfile) {
         Ok(o) => o,
@@ -33,6 +42,18 @@ pub(crate) fn run_target(
             return Ok(false);
         }
     };
+
+    // A dependency for another platform is skipped, not failed; say so rather
+    // than leaving the user to wonder where a step went.
+    let skipped = skipped_deps(name, &ranfile);
+    if !skipped.is_empty() {
+        let list = skipped
+            .iter()
+            .map(|(dep, os)| format!("{} [{}]", dep, os))
+            .collect::<Vec<_>>()
+            .join(", ");
+        print_info(&t!("ran.skip_os", list));
+    }
 
     if dry_run {
         print_plan(name, cwd, &ranfile, &order);
@@ -44,6 +65,7 @@ pub(crate) fn run_target(
     let _env_scope = EnvScope::apply(&ranfile.env);
 
     // Execute each target in order
+    let show_info = Config::global_get_exec_info_enabled();
     let mut failed = false;
     let mut failure_error: Option<anyhow::Error> = None;
     for target_name in &order {
@@ -51,9 +73,11 @@ pub(crate) fn run_target(
         let cmd = expand_command(&target.cmd, &ranfile);
 
         if !cmd.is_empty() {
-            println!();
-            print_info(&format!("[{}] Executing: {}", target_name, cmd));
-            println!();
+            if show_info {
+                println!();
+                print_info(&format!("[{}] Executing: {}", target_name, cmd));
+                println!();
+            }
 
             match exec_fn(&cmd, cwd) {
                 Ok(true) => {}
@@ -75,7 +99,7 @@ pub(crate) fn run_target(
         {
             // Target with no cmd and no deps — nothing to do
             print_warning(&format!("[{}] No command or dependencies", target_name));
-        } else {
+        } else if show_info {
             print_info(&format!("[{}] Dependencies satisfied", target_name));
         }
     }
@@ -91,9 +115,11 @@ pub(crate) fn run_target(
     };
     if !hook.trim().is_empty() {
         let cmd = expand_command(hook, &ranfile);
-        println!();
-        print_info(&format!("[{}] {}: {}", name, label, cmd));
-        println!();
+        if show_info {
+            println!();
+            print_info(&format!("[{}] {}: {}", name, label, cmd));
+            println!();
+        }
         let message = if failed {
             t!("ran.bad_failed", name)
         } else {
@@ -125,7 +151,9 @@ pub(crate) fn run_target(
         return Ok(false);
     }
 
-    print_success(&format!("Target '{}' completed successfully.", name));
+    if show_info {
+        print_success(&format!("Target '{}' completed successfully.", name));
+    }
     Ok(true)
 }
 
@@ -164,7 +192,13 @@ pub(crate) fn print_target_info(name: &str, cwd: &Path) -> Result<bool> {
 
     println!("{}", t!("ran.info_title", name).cyan().bold());
     println!("{}", t!("ran.info_file", file).dimmed());
+    if !target.comment.trim().is_empty() {
+        println!("{}", t!("ran.info_comment", target.comment.trim()).dimmed());
+    }
     println!("{}", t!("ran.info_deps", deps).dimmed());
+    if let Some(os) = os_line(&target.os) {
+        println!("{}", os.dimmed());
+    }
     println!("{}", t!("ran.info_order", order.join(" -> ")).dimmed());
     println!("{}", t!("ran.info_command").dimmed());
     if cmd.is_empty() {
@@ -188,6 +222,86 @@ pub(crate) fn print_target_info(name: &str, cwd: &Path) -> Result<bool> {
     }
 
     Ok(true)
+}
+
+/// Why a target may not run here, when its `os` list excludes this platform.
+///
+/// A misspelled platform is refused on every OS: silently matching nothing
+/// would turn `os = ["winows"]` into a target that never runs anywhere.
+fn os_refusal(name: &str, os: &[String]) -> Option<String> {
+    if os.is_empty() {
+        return None;
+    }
+    let unknown = platform::unknown(os);
+    if !unknown.is_empty() {
+        return Some(t!(
+            "ran.refuse_os_unknown",
+            name,
+            unknown.join(", "),
+            platform::accepted()
+        ));
+    }
+    if platform::applies(os) {
+        return None;
+    }
+    Some(t!(
+        "ran.refuse_os",
+        name,
+        platform::label(os),
+        platform::host_label()
+    ))
+}
+
+/// `os:` line for `ran info`, or `None` when the target runs everywhere.
+fn os_line(os: &[String]) -> Option<String> {
+    if os.is_empty() {
+        return None;
+    }
+    Some(if platform::applies(os) {
+        t!("ran.info_os", platform::label(os))
+    } else {
+        t!(
+            "ran.info_os_other",
+            platform::label(os),
+            platform::host_label()
+        )
+    })
+}
+
+/// Dependencies of `name` that belong to another platform, with their label.
+///
+/// Collected before a run so a skipped step is announced once instead of
+/// disappearing from the plan without explanation.
+pub(crate) fn skipped_deps(name: &str, ranfile: &Ranfile) -> Vec<(String, String)> {
+    fn walk(
+        current: &str,
+        ranfile: &Ranfile,
+        seen: &mut HashSet<String>,
+        out: &mut Vec<(String, String)>,
+    ) {
+        let Some(target) = ranfile.targets.get(current) else {
+            return;
+        };
+        for dep in &target.deps {
+            if !seen.insert(dep.clone()) {
+                continue;
+            }
+            let Some(dependency) = ranfile.targets.get(dep) else {
+                continue;
+            };
+            if platform::applies(&dependency.os) {
+                walk(dep, ranfile, seen, out);
+            } else {
+                out.push((dep.clone(), platform::label(&dependency.os)));
+            }
+        }
+    }
+
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    walk(name, ranfile, &mut seen, &mut out);
+    out.sort();
+    out
 }
 
 /// Expanded command, or the localized "(none)" placeholder.
@@ -316,6 +430,12 @@ pub(crate) fn resolve_order(name: &str, ranfile: &Ranfile) -> Result<Vec<String>
                         current, dep, dep
                     ));
                 }
+                // A dependency for another platform is skipped with its own
+                // subtree: `ran build` on Linux must not run a Windows-only
+                // packaging step or fail because it is not there.
+                if !platform::applies(&ranfile.targets[dep].os) {
+                    continue;
+                }
                 dfs(dep, ranfile, visited, stack, order)?;
             }
         }
@@ -345,8 +465,10 @@ mod tests {
             RanTarget {
                 deps: vec!["lint".to_string()],
                 cmd: "echo build".to_string(),
+                os: Vec::new(),
                 good: String::new(),
                 bad: String::new(),
+                comment: String::new(),
             },
         );
         targets.insert(
@@ -354,8 +476,10 @@ mod tests {
             RanTarget {
                 deps: vec![],
                 cmd: "echo lint".to_string(),
+                os: Vec::new(),
                 good: String::new(),
                 bad: String::new(),
+                comment: String::new(),
             },
         );
         let rf = Ranfile {
@@ -428,8 +552,10 @@ cmd = "echo build"
             RanTarget {
                 deps: vec!["nonexistent".to_string()],
                 cmd: String::new(),
+                os: Vec::new(),
                 good: String::new(),
                 bad: String::new(),
+                comment: String::new(),
             },
         );
         let rf = Ranfile {
@@ -459,6 +585,76 @@ deps = []
 cmd = "echo standalone"
 good = "echo standalone-good"
 "#;
+
+    /// A platform tag this build can never be: tests run on Windows and Linux
+    /// CI, so the "other" platform is chosen at compile time.
+    fn foreign_os() -> &'static str {
+        if cfg!(windows) {
+            "linux"
+        } else {
+            "windows"
+        }
+    }
+
+    fn platform_fixture() -> (tempfile::TempDir, &'static str) {
+        let foreign = foreign_os();
+        let body = format!(
+            "[targets.build]\r\ndeps = [\"package\"]\r\ncmd = \"echo build\"\r\n\r\n\
+             [targets.package]\r\ndeps = []\r\nos = [\"{}\"]\r\ncmd = \"echo package\"\r\n",
+            foreign
+        );
+        (ranfile_fixture(&body), foreign)
+    }
+
+    #[test]
+    fn a_target_for_another_platform_is_skipped_with_its_dependencies() {
+        let (dir, _) = platform_fixture();
+        let (calls, ok) = run_with("build", dir.path(), |_| true);
+
+        assert!(ok, "the build target itself is not scoped");
+        assert_eq!(calls, vec!["echo build"], "a foreign dependency ran: {calls:?}");
+    }
+
+    #[test]
+    fn running_a_foreign_target_is_refused() {
+        let (dir, _) = platform_fixture();
+        let mut calls = 0;
+        let ok = run_target("package", dir.path(), false, &mut |_, _| {
+            calls += 1;
+            Ok(true)
+        })
+        .expect("a refusal is not an error");
+
+        assert!(!ok, "a foreign target must not report success");
+        assert_eq!(calls, 0, "a foreign target executed its command");
+    }
+
+    #[test]
+    fn a_typo_in_os_is_refused_even_when_it_names_no_platform() {
+        let dir = ranfile_fixture(
+            "[targets.build]\r\ndeps = []\r\nos = [\"winows\"]\r\ncmd = \"echo build\"\r\n",
+        );
+        let mut calls = 0;
+        let ok = run_target("build", dir.path(), false, &mut |_, _| {
+            calls += 1;
+            Ok(true)
+        })
+        .expect("a refusal is not an error");
+
+        assert!(!ok);
+        assert_eq!(calls, 0, "a target with a misspelled os ran");
+    }
+
+    #[test]
+    fn skipped_dependencies_are_collected_once() {
+        let (dir, foreign) = platform_fixture();
+        let ranfile = parse(dir.path()).expect("ranfile");
+        let skipped = skipped_deps("build", &ranfile);
+
+        assert_eq!(skipped.len(), 1, "{skipped:?}");
+        assert_eq!(skipped[0].0, "package");
+        assert_eq!(skipped[0].1, foreign);
+    }
 
     /// Run `target` with a fake executor, returning the commands it ran and
     /// the overall result.

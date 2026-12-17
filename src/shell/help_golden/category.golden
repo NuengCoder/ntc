@@ -1,0 +1,146 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                    ntc 2.5.2 - Command groups                    ║
+╚══════════════════════════════════════════════════════════════════╝
+
+NETWORK & WEB:
+  - smtp           Send email (SMTP client)
+  - http           Make an HTTP request
+  - dl             Download a file
+  - up             Upload a file
+  - ntpkg          Install and manage tools
+  - ntpx           Run an installed package binary
+  - tmprt          Temperature and weather
+  - ping           Ping a host
+  - trace          Trace the route to a host
+  - dns            DNS lookup
+  - ipcfg          Show IP configuration
+  - nssh           SSH profiles and file copy
+  - serve          Serve a directory or app
+
+NAVIGATION & PATHS:
+  - cd             Change directory
+  - back           Go back to parent directory
+  - gos            Pick a subdirectory to enter
+  - gosc           Browse subdirectories continuously
+  - godrive        Switch drives or /mnt mounts
+  - tp             Saved paths (tp jump <name>)
+  - tpb            Teleport back to the previous location
+  - where          Show the ntc path or find binaries
+  - pathcp         Copy the current path to clipboard
+
+FILES & DIRECTORIES:
+  - mkf            Create files
+  - mkd            Create directories
+  - rmf            Delete files
+  - rmd            Delete directories
+  - rnmf           Rename a file
+  - rnmd           Rename a directory
+  - mv             Move or rename files and directories
+  - cp             Copy a file or directory
+  - open           Open a file in the editor, or a page, folder or media in its app
+  - size           Directory sizes
+  - arc            Create and extract archives
+  - txtf           Display file content
+  - txtc           Copy file content to clipboard
+  - view           Directory and file trees
+  - viewd          Directories-only tree
+  - viewf          Files-only tree
+  - views          Short flat directory listing
+  - explorer       Full-screen file explorer
+
+SEARCH & QUERY:
+  - scan           Scan extensions, ports, IPs
+  - fs             Search files by name
+  - ds             Search directories by name
+  - fgo            Find files and jump to one
+  - fsc            Search files and open one
+  - locate         Search files and directories
+  - gs             Search file contents
+  - qur            Query files and replace text
+  - qel            Query Eco Line: awk-style records and fields
+  - ndb            Browse SQLite databases
+  - nsheet         View spreadsheets
+
+TEXT & DATA:
+  - head           Print the first lines of a file
+  - tail           Print the last lines of a file
+  - betw           Print lines A to B
+  - skip           Skip the first lines or chosen lines
+  - sort           Sort lines
+  - rev            Reverse each line
+  - count          Count occurrences in text
+  - trim           Strip a pattern from text
+  - line           Number each line
+  - tl             Count lines in files
+  - encode         Encode hex, base64, URL, binary
+  - decode         Decode hex, base64, URL, binary
+  - enhash         Hash text, files, or piped input
+  - cvcode         Convert between formats
+  - fmt            Convert between file formats
+  - nprintf        Bash-style formatted output
+  - say            Print text
+  - math           Evaluate math expressions
+  - time           Command timing and countdowns
+  - qr             Make and read QR codes
+  - fake           Generate fake data
+  - report         Project reports (report project)
+  - image          Show images inline in the terminal
+  - nms            Terminal music player
+  - clip           Clipboard history
+
+PROJECT & DEVTOOLS:
+  - ral            Run aliases
+  - ran            Run tasks from NTCRANFILE.toml
+  - run            Execute an alias
+  - backup         Back up and restore a project
+  - git            Git shortcuts (status, branch, log)
+  - init           Initialize project files
+  - local          Manage the per-directory config
+  - deinit         Remove project files
+  - scr            Run saved script files
+  - todo           Project todo list
+  - tutorial       Guided hands-on lessons
+  - doctor         Check config, PATH, ranfile and ntpkg
+  - skill          Install AI skills
+  - plugin         Install, trust and run plugins
+  - ne             Open the built-in editor
+  - py_activate    Activate a Python venv
+  - py_deactivate  Deactivate the Python venv
+
+SYSTEM & CONFIG:
+  - usrpath        Manage the user PATH
+  - syspath        Manage the system PATH
+  - autoup         Manage startup programs [Windows Only]
+  - config         Show or change ntc settings
+  - qsc            Quick command listener
+  - showenv        Show environment and PATH
+  - showcg         Show the current configuration
+  - resetcg        Reset config to defaults
+  - restorecg      Restore config from backup
+  - opencg         Open config.toml in the editor
+  - spec           Show computer specifications
+  - version        Show version
+  - mode           Admin / normal / high-performance mode
+  - theme          Switch, add, export themes
+  - sys            Live system monitor
+  - uptimi         Show system uptime
+  - wi             Live file-change feed
+
+SECURITY & VAULT:
+  - deadlock       Encrypted password vault
+  - secops         Security operations shell: firewall, hardening, ports, users, scan, report
+  - user           Manage local users
+
+SHELL & HELP:
+  - help           Show this help
+  - clear          Clear the screen
+  - exit           Exit ntc
+  - ui             Switch UI mode (normal|modern)
+  - ignore         Ignore dirs, files and extensions
+  - care           Care (un-ignore) rules
+  - igcare         Import and export ignore/care rules
+  - igcared        Show all ignore/care settings
+  - expansion      Shell expansions and readline shortcuts
+  - pipe           Pipes, redirects and filters [NON-COMMAND]
+
+Type 'help <command>' for details, 'help --all' for the full reference.

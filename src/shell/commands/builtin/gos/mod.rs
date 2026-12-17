@@ -2,9 +2,9 @@
 
 pub(crate) mod help;
 
-use crate::navigator::{clear_screen, Navigator};
+use crate::navigator::{clear_screen_if_auto, Navigator};
 use crate::output::{print_error, print_success};
-use crate::shell::helpers::show_nav_view;
+use crate::shell::helpers::{print_one_shot_path, show_nav_view};
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
@@ -42,9 +42,11 @@ pub(crate) fn cmd_gos(_args: &str, nav: &mut Navigator) -> Result<bool> {
         if let Some((_, name)) = dirs.iter().find(|(i, _)| *i == num) {
             let new_path = nav.current_path().join(name);
             nav.go_to(&new_path)?;
-            clear_screen();
-            print_success(&t!("cmd.nav.cd.navigated", nav.display_path()));
-            show_nav_view(nav);
+            if !print_one_shot_path(nav) {
+                clear_screen_if_auto();
+                print_success(&t!("cmd.nav.cd.navigated", nav.display_path()));
+                show_nav_view(nav);
+            }
         } else {
             print_error(&t!("cmd.nav.invalid_number"));
         }

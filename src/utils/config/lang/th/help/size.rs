@@ -42,4 +42,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.size.title".into(), "คำสั่งขนาด (SIZE):".into());
+
+    m.insert(
+        "help.size.ignore".into(),
+        "size -i, --ignore <file|dir/> ## ซ่อนไฟล์ตามชื่อ/glob; / ต่อท้ายหมายถึงไดเรกทอรี".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_dir".into(),
+        "size -id, --ignore-dir <name|glob,...> ## ซ่อนไดเรกทอรีตามชื่อหรือ glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_ext".into(),
+        "size -ie, --ignore-ext <ext,...> ## ซ่อนไฟล์ตามนามสกุล (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_file".into(),
+        "size -if, --ignore-file <name|glob,...> ## ซ่อนไฟล์ตามชื่อหรือ glob (*.log, Makefile)".into(),
+    );
 }

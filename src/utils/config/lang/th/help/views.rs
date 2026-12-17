@@ -45,4 +45,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.example2".into(),
         "views src --size 1KB --sort size ## รายการ >= 1KB ใหญ่สุดก่อน แสดงขนาด".into(),
     );
+
+    m.insert(
+        "help.views.ignore".into(),
+        "views -i, --ignore <file|dir/> ## ซ่อนไฟล์ตามชื่อ/glob; / ต่อท้ายหมายถึงไดเรกทอรี".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_dir".into(),
+        "views -id, --ignore-dir <name|glob,...> ## ซ่อนไดเรกทอรีตามชื่อหรือ glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_ext".into(),
+        "views -ie, --ignore-ext <ext,...> ## ซ่อนไฟล์ตามนามสกุล (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_file".into(),
+        "views -if, --ignore-file <name|glob,...> ## ซ่อนไฟล์ตามชื่อหรือ glob (*.log, Makefile)".into(),
+    );
 }

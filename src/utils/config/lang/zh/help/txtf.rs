@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtf.usage".into(),
-        "txtf [--head N|--tail N|--betw A:B] [文件|目录|@tp/文件|@tp/目录] ## 显示文件内容或从目录中选择文件（保留原始行号）".into(),
+        "txtf [--head N|--tail N|--betw A[:B]] [--line|--no-line] [文件|目录|@tp/文件|@tp/目录] ## 显示文件内容或从目录中选择文件（--betw 与 betw 使用相同格式：f/l/m、Np 等）".into(),
     );
 
     m.insert(

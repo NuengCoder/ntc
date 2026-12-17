@@ -40,7 +40,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.view.file_usage".into(),
-        "view <文件|@tp/文件|@tp/目录/文件> [--head N|--tail N|--betw A:B] ## 显示文件内容（同 txtf）".into(),
+        "view <文件|@tp/文件|@tp/目录/文件> [--head N|--tail N|--betw A[:B]] ## 显示文件内容（同 txtf；--betw 与 betw 使用相同格式）".into(),
     );
 
     m.insert(
@@ -138,5 +138,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.view.example12".into(),
         "view @docs/readme.md ## 显示传送点中的文件".into(),
+    );
+
+    m.insert(
+        "help.view.ignore".into(),
+        "view -i, --ignore <file|dir/> ## 按名称/glob 隐藏文件；结尾的 / 表示目录".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_dir".into(),
+        "view -id, --ignore-dir <name|glob,...> ## 按名称或 glob 隐藏目录（node_*、build/）".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_ext".into(),
+        "view -ie, --ignore-ext <ext,...> ## 按扩展名隐藏文件（log、.tmp、*.bak）".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_file".into(),
+        "view -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
     );
 }

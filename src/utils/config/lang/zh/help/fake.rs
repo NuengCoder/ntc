@@ -18,7 +18,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.fake.example4".into(),
-        "fake gen -g users -f sql -n 10 ## INSERT INTO users ...".into(),
+        "fake gen -g users -f sql -n 10 ## 生成 INSERT 语句".into(),
     );
 
     m.insert(

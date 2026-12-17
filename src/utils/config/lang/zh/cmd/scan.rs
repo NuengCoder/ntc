@@ -199,4 +199,166 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.scan.waep_some_failed".into(),
         "{} / {} 次探测没有响应（超时或连接被拒绝）".into(),
     );
+
+    m.insert(
+        "cmd.scan.help_pid".into(),
+        "  scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]  列出本机进程".into(),
+    );
+
+    m.insert(
+        "cmd.scan.listen_unavailable".into(),
+        "无法读取本机的监听套接字（{}）；只报告 TCP 连接结果。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_auth_no_tty".into(),
+        "{} 的 SSH 认证失败；没有终端可以输入密码（请用 --key 或 --pass-env）。".into(),
+    );
+
+    m.insert("cmd.scan.pid_bad_filter".into(), "过滤文本不能为空。".into());
+
+    m.insert("cmd.scan.pid_bad_host".into(), "无效主机：'{}'。".into());
+
+    m.insert(
+        "cmd.scan.pid_bad_limit".into(),
+        "无效的 --limit 值：'{}'（请用正整数）。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_max_memory".into(),
+        "无效的 --max-memory 值：'{}'（例如 512K、100MB、1.5GB）。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_min_memory".into(),
+        "无效的 --min-memory 值：'{}'（例如 512K、100MB、1.5GB）。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_offset".into(),
+        "无效的 --offset 值：'{}'（请用非负整数）。".into(),
+    );
+
+    m.insert("cmd.scan.pid_bad_port".into(), "无效端口：'{}'。".into());
+
+    m.insert(
+        "cmd.scan.pid_bad_range".into(),
+        "--min-memory 不能大于 --max-memory。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_sort".into(),
+        "无效的 --sort 值：'{}'（请用 memory、pid 或 name）。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_timeout".into(),
+        "无效的 --timeout 值：'{}'。".into(),
+    );
+
+    m.insert("cmd.scan.pid_bad_user".into(), "SSH 用户名不能为空。".into());
+
+    m.insert(
+        "cmd.scan.pid_connecting".into(),
+        "正在通过 SSH 连接 {}...".into(),
+    );
+
+    m.insert("cmd.scan.pid_done".into(), "共 {} 个进程。".into());
+
+    m.insert(
+        "cmd.scan.pid_done_limited".into(),
+        "显示 {} 个进程，共 {} 个。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_header".into(),
+        "     进程号  名称                              内存".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_local_only".into(),
+        "scan pid 只列出本机；'{}' 是远程目标（请在该主机上用 ps）。".into(),
+    );
+
+    m.insert("cmd.scan.pid_missing".into(), "'{}' 后缺少值。".into());
+
+    m.insert(
+        "cmd.scan.pid_no_match".into(),
+        "{} 上没有匹配 '{}' 的进程。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range".into(),
+        "{} 上没有使用 {} 的进程。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range_filter".into(),
+        "{} 上没有匹配 '{}' 且内存为 {} 的进程。".into(),
+    );
+
+    m.insert("cmd.scan.pid_none".into(), "在 {} 上未找到进程。".into());
+
+    m.insert(
+        "cmd.scan.pid_offset_empty".into(),
+        "偏移 {} 处没有进程（只有 {} 个匹配）。".into(),
+    );
+
+    m.insert("cmd.scan.pid_password_prompt".into(), "{} 的密码：".into());
+
+    m.insert(
+        "cmd.scan.pid_profile_bad".into(),
+        "nssh 配置 '{}' 的主机或端口无效。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_profile_error".into(),
+        "无法读取 nssh 配置：{}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_empty".into(),
+        "'{}' 没有返回进程行。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_failed".into(),
+        "无法列出 {} 上的进程（已尝试 POSIX ps 和 PowerShell）：{}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status".into(),
+        "'{}' 已退出，状态 {}。".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status_msg".into(),
+        "'{}' 已退出，状态 {}：{}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_range_between".into(),
+        "介于 {} 和 {} 之间".into(),
+    );
+
+    m.insert("cmd.scan.pid_range_max".into(), "最多 {}".into());
+
+    m.insert("cmd.scan.pid_range_min".into(), "至少 {}".into());
+
+    m.insert(
+        "cmd.scan.pid_remote_failed".into(),
+        "在 {} 上通过 SSH 查找进程失败：{}".into(),
+    );
+
+    m.insert("cmd.scan.pid_title".into(), "{} 上的进程：".into());
+
+    m.insert(
+        "cmd.scan.pid_title_remote".into(),
+        "{} 上的进程（通过 SSH）：".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_usage".into(),
+        "用法：scan pid [localhost] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]".into(),
+    );
 }

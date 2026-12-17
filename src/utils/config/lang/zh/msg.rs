@@ -133,6 +133,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Code tools（编译器/编程工具）：{}".into(),
     );
     m.insert("msg.setCT.on".into(), "Code tools：ON".into());
+
+    m.insert("msg.setNfe.header".into(), "nfe 默认值：".into());
+    m.insert("msg.setNfe.layout".into(), "  布局：      {}".into());
+    m.insert("msg.setNfe.thumb".into(), "  缩略图：    {}".into());
+    m.insert("msg.setNfe.density".into(), "  密度：      {}".into());
+    m.insert("msg.setNfe.hidden".into(), "  隐藏文件：  {}".into());
+    m.insert("msg.setNfe.sort".into(), "  排序：      {}".into());
+    m.insert("msg.setNfe.set".into(), "nfe {}：{}".into());
+    m.insert(
+        "msg.setNfe.error".into(),
+        "nfe 设置或值无效：{}。请使用 layout half|wide|full、thumb fill|16|24|32|48、density auto|sextant|half、hidden on|off、sort name|size|date|type。".into(),
+    );
     m.insert("msg.setCT.off".into(), "Code tools：OFF".into());
     m.insert(
         "msg.setCT.error".into(),
@@ -199,6 +211,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.setDebug.status".into(), "调试计时：{}".into());
 
     m.insert("msg.setDebug.success".into(), "调试计时：{}".into());
+
+    m.insert(
+        "msg.setInfo.error".into(),
+        "用法：config info ON|OFF".into(),
+    );
+
+    m.insert("msg.setInfo.status".into(), "命令执行信息：{}".into());
+
+    m.insert(
+        "msg.setInfo.on".into(),
+        "命令执行信息已启用（显示 Executing 和退出提示）。".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.off".into(),
+        "命令执行信息已禁用（仅显示命令输出）。".into(),
+    );
 
     m.insert("msg.setO.status".into(), "当前输出路径：{}".into());
 
@@ -381,6 +410,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "集成 Shell：".into(),
     );
     m.insert("msg.showcg.label_code_tools".into(), "Code tools：".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "nfe 布局：".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "nfe 缩略图：".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "nfe 密度：".into());
+    m.insert(
+        "msg.showcg.label_nfe_hidden".into(),
+        "nfe 隐藏文件：".into(),
+    );
+    m.insert("msg.showcg.label_nfe_sort".into(), "nfe 排序：".into());
 
     m.insert("msg.setDV.status".into(), "目录视图：{}".into());
 
@@ -427,6 +464,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.setFV.error".into(),
         "用法：config file_view ON|OFF".into(),
     );
+    m.insert(
+        "msg.setACS.status".into(),
+        "cd/tp/tpb/gos 自动清屏：{}".into(),
+    );
+    m.insert(
+        "msg.setACS.on".into(),
+        "已启用自动清屏（导航时清屏）。".into(),
+    );
+    m.insert(
+        "msg.setACS.off".into(),
+        "已禁用自动清屏（导航时保留历史输出）。".into(),
+    );
+    m.insert(
+        "msg.setACS.error".into(),
+        "用法：config auto_clear_screen ON|OFF".into(),
+    );
     m.insert("msg.setFV.off".into(), "文件视图已禁用。".into());
     m.insert(
         "msg.setFV.on".into(),
@@ -468,33 +521,38 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.showcg.label_auto_size".into(), "自动大小：".into());
     m.insert("msg.showcg.label_file_view".into(), "文件视图：".into());
     m.insert(
+        "msg.showcg.label_auto_clear_screen".into(),
+        "自动清屏：".into(),
+    );
+    m.insert("msg.showcg.label_exec_info".into(), "执行信息：".into());
+    m.insert(
         "msg.showcg.label_serve_mdview".into(),
         "Serve Markdown 编辑器：".into(),
     );
 
-    m.insert("msg.showcg.label_serve_ral".into(), "Serve ral:".into());
-    m.insert("msg.showcg.label_serve_ran".into(), "Serve ran:".into());
-    m.insert("msg.showcg.label_serve_mycom".into(), "Serve mycom:".into());
+    m.insert("msg.showcg.label_serve_ral".into(), "服务 ral：".into());
+    m.insert("msg.showcg.label_serve_ran".into(), "服务 ran：".into());
+    m.insert("msg.showcg.label_serve_mycom".into(), "服务 mycom：".into());
     m.insert(
         "msg.showcg.label_serve_calmath".into(),
-        "Serve calmath:".into(),
+        "服务 calmath：".into(),
     );
     m.insert(
         "msg.showcg.label_serve_igcare".into(),
-        "Serve igcare:".into(),
+        "服务 igcare：".into(),
     );
     m.insert(
         "msg.showcg.label_serve_deadlock".into(),
-        "Serve deadlock:".into(),
+        "服务 deadlock：".into(),
     );
 
     m.insert(
         "msg.showcg.label_serve_tutorial".into(),
-        "Serve tutorial:".into(),
+        "服务 tutorial：".into(),
     );
 
     m.insert(
         "msg.showcg.label_serve_network".into(),
-        "Serve network:".into(),
+        "服务 network：".into(),
     );
 }

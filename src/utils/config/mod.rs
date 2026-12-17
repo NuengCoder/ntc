@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 
 /// QSC (Quick Short Command) hotkey configuration
@@ -253,22 +253,28 @@ pub(crate) use globals::{AliasStore, ConfigScope};
 ///
 /// Tests that write the global config point it at a temp file so the
 /// developer's real `config.toml` is never touched.
+///
+/// The slot is thread-local on purpose: `config_path()` is read by `save()`,
+/// so a process-global override let a *parallel* test's save land in this
+/// test's temp file — which made "an unchanged config must not be rewritten"
+/// observe a rewrite. With a per-thread slot every test only redirects its
+/// own thread, and saves from other tests fall back to the shared test file.
 #[cfg(test)]
-static TEST_CONFIG_PATH: std::sync::OnceLock<std::sync::Mutex<Option<PathBuf>>> =
-    std::sync::OnceLock::new();
+thread_local! {
+    static TEST_CONFIG_PATH: std::cell::RefCell<Option<PathBuf>> =
+        const { std::cell::RefCell::new(None) };
+}
 
 /// Test-only: redirect the global config file to `path` (`None` restores the
 /// per-process temp file).
 #[cfg(test)]
 pub(crate) fn set_test_config_path(path: Option<PathBuf>) {
-    let slot = TEST_CONFIG_PATH.get_or_init(|| std::sync::Mutex::new(None));
-    *slot.lock().unwrap_or_else(|e| e.into_inner()) = path;
+    TEST_CONFIG_PATH.with(|slot| *slot.borrow_mut() = path);
 }
 
 #[cfg(test)]
 fn test_config_path() -> Option<PathBuf> {
-    let slot = TEST_CONFIG_PATH.get_or_init(|| std::sync::Mutex::new(None));
-    slot.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    TEST_CONFIG_PATH.with(|slot| slot.borrow().clone())
 }
 
 /// Test-only: the config file every test writes to. It lives in the OS temp
@@ -399,6 +405,11 @@ pub struct Config {
     #[serde(default)]
     pub debug_enabled: bool,
 
+    /// Show the `Executing:` / completion / exit notices around external
+    /// commands. Set with `config info ON|OFF`.
+    #[serde(default = "default_exec_info_enabled")]
+    pub exec_info_enabled: bool,
+
     /// Whether external-shell integration is enabled (installed shell names
     /// in the hinter, launcher-argument completion, and `ntc ps` mode).
     #[serde(default = "default_integration_shell_enabled")]
@@ -424,6 +435,11 @@ pub struct Config {
     #[serde(default)]
     pub ascii_fallback: bool,
 
+    /// Full box-drawing UI mode set by `ui modern` (false = `ui normal`,
+    /// the default simple ASCII UI)
+    #[serde(default)]
+    pub ui_modern: bool,
+
     /// OpenWeather API key used by the `tmprt weather` command
     #[serde(default)]
     pub openweather_api_key: Option<String>,
@@ -439,6 +455,11 @@ pub struct Config {
     /// Whether files are included in the automatic navigation tree
     #[serde(default)]
     pub file_view_enabled: bool,
+
+    /// Whether `cd` / `tp` / `tpb` / `gos` clear the screen before printing
+    /// the new tree. Set with `config auto_clear_screen ON|OFF` (alias `acs`).
+    #[serde(default = "default_auto_clear_screen")]
+    pub auto_clear_screen: bool,
 
     /// File format used by the `todo` command (`future_todo.<ext>`).
     /// One of: txt, md, json, toml, yaml, html.
@@ -477,6 +498,27 @@ pub struct Config {
     /// tags and no idle teaching animation. Set with `mode hp`.
     #[serde(default)]
     pub high_performance_mode: bool,
+
+    /// Default `nfe` preview pane layout: half, wide or full.
+    /// Set with `config nfe layout <half|wide|full>`.
+    #[serde(default = "default_nfe_layout")]
+    pub nfe_layout: String,
+
+    /// Default `nfe` image preview width in cells (16, 24, 32 or 48).
+    #[serde(default = "default_nfe_thumb")]
+    pub nfe_thumb: usize,
+
+    /// Default `nfe` image preview density: auto, sextant or half.
+    #[serde(default = "default_nfe_density")]
+    pub nfe_density: String,
+
+    /// Whether the nfe browser lists hidden files on startup.
+    #[serde(default = "default_nfe_show_hidden")]
+    pub nfe_show_hidden: bool,
+
+    /// Default nfe sort column: name, size, date or type.
+    #[serde(default = "default_nfe_sort")]
+    pub nfe_sort: String,
 
     /// Per-service `serve` defaults (port + bind), see `ServeConfig`
     #[serde(default = "default_serve_config")]
@@ -584,6 +626,18 @@ fn default_dir_view_enabled() -> bool {
     true
 }
 
+/// Command execution notices are on by default; `config info off` makes output
+/// from external commands the only thing shown.
+fn default_exec_info_enabled() -> bool {
+    true
+}
+
+/// Navigation (`cd`, `tp`, `tpb`, `gos`) clears the screen by default, the way
+/// it always has; `config acs off` keeps the scrollback instead.
+fn default_auto_clear_screen() -> bool {
+    true
+}
+
 pub const VALID_TODO_FORMATS: &[&str] = &["txt", "md", "json", "toml", "yaml", "html"];
 
 fn default_todo_format() -> String {
@@ -602,6 +656,53 @@ fn default_update_check_enabled() -> bool {
 
 fn default_intro_view_enabled() -> bool {
     true
+}
+
+pub const VALID_NFE_LAYOUTS: &[&str] = &["half", "wide", "full"];
+/// Panel preview widths in cells; 0 fills the preview pane.
+pub const NFE_THUMB_SIZES: &[usize] = &[0, 16, 24, 32, 48];
+/// The same widths as the keys the CLI and config page use.
+pub const NFE_THUMB_LABELS: &[&str] = &["fill", "16", "24", "32", "48"];
+pub const VALID_NFE_DENSITIES: &[&str] = &["auto", "sextant", "half"];
+pub const VALID_NFE_SORTS: &[&str] = &["name", "size", "date", "type"];
+
+fn default_nfe_layout() -> String {
+    "wide".to_string()
+}
+
+fn default_nfe_thumb() -> usize {
+    // 0 = fill the pane: the preview gets the space it was given.
+    0
+}
+
+/// Human label for a stored thumbnail width (`fill` / `32 cells`).
+pub fn nfe_thumb_label(cols: usize) -> String {
+    if cols == 0 {
+        "fill".to_string()
+    } else {
+        format!("{} cells", cols)
+    }
+}
+
+/// Machine key for a stored thumbnail width (`fill` / `32`).
+pub fn nfe_thumb_key(cols: usize) -> String {
+    if cols == 0 {
+        "fill".to_string()
+    } else {
+        cols.to_string()
+    }
+}
+
+fn default_nfe_density() -> String {
+    "auto".to_string()
+}
+
+fn default_nfe_show_hidden() -> bool {
+    true
+}
+
+fn default_nfe_sort() -> String {
+    "name".to_string()
 }
 
 pub const DEFAULT_SNIP_NAME: &str = "image";
@@ -712,6 +813,18 @@ pub(crate) fn normalize_ext_value(raw: &str) -> String {
         .to_lowercase()
 }
 
+/// One lock for every test that touches process-global config state: the
+/// singleton swap ([`Config::with_test_config`]) and the `config_path()`
+/// redirect used by the config-file tests must never overlap, or a `save()`
+/// from one test lands in another test's temp file.
+#[cfg(test)]
+fn config_test_lock() -> std::sync::MutexGuard<'static, ()> {
+    static CONFIG_TEST_SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    CONFIG_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+}
+
 impl Config {
     /// Validate a screenshot filename prefix: 1-32 ASCII letters, digits,
     /// `-` or `_`, with at least one letter or digit. Keeping the token inert
@@ -756,6 +869,7 @@ impl Config {
             idle_hint_enabled: default_idle_hint_enabled(),
             git_integration_enabled: default_git_integration_enabled(),
             debug_enabled: false,
+            exec_info_enabled: default_exec_info_enabled(),
             integration_shell_enabled: default_integration_shell_enabled(),
             code_tools_enabled: default_code_tools_enabled(),
             teleports: HashMap::new(),
@@ -772,10 +886,12 @@ impl Config {
             language: default_language(),
             language_active: default_language_active(),
             ascii_fallback: false,
+            ui_modern: false,
             openweather_api_key: None,
             openweather_default_city: None,
             dir_view_enabled: default_dir_view_enabled(),
             file_view_enabled: false,
+            auto_clear_screen: default_auto_clear_screen(),
             todo_format: default_todo_format(),
             ran_format: default_ran_format(),
             auto_size_files: false,
@@ -784,6 +900,11 @@ impl Config {
             intro_view_enabled: default_intro_view_enabled(),
             snip_name: default_snip_name(),
             high_performance_mode: false,
+            nfe_layout: default_nfe_layout(),
+            nfe_thumb: default_nfe_thumb(),
+            nfe_density: default_nfe_density(),
+            nfe_show_hidden: default_nfe_show_hidden(),
+            nfe_sort: default_nfe_sort(),
             serve: default_serve_config(),
         }
     }
@@ -813,6 +934,25 @@ impl Config {
         Self::config_path()
     }
 
+    /// Move an unparseable config aside so ntc can start from defaults
+    /// without destroying what the user wrote. Returns the preserved path.
+    fn quarantine(path: &Path) -> Option<PathBuf> {
+        let stamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
+        let name = path.file_name()?.to_str()?;
+        let kept =
+            path.with_file_name(format!("{}.corrupt-{}-{}", name, stamp, std::process::id()));
+        if fs::rename(path, &kept).is_ok() {
+            return Some(kept);
+        }
+        // A rename can fail across filesystems or while another handle holds
+        // the file on Windows; a copy still preserves the bytes.
+        if fs::copy(path, &kept).is_ok() {
+            let _ = fs::remove_file(path);
+            return Some(kept);
+        }
+        None
+    }
+
     /// Load config from disk, then merge .ntconfig if present in current dir
     pub fn load() -> Self {
         let mut loaded_from_file = false;
@@ -824,7 +964,22 @@ impl Config {
                         match toml::from_str::<Self>(&content) {
                             Ok(c) => c,
                             Err(e) => {
-                                eprintln!("Warning: config file '{}' has invalid TOML ({}). Using defaults.", path.display(), e);
+                                // Keep the broken file instead of replacing it
+                                // with defaults at exit: the user's settings
+                                // (and every run alias) are still in there.
+                                match Self::quarantine(&path) {
+                                    Some(kept) => eprintln!(
+                                        "Warning: config file '{}' has invalid TOML ({}). It was preserved as '{}'; ntc is using defaults.",
+                                        path.display(),
+                                        e,
+                                        kept.display()
+                                    ),
+                                    None => eprintln!(
+                                        "Warning: config file '{}' has invalid TOML ({}). Using defaults.",
+                                        path.display(),
+                                        e
+                                    ),
+                                }
                                 Self::new()
                             }
                         }
@@ -873,6 +1028,7 @@ impl Config {
             cfg.ascii_fallback = true;
         }
         crate::utils::terminal::set_ascii_mode(cfg.ascii_fallback);
+        crate::utils::terminal::set_ui_modern(cfg.ui_modern);
 
         // Load the language pack directly (no GLOBAL_CONFIG access — avoids deadlock
         // during LazyLock init of the global singleton)
@@ -1128,6 +1284,14 @@ impl Config {
     /// Call only when you already hold a reference — do NOT re-acquire the
     /// global lock inside this method (that would deadlock if you hold a write
     /// lock on the same thread).
+    ///
+    /// The write is crash-safe and conservative:
+    /// - the body is parsed back before it is written, so a serialization bug
+    ///   can never leave an unreadable config;
+    /// - an identical file is not rewritten, so read-only invocations (and the
+    ///   exit-time `save_global`) do not open the truncation window at all;
+    /// - a file that exists but cannot be parsed is moved aside rather than
+    ///   overwritten with defaults.
     pub fn save(&self) {
         if let Some(path) = Self::config_path() {
             if let Some(parent) = path.parent() {
@@ -1140,19 +1304,44 @@ impl Config {
                     return;
                 }
             }
-            match toml::to_string_pretty(self) {
-                Ok(toml) => {
-                    if let Err(e) = fs::write(&path, toml) {
-                        eprintln!(
-                            "Warning: failed to write config to '{}': {}",
-                            path.display(),
-                            e
-                        );
-                    }
-                }
+            let body = match toml::to_string_pretty(self) {
+                Ok(toml) => toml,
                 Err(e) => {
                     eprintln!("Warning: failed to serialize config: {}", e);
+                    return;
                 }
+            };
+            if toml::from_str::<Self>(&body).is_err() {
+                eprintln!(
+                    "Warning: refusing to write a config that does not round-trip; '{}' left untouched.",
+                    path.display()
+                );
+                return;
+            }
+            if let Ok(current) = fs::read_to_string(&path) {
+                if current == body {
+                    return;
+                }
+                if !current.trim().is_empty() && toml::from_str::<Self>(&current).is_err() {
+                    match Self::quarantine(&path) {
+                        Some(kept) => eprintln!(
+                            "Warning: config file '{}' could not be parsed; preserved as '{}'.",
+                            path.display(),
+                            kept.display()
+                        ),
+                        None => eprintln!(
+                            "Warning: config file '{}' could not be parsed; writing the current settings over it.",
+                            path.display()
+                        ),
+                    }
+                }
+            }
+            if let Err(e) = crate::utils::atomic_write::write_atomic_str(&path, &body) {
+                eprintln!(
+                    "Warning: failed to write config to '{}': {}",
+                    path.display(),
+                    e
+                );
             }
         }
     }
@@ -1217,11 +1406,14 @@ impl Config {
         // Serialize whole swap-run-restore: without this, two parallel
         // tests each swap the singleton and observe each other's config
         // (flaky CI failures). The guard is held across `f()`.
-        static SERIAL: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
-        let _serial = SERIAL
-            .get_or_init(|| std::sync::Mutex::new(()))
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        //
+        // The same lock guards `with_temp_config`, which redirects
+        // `config_path()`: a `save()` from inside `f()` must never land in
+        // another test's temp file (that made the "unchanged save is not
+        // rewritten" test see a rewritten file). Unit tests only — the
+        // helper is compiled under `cfg(test)`.
+        #[cfg(test)]
+        let _serial = config_test_lock();
         let new_hp = config.high_performance_mode;
         let mut guard = Self::global().write().unwrap_or_else(|e| e.into_inner());
         let old = std::mem::replace(&mut *guard, config);
@@ -1522,7 +1714,7 @@ mod tests {
         ] {
             assert!(!validate_alias_name(name), "'{name}' must stay reserved");
         }
-        // The 2.5.1 plugin namespace is reserved before the command exists,
+        // The 2.5.2 plugin namespace is reserved before the command exists,
         // in any case, so an alias can never shadow it.
         for name in ["plugin", "PLUGIN", "Plugin"] {
             assert!(!validate_alias_name(name), "'{name}' must be reserved");
@@ -1721,6 +1913,67 @@ mod tests {
         assert_eq!(back.serve.files.port, 9000);
         assert_eq!(back.serve.http_server.bind, "127.0.0.1");
         assert_eq!(back.serve.http_server.port, 5080);
+    }
+
+    static CONFIG_TEST_TMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+    /// Point `Config::config_path()` at a fresh temp file for one test, then
+    /// restore the per-process default. Serialized: the redirect is global.
+    fn with_temp_config<R>(f: impl FnOnce(&Path) -> R) -> R {
+        let _serial = config_test_lock();
+        let seq = CONFIG_TEST_TMP.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir =
+            std::env::temp_dir().join(format!("ntc-config-test-{}-{}", std::process::id(), seq));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("config.toml");
+        set_test_config_path(Some(path.clone()));
+        let out = f(&path);
+        set_test_config_path(None);
+        let _ = fs::remove_dir_all(&dir);
+        out
+    }
+
+    #[test]
+    fn save_round_trips_and_skips_an_unchanged_rewrite() {
+        with_temp_config(|path| {
+            let mut cfg = Config::new();
+            cfg.max_depth = 7;
+            cfg.save();
+            let text = fs::read_to_string(path).unwrap();
+            let back: Config = toml::from_str(&text).unwrap();
+            assert_eq!(back.max_depth, 7);
+
+            let before = fs::metadata(path).unwrap().modified().unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(1100));
+            cfg.save();
+            let after = fs::metadata(path).unwrap().modified().unwrap();
+            assert_eq!(before, after, "an unchanged config must not be rewritten");
+        });
+    }
+
+    #[test]
+    fn save_quarantines_an_unparseable_file_instead_of_overwriting_it() {
+        with_temp_config(|path| {
+            let broken = "max_depth = = 3\n";
+            fs::write(path, broken).unwrap();
+            Config::new().save();
+
+            let text = fs::read_to_string(path).unwrap();
+            assert!(toml::from_str::<Config>(&text).is_ok(), "{text}");
+            let kept = fs::read_dir(path.parent().unwrap())
+                .unwrap()
+                .flatten()
+                .map(|entry| entry.path())
+                .find(|p| {
+                    p.file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .contains(".corrupt-")
+                })
+                .expect("broken config preserved");
+            assert_eq!(fs::read_to_string(kept).unwrap(), broken);
+        });
     }
 
     #[test]

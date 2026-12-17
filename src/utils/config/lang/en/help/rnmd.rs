@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmd.usage".into(),
-        "rnmd <old|pattern> <new|pattern> [-f] ## Rename a directory (pattern old needs a pattern new)".into(),
+        "rnmd <old|pattern> <new|pattern> [-f] | rnmd -s \" \" -rp \"_\" [-e|--ext mp3,mp4] ## Rename one or many directories ('*' keeps the text it captured; the flags replace text in names)".into(),
     );
 
     m.insert(

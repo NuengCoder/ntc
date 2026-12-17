@@ -662,4 +662,64 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ntpkg.which_usage".into(),
         "Usage: ntpkg which <language> [version]".into(),
     );
+
+    m.insert("ntpkg.active_label".into(), "ໃຊ້ຢູ່:".into());
+    m.insert("ntpkg.active_marker".into(), " (ໃຊ້ຢູ່)".into());
+    m.insert("ntpkg.binaries_label".into(), "ໄຟລ໌ໂປຣແກຣມ:".into());
+    m.insert("ntpkg.filter_label".into(), "(ກັ່ນຕອງ: \"{}\")".into());
+    m.insert("ntpkg.help_usage_title".into(), "  ວິທີໃຊ້:".into());
+    m.insert(
+        "ntpkg.info_usage".into(),
+        "ວິທີໃຊ້: ntpkg info <language>".into(),
+    );
+    m.insert(
+        "ntpkg.install_usage".into(),
+        "ວິທີໃຊ້: ntpkg install <language> [version] [--force]".into(),
+    );
+    m.insert("ntpkg.installed_label".into(), "ຕິດຕັ້ງແລ້ວ:".into());
+    m.insert("ntpkg.latest_suffix".into(), "(ໃໝ່ສຸດ)".into());
+    m.insert("ntpkg.location_label".into(), "ທີ່ຢູ່:".into());
+    m.insert(
+        "ntpkg.ntpx_usage".into(),
+        "ວິທີໃຊ້: ntpx <package> [binary] [args...]".into(),
+    );
+    m.insert("ntpkg.package_count".into(), "{} ແພັກເກດ".into());
+    m.insert(
+        "ntpkg.src_cloudflare".into(),
+        "cloudflared - ໄຄລເອັນອຸໂມງ Cloudflare".into(),
+    );
+    m.insert(
+        "ntpkg.src_devops_tool".into(),
+        "ເຄື່ອງມື Azure DevOps CLI".into(),
+    );
+    m.insert("ntpkg.src_flutter".into(), "Flutter - ຊຸດເຄື່ອງມື UI".into());
+    m.insert(
+        "ntpkg.src_kubectl".into(),
+        "kubectl - CLI ຂອງ Kubernetes".into(),
+    );
+    m.insert(
+        "ntpkg.src_nginx".into(),
+        "nginx - ເວັບເຊີບເວີ / ພຣັອກຊີຍ້ອນກັບ".into(),
+    );
+    m.insert("ntpkg.src_node".into(), "Node.js - ຕົວລັນ JavaScript".into());
+    m.insert(
+        "ntpkg.src_opencode".into(),
+        "opencode - ຕົວຊ່ວຍຂຽນໂຄ້ດ CLI".into(),
+    );
+    m.insert(
+        "ntpkg.src_stockfish".into(),
+        "stockfish - ເອນຈິນໝາກຮຸກ UCI (Stockfish)".into(),
+    );
+    m.insert(
+        "ntpkg.uninstall_usage".into(),
+        "ວິທີໃຊ້: ntpkg uninstall <language> [version]".into(),
+    );
+    m.insert(
+        "ntpkg.use_usage".into(),
+        "ວິທີໃຊ້: ntpkg use <language> <version>".into(),
+    );
+    m.insert(
+        "ntpkg.which_usage".into(),
+        "ວິທີໃຊ້: ntpkg which <language> [version]".into(),
+    );
 }

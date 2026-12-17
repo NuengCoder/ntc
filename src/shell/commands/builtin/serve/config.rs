@@ -221,6 +221,12 @@ fn snapshot() -> Value {
         None,
     );
     push(
+        "exec_info_enabled",
+        "bool",
+        json!(Config::global_get_exec_info_enabled()),
+        None,
+    );
+    push(
         "git_integration_enabled",
         "bool",
         json!(Config::global_get_git_integration_enabled()),
@@ -248,6 +254,12 @@ fn snapshot() -> Value {
         "file_view_enabled",
         "bool",
         json!(Config::global_get_file_view_enabled()),
+        None,
+    );
+    push(
+        "auto_clear_screen",
+        "bool",
+        json!(Config::global_get_auto_clear_screen()),
         None,
     );
     push(
@@ -279,6 +291,36 @@ fn snapshot() -> Value {
         "text",
         json!(Config::global_get_snip_name()),
         None,
+    );
+    push(
+        "nfe_layout",
+        "select",
+        json!(Config::global_get_nfe_layout()),
+        Some(crate::config::VALID_NFE_LAYOUTS.to_vec()),
+    );
+    push(
+        "nfe_thumb",
+        "select",
+        json!(crate::config::nfe_thumb_key(Config::global_get_nfe_thumb())),
+        Some(crate::config::NFE_THUMB_LABELS.to_vec()),
+    );
+    push(
+        "nfe_density",
+        "select",
+        json!(Config::global_get_nfe_density()),
+        Some(crate::config::VALID_NFE_DENSITIES.to_vec()),
+    );
+    push(
+        "nfe_show_hidden",
+        "bool",
+        json!(Config::global_get_nfe_show_hidden()),
+        None,
+    );
+    push(
+        "nfe_sort",
+        "select",
+        json!(Config::global_get_nfe_sort()),
+        Some(crate::config::VALID_NFE_SORTS.to_vec()),
     );
     push(
         "history_enabled",
@@ -427,11 +469,13 @@ fn apply_setting(key: &str, value: &Value) -> std::result::Result<(), String> {
         "color_enabled" => Config::global_set_color_enabled(need_bool()?),
         "autosuggest_enabled" => Config::global_set_autosuggest_enabled(need_bool()?),
         "idle_hint_enabled" => Config::global_set_idle_hint_enabled(need_bool()?),
+        "exec_info_enabled" => Config::global_set_exec_info_enabled(need_bool()?),
         "git_integration_enabled" => Config::global_set_git_integration_enabled(need_bool()?),
         "integration_shell_enabled" => Config::global_set_integration_shell_enabled(need_bool()?),
         "code_tools_enabled" => Config::global_set_code_tools_enabled(need_bool()?),
         "dir_view_enabled" => Config::global_set_dir_view_enabled(need_bool()?),
         "file_view_enabled" => Config::global_set_file_view_enabled(need_bool()?),
+        "auto_clear_screen" => Config::global_set_auto_clear_screen(need_bool()?),
         "intro_view_enabled" => Config::global_set_intro_view_enabled(need_bool()?),
         "update_check_enabled" => Config::global_set_update_check_enabled(need_bool()?),
         "auto_size_files" => {
@@ -446,6 +490,43 @@ fn apply_setting(key: &str, value: &Value) -> std::result::Result<(), String> {
                 return Err("expected 1-32 letters, digits, '-' or '_'".into());
             };
             Config::global_set_snip_name(&name);
+        }
+        "nfe_layout" => {
+            let text = need_text()?.to_lowercase();
+            if !crate::config::VALID_NFE_LAYOUTS.contains(&text.as_str()) {
+                return Err("unknown nfe layout".into());
+            }
+            Config::global_set_nfe_layout(&text);
+        }
+        "nfe_thumb" => {
+            // The page sends the select label as text; the CLI sends a
+            // number. Accept both, and `fill` for the pane-wide preview.
+            let n = match value.as_str() {
+                Some(text) if text.eq_ignore_ascii_case("fill") => 0,
+                Some(text) => text
+                    .parse::<u64>()
+                    .map_err(|_| "expected fill, 16, 24, 32 or 48".to_string())?,
+                None => need_int(1, 200)?,
+            } as usize;
+            if !crate::config::NFE_THUMB_SIZES.contains(&n) {
+                return Err("nfe thumbnail must be fill or 16/24/32/48 cells".into());
+            }
+            Config::global_set_nfe_thumb(n);
+        }
+        "nfe_density" => {
+            let text = need_text()?.to_lowercase();
+            if !crate::config::VALID_NFE_DENSITIES.contains(&text.as_str()) {
+                return Err("unknown nfe density".into());
+            }
+            Config::global_set_nfe_density(&text);
+        }
+        "nfe_show_hidden" => Config::global_set_nfe_show_hidden(need_bool()?),
+        "nfe_sort" => {
+            let text = need_text()?.to_lowercase();
+            if !crate::config::VALID_NFE_SORTS.contains(&text.as_str()) {
+                return Err("unknown nfe sort order".into());
+            }
+            Config::global_set_nfe_sort(&text);
         }
         "history_enabled" => Config::global_set_history_enabled(need_bool()?),
         "file_watcher_enabled" => Config::global_set_file_watcher_enabled(need_bool()?),
@@ -516,6 +597,28 @@ mod tests {
                     .any(|row| row["key"] == "snip_name" && row["kind"] == "text"),
                 "{settings:?}"
             );
+            // The nfe defaults must reach the config page too.
+            for key in [
+                "nfe_layout",
+                "nfe_thumb",
+                "nfe_density",
+                "nfe_show_hidden",
+                "nfe_sort",
+            ] {
+                assert!(
+                    settings.iter().any(|row| row["key"] == key),
+                    "missing {key}: {settings:?}"
+                );
+            }
+            // `cfg info` and `cfg acs` are checkboxes on the page, on by default.
+            for key in ["exec_info_enabled", "auto_clear_screen"] {
+                assert!(
+                    settings.iter().any(|row| row["key"] == key
+                        && row["kind"] == "bool"
+                        && row["value"] == true),
+                    "missing {key}: {settings:?}"
+                );
+            }
         });
     }
 
@@ -540,12 +643,42 @@ mod tests {
             assert_eq!(Config::global_get_max_depth(), 7);
             apply_setting("show_line_numbers", &json!(true)).unwrap();
             assert!(Config::global_get_show_line_numbers());
+            apply_setting("exec_info_enabled", &json!(false)).unwrap();
+            assert!(!Config::global_get_exec_info_enabled());
+            apply_setting("exec_info_enabled", &json!("on")).unwrap();
+            assert!(Config::global_get_exec_info_enabled());
+            assert!(apply_setting("exec_info_enabled", &json!("maybe")).is_err());
+            assert!(Config::global_get_exec_info_enabled());
+            apply_setting("auto_clear_screen", &json!(false)).unwrap();
+            assert!(!Config::global_get_auto_clear_screen());
+            apply_setting("auto_clear_screen", &json!("on")).unwrap();
+            assert!(Config::global_get_auto_clear_screen());
+            assert!(apply_setting("auto_clear_screen", &json!("maybe")).is_err());
+            assert!(Config::global_get_auto_clear_screen());
             apply_setting("output_path", &json!("/tmp/ntc-out")).unwrap();
             assert!(Config::global_get_output_path().ends_with("ntc-out"));
             apply_setting("snip_name", &json!("ntcpng")).unwrap();
             assert_eq!(Config::global_get_snip_name(), "ntcpng");
             assert!(apply_setting("snip_name", &json!("../evil")).is_err());
             assert_eq!(Config::global_get_snip_name(), "ntcpng");
+            // nfe defaults: enums validate, the thumbnail accepts the
+            // page's number and the CLI's numeric text.
+            apply_setting("nfe_layout", &json!("full")).unwrap();
+            assert_eq!(Config::global_get_nfe_layout(), "full");
+            assert!(apply_setting("nfe_layout", &json!("sideways")).is_err());
+            apply_setting("nfe_thumb", &json!(48)).unwrap();
+            assert_eq!(Config::global_get_nfe_thumb(), 48);
+            apply_setting("nfe_thumb", &json!("24")).unwrap();
+            assert_eq!(Config::global_get_nfe_thumb(), 24);
+            assert!(apply_setting("nfe_thumb", &json!(7)).is_err());
+            apply_setting("nfe_density", &json!("half")).unwrap();
+            assert_eq!(Config::global_get_nfe_density(), "half");
+            assert!(apply_setting("nfe_density", &json!("nope")).is_err());
+            apply_setting("nfe_show_hidden", &json!(false)).unwrap();
+            assert!(!Config::global_get_nfe_show_hidden());
+            apply_setting("nfe_sort", &json!("size")).unwrap();
+            assert_eq!(Config::global_get_nfe_sort(), "size");
+            assert!(apply_setting("nfe_sort", &json!("nope")).is_err());
         });
     }
 }

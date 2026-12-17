@@ -12,4 +12,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.qur.example1".into(),
         "qur *.rs -sxzg \"TODO|FIXME\" -dp ## ตรงตัว แยกตัวพิมพ์ ลงท้าย (รวมแฟล็ก)".into(),
     );
+
+    m.insert(
+        "help.context.qur.ignore_value".into(),
+        "-if/-ie/-id/-i ต้องมีรายการชื่อหรือไวลด์การ์ด (เช่น \"*.log,Makefile\", \"node_modules/\")".into(),
+    );
+
 }

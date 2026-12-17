@@ -12,38 +12,40 @@
 # Inside the ntc shell, omit the `ntc` prefix: `ran <target>` works too.
 
 [vars]
-adb = "ntc-v2.5.1-aarch64-linux-android.tar.gz"
+adb = "ntc-v2.5.2-aarch64-linux-android.tar.gz"
 adb_w = "target/aarch64-linux-android/release"
 apimg = "ntc.AppImage"
 apimg_w = "target/AppImage/ntc.AppImage"
-deb = "ntc_2.5.1-1_amd64.deb"
-deb_w = "target/debian/ntc_2.5.1-1_amd64.deb"
+deb = "ntc_2.5.2-1_amd64.deb"
+deb_w = "target/debian/ntc_2.5.2-1_amd64.deb"
 docv = "1"
-lux = "ntc-v2.5.1-linux-x86_64.tar.gz"
-lux_arm = "ntc-v2.5.1-linux-aarch64.tar.gz"
+lux = "ntc-v2.5.2-linux-x86_64.tar.gz"
+lux_arm = "ntc-v2.5.2-linux-aarch64.tar.gz"
 lux_arm_w = "target/aarch64-unknown-linux-gnu/release"
 lux_w = "target/release"
-rpm = "ntc-2.5.1-1.x86_64.rpm"
-rpm_w = "target/generate-rpm/ntc-2.5.1-1.x86_64.rpm"
-ver = "2.5.1"
-win = "ntc-v2.5.1-windows-x86_64.zip"
-win7amd = "ntc-v2.5.1-windows7-x86_64.zip"
+rpm = "ntc-2.5.2-1.x86_64.rpm"
+rpm_w = "target/generate-rpm/ntc-2.5.2-1.x86_64.rpm"
+ver = "2.5.2"
+win = "ntc-v2.5.2-windows-x86_64.zip"
+win7amd = "ntc-v2.5.2-windows7-x86_64.zip"
 win7amd_dir = "target/win7-amd64"
 win7amd_w = "target/win7-amd64/x86_64-win7-windows-msvc/release/ntc.exe"
-win7arm = "ntc-v2.5.1-windows7-arm64.zip"
+win7arm = "ntc-v2.5.2-windows7-arm64.zip"
 win7arm_dir = "target/win7-arm64"
 win7arm_w = "target/win7-arm64/aarch64-win7-windows-msvc/release/ntc.exe"
-win_arm = "ntc-v2.5.1-windows-arm64.zip"
+win_arm = "ntc-v2.5.2-windows-arm64.zip"
 win_arm_w = "target/aarch64-pc-windows-msvc/release/ntc.exe"
 win_w = "target/release/ntc.exe"
-wini = "ntc-installer-2.5.1.exe"
-wini7 = "ntc-installer-2.5.1-win7-x64.exe"
-wini7_w = "installer/ntc-installer-2.5.1-win7-x64.exe"
-wini7u = "ntc-installer-2.5.1-win7-x64-user.exe"
-wini_w = "installer/ntc-installer-2.5.1.exe"
-winiu = "ntc-installer-2.5.1-user.exe"
-winiz = "ntc-installer-2.5.1.zip"
-winiz7 = "ntc-installer-2.5.1-win7-x64.zip"
+wini = "ntc-installer-2.5.2.exe"
+wini7 = "ntc-installer-2.5.2-win7-x64.exe"
+wini7_w = "installer/ntc-installer-2.5.2-win7-x64.exe"
+wini7u = "ntc-installer-2.5.2-win7-x64-user.exe"
+wini_w = "installer/ntc-installer-2.5.2.exe"
+winiu = "ntc-installer-2.5.2-user.exe"
+winiz = "ntc-installer-2.5.2.zip"
+winiz7 = "ntc-installer-2.5.2-win7-x64.zip"
+
+[targets]
 
 [targets.aarch64_linux]
 deps = []
@@ -122,6 +124,16 @@ cmd = "cargo deb"
 deps = []
 cmd = "git add . && git commit -m $(ver)"
 
+[targets.ohos_amd]
+deps = []
+cmd = 'packaging\build_ohos.cmd x86_64'
+comment = "OpenHarmony x86_64 build"
+
+[targets.ohos_arm]
+deps = []
+cmd = 'packaging\build_ohos.cmd arm64'
+comment = "OpenHarmony arm64 build"
+
 [targets.padb]
 deps = []
 cmd = "adb push ntc-v$(ver)-aarch64-linux-android.tar.gz /sdcard/Download/"
@@ -176,6 +188,7 @@ cmd = "cargo build --release && echo done...!"
 [targets.tar]
 deps = []
 cmd = "arc create $(adb) $(adb_w)/ntc ; arc create $(lux) $(lux_w)/ntc ; arc create $(lux_arm) $(lux_arm_w)/ntc"
+comment = "tar linux package"
 
 [targets.win32]
 deps = []

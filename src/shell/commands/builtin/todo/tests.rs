@@ -271,3 +271,44 @@ fn move_and_replace_roundtrip_through_a_file() {
         .collect();
     assert_eq!(order, vec!["two", "one", "three"]);
 }
+
+#[test]
+fn append_text_joins_with_one_space_and_sets_priority() {
+    assert_eq!(append_text("Fix", "bug"), Some(("Fix bug".into(), None)));
+    assert_eq!(
+        append_text("Fix bug  ", " now"),
+        Some(("Fix bug now".into(), None))
+    );
+    assert_eq!(append_text("", "new !!"), Some(("new".into(), Some(2))));
+    assert_eq!(
+        append_text("Fix", "bug !"),
+        Some(("Fix bug".into(), Some(1)))
+    );
+    assert_eq!(append_text("Fix", "   "), None);
+}
+
+#[test]
+fn append_roundtrip_updates_text_and_keeps_priority() {
+    let dir = tempfile::tempdir().unwrap();
+    let tasks = vec![Task {
+        done: false,
+        priority: 1,
+        text: "Fix bug".into(),
+    }];
+    save_tasks(dir.path(), &tasks).unwrap();
+
+    cmd_append("1 more detail", dir.path()).unwrap();
+    let task = &load_tasks(dir.path()).unwrap()[0];
+    assert_eq!(task.text, "Fix bug more detail");
+    assert_eq!(task.priority, 1);
+
+    cmd_append("1 \"and tests !\"", dir.path()).unwrap();
+    let task = &load_tasks(dir.path()).unwrap()[0];
+    assert_eq!(task.text, "Fix bug more detail and tests");
+    assert_eq!(task.priority, 1);
+
+    cmd_append("1 final !!", dir.path()).unwrap();
+    let task = &load_tasks(dir.path()).unwrap()[0];
+    assert_eq!(task.text, "Fix bug more detail and tests final");
+    assert_eq!(task.priority, 2);
+}

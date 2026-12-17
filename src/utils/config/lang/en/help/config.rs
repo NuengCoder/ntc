@@ -55,6 +55,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.info".into(),
+        "config info ON|OFF ## Show/hide Executing, completed and exit notices around commands"
+            .into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## Show/hide directory tree in shell".into(),
     );
@@ -67,6 +73,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.file_view".into(),
         "config file_view ON|OFF ## Include files in automatic navigation tree (alias: fv)".into(),
+    );
+
+    m.insert(
+        "help.config.auto_clear_screen".into(),
+        "config auto_clear_screen ON|OFF ## Clear the screen on cd/tp/tpb/gos (alias: acs)".into(),
     );
 
     m.insert(
@@ -147,6 +158,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.integration_shell".into(),
         "config integration_shell ON|OFF ## Complete installed shell names (powershell on Windows, bash on Linux desktop, cmd, …), their launcher flags, and enable interactive ntc ps on Windows / ntc <distro> on Linux (alias: is)".into(),
+    );
+
+    m.insert(
+        "help.config.nfe".into(),
+        "config nfe [layout half|wide|full] [thumb fill|16|24|32|48] [density auto|sextant|half] [hidden on|off] [sort name|size|date|type] ## nfe browser defaults (alias: nf)".into(),
     );
 
     m.insert(

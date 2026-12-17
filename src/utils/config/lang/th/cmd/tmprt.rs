@@ -354,4 +354,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.tmprt.sensors.debug_none".into(),
         "LibreHardwareMonitor ยังไม่ติดตั้ง - เรียก 'tmprt sensors install' ก่อน.".into(),
     );
+
+    m.insert(
+        "cmd.tmprt.weather.http_error".into(),
+        "OpenWeather ผิดพลาด (HTTP {}): {}".into(),
+    );
 }

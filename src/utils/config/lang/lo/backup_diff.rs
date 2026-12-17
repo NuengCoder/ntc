@@ -27,6 +27,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("backup_diff.not_found".into(), "ບໍ່ພົບ Backup #{}.".into());
 
+    m.insert("backup_diff.opening".into(), "ກຳລັງເປີດ {}".into());
+
     m.insert("backup_diff.open_manually".into(), "ເປີດໄຟລ໌ດ້ວຍມື: {}".into());
 
     m.insert(

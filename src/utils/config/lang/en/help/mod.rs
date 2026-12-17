@@ -6,6 +6,7 @@ pub(crate) mod back;
 pub(crate) mod backup;
 pub(crate) mod betw;
 pub(crate) mod care;
+pub(crate) mod category;
 pub(crate) mod cd;
 pub(crate) mod clear;
 pub(crate) mod clip;
@@ -62,6 +63,7 @@ pub(crate) mod nsheet;
 pub(crate) mod nssh;
 pub(crate) mod ntpkg;
 pub(crate) mod ntpx;
+pub(crate) mod open;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
@@ -87,6 +89,7 @@ pub(crate) mod run;
 pub(crate) mod say;
 pub(crate) mod scan;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod serve;
 pub(crate) mod showcg;
 pub(crate) mod showenv;
@@ -158,6 +161,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "!? ## Insert the previous command's last argument inline".into(),
     );
     m.insert(
+        "help.expansion.substitution".into(),
+        "$(cmd) ## Run a command and splice its output into the line".into(),
+    );
+    m.insert(
         "help.expansion.cdback".into(),
         "cd - ## Toggle between the last two directories".into(),
     );
@@ -188,6 +195,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.expansion.example5".into(),
         "cd !? ## Jump to the previous command's last argument".into(),
+    );
+    m.insert(
+        "help.expansion.example6".into(),
+        "cd $(where) ## Go to the directory holding the ntc binary".into(),
+    );
+    m.insert(
+        "help.expansion.example7".into(),
+        "say nice: $(spec | enhash sha256) ## nice: <hash of the spec table>".into(),
     );
 
     m.insert("help.examples_header".into(), "Examples:".into());

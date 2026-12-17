@@ -142,6 +142,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Code tools (ຄອມໄພເລີ/ໂປຣແກຣມຂຽນໂຄດ): {}".into(),
     );
     m.insert("msg.setCT.on".into(), "Code tools: ON".into());
+
+    m.insert("msg.setNfe.header".into(), "ຄ່າເລີ່ມຕົ້ນ nfe:".into());
+    m.insert("msg.setNfe.layout".into(), "  ຮູບແບບ:      {}".into());
+    m.insert("msg.setNfe.thumb".into(), "  ຂະໜາດນ້ອຍ: {}".into());
+    m.insert("msg.setNfe.density".into(), "  ຄວາມລະອຽດ:  {}".into());
+    m.insert("msg.setNfe.hidden".into(), "  ໄຟລ໌ຊ່ອນ:   {}".into());
+    m.insert("msg.setNfe.sort".into(), "  ການຮຽງ:    {}".into());
+    m.insert("msg.setNfe.set".into(), "nfe {}: {}".into());
+    m.insert(
+        "msg.setNfe.error".into(),
+        "ການຕັ້ງຄ່າ ຫຼື ຄ່າ nfe ບໍ່ຖືກຕ້ອງ: {}. ໃຊ້ layout half|wide|full, thumb fill|16|24|32|48, density auto|sextant|half, hidden on|off, sort name|size|date|type".into(),
+    );
     m.insert("msg.setCT.off".into(), "Code tools: OFF".into());
     m.insert(
         "msg.setCT.error".into(),
@@ -208,6 +220,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.setDebug.status".into(), "Debug timing: {}".into());
 
     m.insert("msg.setDebug.success".into(), "Debug timing: {}".into());
+
+    m.insert(
+        "msg.setInfo.error".into(),
+        "ການໃຊ້ງານ: config info ON|OFF".into(),
+    );
+
+    m.insert("msg.setInfo.status".into(), "ຂໍ້ມູນການເອີ້ນຄຳສັ່ງ: {}".into());
+
+    m.insert(
+        "msg.setInfo.on".into(),
+        "ເປີດຂໍ້ມູນການເອີ້ນຄຳສັ່ງ (ສະແດງ Executing ແລະ exit)".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.off".into(),
+        "ປິດຂໍ້ມູນການເອີ້ນຄຳສັ່ງ (ສະແດງພຽງຜົນຂອງຄຳສັ່ງ)".into(),
+    );
 
     m.insert("msg.setO.status".into(), "Output path ປັດຈຸບັນ: {}".into());
 
@@ -356,6 +385,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.where.executable".into(), "ntc executable: {}".into());
 
     m.insert("msg.showcg.label_file_view".into(), "ມຸມມອງໄຟລ໌:".into());
+    m.insert(
+        "msg.showcg.label_auto_clear_screen".into(),
+        "ລຶບໜ້າຈໍອັດຕະໂນມັດ:".into(),
+    );
+    m.insert("msg.showcg.label_exec_info".into(), "ຂໍ້ມູນຄຳສັ່ງ:".into());
 
     m.insert("msg.showcg.label_auto_size".into(), "ຂະດັດອັດຕະພາບ:".into());
     m.insert(
@@ -363,6 +397,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ການເຊື່ອມຕໍ່ Shell:".into(),
     );
     m.insert("msg.showcg.label_code_tools".into(), "Code Tools:".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "NFE Layout:".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "NFE Thumbnail:".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "NFE Density:".into());
+    m.insert("msg.showcg.label_nfe_hidden".into(), "NFE Hidden:".into());
+    m.insert("msg.showcg.label_nfe_sort".into(), "NFE Sort:".into());
 
     m.insert(
         "msg.showcg.auto_size_value".into(),
@@ -403,6 +442,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "msg.setFV.error".into(),
         "ການໃຊ້ງານ: config file_view ON|OFF".into(),
+    );
+    m.insert(
+        "msg.setACS.status".into(),
+        "ລຶບໜ້າຈໍອັດຕະໂນມັດເມື່ອ cd/tp/tpb/gos: {}".into(),
+    );
+    m.insert("msg.setACS.on".into(), "ເປີດການລຶບໜ້າຈໍອັດຕະໂນມັດແລ້ວ".into());
+    m.insert("msg.setACS.off".into(), "ປິດການລຶບໜ້າຈໍອັດຕະໂນມັດແລ້ວ".into());
+    m.insert(
+        "msg.setACS.error".into(),
+        "ການໃຊ້ງານ: config auto_clear_screen ON|OFF".into(),
     );
 
     m.insert(
@@ -522,6 +571,77 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "msg.showcg.label_serve_network".into(),
-        "Serve network:".into(),
+        "ເຊີບ network:".into(),
     );
+
+    m.insert("msg.setA.off".into(), "ແນະນຳອັດຕະໂນມັດ: ປິດ".into());
+    m.insert("msg.setA.on".into(), "ແນະນຳອັດຕະໂນມັດ: ເປີດ".into());
+    m.insert(
+        "msg.setA.status".into(),
+        "ແນະນຳອັດຕະໂນມັດ (ຂໍ້ຄວາມເງົາ): {}".into(),
+    );
+    m.insert("msg.setC.status".into(), "ຜົນລັບສີ: {}".into());
+    m.insert("msg.setC.success".into(), "ສີ: {}".into());
+    m.insert("msg.setCT.off".into(), "ເຄື່ອງມືຂຽນໂຄ້ດ: ປິດ".into());
+    m.insert("msg.setCT.on".into(), "ເຄື່ອງມືຂຽນໂຄ້ດ: ເປີດ".into());
+    m.insert("msg.setDebug.status".into(), "ເວລາດີບັກ: {}".into());
+    m.insert("msg.setDebug.success".into(), "ເວລາດີບັກ: {}".into());
+    m.insert("msg.setH.off".into(), "ປະຫວັດ: ປິດ".into());
+    m.insert("msg.setH.on".into(), "ປະຫວັດ: ເປີດ".into());
+    m.insert("msg.setH.path".into(), "ເສັ້ນທາງປະຫວັດ: {}".into());
+    m.insert(
+        "msg.setH.path_default".into(),
+        "ເສັ້ນທາງປະຫວັດ: ຄ່າເລີ່ມຕົ້ນ".into(),
+    );
+    m.insert("msg.setH.status".into(), "ປະຫວັດ: {}".into());
+    m.insert("msg.setL.status".into(), "ເລກແຖວ: {}".into());
+    m.insert("msg.setL.success".into(), "ເລກແຖວ: {}".into());
+    m.insert(
+        "msg.setSZ.status".into(),
+        "ຂະໜາດອັດຕະໂນມັດ: ໄຟລ໌ {}, ໂຟນເດີ {}".into(),
+    );
+    m.insert("msg.setUC.status".into(), "ກວດອັບເດດ: {}".into());
+    m.insert("msg.showcg.label_code_tools".into(), "ເຄື່ອງມືຂຽນໂຄ້ດ:".into());
+    m.insert("msg.showcg.label_color".into(), "ສີ:".into());
+    m.insert("msg.showcg.label_dir_view".into(), "ມຸມມອງໂຟນເດີ:".into());
+    m.insert("msg.showcg.label_history".into(), "ປະຫວັດ:".into());
+    m.insert("msg.showcg.label_line_numbers".into(), "ເລກແຖວ:".into());
+    m.insert("msg.showcg.label_max_depth".into(), "ຄວາມເລິກສູງສຸດ:".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "ຄວາມໜາແໜ້ນ NFE:".into());
+    m.insert("msg.showcg.label_nfe_hidden".into(), "NFE ທີ່ເຊື່ອງ:".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "ຮູບແບບ NFE:".into());
+    m.insert("msg.showcg.label_nfe_sort".into(), "ການຈັດລຳດັບ NFE:".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "ຮູບຫຍໍ້ NFE:".into());
+    m.insert("msg.showcg.label_output_path".into(), "ເສັ້ນທາງຜົນລັບ:".into());
+    m.insert("msg.showcg.label_serve_arc".into(), "ເຊີບ arc:".into());
+    m.insert("msg.showcg.label_serve_backup".into(), "ເຊີບ backup:".into());
+    m.insert("msg.showcg.label_serve_calmath".into(), "ເຊີບ calmath:".into());
+    m.insert("msg.showcg.label_serve_chess".into(), "ເຊີບ chess:".into());
+    m.insert("msg.showcg.label_serve_config".into(), "ເຊີບ config:".into());
+    m.insert("msg.showcg.label_serve_deadlock".into(), "ເຊີບ deadlock:".into());
+    m.insert("msg.showcg.label_serve_fake".into(), "ເຊີບ fake:".into());
+    m.insert("msg.showcg.label_serve_files".into(), "ເຊີບໄຟລ໌:".into());
+    m.insert("msg.showcg.label_serve_git".into(), "ເຊີບ git:".into());
+    m.insert("msg.showcg.label_serve_http".into(), "ເຊີບ http:".into());
+    m.insert("msg.showcg.label_serve_igcare".into(), "ເຊີບ igcare:".into());
+    m.insert("msg.showcg.label_serve_mdview".into(), "ເຊີບ mdview:".into());
+    m.insert("msg.showcg.label_serve_mycom".into(), "ເຊີບ mycom:".into());
+    m.insert("msg.showcg.label_serve_ndb".into(), "ເຊີບ ndb:".into());
+    m.insert("msg.showcg.label_serve_ral".into(), "ເຊີບ ral:".into());
+    m.insert("msg.showcg.label_serve_ran".into(), "ເຊີບ ran:".into());
+    m.insert("msg.showcg.label_serve_theme".into(), "ເຊີບ theme:".into());
+    m.insert("msg.showcg.label_serve_tutorial".into(), "ເຊີບ tutorial:".into());
+    m.insert("msg.showcg.label_threads".into(), "ຈຳນວນເທຣດ:".into());
+    m.insert("msg.showcg.label_watch_limit".into(), "ຂີດຈຳກັດ watch:".into());
+    m.insert("msg.showcg.label_watcher".into(), "ຕົວເຝົ້າໄຟລ໌:".into());
+    m.insert("msg.size.bytes_label".into(), "ໄບຕ໌:".into());
+    m.insert("msg.size.human_label".into(), "ແບບອ່ານງ່າຍ:".into());
+    m.insert("msg.size.path_label".into(), "ເສັ້ນທາງ: {}".into());
+    m.insert("msg.size.time_label".into(), "ເວລາ:".into());
+    m.insert(
+        "msg.watch.limit_status".into(),
+        "ຂີດຈຳກັດການສະແດງ watch: {}".into(),
+    );
+    m.insert("msg.watch.status".into(), "ຕົວເຝົ້າໄຟລ໌: {}".into());
+    m.insert("msg.where.executable".into(), "ໄຟລ໌ ntc: {}".into());
 }

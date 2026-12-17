@@ -4,31 +4,40 @@ pub(crate) mod help;
 
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_success};
+use crate::shell::helpers::resolve_file_operand;
 use crate::t;
 use anyhow::Result;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use super::super::support::file_ops::{
-    expand_rename_pairs, parse_mv_args, same_file, RenamePatternError,
+    expand_rename_pairs, parse_rename_args, rename_substitute_pairs, same_file, RenameArgs,
+    RenamePatternError,
 };
 
 /// `rnmd <old> <new> [-f]` — rename one directory, or every directory matched
 /// by an `<old>` pattern when `<new>` is a pattern too
 /// (`rnmd *.old *.new`). The text the `*` captured in the old name is placed
-/// where `*` sits in the new name. Without `-f` an existing target cancels
-/// the operation before anything is renamed; `-f`/`--force` overwrites it.
+/// where `*` sits in the new name, so `rnmd "* *" "*_*"` can rename folder
+/// names that contain spaces. The flag form replaces text instead:
+/// `rnmd -s " " -rp "_"` renames every folder in the current directory.
+/// Without `-f` an existing target cancels the operation before anything is
+/// renamed; `-f`/`--force` overwrites it.
 pub(crate) fn cmd_rnmd(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let (operands, force) = parse_mv_args(args);
-    if operands.len() < 2 {
+    let parsed = parse_rename_args(args);
+    if let Some(search) = parsed.search.as_deref().filter(|text| !text.is_empty()) {
+        rename_substitute(search, &parsed, nav);
+        return Ok(false);
+    }
+    if parsed.operands.len() < 2 {
         print_error(&t!("misc.rnmd.missing"));
         println!("{}", t!("misc.rnmd.usage"));
         return Ok(false);
     }
-    let old = operands[0].as_str();
-    let new = operands[1].as_str();
+    let old = parsed.operands[0].as_str();
+    let new = parsed.operands[1].as_str();
     if old.contains('*') {
-        rename_pattern(old, new, force, nav);
+        rename_pattern(old, new, parsed.force, nav);
         return Ok(false);
     }
 
@@ -47,7 +56,7 @@ pub(crate) fn cmd_rnmd(args: &str, nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
     if new_path.exists() {
-        if !force {
+        if !parsed.force {
             print_error(&t!("misc.rnmd.exists", new));
             return Ok(false);
         }
@@ -61,6 +70,37 @@ pub(crate) fn cmd_rnmd(args: &str, nav: &mut Navigator) -> Result<bool> {
         Err(e) => print_error(&t!("misc.rnmd.error", e)),
     }
     Ok(false)
+}
+
+/// `rnmd -s <text> [-rp <text>] [dir]`: replace `search` in every folder name
+/// under `dir` (the current folder by default).
+fn rename_substitute(search: &str, parsed: &RenameArgs, nav: &Navigator) {
+    if parsed.operands.len() > 1 {
+        println!("{}", t!("misc.rnmd.usage"));
+        return;
+    }
+    let dir = match parsed.operands.first() {
+        Some(operand) => match resolve_file_operand(operand, nav) {
+            Ok(path) => path,
+            Err(_) => {
+                print_error(&t!("misc.rnmd.not_exist", operand));
+                return;
+            }
+        },
+        None => nav.current_path().to_path_buf(),
+    };
+    if !dir.is_dir() {
+        print_error(&t!("misc.rnmd.not_exist", dir.display()));
+        return;
+    }
+    let replace = parsed.replace.clone().unwrap_or_default();
+    match rename_substitute_pairs(&dir, true, search, &replace, &parsed.exts) {
+        Ok(pairs) => apply_pairs(pairs, parsed.force, search, Some(&replace)),
+        Err(RenamePatternError::NoMatch) => print_error(&t!("misc.rnmd.no_match", search)),
+        Err(RenamePatternError::BadPattern) => {
+            print_error(&t!("misc.rnmd.bad_pattern", search, replace))
+        }
+    }
 }
 
 /// `rnmd <pattern> <pattern> [-f]`: expand `<old>` into a batch, refuse the
@@ -81,13 +121,19 @@ fn rename_pattern(old: &str, new: &str, force: bool, nav: &Navigator) {
             return;
         }
     };
+    apply_pairs(pairs, force, old, None);
+}
+
+/// Rename one expanded batch. `pattern` labels the operation in messages; when
+/// `replace` is set the batch came from the substitution form.
+fn apply_pairs(pairs: Vec<(PathBuf, PathBuf)>, force: bool, pattern: &str, replace: Option<&str>) {
     if !force {
         // A pair that maps onto itself is a no-op, so it is not a conflict.
         if let Some((_, dst)) = pairs
             .iter()
             .find(|(src, dst)| !same_file(src, dst) && dst.exists())
         {
-            print_error(&t!("misc.rnmd.pattern_exists", dst.display(), old));
+            print_error(&t!("misc.rnmd.pattern_exists", dst.display(), pattern));
             return;
         }
     }
@@ -106,7 +152,10 @@ fn rename_pattern(old: &str, new: &str, force: bool, nav: &Navigator) {
         }
     }
     if done > 0 {
-        print_success(&t!("misc.rnmd.pattern_done", done, old));
+        match replace {
+            Some(replace) => print_success(&t!("misc.rnmd.sub_done", done, pattern, replace)),
+            None => print_success(&t!("misc.rnmd.pattern_done", done, pattern)),
+        }
     }
 }
 
@@ -166,5 +215,31 @@ mod tests {
         assert!(cmd_rnmd("*.old fixed", &mut nav).is_ok());
         assert!(Path::new("one.old").is_dir());
         assert!(!Path::new("fixed").exists());
+    }
+
+    #[test]
+    fn rnmd_pattern_handles_names_with_spaces() {
+        let _cwd = crate::utils::test_support::TempCwd::with_fixture(
+            &[],
+            &["my music", "old photos", "keep"],
+        );
+        let mut nav = Navigator::new().unwrap();
+        assert!(cmd_rnmd(r#""* *" "*_*""#, &mut nav).is_ok());
+        assert!(Path::new("my_music").is_dir());
+        assert!(Path::new("old_photos").is_dir());
+        assert!(Path::new("keep").is_dir());
+    }
+
+    #[test]
+    fn rnmd_flag_form_replaces_every_space() {
+        let _cwd = crate::utils::test_support::TempCwd::with_fixture(
+            &[("my music/track one.mp3", "1")],
+            &["my music", "old photos", "keep"],
+        );
+        let mut nav = Navigator::new().unwrap();
+        assert!(cmd_rnmd(r#"-s " " -rp "_""#, &mut nav).is_ok());
+        assert_eq!(std::fs::read("my_music/track one.mp3").unwrap(), b"1");
+        assert!(Path::new("old_photos").is_dir());
+        assert!(Path::new("keep").is_dir());
     }
 }

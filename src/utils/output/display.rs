@@ -56,39 +56,180 @@ pub enum FileLineRange {
     Between(usize, usize),
 }
 
-/// Parse `--betw n:m` (1-based inclusive, `n <= m`, both > 0).
-/// Surrounding whitespace (including around the colon) is allowed.
-pub fn parse_betw(raw: &str) -> Option<(usize, usize)> {
-    let (a, b) = raw.split_once(':')?;
-    let a: usize = a.trim().parse().ok()?;
-    let b: usize = b.trim().parse().ok()?;
-    if a == 0 || b == 0 || a > b {
-        return None;
-    }
-    Some((a, b))
+/// One `betw` endpoint before the line count is known.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BetwBound {
+    /// An explicit, 1-based line number.
+    Line(usize),
+    /// A position in thousandths of the line count (`500` = 50%).
+    Permille(u32),
 }
 
-/// Combine optional `--head`/`--tail`/`--betw` values into one range.
-/// `betw_raw` is the raw `--betw` argument when present; `Err(())`
-/// means the `--betw` value was malformed.
+impl BetwBound {
+    fn resolve(self, total: usize) -> usize {
+        match self {
+            BetwBound::Line(n) => n,
+            BetwBound::Permille(_) if total == 0 => 1,
+            BetwBound::Permille(pm) => {
+                let numerator = pm as usize * total;
+                let resolved = numerator.div_ceil(1000);
+                resolved.clamp(1, total)
+            }
+        }
+    }
+}
+
+/// A parsed `betw` range before it is resolved against a line count.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BetwSpec {
+    start: BetwBound,
+    /// `None` for the single-endpoint form (`betw A`).
+    end: Option<BetwBound>,
+    raw: String,
+}
+
+impl BetwSpec {
+    /// The original user text, used in error messages.
+    pub fn raw(&self) -> &str {
+        &self.raw
+    }
+
+    /// Resolve both endpoints to line numbers. A reversed range is an error;
+    /// an endpoint beyond EOF is left for the slicer to handle.
+    pub fn resolve(&self, total: usize) -> Result<FileLineRange, ()> {
+        let start = self.start.resolve(total);
+        let end = self.end.unwrap_or(self.start).resolve(total);
+        if start == 0 || end == 0 || start > end {
+            return Err(());
+        }
+        Ok(FileLineRange::Between(start, end))
+    }
+}
+
+/// Parse one `betw` endpoint (line number, `Np` percent or alias).
+fn parse_betw_bound(raw: &str) -> Option<BetwBound> {
+    let value = raw.trim();
+    if value.is_empty() {
+        return None;
+    }
+    if let Ok(n) = value.parse::<usize>() {
+        return (n > 0).then_some(BetwBound::Line(n));
+    }
+    if let Some(pct) = value
+        .strip_suffix('p')
+        .or_else(|| value.strip_suffix('P'))
+    {
+        let pct: u32 = pct.trim().parse().ok()?;
+        return (1..=100)
+            .contains(&pct)
+            .then_some(BetwBound::Permille(pct * 10));
+    }
+    let bound = match value.to_ascii_lowercase().as_str() {
+        "f" | "s" | "h" => BetwBound::Line(1),
+        "l" | "g" | "e" => BetwBound::Permille(1000),
+        "m" => BetwBound::Permille(500),
+        "fm" | "mf" => BetwBound::Permille(250),
+        "ml" | "lm" => BetwBound::Permille(750),
+        "ffm" => BetwBound::Permille(125),
+        "llm" => BetwBound::Permille(875),
+        "fml" => BetwBound::Permille(625),
+        "lmf" => BetwBound::Permille(375),
+        _ => return None,
+    };
+    Some(bound)
+}
+
+/// Parse `A` or `A:B` into a line-count-independent [`BetwSpec`].
+pub fn parse_betw_spec(raw: &str) -> Option<BetwSpec> {
+    let start_part = raw.split_once(':').map_or(raw, |(a, _)| a);
+    let start = parse_betw_bound(start_part)?;
+    let end = match raw.split_once(':') {
+        Some((_, b)) => Some(parse_betw_bound(b)?),
+        None => None,
+    };
+    Some(BetwSpec {
+        start,
+        end,
+        raw: raw.to_string(),
+    })
+}
+
+/// A requested display range: concrete `head`/`tail` or a deferred `betw`
+/// spec that is resolved against the file's line count at display time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RangeSpec {
+    Head(usize),
+    Tail(usize),
+    Betw(BetwSpec),
+}
+
+impl RangeSpec {
+    /// Resolve this request against a file with `total` lines.
+    pub fn resolve(&self, total: usize) -> Result<FileLineRange, ()> {
+        match self {
+            RangeSpec::Head(n) => Ok(FileLineRange::Head(*n)),
+            RangeSpec::Tail(n) => Ok(FileLineRange::Tail(*n)),
+            RangeSpec::Betw(spec) => spec.resolve(total),
+        }
+    }
+
+    /// Raw `--betw` text for error messages, when this is a `betw` range.
+    pub fn betw_raw(&self) -> Option<&str> {
+        match self {
+            RangeSpec::Betw(spec) => Some(spec.raw()),
+            _ => None,
+        }
+    }
+}
+
+/// Combine optional `--head`/`--tail`/`--betw` values into one range request.
+/// `betw_raw` accepts every form the `betw` command accepts. `Err(())`
+/// means the `--betw` value was malformed or a concrete range is reversed.
 pub fn parse_file_range(
     head: Option<usize>,
     tail: Option<usize>,
     betw_raw: Option<&str>,
-) -> Result<Option<FileLineRange>, ()> {
+) -> Result<Option<RangeSpec>, ()> {
     if let Some(raw) = betw_raw {
-        match parse_betw(raw) {
-            Some((a, b)) => return Ok(Some(FileLineRange::Between(a, b))),
+        match parse_betw_spec(raw) {
+            Some(spec) => {
+                if let (BetwBound::Line(a), Some(BetwBound::Line(b))) = (spec.start, spec.end) {
+                    if a > b {
+                        return Err(());
+                    }
+                }
+                return Ok(Some(RangeSpec::Betw(spec)));
+            }
             None => return Err(()),
         }
     }
     if let Some(n) = head {
-        return Ok(Some(FileLineRange::Head(n)));
+        return Ok(Some(RangeSpec::Head(n)));
     }
     if let Some(n) = tail {
-        return Ok(Some(FileLineRange::Tail(n)));
+        return Ok(Some(RangeSpec::Tail(n)));
     }
     Ok(None)
+}
+
+/// Resolve a range request and report a bad deferred range once.
+fn resolve_or_report(
+    range: Option<RangeSpec>,
+    total: usize,
+) -> Result<Option<FileLineRange>, ()> {
+    match range {
+        None => Ok(None),
+        Some(spec) => match spec.resolve(total) {
+            Ok(r) => Ok(Some(r)),
+            Err(()) => {
+                crate::output::print_error(&t!(
+                    "cmd.report.invalid_range",
+                    spec.betw_raw().unwrap_or_default()
+                ));
+                Err(())
+            }
+        },
+    }
 }
 
 /// Slice content lines by `range`, tagging each with its original
@@ -127,7 +268,7 @@ pub fn cat_file(file_path: &Path, show_lines: bool) -> Result<()> {
 pub fn cat_file_range(
     file_path: &Path,
     show_lines: bool,
-    range: Option<FileLineRange>,
+    range: Option<RangeSpec>,
 ) -> Result<()> {
     let content = read_file_as_string(file_path)?;
     cat_content_range(file_path, &content, show_lines, range)
@@ -140,8 +281,13 @@ pub fn cat_content_range(
     file_path: &Path,
     content: &str,
     show_lines: bool,
-    range: Option<FileLineRange>,
+    range: Option<RangeSpec>,
 ) -> Result<()> {
+    let lines: Vec<&str> = content.lines().collect();
+    let resolved = match resolve_or_report(range, lines.len()) {
+        Ok(r) => r,
+        Err(()) => return Ok(()),
+    };
     let theme = ThemeManager::current();
     println!(
         "{}",
@@ -155,9 +301,8 @@ pub fn cat_content_range(
     );
     drop(theme);
 
-    let lines: Vec<&str> = content.lines().collect();
-    let selected = slice_numbered_lines(&lines, range);
-    if range.is_some() && selected.is_empty() {
+    let selected = slice_numbered_lines(&lines, resolved);
+    if resolved.is_some() && selected.is_empty() {
         println!("{}", t!("output.range_past_eof").dimmed());
         return Ok(());
     }
@@ -244,7 +389,7 @@ pub fn cat_file_with_syntax(file_path: &Path, show_lines: bool) -> Result<()> {
 pub fn cat_file_with_syntax_range(
     file_path: &Path,
     show_lines: bool,
-    range: Option<FileLineRange>,
+    range: Option<RangeSpec>,
 ) -> Result<()> {
     let content = read_file_as_string(file_path)?;
     cat_content_with_syntax_range(file_path, &content, show_lines, range)
@@ -256,7 +401,7 @@ pub fn cat_content_with_syntax_range(
     file_path: &Path,
     content: &str,
     show_lines: bool,
-    range: Option<FileLineRange>,
+    range: Option<RangeSpec>,
 ) -> Result<()> {
     let color_enabled = Config::global_get_color_enabled();
     let _ = color_enabled;
@@ -273,8 +418,18 @@ pub fn cat_content_with_syntax_range(
     // plain rendering. (If the user wants colors in this case they can
     // use `setc ON` and the line numbers / header will be colored.)
     if !lang_detected {
-        return cat_file(file_path, show_lines);
+        return cat_content_range(file_path, content, show_lines, range);
     }
+
+    // The highlighter carries state (in_block_comment, in_xml_comment,
+    // in_ps_comment) across lines, so we keep ONE instance alive for the
+    // whole file. Resolve the range before printing the header so a bad
+    // `--betw` range cannot leave a stray header behind.
+    let lines: Vec<&str> = content.lines().collect();
+    let resolved = match resolve_or_report(range, lines.len()) {
+        Ok(r) => r,
+        Err(()) => return Ok(()),
+    };
 
     // Language is detected. Header and gutter use the selected theme;
     // the body below already uses `SyntaxTheme` through `color_for`.
@@ -291,13 +446,8 @@ pub fn cat_content_with_syntax_range(
     );
     println!();
 
-    // The highlighter carries state (in_block_comment, in_xml_comment,
-    // in_ps_comment) across lines, so we keep ONE instance alive for the
-    // whole file. That way multi-line /* ... */, <!-- ... -->, and <# ... #>
-    // regions colorize correctly from start to finish.
-    let lines: Vec<&str> = content.lines().collect();
-    let selected = slice_numbered_lines(&lines, range);
-    if range.is_some() && selected.is_empty() {
+    let selected = slice_numbered_lines(&lines, resolved);
+    if resolved.is_some() && selected.is_empty() {
         println!("{}", t!("output.range_past_eof").dimmed());
         return Ok(());
     }
@@ -400,33 +550,43 @@ mod range_tests {
 
     #[test]
     fn betw_parses_and_rejects() {
-        assert_eq!(parse_betw("10:20"), Some((10, 20)));
-        assert_eq!(parse_betw(" 3 : 5 "), Some((3, 5)));
-        assert_eq!(parse_betw("5:5"), Some((5, 5)));
-        assert_eq!(parse_betw("0:5"), None);
-        assert_eq!(parse_betw("5:0"), None);
-        assert_eq!(parse_betw("20:10"), None);
-        assert_eq!(parse_betw("10"), None);
-        assert_eq!(parse_betw("a:b"), None);
-        assert_eq!(parse_betw(""), None);
-        assert_eq!(parse_betw("10:20:30"), None);
+        let r = |raw: &str, total: usize| {
+            parse_betw_spec(raw).and_then(|s| s.resolve(total).ok())
+        };
+        assert_eq!(r("10:20", 30), Some(FileLineRange::Between(10, 20)));
+        assert_eq!(r(" 3 : 5 ", 30), Some(FileLineRange::Between(3, 5)));
+        assert_eq!(r("5:5", 30), Some(FileLineRange::Between(5, 5)));
+        assert_eq!(r("f:5", 10), Some(FileLineRange::Between(1, 5)));
+        assert_eq!(r("5:l", 10), Some(FileLineRange::Between(5, 10)));
+        assert_eq!(r("f:50p", 10), Some(FileLineRange::Between(1, 5)));
+        assert_eq!(r("m", 10), Some(FileLineRange::Between(5, 5)));
+        assert_eq!(parse_betw_spec("0:5"), None);
+        assert_eq!(parse_betw_spec("5:0"), None);
+        assert!(parse_betw_spec("20:10").unwrap().resolve(30).is_err());
+        assert_eq!(r("10", 10), Some(FileLineRange::Between(10, 10)));
+        assert_eq!(parse_betw_spec("a:b"), None);
+        assert_eq!(parse_betw_spec(""), None);
+        assert_eq!(parse_betw_spec("10:20:30"), None);
     }
 
     #[test]
     fn file_range_precedence_is_betw_head_tail() {
+        let resolve = |head, tail, betw: Option<&str>| {
+            parse_file_range(head, tail, betw)?
+                .and_then(|s| s.resolve(10).ok())
+                .ok_or(())
+        };
         assert_eq!(
-            parse_file_range(Some(5), Some(3), Some("2:4")).unwrap(),
-            Some(FileLineRange::Between(2, 4))
+            resolve(Some(5), Some(3), Some("2:4")),
+            Ok(FileLineRange::Between(2, 4))
         );
         assert_eq!(
-            parse_file_range(Some(5), Some(3), None).unwrap(),
-            Some(FileLineRange::Head(5))
+            resolve(Some(5), Some(3), Some("f:50p")),
+            Ok(FileLineRange::Between(1, 5))
         );
-        assert_eq!(
-            parse_file_range(None, Some(3), None).unwrap(),
-            Some(FileLineRange::Tail(3))
-        );
-        assert_eq!(parse_file_range(None, None, None).unwrap(), None);
+        assert_eq!(resolve(Some(5), Some(3), None), Ok(FileLineRange::Head(5)));
+        assert_eq!(resolve(None, Some(3), None), Ok(FileLineRange::Tail(3)));
+        assert!(parse_file_range(None, None, None).unwrap().is_none());
         assert!(parse_file_range(None, None, Some("9:2")).is_err());
     }
 
@@ -473,25 +633,41 @@ mod range_tests {
 
 /// Read file contents and return as string with optional line numbers.
 pub fn cat_file_with_line_numbers(file_path: &Path, show_lines: bool) -> Result<String> {
-    let content = read_file_as_string(file_path)?;
+    Ok(cat_file_with_line_numbers_range(file_path, show_lines, None)?.unwrap_or_default())
+}
 
+/// Like [`cat_file_with_line_numbers`] with an optional display range.
+/// Returns `Ok(None)` when a deferred `--betw` range cannot resolve
+/// (the error is already printed).
+pub fn cat_file_with_line_numbers_range(
+    file_path: &Path,
+    show_lines: bool,
+    range: Option<RangeSpec>,
+) -> Result<Option<String>> {
+    let content = read_file_as_string(file_path)?;
     let filename = file_path.file_name().unwrap_or_default().to_string_lossy();
+    let lines: Vec<&str> = content.lines().collect();
+    let resolved = match resolve_or_report(range, lines.len()) {
+        Ok(r) => r,
+        Err(()) => return Ok(None),
+    };
+    let selected = slice_numbered_lines(&lines, resolved);
 
     let mut output = String::new();
     output.push_str(&format!("{}\n", t!("output.filename_header", filename)));
 
     if show_lines {
-        for (i, line) in content.lines().enumerate() {
-            output.push_str(&format!("LINE {}>> {}\n", i + 1, line));
+        for (no, line) in selected {
+            output.push_str(&format!("LINE {}>> {}\n", no, line));
         }
     } else {
-        output.push_str(&content);
-        if !content.ends_with('\n') {
+        for (_, line) in selected {
+            output.push_str(line);
             output.push('\n');
         }
     }
 
-    Ok(output)
+    Ok(Some(output))
 }
 
 /// Write content to a file, creating parent directories if needed.

@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmf.usage".into(),
-        "rnmf <old|pattern> <new|pattern> [-f] ## Rename a file (pattern old needs a pattern new)"
+        "rnmf <old|pattern> <new|pattern> [-f] | rnmf -s \" \" -rp \"_\" [-e|--ext mp3,mp4] ## Rename one or many files ('*' keeps the text it captured; the flags replace text in names)"
             .into(),
     );
 

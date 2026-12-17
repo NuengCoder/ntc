@@ -211,7 +211,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.gs.many_results".into(),
-        "gs：找到 {} 个匹配，显示前20,000个。请缩小搜索范围。".into(),
+        "gs：找到 {} 个匹配，显示前5,000个。请缩小搜索范围。".into(),
     );
 
     m.insert(
@@ -375,7 +375,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rmf.confirm_delete".into(),
-        "删除 {} 个文件吗？".into(),
+        "删除匹配 '{}' 的 {} 个文件吗？".into(),
+    );
+
+    m.insert(
+        "misc.rmf.confirm_again".into(),
+        "真的确定吗？{} 个文件将被永久删除。".into(),
     );
 
     m.insert("misc.rmf.cancelled".into(), "已取消。".into());
@@ -384,7 +389,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rnmd.bad_pattern".into(),
-        "rnmd：'{}' 和 '{}' 都必须包含且仅包含一个 '*'".into(),
+        "rnmd：'{}' 和 '{}' 必须使用相同数量的 '*' 通配符".into(),
     );
 
     m.insert(
@@ -430,16 +435,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "目录已重命名 '{}' -> '{}'".into(),
     );
 
+    m.insert(
+        "misc.rnmd.sub_done".into(),
+        "已重命名 {} 个目录：将 '{}' 替换为 '{}'".into(),
+    );
+
     m.insert("misc.rnmd.same".into(), "rnmd：源和目标相同：'{}'".into());
 
     m.insert(
         "misc.rnmd.usage".into(),
-        " 用法：rnmd <旧名称|模式> <新名称|模式> [-f]".into(),
+        " 用法：rnmd <旧名称|模式> <新名称|模式> [-f] 或 rnmd -s <文本> [-rp <替换>] [-e|--ext <扩展名,...>] [目录]".into(),
     );
 
     m.insert(
         "misc.rnmf.bad_pattern".into(),
-        "rnmf：'{}' 和 '{}' 都必须包含且仅包含一个 '*'".into(),
+        "rnmf：'{}' 和 '{}' 必须使用相同数量的 '*' 通配符".into(),
     );
 
     m.insert(
@@ -490,11 +500,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.rnmf.renamed".into(), "已重命名 '{}' -> '{}'".into());
 
+    m.insert(
+        "misc.rnmf.sub_done".into(),
+        "已重命名 {} 个文件：将 '{}' 替换为 '{}'".into(),
+    );
+
     m.insert("misc.rnmf.same".into(), "rnmf：源和目标相同：'{}'".into());
 
     m.insert(
         "misc.rnmf.usage".into(),
-        " 用法：rnmf <旧名称|模式> <新名称|模式> [-f]".into(),
+        " 用法：rnmf <旧名称|模式> <新名称|模式> [-f] 或 rnmf -s <文本> [-rp <替换>] [-e|--ext <扩展名,...>] [目录]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv：{}".into());
@@ -738,9 +753,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " tpb history - 显示传送历史".into(),
     );
 
+    m.insert("cmd.ui.status".into(), "UI 模式：{}".into());
+    m.insert("cmd.ui.mode_normal".into(), "normal".into());
+    m.insert("cmd.ui.mode_modern".into(), "modern".into());
+    m.insert("cmd.ui.set_normal".into(), "UI 模式已设为 normal".into());
+    m.insert("cmd.ui.set_modern".into(), "UI 模式已设为 modern".into());
     m.insert(
-        "misc.ui.removed".into(),
-        "现代UI已被移除。仅经典Shell可用。".into(),
+        "cmd.ui.error".into(),
+        "ui: 未知模式 '{}'（请使用 normal 或 modern）".into(),
     );
 
     m.insert("misc.venva.activated".into(), "已激活：{}".into());
@@ -992,7 +1012,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "misc.qur.many_results".into(),
-        "qur：找到 {} 个匹配，仅显示前 20,000 个。请缩小搜索范围。".into(),
+        "qur：找到 {} 个匹配，仅显示前 5,000 个。请缩小搜索范围。".into(),
     );
     m.insert("misc.qur.no_files".into(), "qur：没有文件匹配“{}”。".into());
     m.insert(

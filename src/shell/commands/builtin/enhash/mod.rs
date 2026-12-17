@@ -1,11 +1,12 @@
 //! `enhash <algorithm> <target>` — MD5 / SHA-1 / SHA-2 / SHA-3 / BLAKE2
-//! digests of text, files or piped input.
+//! digests, CRC-32 and POSIX `cksum` of text, files or piped input.
 //!
 //!   enhash sha256 notes.txt        -> hex digest of the file
 //!   enhash md5 "hello"             -> hex digest of the text
 //!   gs error | enhash sha512       -> hex digest of piped input
 //!
-//! Output is lowercase hex on one line, so it composes in pipelines.
+//! Hashes print lowercase hex on one line; `crc` prints 8 hex digits and
+//! `ck` prints `<crc> <bytes>`, so every form composes in pipelines.
 
 pub(crate) mod completion;
 pub(crate) mod help;
@@ -28,7 +29,7 @@ use sha3::{Sha3_224, Sha3_256, Sha3_384, Sha3_512};
 /// order.
 pub(crate) const ALGORITHMS: &[&str] = &[
     "md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3-224", "sha3-256", "sha3-384",
-    "sha3-512", "blake2b", "blake2s",
+    "sha3-512", "blake2b", "blake2s", "ck", "crc",
 ];
 
 /// Canonical algorithm name for a user token. Case is ignored, and the
@@ -48,6 +49,8 @@ pub(crate) fn canonical_algorithm(raw: &str) -> Option<&'static str> {
         "sha3-512" | "sha3_512" => "sha3-512",
         "blake2b" | "blake2b512" => "blake2b",
         "blake2s" | "blake2s256" => "blake2s",
+        "ck" | "cksum" => "ck",
+        "crc" | "crc32" | "crc-32" => "crc",
         _ => return None,
     })
 }
@@ -67,8 +70,68 @@ pub(crate) fn digest(algorithm: &str, data: &[u8]) -> Option<String> {
         "sha3-512" => hex::encode(Sha3_512::digest(data)),
         "blake2b" => hex::encode(Blake2b512::digest(data)),
         "blake2s" => hex::encode(Blake2s256::digest(data)),
+        "crc" => format!("{:08x}", crc32_ieee(data)),
+        "ck" => format!("{} {}", posix_cksum(data), data.len()),
         _ => return None,
     })
+}
+
+/// CRC-32/IEEE (reflected, polynomial `0xEDB88320`), the checksum used by
+/// zip/gzip/PNG. `"123456789"` gives `cbf43926`.
+fn crc32_ieee(data: &[u8]) -> u32 {
+    static TABLE: std::sync::OnceLock<[u32; 256]> = std::sync::OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        let mut table = [0u32; 256];
+        for (i, slot) in table.iter_mut().enumerate() {
+            let mut value = i as u32;
+            for _ in 0..8 {
+                value = if value & 1 != 0 {
+                    0xEDB8_8320 ^ (value >> 1)
+                } else {
+                    value >> 1
+                };
+            }
+            *slot = value;
+        }
+        table
+    });
+    let mut crc = 0xFFFF_FFFFu32;
+    for &byte in data {
+        crc = table[((crc ^ byte as u32) & 0xFF) as usize] ^ (crc >> 8);
+    }
+    !crc
+}
+
+/// POSIX `cksum`: CRC-32 with polynomial `0x04C11DB7`, initial value 0, the
+/// byte length appended in little-endian, then the one's complement.
+/// `"123456789"` gives `930766865` with length 9.
+fn posix_cksum(data: &[u8]) -> u32 {
+    static TABLE: std::sync::OnceLock<[u32; 256]> = std::sync::OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        let mut table = [0u32; 256];
+        for (i, slot) in table.iter_mut().enumerate() {
+            let mut value = (i as u32) << 24;
+            for _ in 0..8 {
+                value = if value & 0x8000_0000 != 0 {
+                    (value << 1) ^ 0x04C1_1DB7
+                } else {
+                    value << 1
+                };
+            }
+            *slot = value;
+        }
+        table
+    });
+    let mut crc = 0u32;
+    for &byte in data {
+        crc = (crc << 8) ^ table[(((crc >> 24) ^ byte as u32) & 0xFF) as usize];
+    }
+    let mut len = data.len();
+    while len > 0 {
+        crc = (crc << 8) ^ table[(((crc >> 24) ^ (len as u32 & 0xFF)) & 0xFF) as usize];
+        len >>= 8;
+    }
+    !crc
 }
 
 /// Strip one matching pair of surrounding quotes so a quoted target
@@ -207,6 +270,16 @@ mod tests {
             digest("blake2b", b"abc").unwrap(),
             "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923"
         );
+    }
+
+    #[test]
+    fn crc_and_cksum_match_the_reference_values() {
+        assert_eq!(digest("crc", b"123456789").unwrap(), "cbf43926");
+        assert_eq!(digest("crc32", b"123456789").unwrap(), "cbf43926");
+        assert_eq!(digest("ck", b"123456789").unwrap(), "930766865 9");
+        assert_eq!(digest("cksum", b"").unwrap(), "4294967295 0");
+        assert_eq!(canonical_algorithm("CRC"), Some("crc"));
+        assert_eq!(canonical_algorithm("cksum"), Some("ck"));
     }
 
     #[test]

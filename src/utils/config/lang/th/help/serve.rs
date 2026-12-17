@@ -129,4 +129,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.serve.example4".into(),
         "serve config ## ตั้งค่าและพอร์ต/ไบน์ของแต่ละบริการ".into(),
     );
+
+    m.insert(
+        "help.serve.ral".into(),
+        "serve ral ## ดูนามแฝง run, คำแนะนำ และตัวอย่างการขยาย (อ่านอย่างเดียว)".into(),
+    );
+
+    m.insert(
+        "help.serve.ran".into(),
+        "serve ran ## ดูเป้าหมาย NTCRANFILE, การพึ่งพา และแผน dry-run".into(),
+    );
 }

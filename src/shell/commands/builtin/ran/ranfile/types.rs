@@ -80,10 +80,14 @@ pub(crate) struct RanfileOut {
 pub(crate) struct RanTargetOut {
     deps: Vec<String>,
     cmd: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    os: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     good: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     bad: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    comment: Option<String>,
 }
 
 impl RanfileOut {
@@ -109,8 +113,10 @@ impl RanfileOut {
                         RanTargetOut {
                             deps: target.deps.clone(),
                             cmd: target.cmd.clone(),
+                            os: target.os.clone(),
                             good: (!target.good.is_empty()).then(|| target.good.clone()),
                             bad: (!target.bad.is_empty()).then(|| target.bad.clone()),
+                            comment: (!target.comment.is_empty()).then(|| target.comment.clone()),
                         },
                     )
                 })
@@ -132,12 +138,17 @@ pub(crate) struct Ranfile {
 }
 
 /// A single target in the ranfile.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub(crate) struct RanTarget {
     #[serde(default)]
     pub(crate) deps: Vec<String>,
     #[serde(default)]
     pub(crate) cmd: String,
+    /// Platforms this target belongs to (`windows`, `linux`, `mac`,
+    /// `android`, `termux`, `wsl`, or `linux@<distro>`), empty for every
+    /// platform.
+    #[serde(default)]
+    pub(crate) os: Vec<String>,
     /// Command run after the target succeeds, when the target is the one the
     /// user asked for. Dependencies never carry their hooks into a run.
     #[serde(default)]
@@ -146,4 +157,9 @@ pub(crate) struct RanTarget {
     /// this belongs to the requested target only.
     #[serde(default)]
     pub(crate) bad: String,
+    /// Free-text note about the target, set with `ran add|edit -m "…"` and
+    /// printed by `ran list` / `ran info`. It travels through every format,
+    /// unlike a TOML comment, which JSON and YAML cannot hold.
+    #[serde(default)]
+    pub(crate) comment: String,
 }

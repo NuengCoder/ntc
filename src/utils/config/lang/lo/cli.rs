@@ -1026,4 +1026,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cli.usage.input".into(),
         " ntc -i <path> [-o <output>]".into(),
     );
+
+    m.insert(
+        "cli.help.title".into(),
+        "ntc <version> — ນຳທາງ, ເຄື່ອງມື ແລະ ສູນລວມ".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_here".into(),
+        "  ntc --here                ເລີ່ມເຊລແບບໂຕ້ຕອບໃນໂຟນເດີປັດຈຸບັນ".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_path".into(),
+        "  ntc -p, --path <path>     ເລີ່ມເຊລແບບໂຕ້ຕອບໃນ <path>".into(),
+    );
+
+    m.insert("cli.path.missing".into(), "ບໍ່ມີຄ່າສຳລັບ -p/--path".into());
+
+    m.insert(
+        "cli.path.not_a_directory".into(),
+        "ບໍ່ແມ່ນໂຟນເດີ: {}".into(),
+    );
 }

@@ -51,7 +51,14 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
     let opts = parsed.opts;
-    let pattern = parsed.pattern.trim().to_string();
+    // Trim the padding a command line adds around a pattern, but keep a
+    // pattern that is only whitespace: `gs " "` searches for the space
+    // character itself (blank-separated words) instead of failing with usage.
+    let pattern = if parsed.pattern.trim().is_empty() {
+        parsed.pattern.clone()
+    } else {
+        parsed.pattern.trim().to_string()
+    };
     let max_depth = parsed.max_depth;
 
     // Piped / redirected input: search the provided text (same
@@ -121,8 +128,8 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
                 matches.truncate(lim);
             }
         }
-        if matches.len() > 20_000 {
-            matches.truncate(20_000);
+        if matches.len() > 5_000 {
+            matches.truncate(5_000);
         }
         if context.is_active() {
             print!(
@@ -158,9 +165,9 @@ pub(crate) fn cmd_gs(args: &str, nav: &mut Navigator) -> Result<bool> {
         search_matches(&request, &pattern)
     });
     let total_found = results.len();
-    if results.len() > 20_000 {
+    if results.len() > 5_000 {
         print_warning(&t!("misc.gs.many_results", results.len()));
-        results.truncate(20_000);
+        results.truncate(5_000);
     }
     // -l/--limit is non-interactive only (paged UI has its own 10/page).
     if !parsed.interactive {

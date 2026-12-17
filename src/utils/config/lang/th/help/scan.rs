@@ -107,4 +107,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scan.waep_recursive".into(),
         "scan waep <เป้าหมาย> [-r] [-d 1-4] [-c 1-64] [--timeout <ms>] [-H 'ชื่อ: ค่า'] [-A <ua>] [-o <ไฟล์>] [-q] ## การไล่, ความเร็ว, header, เอาต์พุต".into(),
     );
+
+    m.insert(
+        "help.scan.pid".into(),
+        "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## แสดงโปรเซสของเครื่องนี้".into(),
+    );
 }

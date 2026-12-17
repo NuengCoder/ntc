@@ -7,7 +7,7 @@ pub(crate) mod help;
 
 use crate::navigator::Navigator;
 use crate::output::print_error;
-use crate::shell::help::{print_compact_help, print_interactive_help};
+use crate::shell::help::{print_category_help, print_compact_help, print_interactive_help};
 use crate::t;
 use anyhow::Result;
 
@@ -21,6 +21,11 @@ pub(crate) fn cmd_help(args: &str, _nav: &mut Navigator) -> Result<bool> {
         print_compact_help();
     } else if matches!(topic.to_lowercase().as_str(), "-a" | "--all" | "all") {
         print_interactive_help();
+    } else if matches!(
+        topic.to_lowercase().as_str(),
+        "-c" | "--category" | "category"
+    ) {
+        print_category_help();
     } else if !crate::shell::help::print_topic_help(topic)
         && !crate::shell::commands::plugin::print_command_help(topic)
     {

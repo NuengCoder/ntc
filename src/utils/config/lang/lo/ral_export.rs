@@ -14,7 +14,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ral_export.prompt".into(), "ral-export>".into());
 
-    m.insert("ral_export.select".into(), "ເລືອກ/ຍົກເລີກຕາມເບີ".into());
+    m.insert(
+        "ral_export.select".into(),
+        "ເລືອກ/ຍົກເລີກຕາມເບີ (ຫຼາຍເບີໄດ້ ເຊັ່ນ 1 3 5)".into(),
+    );
 
     m.insert("ral_export.selected".into(), "ຖືກເລືອກ".into());
 

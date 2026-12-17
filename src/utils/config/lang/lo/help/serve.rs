@@ -57,12 +57,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ral".into(),
-        "serve ral ## Inspect run aliases, hints and expansion previews (read-only)".into(),
+        "serve ral ## ເບິ່ງນາມແທນ run, ຄຳແນະນຳ ແລະ ຕົວຢ່າງການຂະຫຍາຍ (ອ່ານເທົ່ານັ້ນ)".into(),
     );
 
     m.insert(
         "help.serve.ran".into(),
-        "serve ran ## Inspect NTCRANFILE targets, dependencies and dry-run plans".into(),
+        "serve ran ## ເບິ່ງເປົ້າໝາຍ NTCRANFILE, ການຂຶ້ນກັບ ແລະ ແຜນ dry-run".into(),
     );
 
     m.insert(

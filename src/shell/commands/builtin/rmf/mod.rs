@@ -12,11 +12,11 @@ use std::path::{Path, PathBuf};
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use super::super::support::file_ops::{
-    expand_glob_in_dir, is_deadlock_vault, is_root_or_admin, split_args,
+    expand_glob_in_dir, is_deadlock_vault, is_root_or_admin, split_operands,
 };
 
 pub(crate) fn cmd_rmf(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let items = split_args(args);
+    let items = split_operands(args);
     if items.is_empty() {
         print_error(&t!("misc.rmf.missing"));
         return Ok(false);
@@ -56,7 +56,7 @@ pub(crate) fn cmd_rmf(args: &str, nav: &mut Navigator) -> Result<bool> {
 /// Directories never match — `rmf` only removes files. The parent part goes
 /// through `resolve_file_operand`, so savepoints expand from the right base.
 /// Pure for testability.
-fn expand_rmf_pattern(item: &str, nav: &Navigator) -> Vec<PathBuf> {
+pub(crate) fn expand_rmf_pattern(item: &str, nav: &Navigator) -> Vec<PathBuf> {
     let raw = Path::new(item);
     match raw.parent().filter(|p| !p.as_os_str().is_empty()) {
         Some(dir) => {
@@ -71,35 +71,47 @@ fn expand_rmf_pattern(item: &str, nav: &Navigator) -> Vec<PathBuf> {
     }
 }
 
-/// Delete the files matched by one `rmf` wildcard operand: single match
-/// goes directly, multiple matches list + confirm first.
+/// Ask the two questions that guard a wildcard delete: how many files go,
+/// then a final "are you sure". Both default to no, so an empty answer (or
+/// no stdin at all) cancels. Split out from the prompt so the flow is
+/// testable without touching stdin.
+fn confirm_pattern_removal(
+    count: usize,
+    item: &str,
+    ask: &mut dyn FnMut(&str) -> bool,
+) -> bool {
+    if !ask(&t!("misc.rmf.confirm_delete", count, item)) {
+        return false;
+    }
+    ask(&t!("misc.rmf.confirm_again", count))
+}
+
+/// Delete the files matched by one `rmf` wildcard operand. A wildcard can
+/// wipe a whole folder, so every match is listed and the operation needs two
+/// confirmations before anything is removed.
 fn remove_rmf_pattern(item: &str, nav: &Navigator) -> Result<()> {
     let matches = expand_rmf_pattern(item, nav);
     if matches.is_empty() {
         print_error(&t!("misc.rmf.no_match", item));
         return Ok(());
     }
-    if matches.len() > 1 {
-        println!();
-        println!(
-            "{}",
-            t!("misc.rmf.pattern_matches", matches.len(), item)
-                .yellow()
-                .bold()
-        );
-        for (i, p) in matches.iter().enumerate() {
-            println!("  {}. {}", (i + 1).to_string().yellow(), p.display());
-        }
-        println!();
-        let ok = crate::utils::interactive::prompt_yes_no(
-            &t!("misc.rmf.confirm_delete", matches.len()),
-            false,
-        )
-        .unwrap_or(false);
-        if !ok {
-            println!("{}", t!("misc.rmf.cancelled").dimmed());
-            return Ok(());
-        }
+    println!();
+    println!(
+        "{}",
+        t!("misc.rmf.pattern_matches", matches.len(), item)
+            .yellow()
+            .bold()
+    );
+    for (i, p) in matches.iter().enumerate() {
+        println!("  {}. {}", (i + 1).to_string().yellow(), p.display());
+    }
+    println!();
+    let mut ask = |message: &str| {
+        crate::utils::interactive::prompt_yes_no(message, false).unwrap_or(false)
+    };
+    if !confirm_pattern_removal(matches.len(), item, &mut ask) {
+        println!("{}", t!("misc.rmf.cancelled").dimmed());
+        return Ok(());
     }
     for path in &matches {
         if is_deadlock_vault(path) {
@@ -161,6 +173,35 @@ mod tests {
         std::fs::write(dir.path().join("sub/e.log"), "e").unwrap();
         let got = expand_rmf_pattern("sub/*.log", &nav);
         assert_eq!(got, vec![dir.path().join("sub/e.log")]);
+    }
+
+    #[test]
+    fn wildcard_delete_needs_two_yes_answers() {
+        let mut asked = Vec::new();
+        let confirmed = confirm_pattern_removal(3, "*.log", &mut |msg: &str| {
+            asked.push(msg.to_string());
+            true
+        });
+        assert!(confirmed);
+        assert_eq!(asked.len(), 2);
+        assert!(asked[0].contains('3') && asked[0].contains("*.log"));
+
+        // `no` to the first question cancels before the second is shown.
+        let mut asked = Vec::new();
+        let confirmed = confirm_pattern_removal(3, "*.log", &mut |msg: &str| {
+            asked.push(msg.to_string());
+            false
+        });
+        assert!(!confirmed);
+        assert_eq!(asked.len(), 1);
+
+        // `yes` then `no` cancels as well.
+        let mut calls = 0usize;
+        let confirmed = confirm_pattern_removal(3, "*.log", &mut |_: &str| {
+            calls += 1;
+            calls == 1
+        });
+        assert!(!confirmed);
     }
 
     #[test]

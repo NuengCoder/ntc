@@ -2,6 +2,11 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "help.todo.append".into(),
+        "todo append <N> \"ข้อความ\" ## ต่อข้อความท้ายงาน N".into(),
+    );
+
+    m.insert(
         "help.todo.add".into(),
         "todo add \"name\" ## ผนวกงานใหม่".into(),
     );

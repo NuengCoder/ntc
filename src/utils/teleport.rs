@@ -1,6 +1,6 @@
 // src/utils/teleport.rs
 use crate::config::Config;
-use crate::navigator::{clear_screen, Navigator};
+use crate::navigator::{clear_screen_if_auto, Navigator};
 use crate::output::{print_error, print_info, print_success};
 use crate::session::SessionState;
 use crate::shell::show_nav_view;
@@ -157,6 +157,18 @@ impl TeleportManager {
         Self::add(name, path)
     }
 
+    /// After a teleport: the interactive shell keeps the jump message and
+    /// tree; a one-shot `ntc tp …` prints only the new path so
+    /// `cd "$(ntc tp work)"` works from any shell.
+    fn announce_jump(nav: &Navigator, name: &str) {
+        if crate::shell::helpers::print_one_shot_path(nav) {
+            return;
+        }
+        clear_screen_if_auto();
+        print_success(&t!("teleport.jumped", name, nav.display_path()));
+        Self::show_current_tree(nav);
+    }
+
     /// Jump to a teleport savepoint by name (pushes current location to stack)
     pub fn jump_by_name(nav: &mut Navigator, name: &str) -> Result<()> {
         let name_lower = name.to_lowercase();
@@ -167,9 +179,7 @@ impl TeleportManager {
             Self::remember_location(nav.current_path().to_path_buf());
 
             nav.go_to(path)?;
-            clear_screen();
-            print_success(&t!("teleport.jumped", name_lower, nav.display_path()));
-            Self::show_current_tree(nav);
+            Self::announce_jump(nav, &name_lower);
             Ok(())
         } else {
             print_error(&t!("teleport.not_found", name));
@@ -194,9 +204,7 @@ impl TeleportManager {
         Self::remember_location(nav.current_path().to_path_buf());
 
         nav.go_to(path)?;
-        clear_screen();
-        print_success(&t!("teleport.jumped", name, nav.display_path()));
-        Self::show_current_tree(nav);
+        Self::announce_jump(nav, name);
         Ok(())
     }
 
@@ -205,7 +213,7 @@ impl TeleportManager {
         if let Some(prev_path) = Self::pop_from_stack() {
             if prev_path.exists() {
                 nav.go_to(&prev_path)?;
-                clear_screen();
+                clear_screen_if_auto();
                 print_success(&t!("teleport.teleported_back", nav.display_path()));
 
                 // Push the current location onto stack again? No, that would create a loop.
@@ -365,9 +373,7 @@ impl TeleportManager {
                 let (name, path) = &sorted[num - 1];
                 Self::remember_location(nav.current_path().to_path_buf());
                 nav.go_to(path)?;
-                clear_screen();
-                print_success(&t!("teleport.jumped", name, nav.display_path()));
-                Self::show_current_tree(nav);
+                Self::announce_jump(nav, name);
             }
             Ok(_) => {
                 print_error(&t!("teleport.invalid_index", input, sorted.len()));

@@ -6,7 +6,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nprintf.usage".into(),
         r#"nprintf <format> [arguments...] ## Bash-style formatted output"#.into(),
     );
-    m.insert("help.nprintf.conversions".into(), r#"  CONVERSIONS"#.into());
+    m.insert("help.nprintf.conversions".into(), "CONVERSIONS".into());
     m.insert(
         "help.nprintf.specs".into(),
         r#"  %s text · %d/%i signed · %u unsigned · %o octal · %x/%X hex · %c first character"#
@@ -19,7 +19,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "help.nprintf.flags".into(),
-        r#"  FLAGS, WIDTH, PRECISION"#.into(),
+        "FLAGS, WIDTH, PRECISION".into(),
     );
     m.insert(
         "help.nprintf.flags_detail".into(),
@@ -28,17 +28,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "help.nprintf.escapes".into(),
-        r#"  ESCAPES (a backslash starts each one)"#.into(),
+        "ESCAPES (a backslash starts each one)".into(),
     );
     m.insert("help.nprintf.escapes_detail".into(), r#"  \n newline · \t tab · \r return · \\ backslash · \" quote · \xHH hex · \0NNN octal · \c stop output"#.into());
-    m.insert("help.nprintf.newline".into(), r#"  WHY \n?"#.into());
-    m.insert("help.nprintf.newline_detail".into(), r#"  nprintf adds nothing after the format. End with \n when you want a line break; without it, output continues on the same line."#.into());
-    m.insert("help.nprintf.quoting".into(), r#"  QUOTING"#.into());
+    m.insert("help.nprintf.newline".into(), "WHY A NEWLINE?".into());
+    m.insert(
+        "help.nprintf.newline_detail".into(),
+        "  nprintf adds nothing after the format. End with \\n for a line break; without it the output stays on the same line.".into(),
+    );
+    m.insert("help.nprintf.quoting".into(), "QUOTING".into());
     m.insert(
         "help.nprintf.quoting_detail".into(),
-        r#"  Wrap the format in double quotes so spaces and escapes stay in one argument."#.into(),
+        r#"  The format is one argument in double quotes; spaces and escapes stay inside it."#.into(),
     );
-    m.insert("help.nprintf.reuse".into(), r#"  The format repeats while arguments remain; a missing %s is empty and a missing number is 0."#.into());
+    m.insert(
+        "help.nprintf.reuse".into(),
+        "  The format repeats while arguments remain. A missing %s prints empty; a missing number prints 0.".into(),
+    );
     m.insert(
         "help.nprintf.example1".into(),
         r#"nprintf "hello %s\n" world ## One line; \n ends it"#.into(),

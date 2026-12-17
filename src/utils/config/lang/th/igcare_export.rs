@@ -41,7 +41,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "igcare_export.select".into(),
-        "เลือก/ยกเลิกโดยระบุหมายเลข".into(),
+        "เลือก/ยกเลิกโดยระบุหมายเลข (หลายค่าได้ เช่น 1 3 5)".into(),
     );
 
     m.insert("igcare_export.selected".into(), "เลือกแล้ว".into());

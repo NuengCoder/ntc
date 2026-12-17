@@ -1343,4 +1343,104 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.tutorial_shell_kept".into(),
         "`{}` 会关闭实验终端；请改为打开另一课".into(),
     );
+
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  在 9000 端口打开机器仪表盘".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "绑定到非回环地址：任何能访问的人都能看到这台机器的进程和环境".into(),
+    );
+    m.insert("cmd.serve.mycom_serving".into(), "机器仪表盘：{}".into());
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "机器仪表盘（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  在 9000 端口打开别名检查器".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "绑定到回环：只有这台机器可以检查别名（用 --bind 0.0.0.0 共享）".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "绑定到非回环：编辑已禁用；在 127.0.0.1 上重启以修改别名".into(),
+    );
+    m.insert("cmd.serve.ral_serving".into(), "别名检查器：{}".into());
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "run 别名（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  在 9000 端口打开任务仪表盘".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  打开仪表盘并启用目标执行".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       允许从仪表盘运行目标（仅回环）".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：{}）".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "绑定到回环：只有这台机器可以检查 ranfile（用 --bind 0.0.0.0 共享）".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "目标执行已启用（仅回环）；运行不需要认证 — 请保持标签页私密".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run 需要绑定回环地址（127.0.0.1、localhost 或 ::1）".into(),
+    );
+    m.insert("cmd.serve.ran_serving".into(), "任务仪表盘：{}".into());
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "任务仪表盘（浏览器界面）".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       计算器：数学、编码、解码和转换".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         机器仪表盘：CPU、内存、磁盘、进程、规格和环境".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           别名工作台：列出别名、查看提示、预览展开".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           任务仪表盘：查看 NTCRANFILE 目标、依赖和 dry-run 计划".into(),
+    );
 }

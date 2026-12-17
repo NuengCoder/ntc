@@ -96,7 +96,7 @@ mod tests {
             assert_eq!(
                 spec.source,
                 CommandSource::Builtin,
-                "'{}' must be a built-in in 2.5.1",
+                "'{}' must be a built-in in 2.5.2",
                 spec.name
             );
         }

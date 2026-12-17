@@ -2,7 +2,62 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-pub const DEFAULT_PREVIEW_WIDTH_PCT: usize = 40;
+/// The info/image pane owns the larger half of the window: the file
+/// list only needs enough width for a name, while previews (and their
+/// images) are unreadable when squeezed.
+pub const DEFAULT_PREVIEW_WIDTH_PCT: usize = 62;
+/// The list keeps at least this many columns so names stay legible.
+pub const MIN_LIST_WIDTH: usize = 24;
+/// In `full` layout the list survives as this narrow strip: enough for
+/// a name prefix and the selection highlight, no more.
+pub const FULL_LIST_WIDTH: usize = 20;
+
+/// Panel image preview widths in cells, cycled with `t`; 0 means "fill
+/// the pane". A non-zero width is a cap: the pane always wins when it
+/// is narrower.
+pub const THUMB_SIZES: &[usize] = crate::config::NFE_THUMB_SIZES;
+/// Start on `fill`: a preview that uses the space it was given.
+pub const DEFAULT_THUMB_IDX: usize = 0;
+
+/// Pane split presets, cycled with `p`: the info/image pane grows from
+/// half the window, to the default wide split, to (almost) the whole
+/// window — `full` keeps the file list as a narrow strip so the
+/// selection stays visible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PreviewLayout {
+    Half,
+    #[default]
+    Wide,
+    Full,
+}
+
+impl PreviewLayout {
+    pub fn label(self) -> &'static str {
+        match self {
+            PreviewLayout::Half => "half",
+            PreviewLayout::Wide => "wide",
+            PreviewLayout::Full => "full",
+        }
+    }
+
+    pub fn next(self) -> Self {
+        match self {
+            PreviewLayout::Half => PreviewLayout::Wide,
+            PreviewLayout::Wide => PreviewLayout::Full,
+            PreviewLayout::Full => PreviewLayout::Half,
+        }
+    }
+}
+
+/// Configured sort column (`config nfe sort`); unknown values sort by name.
+fn configured_sort_mode() -> SortMode {
+    match crate::config::Config::global_get_nfe_sort().as_str() {
+        "size" => SortMode::Size,
+        "date" => SortMode::Date,
+        "type" => SortMode::Type,
+        _ => SortMode::Name,
+    }
+}
 
 /// Find mode stops after this many hits so typing stays responsive.
 pub const FIND_LIMIT: usize = 200;
@@ -34,7 +89,7 @@ pub fn compare_entries(a: &FileEntry, b: &FileEntry, mode: SortMode, desc: bool)
     }
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SortMode {
     Name,
     Size,
@@ -117,14 +172,20 @@ pub struct SixelBlitKey {
     pub ch: u32,
 }
 
-/// Panel pixel-preview cache key: file + panel geometry + cell size.
-pub type PanelPixelKey = (PathBuf, usize, usize, u32, u32);
+/// Panel pixel-preview cache key: file + panel geometry + cell size + zoom.
+pub type PanelPixelKey = (PathBuf, usize, usize, u32, u32, usize);
+
+/// Preview-pane zoom stops: 1x (fit) up to 4x. `+`/`=` step in, `-`
+/// steps out and `0` returns to fit.
+pub const PREVIEW_ZOOM_STOPS: [usize; 4] = [1, 2, 3, 4];
 
 /// Built panel pixel payload (blitted verbatim on cache miss).
 #[derive(Debug, Clone)]
 pub enum PanelBlit {
     Sixel(String),
     Kitty(Vec<String>),
+    /// OSC 1337 inline image; the terminal erases it with the cells.
+    Iip(String),
 }
 
 impl FileEntry {
@@ -138,6 +199,19 @@ impl FileEntry {
             is_dir: meta.is_dir(),
             size: meta.len(),
             modified: meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+        })
+    }
+
+    /// Build from a preloaded scan entry (no extra `stat`).
+    pub fn from_raw(raw: &crate::shell::commands::builtin::nfe::nfe::preload::RawEntry) -> Option<Self> {
+        let name = raw.path.file_name()?.to_string_lossy().to_string();
+        Some(Self {
+            display: name.clone(),
+            name,
+            path: raw.path.clone(),
+            is_dir: raw.is_dir,
+            size: raw.size,
+            modified: raw.modified,
         })
     }
 
@@ -172,6 +246,12 @@ pub struct NfeState {
     pub preview_image: Option<crate::shell::commands::builtin::nfe::nfe::image::ImagePreview>,
     /// Image preview density (session toggle with `v`).
     pub preview_mode: crate::shell::commands::builtin::nfe::nfe::image::ImageMode,
+    /// Preview-pane zoom index into [`PREVIEW_ZOOM_STOPS`].
+    pub preview_zoom_idx: usize,
+    /// Pane split preset (`p`): half, wide (default) or full window.
+    pub preview_layout: PreviewLayout,
+    /// Index into [`THUMB_SIZES`]: panel image thumbnail width (`t`).
+    pub thumb_idx: usize,
 
     // Fullscreen image viewer (`V` on an image, `Esc` back).
     pub viewer_active: bool,
@@ -193,12 +273,16 @@ pub struct NfeState {
     pub viewer_sixel: Option<(SixelBlitKey, String)>,
     /// Cached Kitty chunks + key (same change discipline as Sixel).
     pub viewer_kitty: Option<(SixelBlitKey, Vec<String>)>,
+    /// Cached OSC 1337 inline-image payload + key.
+    pub viewer_iip: Option<(SixelBlitKey, String)>,
     /// Panel pixel payload cache ((key, blit)) and the shown key.
     /// `shown == cache key` means pixels are on screen: skip painting.
     /// Any mismatch erases the old rect first (bg repaint + Kitty
     /// delete), then blits. Text repaints can never clear pixels.
     pub panel_seq: Option<(PanelPixelKey, PanelBlit)>,
     pub panel_shown: Option<PanelPixelKey>,
+    /// Cells the current blit covers, so the renderer can centre it.
+    pub panel_geom: Option<(usize, usize)>,
     /// Instance backend override: None = auto (cached probe).
     /// Tests pin Some(Sextant) so suites never touch the terminal.
     pub backend_override: Option<crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend>,
@@ -232,10 +316,77 @@ pub struct NfeState {
 
     // Git status: entry name -> status char (M/A/D/?/U)
     pub git_status: std::collections::HashMap<String, char>,
+
+    /// Last preload window: (dir, preview width, list height, find mode,
+    /// half-block density). A change re-queues the visible page.
+    pub prefetch_stamp: Option<(PathBuf, usize, usize, bool, bool)>,
+}
+
+/// Startup defaults from `config nfe`, read once by the command. Keeping
+/// them in a plain struct means `NfeState::new` never touches the global
+/// config, so a test suite's config cannot change what a state starts
+/// with (and vice versa).
+#[derive(Debug, Clone, Copy)]
+pub struct NfeDefaults {
+    pub layout: PreviewLayout,
+    pub thumb_idx: usize,
+    pub mode: crate::shell::commands::builtin::nfe::nfe::image::ImageMode,
+    pub show_hidden: bool,
+    pub sort: SortMode,
+}
+
+impl Default for NfeDefaults {
+    fn default() -> Self {
+        Self {
+            layout: PreviewLayout::Wide,
+            thumb_idx: DEFAULT_THUMB_IDX,
+            mode: crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant,
+            show_hidden: true,
+            sort: SortMode::Name,
+        }
+    }
+}
+
+impl NfeDefaults {
+    /// Read the persisted `config nfe` values (the command calls this
+    /// once at startup).
+    pub fn from_config() -> Self {
+        let mode = match crate::config::Config::global_get_nfe_density().as_str() {
+            "sextant" => crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant,
+            "half" => crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half,
+            _ => crate::shell::commands::builtin::nfe::nfe::sixel::default_image_mode(
+                &crate::shell::commands::builtin::nfe::nfe::sixel::snapshot_env(),
+            ),
+        };
+        let want_thumb = crate::config::Config::global_get_nfe_thumb();
+        let thumb_idx = THUMB_SIZES
+            .iter()
+            .position(|n| *n == want_thumb)
+            .unwrap_or(DEFAULT_THUMB_IDX);
+        Self {
+            layout: match crate::config::Config::global_get_nfe_layout().as_str() {
+                "half" => PreviewLayout::Half,
+                "full" => PreviewLayout::Full,
+                _ => PreviewLayout::Wide,
+            },
+            thumb_idx,
+            mode,
+            show_hidden: crate::config::Config::global_get_nfe_show_hidden(),
+            sort: configured_sort_mode(),
+        }
+    }
 }
 
 impl NfeState {
+    /// State with the built-in defaults (tests and embedders). The
+    /// command path uses [`NfeState::with_defaults`] so persisted config
+    /// is applied without the state reading globals itself.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn new(path: Option<&Path>) -> Self {
+        Self::with_defaults(path, NfeDefaults::default())
+    }
+
+    pub fn with_defaults(path: Option<&Path>, defaults: NfeDefaults) -> Self {
         let dir = path
             .and_then(|p| {
                 if p.exists() && p.is_dir() {
@@ -260,17 +411,18 @@ impl NfeState {
             preview_scroll: 0,
             // Dotfiles/dot-dirs are first-class entries: `.env`, `.github`,
             // `.bashrc`, … show unless the user hides them with `i`.
-            show_hidden: true,
-            sort_mode: SortMode::Name,
+            show_hidden: defaults.show_hidden,
+            sort_mode: defaults.sort,
             sort_desc: false,
             filter: String::new(),
             focus: PanelFocus::List,
             preview_content: Vec::new(),
             preview_file: None,
             preview_image: None,
-            preview_mode: crate::shell::commands::builtin::nfe::nfe::sixel::default_image_mode(
-                &crate::shell::commands::builtin::nfe::nfe::sixel::snapshot_env(),
-            ),
+            preview_zoom_idx: 0,
+            preview_mode: defaults.mode,
+            preview_layout: defaults.layout,
+            thumb_idx: defaults.thumb_idx,
             viewer_active: false,
             viewer_path: None,
             viewer_grid: None,
@@ -282,8 +434,10 @@ impl NfeState {
             viewer_src: None,
             viewer_sixel: None,
             viewer_kitty: None,
+            viewer_iip: None,
             panel_seq: None,
             panel_shown: None,
+            panel_geom: None,
             backend_override: None,
             term_w: 80,
             term_h: 24,
@@ -305,6 +459,7 @@ impl NfeState {
             prompt_cycle_start: 0,
             prompt_cycle_tokens: Vec::new(),
             git_status: std::collections::HashMap::new(),
+            prefetch_stamp: None,
         };
         s.reload();
         s
@@ -324,24 +479,34 @@ impl NfeState {
             self.scroll = 0;
             self.set_status("Recovered to a readable directory".to_string());
         }
-        let (mut dirs, mut files): (Vec<FileEntry>, Vec<FileEntry>) =
-            match std::fs::read_dir(&self.current_dir) {
-                Ok(entries) => entries
-                    .filter_map(|e| e.ok())
-                    .map(|e| e.path())
-                    .filter(|p| {
-                        if self.show_hidden {
-                            true
-                        } else {
-                            !p.file_name()
-                                .map(|n| n.to_string_lossy().starts_with('.'))
-                                .unwrap_or(false)
-                        }
-                    })
-                    .filter_map(|p| FileEntry::from_path(&p))
-                    .partition(|e| e.is_dir),
-                Err(_) => (Vec::new(), Vec::new()),
-            };
+        // A preloaded scan (or one this instance just made) makes
+        // revisiting a directory free: no second `read_dir` + stat
+        // storm, and entering a pre-warmed subdirectory is instant.
+        use crate::shell::commands::builtin::nfe::nfe::preload;
+        let raw = match preload::listing(&self.current_dir) {
+            Some(entries) => entries,
+            None => match preload::scan_dir(&self.current_dir) {
+                Some((mtime, entries)) => {
+                    preload::put_listing(&self.current_dir, mtime, entries.clone());
+                    entries
+                }
+                None => Vec::new(),
+            },
+        };
+        let (mut dirs, mut files): (Vec<FileEntry>, Vec<FileEntry>) = raw
+            .iter()
+            .filter(|e| {
+                if self.show_hidden {
+                    true
+                } else {
+                    !e.path
+                        .file_name()
+                        .map(|n| n.to_string_lossy().starts_with('.'))
+                        .unwrap_or(false)
+                }
+            })
+            .filter_map(FileEntry::from_raw)
+            .partition(|e| e.is_dir);
 
         let (mode, desc) = (self.sort_mode, self.sort_desc);
         dirs.sort_by(|a, b| compare_entries(a, b, mode, desc));
@@ -378,6 +543,7 @@ impl NfeState {
         self.preview_file = None;
         self.preview_image = None;
         self.panel_seq = None;
+        self.panel_geom = None;
     }
 
     fn refresh_git_status(&mut self) {
@@ -515,10 +681,38 @@ impl NfeState {
     }
 
     pub fn preview_width(&self) -> usize {
-        self.term_w * DEFAULT_PREVIEW_WIDTH_PCT / 100
+        match self.preview_layout {
+            PreviewLayout::Full => self
+                .term_w
+                .saturating_sub(self.line_number_width() + self.list_width() + 2)
+                .max(1),
+            PreviewLayout::Half => (self.term_w / 2).max(1),
+            PreviewLayout::Wide => {
+                let want = self.term_w * DEFAULT_PREVIEW_WIDTH_PCT / 100;
+                // Small windows still give the preview the bigger half,
+                // and the list keeps MIN_LIST_WIDTH columns (plus the
+                // number gutter and separator) so names never collapse.
+                let hi = self
+                    .term_w
+                    .saturating_sub(self.line_number_width() + 2 + MIN_LIST_WIDTH)
+                    .max(self.term_w / 2);
+                want.min(hi).max(1)
+            }
+        }
+    }
+
+    /// Column where the preview pane starts.
+    pub fn preview_x(&self) -> usize {
+        self.line_number_width() + self.list_width() + 1
     }
 
     pub fn list_width(&self) -> usize {
+        if self.preview_layout == PreviewLayout::Full {
+            // Narrow strip: the preview takes the rest.
+            return FULL_LIST_WIDTH
+                .min(self.term_w.saturating_sub(self.line_number_width() + 3))
+                .max(1);
+        }
         let num_w = self.line_number_width();
         self.term_w
             .saturating_sub(self.preview_width())
@@ -529,9 +723,100 @@ impl NfeState {
         3
     }
 
+    /// Current panel thumbnail width in cells; 0 means "fill the pane".
+    pub fn thumb_cols(&self) -> usize {
+        THUMB_SIZES[self.thumb_idx.min(THUMB_SIZES.len() - 1)]
+    }
+
+    /// `fill` / `32 cells` — the width as the UI prints it.
+    pub fn thumb_label(&self) -> String {
+        crate::config::nfe_thumb_label(self.thumb_cols())
+    }
+
+    /// Columns a text-cell image grid is built at: the pane, capped to
+    /// the thumbnail width so `t` also changes the cache key.
+    pub fn preview_grid_width(&self) -> usize {
+        let pane = self.preview_width().saturating_sub(1).max(1);
+        match self.thumb_cols() {
+            0 => pane,
+            n => pane.min(n),
+        }
+    }
+
+    /// Columns a pixel blit may cover: the pane, or the thumbnail cap.
+    pub fn preview_blit_width(&self) -> usize {
+        let pane = self.preview_width().max(1);
+        match self.thumb_cols() {
+            0 => pane,
+            n => pane.min(n).max(1),
+        }
+    }
+
+    /// Current preview-pane zoom factor (1 = fit).
+    pub fn preview_zoom(&self) -> usize {
+        PREVIEW_ZOOM_STOPS[self.preview_zoom_idx.min(PREVIEW_ZOOM_STOPS.len() - 1)]
+    }
+
+    /// Grid actually decoded for the pane: pane size × zoom, so a zoom
+    /// step adds detail instead of stretching the cells already shown.
+    pub fn preview_grid_size(&self) -> (usize, usize) {
+        let z = self.preview_zoom();
+        (
+            self.preview_grid_width().saturating_mul(z).max(1),
+            self.list_height()
+                .saturating_sub(1)
+                .max(4)
+                .saturating_mul(z),
+        )
+    }
+
+    /// `+`/`=`: zoom the preview in; `-`: zoom out.
+    pub fn step_preview_zoom(&mut self, dir: i8) {
+        let max = PREVIEW_ZOOM_STOPS.len() - 1;
+        let next = (self.preview_zoom_idx as i8 + dir).clamp(0, max as i8) as usize;
+        if next == self.preview_zoom_idx {
+            self.set_status(format!(
+                "Preview zoom: {} ({})",
+                self.preview_zoom(),
+                if dir > 0 { "max" } else { "fit" }
+            ));
+            return;
+        }
+        self.preview_zoom_idx = next;
+        self.load_preview_content();
+        self.set_status(format!("Preview zoom: {}x", self.preview_zoom()));
+    }
+
+    /// `0`: back to 1x fit.
+    pub fn reset_preview_zoom(&mut self) {
+        if self.preview_zoom_idx != 0 {
+            self.preview_zoom_idx = 0;
+            self.load_preview_content();
+        }
+        self.set_status("Preview zoom: 1x (fit)".to_string());
+    }
+
+    /// `t`: cycle the thumbnail width (fill, 16, 24, 32, 48 cells).
+    pub fn cycle_thumb_width(&mut self) {
+        self.thumb_idx = (self.thumb_idx + 1) % THUMB_SIZES.len();
+        self.load_preview_content();
+        self.set_status(format!("Thumbnail: {} (t cycles)", self.thumb_label()));
+    }
+
     pub fn set_status(&mut self, msg: String) {
         self.status_msg = Some(msg);
         self.status_msg_timer = std::time::Instant::now();
+    }
+
+    /// `p`: half -> wide -> full -> half. The preview is re-gridded
+    /// because text-cell images are sized from the pane width.
+    pub fn cycle_preview_layout(&mut self) {
+        self.preview_layout = self.preview_layout.next();
+        self.load_preview_content();
+        self.set_status(format!(
+            "Layout: preview {} (p cycles half/wide/full)",
+            self.preview_layout.label()
+        ));
     }
 
     pub fn toggle_preview_mode(&mut self) {
@@ -604,17 +889,7 @@ impl NfeState {
                         Some(b) => (b, "override"),
                         None => crate::shell::commands::builtin::nfe::nfe::sixel::detect_cached(),
                     };
-                    let label = match backend {
-                        crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Kitty => {
-                            "kitty"
-                        }
-                        crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Sixel => {
-                            "sixel"
-                        }
-                        crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Sextant => {
-                            "sextants"
-                        }
-                    };
+                    let label = backend.label();
                     // Legacy console gets an actionable hint, not just a
                     // backend name: text sextants work, real pixels need the
                     // OS viewer (`o`).
@@ -653,6 +928,7 @@ impl NfeState {
         self.viewer_grid = None;
         self.viewer_samp = (0, 0);
         self.viewer_sixel = None;
+        self.viewer_iip = None;
         // NOTE: viewer_kitty is intentionally kept: the next normal
         // render consumes it to emit the Kitty delete (Kitty placements
         // persist as terminal objects — text repaint cannot erase them).
@@ -789,17 +1065,24 @@ impl NfeState {
         self.viewer_oy = noy;
     }
 
-    /// Fit scale for the current viewport (aspect-correct in sample
-    /// pixels: 2x3 per cell for sextants, 1x2 for half blocks).
-    fn viewer_fit_scale(&self, orig_w: u32, orig_h: u32) -> f32 {
+    /// Fit the image into the viewport and express it as sub-cell
+    /// samples for the text grid: the fitted cell rectangle decides
+    /// the sample size, so a cell-mode viewer keeps the source aspect
+    /// (the old sample-space fit treated 2×3 sub-cells as square and
+    /// stretched the image ~33% taller).
+    fn viewer_fit_samp(&self, orig_w: u32, orig_h: u32) -> (u32, u32) {
         let (cols, rows) = self.viewer_dims();
         let (sx, sy) = match self.preview_mode {
             crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant => (2.0, 3.0),
             crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half => (1.0, 2.0),
         };
-        let vw = (cols as f32 * sx).max(1.0);
-        let vh = (rows as f32 * sy).max(1.0);
-        (vw / orig_w.max(1) as f32).min(vh / orig_h.max(1) as f32)
+        let (fc, fr) = crate::shell::commands::builtin::nfe::nfe::image::fit_cells(
+            orig_w, orig_h, cols, rows,
+        );
+        (
+            (fc as f32 * sx).round().max(1.0) as u32,
+            (fr as f32 * sy).round().max(1.0) as u32,
+        )
     }
 
     /// Crop the cached decode to the visible orig rect (from the
@@ -988,6 +1271,57 @@ impl NfeState {
         Some((chunks, geom))
     }
 
+    /// Build (or reuse) the OSC 1337 inline-image payload for the
+    /// viewer. Same change discipline as the Sixel/Kitty caches: an
+    /// unchanged key leaves the screen alone.
+    #[cfg(feature = "image")]
+    pub fn iip_seq(
+        &mut self,
+        cols: usize,
+        rows: usize,
+        cw: u32,
+        ch: u32,
+    ) -> Option<(
+        String,
+        crate::shell::commands::builtin::nfe::nfe::image::BlitGeom,
+    )> {
+        let path = self.viewer_path.clone()?;
+        let _ = self.viewer_src.as_ref()?;
+        let key = SixelBlitKey {
+            path,
+            zoom: self.zoom_idx,
+            ox: self.viewer_ox,
+            oy: self.viewer_oy,
+            cols,
+            rows,
+            cw,
+            ch,
+        };
+        if let Some((k, _)) = &self.viewer_iip {
+            if *k == key {
+                return None;
+            }
+        }
+        let (tw, th) = Self::viewport_px(cols, rows, cw, ch);
+        let (small, dw, dh) = self.viewer_fitted_crop(cols, rows, tw, th)?;
+        let cell_cols = (dw.div_ceil(cw.max(1)) as usize).max(1);
+        let cell_rows = (dh.div_ceil(ch.max(1)) as usize).max(1);
+        let seq = crate::shell::commands::builtin::nfe::nfe::iip::transmit_rgb(
+            &small, cell_cols, cell_rows,
+        )
+        .ok()?;
+        let pad_x = cols.saturating_sub(cell_cols) / 2;
+        let pad_y = rows.saturating_sub(cell_rows) / 2;
+        let geom = crate::shell::commands::builtin::nfe::nfe::image::BlitGeom {
+            pad_x,
+            pad_y,
+            w: cell_cols,
+            h: cell_rows,
+        };
+        self.viewer_iip = Some((key, seq.clone()));
+        Some((seq, geom))
+    }
+
     /// Fit-decode `path` into at most `w × h` cells at `cw × ch`
     /// device pixels (aspect kept). Shared by both panel pixel paths.
     /// Returns the fitted image plus its pixel size.
@@ -1000,26 +1334,56 @@ impl NfeState {
         cw: u32,
         ch: u32,
     ) -> Option<(image::RgbImage, u32, u32)> {
-        let tw = (w as u32).saturating_mul(cw).max(1);
-        let th = (h as u32).saturating_mul(ch).max(1);
-        let img = image::open(path).ok()?;
-        let (ow, oh) = {
-            use image::GenericImageView;
-            img.dimensions()
+        // Never blit wider than the thumbnail width: a wider pane
+        // shows the same image at the same size, centred.
+        let thumb_w = match self.thumb_cols() {
+            0 => w.max(1),
+            n => w.min(n).max(1),
         };
+        let tw = (thumb_w as u32).saturating_mul(cw).max(1);
+        let th = (h as u32).saturating_mul(ch).max(1);
+        // Zoom decodes into a larger box and keeps the centred pane-sized
+        // crop, so `+` shows detail rather than a stretched thumbnail.
+        let z = self.preview_zoom().max(1) as u32;
+        let box_w = tw.saturating_mul(z);
+        let box_h = th.saturating_mul(z);
+        // Two-pass cache: the source is decoded at the box size once and
+        // reused, so arrowing through photos is not a re-decode.
+        let cached =
+            crate::shell::commands::builtin::nfe::nfe::cache::decode_cached(path, box_w, box_h)
+                .ok()?;
+        let (ow, oh) = (cached.orig_w, cached.orig_h);
         if ow == 0 || oh == 0 {
             return None;
         }
-        let s = (tw as f32 / ow as f32).min(th as f32 / oh as f32);
-        let dw = ((ow as f32 * s) as u32).clamp(1, tw);
-        let dh = ((oh as f32 * s) as u32).clamp(1, th);
-        let small = image::imageops::resize(
-            &img.to_rgb8(),
+        let s = (box_w as f32 / ow as f32).min(box_h as f32 / oh as f32);
+        let dw = ((ow as f32 * s) as u32).clamp(1, box_w);
+        let dh = ((oh as f32 * s) as u32).clamp(1, box_h);
+        let full = image::imageops::resize(
+            &cached.pixels,
             dw,
             dh,
             image::imageops::FilterType::Lanczos3,
         );
-        Some((small, dw, dh))
+        // The pane shows the central 1/z of the fitted image.
+        let cw_px = (dw / z).max(1).min(dw);
+        let ch_px = (dh / z).max(1).min(dh);
+        let crop = if cw_px < dw || ch_px < dh {
+            image::imageops::crop_imm(&full, (dw - cw_px) / 2, (dh - ch_px) / 2, cw_px, ch_px)
+                .to_image()
+        } else {
+            full
+        };
+        // Fit the crop into the pane box (aspect preserved).
+        let s2 = (tw as f32 / cw_px as f32).min(th as f32 / ch_px as f32);
+        let out_w = ((cw_px as f32 * s2) as u32).clamp(1, tw);
+        let out_h = ((ch_px as f32 * s2) as u32).clamp(1, th);
+        let small = if out_w == cw_px && out_h == ch_px {
+            crop
+        } else {
+            image::imageops::resize(&crop, out_w, out_h, image::imageops::FilterType::Lanczos3)
+        };
+        Some((small, out_w, out_h))
     }
 
     /// Build the panel pixel payload for `path` at `w × h` cells and
@@ -1037,24 +1401,43 @@ impl NfeState {
     ) {
         use crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend;
         let backend = self.viewer_backend();
+        // Anything rebuilt here replaces the old geometry with either
+        // the new image's cells or nothing at all.
+        self.panel_geom = None;
         if backend == PixelBackend::Sextant {
             return;
         }
-        let key: PanelPixelKey = (path.to_path_buf(), w, h, cw, ch);
-        let blit = match backend {
+        let key: PanelPixelKey = (
+            path.to_path_buf(),
+            w,
+            h,
+            cw,
+            ch,
+            self.preview_zoom(),
+        );
+        let built: Option<(PanelBlit, (usize, usize))> = match backend {
             PixelBackend::Kitty => {
-                let (small, _, _) = match self.panel_fitted(path, w, h, cw, ch) {
+                let (small, dw, dh) = match self.panel_fitted(path, w, h, cw, ch) {
                     Some(v) => v,
                     None => return,
                 };
+                // Place the image in its own cell box (not the whole
+                // pane) so the renderer can centre it on both axes.
+                let cols = (dw.div_ceil(cw.max(1)) as usize).max(1);
+                let rows = (dh.div_ceil(ch.max(1)) as usize).max(1);
                 let png = match crate::shell::commands::builtin::nfe::nfe::kitty::encode_png(&small)
                 {
                     Ok(b) => b,
                     Err(_) => return,
                 };
                 let b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &png);
-                Some(PanelBlit::Kitty(
-                    crate::shell::commands::builtin::nfe::nfe::kitty::transmit_chunks(&b64, w, h),
+                Some((
+                    PanelBlit::Kitty(
+                        crate::shell::commands::builtin::nfe::nfe::kitty::transmit_chunks(
+                            &b64, cols, rows,
+                        ),
+                    ),
+                    (cols, rows),
                 ))
             }
             PixelBackend::Sixel => {
@@ -1062,6 +1445,8 @@ impl NfeState {
                     Some(v) => v,
                     None => return,
                 };
+                let cols = (dw.div_ceil(cw.max(1)) as usize).max(1);
+                let rows = (dh.div_ceil(ch.max(1)) as usize).max(1);
                 let px: Vec<(u8, u8, u8)> = small.pixels().map(|p| (p[0], p[1], p[2])).collect();
                 let tscale = (256.0 / dw.max(dh) as f32).min(1.0);
                 let tw = ((dw as f32 * tscale) as u32).max(1);
@@ -1072,20 +1457,37 @@ impl NfeState {
                 let pal = crate::shell::commands::builtin::nfe::nfe::sixel::median_cut(&tpx, 255);
                 let idx =
                     crate::shell::commands::builtin::nfe::nfe::sixel::map_to_palette(&px, &pal);
-                Some(PanelBlit::Sixel(
-                    crate::shell::commands::builtin::nfe::nfe::sixel::encode_sixel(
-                        &idx,
-                        dw as usize,
-                        dh as usize,
-                        &pal,
-                        bg,
+                Some((
+                    PanelBlit::Sixel(
+                        crate::shell::commands::builtin::nfe::nfe::sixel::encode_sixel(
+                            &idx,
+                            dw as usize,
+                            dh as usize,
+                            &pal,
+                            bg,
+                        ),
                     ),
+                    (cols, rows),
                 ))
+            }
+            PixelBackend::Iip => {
+                let (small, dw, dh) = match self.panel_fitted(path, w, h, cw, ch) {
+                    Some(v) => v,
+                    None => return,
+                };
+                let cols = (dw.div_ceil(cw.max(1)) as usize).max(1);
+                let rows = (dh.div_ceil(ch.max(1)) as usize).max(1);
+                match crate::shell::commands::builtin::nfe::nfe::iip::transmit_rgb(&small, cols, rows)
+                {
+                    Ok(seq) => Some((PanelBlit::Iip(seq), (cols, rows))),
+                    Err(_) => None,
+                }
             }
             PixelBackend::Sextant => None,
         };
-        if let Some(blit) = blit {
+        if let Some((blit, geom)) = built {
             self.panel_seq = Some((key, blit));
+            self.panel_geom = Some(geom);
         }
     }
 
@@ -1096,7 +1498,6 @@ impl NfeState {
         #[cfg(feature = "image")]
         {
             use crate::shell::commands::builtin::nfe::nfe::image::ImageMode;
-            use crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend;
             let Some(src) = self.viewer_src.clone() else {
                 self.viewer_grid = None;
                 return;
@@ -1106,16 +1507,19 @@ impl NfeState {
                 ImageMode::Sextant => (2u32, 3u32),
                 ImageMode::Half => (1u32, 2u32),
             };
-            let scale = self.viewer_fit_scale(src.orig_w, src.orig_h) * self.zoom_factor();
-            let samp_w = ((src.orig_w as f32 * scale) as u32).clamp(1, 4096);
-            let samp_h = ((src.orig_h as f32 * scale) as u32).clamp(1, 4096);
+            let (fit_w, fit_h) = self.viewer_fit_samp(src.orig_w, src.orig_h);
+            let zoom = self.zoom_factor();
+            let samp_w = ((fit_w as f32 * zoom) as u32).clamp(1, 4096);
+            let samp_h = ((fit_h as f32 * zoom) as u32).clamp(1, 4096);
             self.viewer_samp = (samp_w, samp_h);
             // Clamp pan into the (possibly resized) sample.
             let max_ox = samp_w.saturating_sub((cols as u32).saturating_mul(sx));
             let max_oy = samp_h.saturating_sub((rows as u32).saturating_mul(sy));
             self.viewer_ox = self.viewer_ox.min(max_ox);
             self.viewer_oy = self.viewer_oy.min(max_oy);
-            if self.viewer_backend() == PixelBackend::Sixel {
+            // Pixel protocols paint the image themselves; only the
+            // text-cell backends need the glyph grid.
+            if self.viewer_backend().is_pixels() {
                 self.viewer_grid = None;
                 return;
             }
@@ -1260,6 +1664,7 @@ impl NfeState {
         self.preview_file = None;
         self.preview_image = None;
         self.panel_seq = None;
+        self.panel_geom = None;
     }
 
     /// Leave find mode and restore the directory listing it replaced.
@@ -1523,6 +1928,80 @@ mod tests {
     }
 
     #[test]
+    fn preview_layouts_resize_the_pane() {
+        let root = tree("layout");
+        let mut s = NfeState::new(Some(&root));
+        s.term_w = 120;
+
+        assert_eq!(s.preview_layout, PreviewLayout::Wide);
+        let wide = s.preview_width();
+        assert!(wide > s.list_width(), "preview owns the wider half");
+
+        s.preview_layout = PreviewLayout::Half;
+        assert_eq!(s.preview_width(), 60);
+
+        // The thumbnail width (`t`) caps the grid, never the pane, and
+        // the default is `fill` so a preview uses the space it gets.
+        s.preview_layout = PreviewLayout::Wide;
+        assert_eq!(s.thumb_cols(), 0);
+        assert_eq!(s.preview_grid_width(), s.preview_width() - 1);
+        assert_eq!(s.preview_blit_width(), s.preview_width());
+        s.thumb_idx = 2; // 24 cells
+        assert_eq!(s.preview_grid_width(), 24.min(s.preview_width() - 1));
+        assert_eq!(s.preview_blit_width(), 24.min(s.preview_width()));
+
+        // `full` keeps the list as a narrow strip, so the selection is
+        // still on screen; the preview takes everything else.
+        s.preview_layout = PreviewLayout::Full;
+        assert_eq!(s.list_width(), FULL_LIST_WIDTH);
+        assert_eq!(s.preview_x(), s.line_number_width() + FULL_LIST_WIDTH + 1);
+        assert_eq!(
+            s.preview_width(),
+            120 - (s.line_number_width() + 2 + FULL_LIST_WIDTH)
+        );
+
+        // `p` walks half -> wide -> full -> half.
+        assert_eq!(PreviewLayout::Half.next(), PreviewLayout::Wide);
+        assert_eq!(PreviewLayout::Wide.next(), PreviewLayout::Full);
+        assert_eq!(PreviewLayout::Full.next(), PreviewLayout::Half);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn startup_uses_configured_hidden_and_sort() {
+        let root = tree("cfg_defaults");
+        std::fs::write(root.join("small.txt"), "a").unwrap();
+        std::fs::write(root.join("big.txt"), "0123456789").unwrap();
+        std::fs::write(root.join(".hidden.txt"), "hidden").unwrap();
+
+        // Exactly what `config nfe hidden off` + `config nfe sort size`
+        // resolve to at startup.
+        let defaults = NfeDefaults {
+            show_hidden: false,
+            sort: SortMode::Size,
+            ..NfeDefaults::default()
+        };
+        let mut s = NfeState::with_defaults(Some(&root), defaults);
+        s.term_w = 100;
+        s.term_h = 30;
+        s.backend_override =
+            Some(crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Sextant);
+        assert!(!s.show_hidden);
+        assert!(s.sort_mode == SortMode::Size);
+
+        // The real first frame a terminal would receive.
+        let mut out: Vec<u8> = Vec::new();
+        s.render(&mut out).unwrap();
+        let frame = String::from_utf8_lossy(&out);
+        assert!(!frame.contains(".hidden.txt"), "hidden file listed: {frame}");
+        assert!(frame.contains("Sort: Size"), "sort not applied: {frame}");
+        let small = frame.find("small.txt").expect("small.txt listed");
+        let big = frame.find("big.txt").expect("big.txt listed");
+        assert!(small < big, "size order wrong: small={small} big={big}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn dotfiles_and_dot_dirs_are_visible_by_default() {
         let root = tree("dotfiles");
         std::fs::write(root.join(".env"), "A=1").unwrap();
@@ -1680,7 +2159,17 @@ mod tests {
                 assert!(!chunks.is_empty());
                 assert!(chunks[0].starts_with("\x1b_Ga=T,f=100,q=2,"));
             }
-            PanelBlit::Sixel(_) => panic!("expected kitty chunks"),
+            PanelBlit::Sixel(_) | PanelBlit::Iip(_) => panic!("expected kitty chunks"),
+        }
+        // Iip backend builds an OSC 1337 payload for the same file.
+        s.backend_override = Some(PixelBackend::Iip);
+        s.build_panel_seq(&path, 40, 20, 8, 16, (0, 0, 0));
+        match &s.panel_seq.as_ref().expect("iip panel payload").1 {
+            PanelBlit::Iip(seq) => {
+                assert!(seq.starts_with("\x1b]1337;File=inline=1;"));
+                assert!(seq.ends_with("\x1b\\"));
+            }
+            PanelBlit::Kitty(_) | PanelBlit::Sixel(_) => panic!("expected iip"),
         }
         // Sixel backend builds a DCS sequence for the same file.
         s.backend_override = Some(PixelBackend::Sixel);
@@ -1690,13 +2179,137 @@ mod tests {
                 assert!(seq.starts_with("\x1bPq"));
                 assert!(seq.ends_with("\x1b\\"));
             }
-            PanelBlit::Kitty(_) => panic!("expected sixel"),
+            PanelBlit::Kitty(_) | PanelBlit::Iip(_) => panic!("expected sixel"),
         }
         // Sextant backend builds nothing (text grid path owns it).
         s.backend_override = Some(PixelBackend::Sextant);
         s.panel_seq = None;
         s.build_panel_seq(&path, 40, 20, 8, 16, (0, 0, 0));
         assert!(s.panel_seq.is_none());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn preview_zoom_scales_the_text_grid() {
+        use crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend;
+        let root = tree("pzoom");
+        write_gradient(&root.join("g.png"), 400, 200);
+        let mut s = NfeState::new(Some(&root));
+        s.term_w = 120;
+        s.term_h = 40;
+        s.backend_override = Some(PixelBackend::Sextant);
+        s.selected = s
+            .entries
+            .iter()
+            .position(|e| e.name == "g.png")
+            .expect("image entry");
+        s.load_preview_content();
+
+        let base_w = s.preview_image.as_ref().expect("grid").cells_wide();
+        let (box_w, box_h) = s.preview_grid_size();
+        assert_eq!(s.preview_zoom(), 1);
+        assert_eq!(box_w, s.preview_grid_width());
+
+        s.step_preview_zoom(1);
+        assert_eq!(s.preview_zoom(), 2);
+        let zoom_w = s.preview_image.as_ref().expect("grid").cells_wide();
+        assert_eq!(s.preview_grid_size(), (box_w * 2, box_h * 2));
+        assert!(zoom_w > base_w, "zoom must add cells: {base_w} -> {zoom_w}");
+
+        s.step_preview_zoom(1);
+        s.step_preview_zoom(1);
+        assert_eq!(s.preview_zoom(), 4);
+        s.step_preview_zoom(1);
+        assert_eq!(s.preview_zoom(), 4, "clamped at the last stop");
+
+        s.reset_preview_zoom();
+        assert_eq!(s.preview_zoom(), 1);
+        assert_eq!(s.preview_grid_size(), (box_w, box_h));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn pixel_blit_is_centred_in_the_preview_pane() {
+        use crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend;
+        let root = tree("pxcentre");
+        // Wide enough to be limited by the pane width, not its height.
+        write_gradient(&root.join("g.png"), 400, 100);
+        let mut s = NfeState::new(Some(&root));
+        s.term_w = 120;
+        s.term_h = 40;
+        s.backend_override = Some(PixelBackend::Sixel);
+        // Select the image (the fixture also has dirs, which sort first).
+        s.selected = s
+            .entries
+            .iter()
+            .position(|e| e.name == "g.png")
+            .expect("image entry");
+        // Pixel backends build the payload during render, but the preview
+        // still has to be loaded for the selected entry first.
+        s.load_preview_content();
+
+        // 1-based (row, col) of the cursor move right before the payload:
+        // pixel protocols paint from the cursor cell.
+        fn blit_at(bytes: &[u8]) -> (usize, usize) {
+            let at = bytes
+                .windows(3)
+                .position(|w| w == b"\x1bPq")
+                .expect("sixel payload");
+            let mut i = at;
+            while i > 0 {
+                i -= 1;
+                if bytes[i] != b'H' {
+                    continue;
+                }
+                let Some(s) = (0..i)
+                    .rev()
+                    .find(|&k| bytes[k] == b'[' && k > 0 && bytes[k - 1] == 0x1b)
+                else {
+                    continue;
+                };
+                let seq = std::str::from_utf8(&bytes[s + 1..i]).unwrap();
+                let mut parts = seq.split(';');
+                let row: usize = parts.next().unwrap().parse().unwrap();
+                let col: usize = parts.next().unwrap().parse().unwrap();
+                return (row, col);
+            }
+            panic!("no cursor move before the sixel payload");
+        }
+
+        // Default: fill the pane, centred on both axes.
+        let mut out: Vec<u8> = Vec::new();
+        s.render(&mut out).unwrap();
+        let (bw, bh) = s.panel_geom.expect("cell box");
+        assert_eq!(bw, s.preview_width(), "fill should span the pane");
+        let (row, col) = blit_at(&out);
+        let want_x = s.preview_x() + s.preview_width().saturating_sub(bw) / 2;
+        let want_y = 1 + s.list_height().saturating_sub(bh) / 2;
+        assert_eq!((col - 1, row - 1), (want_x, want_y), "blit not centred");
+
+        // A fixed width (`t`, here 32 cells) stays centred in the same pane.
+        s.thumb_idx = 3;
+        let mut out: Vec<u8> = Vec::new();
+        s.render(&mut out).unwrap();
+        let (bw, bh) = s.panel_geom.expect("cell box");
+        assert_eq!(bw, 32);
+        let (row, col) = blit_at(&out);
+        let want_x = s.preview_x() + s.preview_width().saturating_sub(bw) / 2;
+        let want_y = 1 + s.list_height().saturating_sub(bh) / 2;
+        assert_eq!((col - 1, row - 1), (want_x, want_y), "thumb not centred");
+
+        // Zoom (`+`) keeps the blit inside the pane and still centred.
+        s.thumb_idx = 0;
+        s.step_preview_zoom(1);
+        let mut out: Vec<u8> = Vec::new();
+        s.render(&mut out).unwrap();
+        let (bw, bh) = s.panel_geom.expect("cell box");
+        assert_eq!(s.preview_zoom(), 2);
+        assert!(bw <= s.preview_width(), "zoom must not overflow the pane");
+        assert!(bh <= s.list_height(), "zoom must not overflow the pane");
+        let (row, col) = blit_at(&out);
+        let want_x = s.preview_x() + s.preview_width().saturating_sub(bw) / 2;
+        let want_y = 1 + s.list_height().saturating_sub(bh) / 2;
+        assert_eq!((col - 1, row - 1), (want_x, want_y), "zoom not centred");
         let _ = std::fs::remove_dir_all(&root);
     }
 

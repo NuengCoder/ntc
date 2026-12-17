@@ -1,14 +1,18 @@
+pub(crate) mod cache;
+pub(crate) mod drivers;
 pub(crate) mod events;
 pub(crate) mod fileops;
+pub(crate) mod iip;
 pub(crate) mod image;
 pub(crate) mod kitty;
+pub(crate) mod preload;
 pub(crate) mod prompt;
 pub(crate) mod render;
 pub(crate) mod sixel;
 pub(crate) mod state;
 
 use crate::shell::commands::builtin::nfe::nfe::events::{handle_event, Action};
-use crate::shell::commands::builtin::nfe::nfe::state::NfeState;
+use crate::shell::commands::builtin::nfe::nfe::state::{NfeDefaults, NfeState};
 use anyhow::Result;
 use crossterm::cursor::{Hide, Show};
 use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
@@ -25,7 +29,9 @@ pub fn run_explorer(path: Option<&Path>) -> Result<()> {
     enter_tui(&mut stdout)?;
 
     let (w, h) = terminal::size()?;
-    let mut state = NfeState::new(path);
+    // `config nfe` defaults are read once here, so the state itself never
+    // touches global config.
+    let mut state = NfeState::with_defaults(path, NfeDefaults::from_config());
     state.term_w = w as usize;
     state.term_h = h as usize;
 
@@ -36,6 +42,12 @@ pub fn run_explorer(path: Option<&Path>) -> Result<()> {
 
     while state.running {
         if !crossterm::event::poll(Duration::from_millis(50))? {
+            // Idle tick: queue preloads for the visible page and adopt
+            // anything that finished, so scrolling never waits on a
+            // decode the user has already asked for.
+            if state.tick() {
+                render_frame(&mut state, &mut stdout)?;
+            }
             continue;
         }
 
@@ -61,6 +73,9 @@ pub fn run_explorer(path: Option<&Path>) -> Result<()> {
             Action::Continue => {}
         }
 
+        // Queue the visible page's previews even when keys are arriving
+        // back-to-back (holding `j` never yields an idle tick).
+        let _ = state.tick();
         render_frame(&mut state, &mut stdout)?;
     }
 

@@ -63,6 +63,7 @@ pub(crate) mod nsheet;
 pub(crate) mod nssh;
 pub(crate) mod ntpkg;
 pub(crate) mod ntpx;
+pub(crate) mod open;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
@@ -87,6 +88,7 @@ pub(crate) mod run;
 pub(crate) mod say;
 pub(crate) mod scan;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod serve;
 pub(crate) mod showcg;
 pub(crate) mod showenv;
@@ -124,7 +126,7 @@ pub(crate) mod views;
 pub(crate) mod r#where;
 pub(crate) mod wi;
 
-use super::core::help::{CompactEntry, ContextualHelp, HelpTopic};
+use super::core::help::{CompactEntry, ContextualHelp, HelpCategory, HelpTopic};
 use super::core::spec::CommandSpec;
 
 /// Specs owned by modules already moved under `builtin/`.
@@ -188,6 +190,7 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &todo::SPEC,
     &scan::SPEC,
     &scr::SPEC,
+    &secops::SPEC,
     &smtp::SPEC,
     &ndb::SPEC,
     &nms::SPEC,
@@ -248,6 +251,7 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &nfe::SPEC,
     &ntpkg::SPEC,
     &ntpx::SPEC,
+    &open::SPEC,
 ];
 
 /// Every `help <topic>` section: one entry per canonical command (plus the
@@ -555,6 +559,11 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         render: ntpx::help::print_ntpx_help_section,
     },
     HelpTopic {
+        topic: "open",
+        aliases: &[],
+        render: open::help::print_open_help_section,
+    },
+    HelpTopic {
         topic: "opencg",
         aliases: &["editcfg", "editcg"],
         render: opencg::help::print_opencg_help_section,
@@ -678,6 +687,11 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         topic: "scr",
         aliases: &["script"],
         render: scr::help::print_scr_help_section,
+    },
+    HelpTopic {
+        topic: "secops",
+        aliases: &[],
+        render: secops::help::print_secops_help_section,
     },
     HelpTopic {
         topic: "serve",
@@ -922,6 +936,7 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "nssh",
     "ntpkg",
     "ntpx",
+    "open",
     "opencg",
     "pathcp",
     "ping",
@@ -947,6 +962,7 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "say",
     "scan",
     "scr",
+    "secops",
     "serve",
     "showcg",
     "showenv",
@@ -1046,6 +1062,7 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("nssh", "nssh", "help.compact.nssh"),
     ("ntpkg", "ntpkg", "help.compact.ntpkg"),
     ("ntpx", "ntpx", "help.compact.ntpx"),
+    ("open", "open", "help.compact.open"),
     ("opencg", "opencg", "help.compact.opencg"),
     ("pathcp", "pathcp", "help.compact.pathcp"),
     ("ping", "ping", "help.compact.ping"),
@@ -1075,6 +1092,7 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("say", "say", "help.compact.say"),
     ("scan", "scan", "help.compact.scan"),
     ("scr", "scr", "help.compact.scr"),
+    ("secops", "secops", "help.compact.secops"),
     ("serve", "serve", "help.compact.serve"),
     ("showcg", "showcg", "help.compact.showcg"),
     ("showenv", "showenv", "help.compact.showenv"),
@@ -1111,6 +1129,70 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("views", "views", "help.compact.views"),
     ("where", "where", "help.compact.where"),
     ("wi", "wi", "help.compact.wi"),
+];
+
+/// Command groups shown by `help --category`. Every compact topic appears in
+/// exactly one group.
+pub(crate) static HELP_CATEGORIES: &[HelpCategory] = &[
+    HelpCategory {
+        key: "help.category.network",
+        commands: &[
+            "smtp", "http", "dl", "up", "ntpkg", "ntpx", "tmprt", "ping", "trace", "dns", "ipcfg",
+            "nssh", "serve",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.navigation",
+        commands: &[
+            "cd", "back", "gos", "gosc", "godrive", "tp", "tpb", "where", "pathcp",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.files",
+        commands: &[
+            "mkf", "mkd", "rmf", "rmd", "rnmf", "rnmd", "mv", "cp", "open", "size", "arc", "txtf",
+            "txtc", "view", "viewd", "viewf", "views", "explorer",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.search",
+        commands: &[
+            "scan", "fs", "ds", "fgo", "fsc", "locate", "gs", "qur", "qel", "ndb", "nsheet",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.text",
+        commands: &[
+            "head", "tail", "betw", "skip", "sort", "rev", "count", "trim", "line", "tl", "encode",
+            "decode", "enhash", "cvcode", "fmt", "nprintf", "say", "math", "time", "qr", "fake",
+            "report", "image", "nms", "clip",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.project",
+        commands: &[
+            "ral", "ran", "run", "backup", "git", "init", "local", "deinit", "scr", "todo",
+            "tutorial", "doctor", "skill", "plugin", "ne", "py_activate", "py_deactivate",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.system",
+        commands: &[
+            "usrpath", "syspath", "autoup", "config", "qsc", "showenv", "showcg", "resetcg",
+            "restorecg", "opencg", "spec", "version", "mode", "theme", "sys", "uptimi", "wi",
+        ],
+    },
+    HelpCategory {
+        key: "help.category.security",
+        commands: &["deadlock", "secops", "user"],
+    },
+    HelpCategory {
+        key: "help.category.shell",
+        commands: &[
+            "help", "clear", "exit", "ui", "ignore", "care", "igcare", "igcared", "expansion",
+            "pipe",
+        ],
+    },
 ];
 
 /// Command roots whose contextual help is a command-specific handler rather
@@ -1157,7 +1239,12 @@ pub(crate) static CONTEXTUAL_HELP: &[ContextualHelp] = &[
 #[cfg(test)]
 mod tests {
     use super::super::support::file_ops::{tp_pair_config, tp_pair_fixture};
-    use super::{mkd::cmd_mkd, mkf::cmd_mkf, rmd::cmd_rmd, rmf::cmd_rmf};
+    use super::{
+        mkd::cmd_mkd,
+        mkf::cmd_mkf,
+        rmd::cmd_rmd,
+        rmf::{cmd_rmf, expand_rmf_pattern},
+    };
     use crate::navigator::Navigator;
 
     #[test]
@@ -1171,9 +1258,11 @@ mod tests {
             assert!(cmd_mkf("@tp2/build/notes.md", &mut nav).is_ok());
             assert!(root.join("tp2").join("build").join("notes.md").is_file());
             // rmf removes a savepoint file and expands a `*` pattern there.
-            std::fs::write(root.join("tp2").join("build").join("a.log"), "a").unwrap();
-            assert!(cmd_rmf("@tp2/build/*.log", &mut nav).is_ok());
-            assert!(!root.join("tp2").join("build").join("a.log").exists());
+            // The wildcard delete asks twice, so only the expansion is checked.
+            let log = root.join("tp2").join("build").join("a.log");
+            std::fs::write(&log, "a").unwrap();
+            assert_eq!(expand_rmf_pattern("@tp2/build/*.log", &nav), vec![log.clone()]);
+            assert!(log.exists());
             assert!(cmd_rmf("@tp2/build/notes.md", &mut nav).is_ok());
             assert!(!root.join("tp2").join("build").join("notes.md").exists());
             // rmd removes the directory inside the savepoint.

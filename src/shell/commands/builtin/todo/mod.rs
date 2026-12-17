@@ -17,7 +17,8 @@ use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use actions::{
-    cmd_add, cmd_clear, cmd_done, cmd_edit, cmd_info, cmd_move, cmd_replace, cmd_rm, cmd_undo,
+    cmd_add, cmd_append, cmd_clear, cmd_done, cmd_edit, cmd_info, cmd_move, cmd_replace, cmd_rm,
+    cmd_undo,
 };
 
 pub fn cmd_todo(args: &str, nav: &mut Navigator) -> Result<bool> {
@@ -29,6 +30,7 @@ pub fn cmd_todo(args: &str, nav: &mut Navigator) -> Result<bool> {
     match subcmd {
         "" | "info" | "ls" | "list" => cmd_info(subargs, &cwd),
         "add" | "a" => cmd_add(subargs, &cwd),
+        "append" | "ap" => cmd_append(subargs, &cwd),
         "done" | "do" | "check" => cmd_done(subargs, &cwd),
         "undo" | "un" | "uncheck" | "reopen" => cmd_undo(subargs, &cwd),
         "edit" | "ed" | "rnm" | "rename" => cmd_edit(subargs, &cwd),
@@ -50,6 +52,7 @@ fn print_usage() {
     println!("  {}", t!("cmd.todo.help_show"));
     println!("  {}", t!("cmd.todo.help_info"));
     println!("  {}", t!("cmd.todo.help_add"));
+    println!("  {}", t!("cmd.todo.help_append"));
     println!("  {}", t!("cmd.todo.help_done"));
     println!("  {}", t!("cmd.todo.help_undo"));
     println!("  {}", t!("cmd.todo.help_edit"));

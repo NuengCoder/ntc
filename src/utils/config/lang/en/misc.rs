@@ -256,7 +256,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.gs.many_results".into(),
-        "gs: {} matches found, showing first 20,000. Narrow your search.".into(),
+        "gs: {} matches found, showing first 5,000. Narrow your search.".into(),
     );
 
     m.insert(
@@ -342,7 +342,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.qur.many_results".into(),
-        "qur: {} matches found, showing first 20,000. Narrow your search.".into(),
+        "qur: {} matches found, showing first 5,000. Narrow your search.".into(),
     );
 
     m.insert(
@@ -691,7 +691,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rmf.confirm_delete".into(),
-        "Delete {} file(s)?".into(),
+        "Delete {} file(s) matched by '{}'?".into(),
+    );
+
+    m.insert(
+        "misc.rmf.confirm_again".into(),
+        "Are you sure? {} file(s) will be gone for good.".into(),
     );
 
     m.insert("misc.rmf.cancelled".into(), "Cancelled.".into());
@@ -705,7 +710,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rnmd.bad_pattern".into(),
-        "rnmd: '{}' and '{}' must each contain exactly one '*'".into(),
+        "rnmd: '{}' and '{}' must use the same number of '*' wildcards".into(),
     );
 
     m.insert(
@@ -758,18 +763,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.sub_done".into(),
+        "Renamed {} dir(s): replaced '{}' with '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.same".into(),
         "rnmd: source and target are the same: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmd.usage".into(),
-        " Usage: rnmd <old|pattern> <new|pattern> [-f]".into(),
+        " Usage: rnmd <old|pattern> <new|pattern> [-f]  |  rnmd -s <text> [-rp <text>] [-e|--ext <ext,...>] [dir]".into(),
     );
 
     m.insert(
         "misc.rnmf.bad_pattern".into(),
-        "rnmf: '{}' and '{}' must each contain exactly one '*'".into(),
+        "rnmf: '{}' and '{}' must use the same number of '*' wildcards".into(),
     );
 
     m.insert(
@@ -824,13 +834,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("misc.rnmf.renamed".into(), "Renamed '{}' -> '{}'".into());
 
     m.insert(
+        "misc.rnmf.sub_done".into(),
+        "Renamed {} file(s): replaced '{}' with '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.same".into(),
         "rnmf: source and target are the same: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmf.usage".into(),
-        " Usage: rnmf <old|pattern> <new|pattern> [-f]".into(),
+        " Usage: rnmf <old|pattern> <new|pattern> [-f]  |  rnmf -s <text> [-rp <text>] [-e|--ext <ext,...>] [dir]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());
@@ -1116,9 +1131,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " tpb history - Show teleport history".into(),
     );
 
+    m.insert("cmd.ui.status".into(), "UI mode: {}".into());
+    m.insert("cmd.ui.mode_normal".into(), "normal".into());
+    m.insert("cmd.ui.mode_modern".into(), "modern".into());
+    m.insert("cmd.ui.set_normal".into(), "UI mode set to normal".into());
+    m.insert("cmd.ui.set_modern".into(), "UI mode set to modern".into());
     m.insert(
-        "misc.ui.removed".into(),
-        "The modern UI was removed. Only the classic shell is available.".into(),
+        "cmd.ui.error".into(),
+        "ui: unknown mode '{}' (use normal or modern)".into(),
     );
 
     m.insert("misc.venva.activated".into(), "Activated: {}".into());

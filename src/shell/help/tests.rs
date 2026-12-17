@@ -4,6 +4,9 @@ use super::*;
 
 #[test]
 fn contextual_help_handles_issue_examples() {
+    // Serialize with golden captures: config/completion lookup may sync the
+    // global ASCII fallback flag in this non-TTY test process.
+    let _guard = lock_help_captures();
     // These print to stdout during tests; assert they are handled.
     assert!(print_contextual_help("cd"));
     assert!(print_contextual_help("cd to"));
@@ -248,6 +251,12 @@ mod golden_tests {
     }
 
     #[test]
+    fn help_category_matches_golden() {
+        let ((), out) = capture_help(print_category_help);
+        assert_golden("category", &normalized(out));
+    }
+
+    #[test]
     fn help_topics_match_golden() {
         let mut actual = String::new();
         for topic in TOPICS {
@@ -407,6 +416,40 @@ mod registry_tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn categories_cover_every_compact_topic_once() {
+        let mut seen: HashMap<&str, usize> = HashMap::new();
+        for category in crate::shell::commands::builtin::HELP_CATEGORIES {
+            assert!(
+                category.key.starts_with("help.category."),
+                "category key '{}' must be a help.category key",
+                category.key
+            );
+            assert!(
+                !category.commands.is_empty(),
+                "category '{}' is empty",
+                category.key
+            );
+            for topic in category.commands {
+                *seen.entry(*topic).or_insert(0) += 1;
+            }
+        }
+        for (topic, _, _) in COMPACT_HELP {
+            assert_eq!(
+                seen.get(topic).copied(),
+                Some(1),
+                "compact topic '{topic}' must appear in exactly one category"
+            );
+        }
+        for (topic, count) in seen {
+            assert_eq!(count, 1, "topic '{topic}' is listed in more than one category");
+            assert!(
+                COMPACT_HELP.iter().any(|entry| entry.0 == topic),
+                "category names unknown topic: {topic}"
+            );
         }
     }
 

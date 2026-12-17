@@ -1235,4 +1235,327 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "editor.lsp_usage".into(),
         "lsp [on|off] — ສະຫຼັບການເຕີມຄຳ, ຊ່ວຍລາຍເຊັນ ແລະ ຂໍ້ຄວາມລອຍ".into(),
     );
+
+    m.insert(
+        "editor.auto_save_off".into(),
+        "ບັນທຶກອັດຕະໂນມັດຕອນອອກ: ປິດ".into(),
+    );
+    m.insert(
+        "editor.auto_save_on".into(),
+        "ບັນທຶກອັດຕະໂນມັດຕອນອອກ: ເປີດ".into(),
+    );
+    m.insert(
+        "editor.cmd_auto_off".into(),
+        "ບັນທຶກອັດຕະໂນມັດຕອນອອກ: ປິດ".into(),
+    );
+    m.insert(
+        "editor.cmd_auto_on".into(),
+        "ບັນທຶກອັດຕະໂນມັດຕອນອອກ: ເປີດ".into(),
+    );
+    m.insert("editor.cmd_color_off".into(), "ສີ: ປິດ".into());
+    m.insert("editor.cmd_color_on".into(), "ສີ: ເປີດ".into());
+    m.insert(
+        "editor.cmd_syntax_off".into(),
+        "ໄຮລາຍເສັ້ນໄວຍາກອນ: ປິດ".into(),
+    );
+    m.insert(
+        "editor.cmd_syntax_on".into(),
+        "ໄຮລາຍເສັ້ນໄວຍາກອນ: ເປີດ".into(),
+    );
+    m.insert("editor.cmd_themes".into(), "ຊຸດສີ:".into());
+    m.insert("editor.cmd_tp_list".into(), "ຈຸດເຕເລພອດ:".into());
+    m.insert("editor.color_off".into(), "ສີ: ປິດ".into());
+    m.insert("editor.color_on".into(), "ສີ: ເປີດ".into());
+    m.insert("editor.compl_builtin".into(), "[ໃນໂປຣແກຣມ]".into());
+    m.insert("editor.compl_math_abs".into(), "ຄ່າສົມບູນ".into());
+    m.insert(
+        "editor.compl_math_acos".into(),
+        "ອາກໂຄຊີນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_acot".into(),
+        "ອາກໂຄຕັງເຈນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_acsc".into(),
+        "ອາກໂຄຊີແຄນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_asec".into(),
+        "ອາກຊີແຄນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_asin".into(),
+        "ອາກຊີນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_atan".into(),
+        "ອາກຕັງເຈນ (ເຣດຽນ)".into(),
+    );
+    m.insert("editor.compl_math_avg".into(), "ຄ່າສະເລ່ຍ".into());
+    m.insert(
+        "editor.compl_math_ceil".into(),
+        "ປັດຂຶ້ນ (ໄປທາງເທິງ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_cos".into(),
+        "ໂຄຊີນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_cot".into(),
+        "ໂຄຕັງເຈນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_csc".into(),
+        "ໂຄຊີແຄນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_floor".into(),
+        "ປັດລົງ (ໄປທາງລຸ່ມ)".into(),
+    );
+    m.insert("editor.compl_math_ln".into(), "ລໍອະລິຕຶມທຳມະຊາດ".into());
+    m.insert(
+        "editor.compl_math_log10".into(),
+        "ລໍອະລິຕຶມຖານ 10".into(),
+    );
+    m.insert(
+        "editor.compl_math_log2".into(),
+        "ລໍອະລິຕຶມຖານ 2".into(),
+    );
+    m.insert("editor.compl_math_max".into(), "ຄ່າສູງສຸດ".into());
+    m.insert("editor.compl_math_min".into(), "ຄ່າຕ່ຳສຸດ".into());
+    m.insert("editor.compl_math_pow".into(), "ກຳລັງ (x^y)".into());
+    m.insert("editor.compl_math_rand".into(), "ຈຳນວນສຸ່ມ".into());
+    m.insert(
+        "editor.compl_math_round".into(),
+        "ປັດໃກ້ທີ່ສຸດ".into(),
+    );
+    m.insert(
+        "editor.compl_math_sec".into(),
+        "ຊີແຄນ (ເຣດຽນ)".into(),
+    );
+    m.insert("editor.compl_math_sin".into(), "ຊີນ (ເຣດຽນ)".into());
+    m.insert("editor.compl_math_sqrt".into(), "ຮາກທີສອງ".into());
+    m.insert("editor.compl_math_sum".into(), "ຜົນບວກ".into());
+    m.insert(
+        "editor.compl_math_tan".into(),
+        "ຕັງເຈນ (ເຣດຽນ)".into(),
+    );
+    m.insert(
+        "editor.compl_math_tobinary".into(),
+        "ປ່ຽນເປັນຖານສອງ".into(),
+    );
+    m.insert(
+        "editor.compl_math_todecimal".into(),
+        "ປ່ຽນເປັນຖານສິບ".into(),
+    );
+    m.insert(
+        "editor.compl_math_tohb".into(),
+        "ປ່ຽນເປັນຫົວໜ່ວຍໄບຕ໌".into(),
+    );
+    m.insert(
+        "editor.compl_math_tohex".into(),
+        "ປ່ຽນເປັນຖານສິບຫົກ".into(),
+    );
+    m.insert(
+        "editor.compl_math_tooctal".into(),
+        "ປ່ຽນເປັນຖານແປດ".into(),
+    );
+    m.insert("editor.compl_other".into(), "[ອື່ນໆ]".into());
+    m.insert("editor.compl_print_values".into(), "ພິມຄ່າ".into());
+    m.insert("editor.compl_return_value".into(), "ສົ່ງຄ່າກັບ".into());
+    m.insert("editor.completion_title".into(), "ການເຕີມຄຳ".into());
+    m.insert("editor.edit_wrap".into(), "ຕັດແຖວ".into());
+    m.insert(
+        "editor.gmode_unknown".into(),
+        "ບໍ່ຮູ້ຈັກຄຳສັ່ງ gmode: '{}'".into(),
+    );
+    m.insert("editor.gosc_exit_hint".into(), "0=ອອກ ".into());
+    m.insert(
+        "editor.gosc_hint".into(),
+        " Enter=ໄປ -N=ກັບ N Esc=ປິດ ".into(),
+    );
+    m.insert(
+        "editor.hint_create_actions".into(),
+        "Enter=ສ້າງ Esc=ຍົກເລີກ".into(),
+    );
+    m.insert(
+        "editor.hint_file_finder_results".into(),
+        "ຜົນ ↑↓=ເລື່ອນ Enter=ເປີດ Esc=ປິດ".into(),
+    );
+    m.insert("editor.hint_gosc_close".into(), "Esc=ປິດ".into());
+    m.insert("editor.hint_gs_close".into(), "Esc=ປິດ".into());
+    m.insert(
+        "editor.hint_hex_actions".into(),
+        "0-9/a-f=ແກ້ໄຂ u=ຍົກເລີກ ^R=ເຮັດຄືນ :=ຄຳສັ່ງ :w=ບັນທຶກ Esc=ອອກ".into(),
+    );
+    m.insert("editor.hint_insert_msg".into(), " Esc=ປົກກະຕິ".into());
+    m.insert(
+        "editor.hint_insert_multi_msg".into(),
+        " Esc=ອອກຈາກເຄີເຊີຫຼາຍອັນ".into(),
+    );
+    m.insert(
+        "editor.hint_jump_actions".into(),
+        "Enter=ໄປ Esc=ຍົກເລີກ".into(),
+    );
+    m.insert(
+        "editor.hint_normal_msg".into(),
+        " ?=ຊ່ວຍເຫຼືອ  i=ແຊກ v=ເລືອກ :cmd 0=ອອກ".into(),
+    );
+    m.insert("editor.hint_query".into(), "ຄຳຄົ້ນ: {}".into());
+    m.insert("editor.hint_results".into(), "ຜົນ: {}".into());
+    m.insert(
+        "editor.hint_results_so_far".into(),
+        "ຜົນ: {} ຈົນເຖິງຕອນນີ້".into(),
+    );
+    m.insert(
+        "editor.hint_run_empty".into(),
+        "ຜົນລັນ — (ຫວ່າງ)".into(),
+    );
+    m.insert(
+        "editor.hint_run_entry".into(),
+        "Enter=ລັນ Esc=ຍົກເລີກ".into(),
+    );
+    m.insert(
+        "editor.hint_run_output".into(),
+        "ຜົນລັນ — ແຖວ".into(),
+    );
+    m.insert(
+        "editor.hint_run_scroll".into(),
+        ":=ຄຳສັ່ງ ↑↓/j/k=ເລື່ອນ Esc=ປິດ".into(),
+    );
+    m.insert(
+        "editor.hint_search_actions".into(),
+        "Enter=ຕໍ່ໄປ Shift+Enter=ກ່ອນ Esc=ປິດ".into(),
+    );
+    m.insert(
+        "editor.hint_term_actions".into(),
+        "ແຖວ PgUp/PgDn=ເລື່ອນ Ctrl+Shift+C=ສຳເນົາ Ctrl+C=ຢຸດ".into(),
+    );
+    m.insert("editor.hint_term_close".into(), "Esc/q=ປິດ".into());
+    m.insert(
+        "editor.hint_term_exited".into(),
+        "ເທີມິນັລອອກແລ້ວ".into(),
+    );
+    m.insert("editor.hint_term_lines".into(), "ເທີມິນັລ —".into());
+    m.insert(
+        "editor.hint_terminal".into(),
+        "ເທີມິນັລ — {} — {}".into(),
+    );
+    m.insert("editor.hover_title".into(), " ຂໍ້ມູນ ".into());
+    m.insert(
+        "editor.max_tabs".into(),
+        "ຮອດຈຳນວນແທັບສູງສຸດ ({}) ແລ້ວ".into(),
+    );
+    m.insert("editor.mode.command".into(), "[ຄຳສັ່ງ]".into());
+    m.insert("editor.mode.finder".into(), "[ຄົ້ນຫາໄຟລ໌]".into());
+    m.insert("editor.mode.help".into(), "[ຊ່ວຍເຫຼືອ]".into());
+    m.insert("editor.mode.insert".into(), "[ແຊກ]".into());
+    m.insert("editor.mode.insert_star".into(), "[ແຊກ *]".into());
+    m.insert("editor.mode.jump".into(), "[ໄປ]".into());
+    m.insert("editor.mode.normal".into(), "[ປົກກະຕິ]".into());
+    m.insert("editor.mode.query".into(), "[ຄຳຄົ້ນ]".into());
+    m.insert("editor.mode.run".into(), "[ລັນ]".into());
+    m.insert("editor.mode.search".into(), "[ຄົ້ນຫາ]".into());
+    m.insert("editor.mode.term".into(), "[ເທີມ]".into());
+    m.insert("editor.mode.visual".into(), "[ເລືອກ]".into());
+    m.insert("editor.mode_command".into(), "[ຄຳສັ່ງ]".into());
+    m.insert("editor.mode_finder".into(), "[ຄົ້ນຫາໄຟລ໌]".into());
+    m.insert("editor.mode_help".into(), "[ຊ່ວຍເຫຼືອ]".into());
+    m.insert("editor.mode_insert".into(), "[ແຊກ]".into());
+    m.insert("editor.mode_insert_multi".into(), "[ແຊກ *]".into());
+    m.insert("editor.mode_jump".into(), "[ໄປ]".into());
+    m.insert("editor.mode_normal".into(), "[ປົກກະຕິ]".into());
+    m.insert("editor.mode_query".into(), "[ຄຳຄົ້ນ]".into());
+    m.insert("editor.mode_run".into(), "[ລັນ]".into());
+    m.insert("editor.mode_run_err".into(), "ລັນ: {}".into());
+    m.insert("editor.mode_search".into(), "[ຄົ້ນຫາ]".into());
+    m.insert("editor.mode_terminal".into(), "[ເທີມ]".into());
+    m.insert(
+        "editor.mode_terminal_err".into(),
+        "ເທີມິນັລຜິດພາດ: {}".into(),
+    );
+    m.insert("editor.mode_visual".into(), "[ເລືອກ]".into());
+    m.insert("editor.nfe_create_exists".into(), "ມີຢູ່ແລ້ວ: {}".into());
+    m.insert("editor.nfe_create_failed".into(), "ສ້າງບໍ່ໄດ້: {}".into());
+    m.insert(
+        "editor.nfe_created_dir".into(),
+        "ສ້າງໂຟນເດີແລ້ວ: {}".into(),
+    );
+    m.insert(
+        "editor.nfe_created_file".into(),
+        "ສ້າງໄຟລ໌ແລ້ວ: {}".into(),
+    );
+    m.insert("editor.nfe_removed".into(), "ລຶບແລ້ວ: {}".into());
+    m.insert("editor.nfe_rm_failed".into(), "ລຶບບໍ່ໄດ້: {}".into());
+    m.insert(
+        "editor.nfe_rm_has_unsaved".into(),
+        "ມີການແກ້ໄຂທີ່ຍັງບໍ່ບັນທຶກໃນ '{}' — ບັນທຶກກ່ອນ".into(),
+    );
+    m.insert("editor.nfe_rm_not_exist".into(), "ບໍ່ພົບ: {}".into());
+    m.insert(
+        "editor.nfe_rmd_not_dir".into(),
+        "ບໍ່ແມ່ນໂຟນເດີ: {}".into(),
+    );
+    m.insert(
+        "editor.nfe_rmf_is_dir".into(),
+        "ເປັນໂຟນເດີ (ໃຊ້ rmd): {}".into(),
+    );
+    m.insert(
+        "editor.nfe_size_default".into(),
+        "ຄ່າເລີ່ມຕົ້ນ (30 ຖັນ)".into(),
+    );
+    m.insert("editor.nfe_size_full".into(), "ເຕັມ".into());
+    m.insert(
+        "editor.nfe_size_set".into(),
+        "ຄວາມກວ້າງແຖບຂ້າງ: {}".into(),
+    );
+    m.insert(
+        "editor.nfe_size_usage".into(),
+        "ວິທີໃຊ້: size full|def|N% (ໄດ້ຮັບ '{}')".into(),
+    );
+    m.insert("editor.panel_executing".into(), "ກຳລັງລັນ:".into());
+    m.insert("editor.panel_lines".into(), "ແຖວ".into());
+    m.insert("editor.panel_run".into(), "ລັນ:".into());
+    m.insert(
+        "editor.panel_run_hint".into(),
+        "j/k ເລື່ອນ, Esc/q ປິດ".into(),
+    );
+    m.insert("editor.panel_run_output".into(), "ຜົນລັນ".into());
+    m.insert("editor.panel_terminal".into(), "ເທີມິນັລ".into());
+    m.insert(
+        "editor.query_cursors_added".into(),
+        "ເພີ່ມເຄີເຊີ {} ອັນ".into(),
+    );
+    m.insert("editor.query_qal_list".into(), "ຊື່ແທນ: {}".into());
+    m.insert("editor.redo".into(), "ເຮັດຄືນ".into());
+    m.insert(
+        "editor.save_auto_error".into(),
+        "ບັນທຶກອັດຕະໂນມັດຜິດພາດ: {}".into(),
+    );
+    m.insert("editor.saved_full".into(), " ບັນທຶກແລ້ວ ".into());
+    m.insert("editor.scratch".into(), "[ຍິນດີຕ້ອນຮັບ]".into());
+    m.insert("editor.scratch_label".into(), "[ຍິນດີຕ້ອນຮັບ]".into());
+    m.insert("editor.status_modified".into(), "ແກ້ໄຂແລ້ວ".into());
+    m.insert("editor.status_saved".into(), "ບັນທຶກແລ້ວ".into());
+    m.insert(
+        "editor.syntax_off".into(),
+        "ໄຮລາຍເສັ້ນໄວຍາກອນ: ປິດ".into(),
+    );
+    m.insert(
+        "editor.syntax_on".into(),
+        "ໄຮລາຍເສັ້ນໄວຍາກອນ: ເປີດ".into(),
+    );
+    m.insert(
+        "editor.tab_max_reached".into(),
+        "ຮອດຈຳນວນແທັບສູງສຸດ ({}) ແລ້ວ".into(),
+    );
+    m.insert(
+        "editor.term_run_usage".into(),
+        "ວິທີໃຊ້: ! <command> (ລັນໃນເທີມິນັລ)".into(),
+    );
+    m.insert("editor.term_title".into(), "ເທີມິນັລ".into());
+    m.insert("editor.undo".into(), "ຍົກເລີກ".into());
+    m.insert("editor.untitled".into(), "ບໍ່ມີຊື່".into());
+    m.insert("editor.untitled_label".into(), "ບໍ່ມີຊື່".into());
 }

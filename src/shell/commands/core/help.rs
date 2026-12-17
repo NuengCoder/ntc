@@ -29,6 +29,15 @@ pub(crate) struct ContextualHelp {
 /// One line of the compact index: `(topic, label, description key)`.
 pub(crate) type CompactEntry = (&'static str, &'static str, &'static str);
 
+/// One command category shown by `help --category`.
+#[derive(Clone, Copy)]
+pub(crate) struct HelpCategory {
+    /// Language key for the category heading.
+    pub key: &'static str,
+    /// Canonical command topics in this category, in print order.
+    pub commands: &'static [&'static str],
+}
+
 fn topics() -> &'static [HelpTopic] {
     super::super::builtin::HELP_TOPICS
 }
@@ -43,6 +52,10 @@ fn compact() -> &'static [CompactEntry] {
 
 fn contextual() -> &'static [ContextualHelp] {
     super::super::builtin::CONTEXTUAL_HELP
+}
+
+fn builtin_categories() -> &'static [HelpCategory] {
+    super::super::builtin::HELP_CATEGORIES
 }
 
 /// Find a topic by canonical name or alias, case-insensitively.
@@ -67,6 +80,16 @@ pub(crate) fn topics_in_order() -> impl Iterator<Item = &'static HelpTopic> {
 /// Compact index entries in print order.
 pub(crate) fn compact_entries() -> impl Iterator<Item = CompactEntry> {
     compact().iter().copied()
+}
+
+/// The compact entry for one canonical topic, when it has one.
+pub(crate) fn compact_entry(topic: &str) -> Option<CompactEntry> {
+    compact().iter().copied().find(|entry| entry.0 == topic)
+}
+
+/// Command categories in print order (`help --category`).
+pub(crate) fn categories() -> &'static [HelpCategory] {
+    builtin_categories()
 }
 
 /// Contextual-help handler for a command root, when the command has one.

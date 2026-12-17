@@ -3,14 +3,16 @@
 pub(crate) mod help;
 
 use crate::navigator::Navigator;
-use crate::shell::helpers::{gosc_loop, show_nav_view};
+use crate::shell::helpers::{gosc_loop, print_one_shot_path, show_nav_view};
 use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 
 pub(crate) fn cmd_gosc(_args: &str, nav: &mut Navigator) -> Result<bool> {
     gosc_loop(nav)?;
-    show_nav_view(nav);
+    if !print_one_shot_path(nav) {
+        show_nav_view(nav);
+    }
     Ok(false)
 }
 

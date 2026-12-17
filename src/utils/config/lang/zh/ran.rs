@@ -1,6 +1,32 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("ran.info_os".into(), "  os: {}".into());
+
+    m.insert(
+        "ran.info_os_other".into(),
+        "  os: {}（当前平台：{}）".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os".into(),
+        "目标 '{}' 属于 {}；当前平台是 {}".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os_unknown".into(),
+        "目标 '{}' 的 os '{}' 无法识别 — 请使用 {}，或 \"any\"".into(),
+    );
+
+    m.insert("ran.skip_os".into(), "跳过 {}（不属于当前平台）".into());
+
+    m.insert("ran.section_platforms".into(), "平台：".into());
+
+    m.insert(
+        "ran.desc_platforms".into(),
+        " os = [\"windows\"] 将目标限制在这些平台（windows、linux、mac、android、termux、wsl），os = [\"linux@arch\"] 限制到某一个发行版（linux@<ID 或 ID_LIKE>）；省略或写 \"any\" 表示全部平台。其他平台的目标及其依赖会被跳过，而不是失败。".into(),
+    );
+
     m.insert("ran.already_exists".into(), "{} 已存在于 {} 中".into());
 
     m.insert(
@@ -39,7 +65,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, info, check, fmt \u{2014} 这些不能用作目标名称。".into(),
+        " {} \u{2014} 这些不能用作目标名称。".into(),
     );
 
     m.insert(
@@ -115,6 +141,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.info_command".into(), "  命令：".into());
     m.insert("ran.info_env".into(), "  环境：{}".into());
     m.insert("ran.info_good".into(), "  成功时：{}".into());
+    m.insert("ran.info_comment".into(), "  备注：{}".into());
     m.insert("ran.info_bad".into(), "  失败时：{}".into());
     m.insert("ran.info_none".into(), "（无）".into());
 
@@ -239,5 +266,82 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ran.fmt.no_terminal".into(),
         "非终端环境：请加 -y 确认转换。".into(),
+    );
+
+    m.insert(
+        "ran.add_usage".into(),
+        "用法：ntc ran add <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <备注>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_add".into(),
+        " ntc ran add <target> [-c <cmd>] [-m <备注>] 从命令行创建或更新目标".into(),
+    );
+
+    m.insert(
+        "ran.edit_usage".into(),
+        "用法：ntc ran edit <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <备注>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_edit".into(),
+        " ntc ran edit <target> [-c <cmd>] [-m <备注>] 修改已有目标；没有传入的字段保持不变".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_target".into(),
+        "ranfile 中没有目标 '{}'。请运行 `ntc ran add {} -c \"...\"` 创建它。".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_flags".into(),
+        "没有要修改的内容：请至少传入 -c、-d、-os、-g、-b 或 -m 之一。".into(),
+    );
+
+    m.insert("ran.edited".into(), "已修改目标 '{}'。".into());
+
+    m.insert(
+        "ran.add_no_file".into(),
+        "在 {} 中找不到 {}。请先运行 `ntc ran init`。".into(),
+    );
+
+    m.insert(
+        "ran.add_cmd_required".into(),
+        "目标 '{}' 需要命令：请传入 -c \"...\"。".into(),
+    );
+
+    m.insert(
+        "ran.add_unknown_os".into(),
+        "未知的 os '{}' \u{2014} 请使用 {}，或 \"any\"。".into(),
+    );
+
+    m.insert("ran.add_unknown_flag".into(), "未知选项 '{}'。".into());
+
+    m.insert("ran.add_unexpected".into(), "多余参数 '{}'。".into());
+
+    m.insert(
+        "ran.add_reserved_name".into(),
+        "'{}' 是保留名称，不能用作目标。".into(),
+    );
+
+    m.insert("ran.added".into(), "已添加目标 '{}'。".into());
+
+    m.insert("ran.updated".into(), "已更新目标 '{}'。".into());
+
+    m.insert(
+        "ran.add_invalid_toml".into(),
+        "ranfile 不是有效的 TOML：{}".into(),
+    );
+
+    m.insert(
+        "ran.add_targets_not_table".into(),
+        "ranfile 中的 'targets' 不是表。".into(),
+    );
+
+    m.insert(
+        "ran.add_target_not_table".into(),
+        "ranfile 中的目标 '{}' 不是表。".into(),
     );
 }

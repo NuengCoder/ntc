@@ -182,6 +182,13 @@ fn cmd_fallback(
         }
     }
 
+    // A bare existing path is opened, not handed to the system runner:
+    // `ntc index.html` and `ntc src/` do what a double-click does instead of
+    // failing as an unknown command.
+    if let Some(path) = crate::shell::commands::builtin::open::bare_path(input, nav.current_path()) {
+        return crate::shell::commands::builtin::open::open_path(&path, nav);
+    }
+
     // Try math expression evaluation for inputs that look like math
     let trimmed = input.trim();
     if crate::shell::commands::builtin::math::math::is_math_expression(trimmed) {

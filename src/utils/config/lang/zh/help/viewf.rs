@@ -10,7 +10,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.viewf.file_usage".into(),
-        "viewf <文件|@tp/文件|@tp/目录/文件> [--head N|--tail N|--betw A:B] ## 显示文件内容（同 txtf）".into(),
+        "viewf <文件|@tp/文件|@tp/目录/文件> [--head N|--tail N|--betw A[:B]] ## 显示文件内容（同 txtf；--betw 与 betw 使用相同格式）".into(),
     );
 
     m.insert(
@@ -61,5 +61,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.viewf.example4".into(),
         "viewf @docs/readme.md --head 20 ## 显示传送点文件".into(),
+    );
+
+    m.insert(
+        "help.viewf.ignore_ext".into(),
+        "viewf -ie, --ignore-ext <ext,...> ## 按扩展名隐藏文件（log、.tmp、*.bak）".into(),
+    );
+
+    m.insert(
+        "help.viewf.ignore_file".into(),
+        "viewf -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
     );
 }

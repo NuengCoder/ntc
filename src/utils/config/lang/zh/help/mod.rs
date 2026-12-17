@@ -6,6 +6,7 @@ pub(crate) mod back;
 pub(crate) mod backup;
 pub(crate) mod betw;
 pub(crate) mod care;
+pub(crate) mod category;
 pub(crate) mod cd;
 pub(crate) mod clear;
 pub(crate) mod clip;
@@ -62,10 +63,12 @@ pub(crate) mod nsheet;
 pub(crate) mod nssh;
 pub(crate) mod ntpkg;
 pub(crate) mod ntpx;
+pub(crate) mod open;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
+pub(crate) mod plugin;
 pub(crate) mod py_activate;
 pub(crate) mod py_deactivate;
 pub(crate) mod qel;
@@ -86,6 +89,7 @@ pub(crate) mod run;
 pub(crate) mod say;
 pub(crate) mod scan;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod serve;
 pub(crate) mod showcg;
 pub(crate) mod showenv;
@@ -126,31 +130,31 @@ pub(crate) mod wi;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.expansion.title".into(),
-        "SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:".into(),
+        "外壳扩展与快捷方式 [非命令]：".into(),
     );
     m.insert(
         "help.expansion.history".into(),
-        "!! ## Replace with the previous command".into(),
+        "!! ## 用上一条命令替换".into(),
     );
     m.insert(
         "help.expansion.range".into(),
-        "{1..5} ## 1 2 3 4 5 (numeric range)".into(),
+        "{1..5} ## 1 2 3 4 5（数字范围）".into(),
     );
     m.insert(
         "help.expansion.step".into(),
-        "{1..9..2} ## 1 3 5 7 9 (range with step)".into(),
+        "{1..9..2} ## 1 3 5 7 9（带步长的范围）".into(),
     );
     m.insert(
         "help.expansion.chars".into(),
-        "{a..e} / {A-Z} ## Character ranges".into(),
+        "{a..e} / {A-Z} ## 字符范围".into(),
     );
     m.insert(
         "help.expansion.list".into(),
-        "{png,jpg,ico} ## Comma-separated alternatives".into(),
+        "{png,jpg,ico} ## 逗号分隔的备选".into(),
     );
     m.insert(
         "help.expansion.lastarg".into(),
-        "Alt+. ## Insert previous command's last argument".into(),
+        "Alt+. ## 插入上一条命令的最后一个参数".into(),
     );
     m.insert(
         "help.expansion.lastargref".into(),
@@ -158,31 +162,31 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "help.expansion.cdback".into(),
-        "cd - ## Toggle between the last two directories".into(),
+        "cd - ## 在最近两个目录之间切换".into(),
     );
     m.insert(
         "help.expansion.preview".into(),
-        "Previews appear for !! and !? and for destructive brace-expanded commands".into(),
+        "!! 和 !? 以及会破坏数据的展开命令会显示预览".into(),
     );
     m.insert(
         "help.expansion.note".into(),
-        "Each brace alternative becomes its own command, joined with ' ; '".into(),
+        "每个花括号备选都会成为一条命令，用 ' ; ' 连接".into(),
     );
     m.insert(
         "help.expansion.example1".into(),
-        "sudo !! ## Repeat the previous command with sudo".into(),
+        "sudo !! ## 用 sudo 重做上一条命令".into(),
     );
     m.insert(
         "help.expansion.example2".into(),
-        "mkd pdir/shiyan{1..3} ## Create pdir/shiyan1, shiyan2 and shiyan3".into(),
+        "mkd pdir/shiyan{1..3} ## 创建 pdir/shiyan1、shiyan2 和 shiyan3".into(),
     );
     m.insert(
         "help.expansion.example3".into(),
-        "cp report.{md,pdf} backup/ ## Two cp commands (one per file)".into(),
+        "cp report.{md,pdf} backup/ ## 两条 cp 命令（每个文件一条）".into(),
     );
     m.insert(
         "help.expansion.example4".into(),
-        "cd src ; cd - ## Go to src, then back to the previous directory".into(),
+        "cd src ; cd - ## 先进入 src，再回到上一个目录".into(),
     );
     m.insert(
         "help.expansion.example5".into(),
@@ -194,5 +198,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.unknown_topic".into(),
         "未知帮助主题：'{}'。运行 'help' 查看全部。".into(),
+    );
+
+    m.insert(
+        "help.expansion.substitution".into(),
+        "$(cmd) ## 运行命令并把输出插入该行".into(),
+    );
+
+    m.insert(
+        "help.expansion.example6".into(),
+        "cd $(where) ## 进入存放 ntc 程序的目录".into(),
+    );
+
+    m.insert(
+        "help.expansion.example7".into(),
+        "say nice: $(spec | enhash sha256) ## nice: <spec 表的哈希>".into(),
     );
 }

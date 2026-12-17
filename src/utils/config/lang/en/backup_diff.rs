@@ -30,6 +30,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Backup #{} not found.".into(),
     );
 
+    m.insert("backup_diff.opening".into(), "Opening {}".into());
+
     m.insert(
         "backup_diff.open_manually".into(),
         "Open the file manually: {}".into(),

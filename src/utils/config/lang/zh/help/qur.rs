@@ -12,4 +12,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.qur.example1".into(),
         "qur *.rs -sxzg \"TODO|FIXME\" -dp ## 字面量、区分大小写、结尾匹配（组合标志）".into(),
     );
+
+    m.insert(
+        "help.context.qur.ignore_value".into(),
+        "-if/-ie/-id/-i 需要一个名称或通配符列表（例如 \"*.log,Makefile\"、\"node_modules/\"）。".into(),
+    );
+
 }

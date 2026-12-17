@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.footer".into(),
-        "Type 'help <command>' for details, 'help --all' for the full reference.".into(),
+        "Type 'help <command>' for details, 'help --category' for command groups, 'help --all' for the full reference.".into(),
     );
 
     m.insert(
@@ -228,6 +228,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.compact.open".into(),
+        "Open a file in the editor, or a page, folder or media in its app".into(),
+    );
+
+    m.insert(
         "help.compact.opencg".into(),
         "Open config.toml in the editor".into(),
     );
@@ -425,7 +430,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("help.compact.txtf".into(), "Display file content".into());
 
-    m.insert("help.compact.ui".into(), "Show current UI mode".into());
+    m.insert(
+        "help.compact.ui".into(),
+        "Switch UI mode (normal|modern)".into(),
+    );
 
     m.insert("help.compact.up".into(), "Upload a file".into());
 

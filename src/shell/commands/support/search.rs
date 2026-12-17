@@ -113,15 +113,24 @@ pub(crate) enum GsSort {
 fn tokenize_gs_args(args: &str) -> Vec<String> {
     let mut parts: Vec<String> = Vec::new();
     let mut current = String::new();
-    let mut in_quotes = false;
+    // Both quote kinds group a pattern with spaces; a quoted run is kept even
+    // when it is only whitespace, so `gs " "` searches for a space.
+    let mut quote: Option<char> = None;
     for ch in args.chars() {
-        match ch {
-            '"' => in_quotes = !in_quotes,
-            ' ' | '\t' if !in_quotes => {
-                if !current.is_empty() {
-                    parts.push(std::mem::take(&mut current));
-                }
+        if let Some(q) = quote {
+            if ch == q {
+                quote = None;
+            } else {
+                current.push(ch);
             }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            ' ' | '\t' if !current.is_empty() => {
+                parts.push(std::mem::take(&mut current));
+            }
+            ' ' | '\t' => {}
             _ => current.push(ch),
         }
     }
@@ -455,6 +464,22 @@ mod tests {
         assert_eq!(f.sort, Some(GsSort::Size));
         assert_eq!(f.max_depth, 3);
         assert!(f.paths.is_empty());
+    }
+
+    /// A whitespace-only pattern is a real pattern (`gs " "` finds spaces),
+    /// and both quote kinds group it.
+    #[test]
+    fn parse_gs_args_keeps_a_space_pattern() {
+        assert_eq!(parse_gs_args("\" \"").pattern, " ");
+        assert_eq!(parse_gs_args("' '").pattern, " ");
+        assert_eq!(parse_gs_args("\"  \"").pattern, "  ");
+        // A space pattern next to flags stays one token.
+        let a = parse_gs_args("\" \" -z");
+        assert_eq!(a.pattern, " ");
+        assert!(a.opts.case_sensitive);
+        // Ordinary patterns are unchanged.
+        assert_eq!(parse_gs_args("a b").pattern, "a b");
+        assert_eq!(parse_gs_args("\"a b\"").pattern, "a b");
     }
 
     #[test]

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
+  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
 </p>
 
-<h1 align="center">ntc 2.5.1</h1>
+<h1 align="center">ntc 2.5.2</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -82,42 +82,62 @@ cp report.{md,pdf} backup/    # 两条 cp 命令，每个文件一条
 
 `ntc` 会在运行 `!!` 前，以及运行展开后属于危险操作的命令前，打印重写后的命令行（`↳ …`），方便确认将要执行的内容。运行 `help expansion` 查看完整说明。
 
+同样的花括号写法也适用于 ntc 之外的一次性命令：`ntc mkf file{1..10}` 会创建十个文件。
+bash 会在 ntc 启动前展开括号；cmd 原样传给 ntc，由 ntc 展开。
+Windows PowerShell 会把未加引号的括号组当作 ScriptBlock 编码后传入，ntc 会将其还原，
+因此同一条命令在 PowerShell 中也能使用。在 PowerShell 中，无法解析或会被截断的写法需要加引号：
+`ntc mkd 'pdir/{a,b}'`，以及括号后还有内容的写法，例如 `ntc mkf 'file{1..10}.txt'`。
+
 ---
 
 ## 最新变化
 
-- `serve` 的每个服务现在都有**独立的默认端口**并绑定 `127.0.0.1`
-  （http-server 5080、files 5555、fake 6115、git 7124、igcare 9730 …）；
+- `open <路径>` 会在文件管理器中打开目录，把网页、图片、视频、文档、压缩包和程序
+  交给系统默认程序；其他文件（文本、源码或未知扩展名）都用 ntc 自带的编辑器打开，
+  `open -e`（`--edit`）可强制用编辑器打开任何文件。
+  直接输入 `index.html`、`src/` 或 `"my notes.md"` 也可以。
+  在 Windows 上，安装程序会把 ntc 加入资源管理器的**打开方式**列表。
+- `ran` 目标支持 `os = ["windows"]` 和 `os = ["linux@arch"]`：一个 `NTCRANFILE`
+  就能在任意平台驱动发布。不属于当前平台的目标会被拒绝，不适用的依赖会连同其子树跳过，
+  `ran check` 会报告拼错的平台或发行版。
+- `rmf *` 需要两次确认：先确认删除列出的匹配文件，再确认“真的确定吗”。
+  指定单个文件仍然不询问直接删除。
+- `rnmf` 和 `rnmd` 支持带空格的文件名：两个操作数都可以使用多个 `*` 和
+  `{mp3,mp4}` 扩展名集合，`rnmf -s " " -rp "_" -e "{mp3,mp4}"` 可原地改写文件名。
+- `ndb er` 会在数据库旁生成自包含的 `<db>.er.html` ER 图（卡片可拖动、外键高亮），
+  `serve ndb` 则直接在浏览器中展示同一张图，无需写出文件。
+- 每个 `serve` 服务都有**自己的默认端口**并绑定 `127.0.0.1`
+  （files 5555、http-server 5080、git 7124、igcare 9730 …）；
   只有传入 `--bind` 才会暴露到局域网。
-- `serve files` 为每次上传、下载、新建文件夹、重命名和删除打印含客户端 IP 的日志；
+- `serve files` 为每次传输和文件操作打印含客户端 IP 的日志；
   `--quiet` / `--no-log` 可将其关闭。
-- `serve mycom --all`（以及 `sys --all` / `top --all`）会在页面、文本报告和 JSON 中
-  加入 GPU 列表和当前 Wi-Fi 网络。
-- `txtf` 在以非 root/管理员身份运行时，将 `.env` 的值显示为 `NAME=******`。
-- `config env NAME=value` 现在与 `config env NAME value` 等效。
-- `ntpkg` 现在以 `docker` 安装 **Docker Desktop**；原有独立 CLI 包改名为
-  `docker-cli`，并新增 `postman` 包。
-- `serve <service> help` 显示该服务的全部旗标与示例（hinter 也会在每个服务名后
-  补全 `help`）。
+- `serve <service> help` 显示该服务的全部旗标和示例，hinter 也会在每个服务名后补全 `help`。
+- `ntpkg` 以 `docker` 安装 **Docker Desktop**（原独立 CLI 包改名为 `docker-cli`），
+  并新增 `postman`。
 - `git` 的 hinter 会补全 `branch`、`switch`、`log`、`reset` 和 `remote` 的旗标，
   `git log <flags>` 现在会调用真正的 git。
-- `serve mycom` 是带左侧导航的机器仪表盘（**Sys**、**Pid**、**This machine**、
-  **User path**、**System path**、**Startup**、**Env**）；`--allow-edit` 解锁启动项编辑，
-  修改 PATH 还需要管理员或 root 权限。
-- `serve calmath` 在浏览器中运行 shell 的数学引擎，并可对数据进行编码、解码或格式转换。
-- `serve igcare` 可在浏览器中编辑两份存储的忽略/关照列表，并导入导出 `.ntc.igcare`；
-  `--allow-edit`（仅回环）允许增删条目。
-- `serve deadlock` 在浏览器中解锁加密密码库：主密码只留在标签页内并随每次请求发送，
-  监听地址仅限回环。
-- `serve tutorial` 在浏览器中阅读引导课程：每一步的目标、要输入的命令、提示和另一条可试命令，
-  并准备好终端 `tutorial` 使用的沙盒；进度只保存在当前标签页。
-- `serve tutorial --full` 在页面里打开一个真实终端（仅回环）：服务端为每个会话保留一个 `ntc`
-  子进程，`cd`、别名和变量在步骤之间延续，步骤是否完成由教程本身判定。提示、跳过和重启仍在，
-  终端教程的允许清单同样生效。
-- `serve network` 是 Postman 风格的实验台：请求构建器（方法、URL、参数、标头、认证、请求体、超时）
-  带响应查看器和 cURL 复制，还有类型化 DNS 查询、端口扫描、网页路径扫描、ping 与 trace、
-  下载到文件与从文件上传、SMTP 测试，以及本机已安装的 nmap / tshark / hashcat / sqlmap。
-  凡是要运行本地程序或读写文件的功能都需要回环绑定。
+- `serve` 新增了多个服务：`mycom`（机器仪表盘）、`network`（Postman 风格实验台）、
+  `tutorial --full`（页面里的真实终端）、`deadlock`（浏览器密码库）、
+  `igcare`（忽略/关照列表编辑器）和 `calmath`（计算与格式转换）。
+- `ran add <target> -c "cmd"` 创建任务，只更新传入的标志（`-d`、`-os`、`-g`、`-b`）；
+  `ran edit <target>` 对已有任务做同样的事。TOML ranfile 中的注释会保留。
+- `todo append <n> "text"` 在任务 N 末尾追加文本；末尾的 `!` 或 `!!`
+  会设置任务优先级。
+- `enhash` 新增 `crc`（CRC-32，8 位十六进制）和 `ck`（POSIX `cksum`），
+  `fake` 新增 `hash_ck` 类型。
+- 在 ntc shell 之外，`ntc tp` 只输出所选路径，`ntc gos` / `ntc gosc` 则在
+  菜单之后输出所选路径且不显示目录树；因此 `cd "$(ntc tp work)"` 可用。
+  剪贴板不可用时，`ntc pathcp` 会输出路径。
+- 配置保存更安全：写入失败不会截断 `config.toml`，损坏的文件会保留为
+  `config.toml.corrupt-<stamp>`，损坏的 `ntconfig.toml` 不会被替换。
+- `help --category`（`help -c`）按类别分组显示命令——网络、导航、文件、
+  运行/别名、路径/配置、搜索、文本等；单独的 `help` 仍是紧凑列表，
+  `help --all` 仍是完整参考。类别标题已翻译为四种语言。
+- `txtf`、`txtc`、`view` 和 `viewf` 接受 `--betw A[:B]`，支持与 `betw`
+  相同的写法（单行、`f/s/h`、`l/g/e`、`m`、`fm/mf`、`ml/lm`、`10p` …），
+  `txtc` 还接受 `--head` 和 `--tail`。
+- `ui normal|modern` 切换界面字符：`ui normal`（默认）使用简易 ASCII
+  （`|--`、`+`、`=`、`|`、spinner `|/-\`），`ui modern` 使用完整的制表符字符。
 
 ---
 
@@ -190,6 +210,8 @@ GitHub Release 二进制文件。
 - GitHub Releases —— 适用于所有支持平台的预编译二进制文件：
   https://github.com/NuengCoder/ntc/releases
 - Windows 安装程序 —— 见下表
+- Discord —— 提问、反馈与发布消息：
+  https://discord.gg/gpUxpVuyV
 
 ---
 
@@ -221,10 +243,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. 验证来源
 cosign verify-blob \
-  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.1-linux-x86_64.tar.gz
+  ntc-v2.5.2-linux-x86_64.tar.gz
 ```
 
 **macOS：** Mach-O 未签名，因为没有免费的 Apple Developer ID 或公证服务。通过 npm/curl 下载不会设置 quarantine 属性，大多数用户不会遇到 Gatekeeper。浏览器下载请使用 **系统设置 → 隐私与安全性 → 仍要打开**（macOS 15+ 已移除右键打开绕过方式）。
@@ -251,5 +273,6 @@ ntc
 <p align="center">
   <a href="https://github.com/NuengCoder/ntc">GitHub</a> ·
   <a href="https://github.com/NuengCoder/ntc/releases">Releases</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://discord.gg/gpUxpVuyV">Discord</a>
 </p>

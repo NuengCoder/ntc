@@ -6,13 +6,23 @@ use crate::shell::help::print_cr;
 use crate::t;
 
 pub(crate) fn print_time_help_section() {
-    section_header("help.time.title");
-    usage("help.time.run");
-    usage("help.time.compare");
-    usage("help.time.bench");
-    usage("help.time.count");
-    usage("help.time.help");
-    outln!("  {}", crate::t!("help.time.note"));
+    print_section(
+        "help.time.title",
+        &[
+            "help.time.run",
+            "help.time.compare",
+            "help.time.bench",
+            "help.time.count",
+            "help.time.help",
+        ],
+        &["help.time.note"],
+        &[
+            "help.time.example1",
+            "help.time.example2",
+            "help.time.example3",
+            "help.time.example4",
+        ],
+    );
 }
 
 pub(crate) fn print_time_context_help(parts: &[&str], lowers: &[String]) -> bool {

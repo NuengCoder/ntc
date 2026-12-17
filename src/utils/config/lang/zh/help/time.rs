@@ -16,6 +16,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "time --count <时长> ## 倒计时（例如 30、90s、5m、1h30m）".into(),
     );
 
+    m.insert(
+        "help.time.example1".into(),
+        "time npm run build ## 运行命令并显示耗时".into(),
+    );
+
+    m.insert(
+        "help.time.example2".into(),
+        "time --bench 10 \"cargo build\" ## 运行 10 次并显示最小/最大/平均/中位数".into(),
+    );
+
+    m.insert(
+        "help.time.example3".into(),
+        "time \"npm test\" --compare \"npm t\" ## 比较两个命令".into(),
+    );
+
+    m.insert(
+        "help.time.example4".into(),
+        "time --count 25m ## 25 分钟倒计时".into(),
+    );
+
     m.insert("help.time.help".into(), "time --help ## 显示此帮助".into());
 
     m.insert(

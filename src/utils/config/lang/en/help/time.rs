@@ -17,6 +17,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.time.example1".into(),
+        "time npm run build ## Run a command and print its elapsed time".into(),
+    );
+
+    m.insert(
+        "help.time.example2".into(),
+        "time --bench 10 \"cargo build\" ## 10 runs, then min/max/mean/median".into(),
+    );
+
+    m.insert(
+        "help.time.example3".into(),
+        "time \"npm test\" --compare \"npm t\" ## Compare two commands".into(),
+    );
+
+    m.insert(
+        "help.time.example4".into(),
+        "time --count 25m ## 25-minute countdown".into(),
+    );
+
+    m.insert(
         "help.time.help".into(),
         "time --help ## Show this help".into(),
     );

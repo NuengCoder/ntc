@@ -56,6 +56,7 @@ pub(crate) mod ran;
 pub(crate) mod ranfile;
 pub(crate) mod report;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod skill;
 pub(crate) mod status;
 pub(crate) mod teleport;
@@ -94,6 +95,7 @@ pub fn build_map() -> HashMap<String, String> {
     cmd::nms::fill(&mut m);
     cmd::nsheet::fill(&mut m);
     cmd::nssh::fill(&mut m);
+    cmd::open::fill(&mut m);
     cmd::pathman::fill(&mut m);
     cmd::qr::fill(&mut m);
     cmd::qsc::fill(&mut m);
@@ -128,6 +130,7 @@ pub fn build_map() -> HashMap<String, String> {
     gosc::fill(&mut m);
     help::fill(&mut m);
     help::compact::fill(&mut m);
+    help::category::fill(&mut m);
     help::context::fill(&mut m);
     help::arc::fill(&mut m);
     help::autoup::fill(&mut m);
@@ -188,6 +191,7 @@ pub fn build_map() -> HashMap<String, String> {
     help::nssh::fill(&mut m);
     help::ntpkg::fill(&mut m);
     help::ntpx::fill(&mut m);
+    help::open::fill(&mut m);
     help::opencg::fill(&mut m);
     help::pathcp::fill(&mut m);
     help::ping::fill(&mut m);
@@ -213,6 +217,7 @@ pub fn build_map() -> HashMap<String, String> {
     help::say::fill(&mut m);
     help::scan::fill(&mut m);
     help::scr::fill(&mut m);
+    help::secops::fill(&mut m);
     help::serve::fill(&mut m);
     help::showcg::fill(&mut m);
     help::showenv::fill(&mut m);
@@ -273,6 +278,7 @@ pub fn build_map() -> HashMap<String, String> {
     ranfile::fill(&mut m);
     report::fill(&mut m);
     scr::fill(&mut m);
+    secops::fill(&mut m);
     skill::fill(&mut m);
     status::fill(&mut m);
     teleport::fill(&mut m);

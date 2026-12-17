@@ -42,4 +42,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.size.title".into(), "ຄຳສັ່ງ SIZE:".into());
+
+    m.insert(
+        "help.size.ignore".into(),
+        "size -i, --ignore <file|dir/> ## ເຊື່ອງໄຟລ໌ຕາມຊື່/glob; / ທ້າຍຊີ້ວ່າເປັນໂຟນເດີ".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_dir".into(),
+        "size -id, --ignore-dir <name|glob,...> ## ເຊື່ອງໂຟນເດີຕາມຊື່ ຫຼື glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_ext".into(),
+        "size -ie, --ignore-ext <ext,...> ## ເຊື່ອງໄຟລ໌ຕາມນາມສະກຸນ (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_file".into(),
+        "size -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
+    );
 }

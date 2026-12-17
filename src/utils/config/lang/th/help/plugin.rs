@@ -1,0 +1,68 @@
+use std::collections::HashMap;
+
+pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("help.plugin.title".into(), "คำสั่ง PLUGIN:".into());
+
+    m.insert(
+        "help.plugin.usage1".into(),
+        "plugin list ## แสดงปลั๊กอินที่ติดตั้ง เวอร์ชัน และสถานะ".into(),
+    );
+    m.insert(
+        "help.plugin.usage2".into(),
+        "plugin info <id> ## แสดงไฟล์แมนิเฟสต์ พาธ และสถานะความไว้ใจ".into(),
+    );
+    m.insert(
+        "help.plugin.usage3".into(),
+        "plugin install <dir|git-url> [--sha256 <hash>] ## ติดตั้งและตรวจสอบแฮชของแมนิเฟสต์ได้".into(),
+    );
+    m.insert(
+        "help.plugin.usage4".into(),
+        "plugin trust <id> ## บันทึกแฮชของแมนิเฟสต์และเปิดใช้ปลั๊กอิน".into(),
+    );
+    m.insert(
+        "help.plugin.usage5".into(),
+        "plugin untrust <id> ## ลบข้อมูลความไว้ใจและปิดใช้ปลั๊กอิน".into(),
+    );
+    m.insert(
+        "help.plugin.usage6".into(),
+        "plugin enable|disable <id> ## เปิดหรือปิดปลั๊กอินที่ไว้ใจแล้วโดยไม่ลบข้อมูล".into(),
+    );
+    m.insert(
+        "help.plugin.usage7".into(),
+        "plugin remove <id> ## ลบไดเรกทอรีปลั๊กอินและข้อมูลความไว้ใจ".into(),
+    );
+    m.insert(
+        "help.plugin.usage8".into(),
+        "plugin run <id> <command> [args...] ## รันคำสั่งของปลั๊กอิน".into(),
+    );
+    m.insert(
+        "help.plugin.usage9".into(),
+        "plugin <id> <command> [args...] ## รูปแบบสั้นของ plugin run".into(),
+    );
+
+    m.insert(
+        "help.plugin.note1".into(),
+        "ปลั๊กอินเป็นโปรเซสแยก พูด JSON-RPC 2.0 ผ่าน stdio และรันด้วยสิทธิ์ระบบของคุณ; .ntc/plugins ของโปรเจกต์จะโหลดหลังไว้ใจชัดเจนเท่านั้น".into(),
+    );
+    m.insert(
+        "help.plugin.note2".into(),
+        "ปลั๊กอินจะโหลดเมื่อแฮชของแมนิเฟสต์ตรงกับแฮชที่ไว้ใจ; ถ้าแก้ไขจะถูกทำเครื่องหมายว่าถูกแก้".into(),
+    );
+
+    m.insert(
+        "help.plugin.example1".into(),
+        "plugin install ./hello-plugin ## คัดลอกเข้าไปในที่เก็บ".into(),
+    );
+    m.insert(
+        "help.plugin.example2".into(),
+        "plugin trust com.example.hello ## ตรวจสอบแล้วไว้ใจและเปิดใช้".into(),
+    );
+    m.insert(
+        "help.plugin.example3".into(),
+        "plugin com.example.hello greet World ## รันคำสั่ง".into(),
+    );
+    m.insert(
+        "help.plugin.example4".into(),
+        "gs TODO | plugin com.example.hello filter ## คำสั่งปลั๊กอินอ่านข้อความจากท่อได้".into(),
+    );
+}

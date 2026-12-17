@@ -13,4 +13,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.qur.example1".into(),
         "qur *.rs -sxzg \"TODO|FIXME\" -dp ## ກົງຕົວ ແຍກຕົວພິມ ລົງທ້າຍ (ລວມແຟລັກ)".into(),
     );
+
+    m.insert(
+        "help.context.qur.ignore_value".into(),
+        "-if/-ie/-id/-i ຕ້ອງການລາຍຊື່ ຫຼື ໄວລ໌ກາດ (ເຊັ່ນ \"*.log,Makefile\", \"node_modules/\").".into(),
+    );
+
 }

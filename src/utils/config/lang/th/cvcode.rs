@@ -22,4 +22,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cvcode.usage_detailed".into(),
         "การใช้งาน: cvcode <จาก> <ข้อมูล> to <ถึง> [-o <ไฟล์>]".into(),
     );
+
+    m.insert(
+        "cvcode.formats".into(),
+        "รูปแบบ: b2, b10, b64 (base64), hex, url, utf8, utf16, ascii, plaintext (pt)".into(),
+    );
 }

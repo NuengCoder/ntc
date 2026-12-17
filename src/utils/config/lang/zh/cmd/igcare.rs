@@ -5,12 +5,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.igcare.example_export_all".into(),
-        "  igcare export --all myproject        # Creates myproject.ntc.igcare".into(),
+        "  igcare export --all myproject        # 生成 myproject.ntc.igcare".into(),
     );
 
     m.insert(
         "cmd.igcare.example_export_select".into(),
-        "  igcare export --select myproject     # Pick which categories to export".into(),
+        "  igcare export --select myproject     # 选择要导出的类别".into(),
     );
 
     m.insert(

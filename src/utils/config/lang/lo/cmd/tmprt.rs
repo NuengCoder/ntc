@@ -354,4 +354,72 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.tmprt.sensors.debug_none".into(),
         "LibreHardwareMonitor ຍັງບໍ່ໄດ້ຕິດຕັ້ງ - ເຮັດວຽກ 'tmprt sensors install' ກ່ອນ.".into(),
     );
+
+    m.insert(
+        "cmd.tmprt.city.status".into(),
+        "ເມືອງອາກາດເລີ່ມຕົ້ນ: {}".into(),
+    );
+
+    m.insert(
+        "cmd.tmprt.key.status".into(),
+        "ກຸນແຈ API OpenWeather: {}".into(),
+    );
+
+    m.insert(
+        "cmd.tmprt.sensors.admin_no".into(),
+        "ຜູ້ໃຊ້ທຳມະດາ".into(),
+    );
+
+    m.insert(
+        "cmd.tmprt.sensors.admin_yes".into(),
+        "ຜູ້ດູແລລະບົບ".into(),
+    );
+
+    m.insert(
+        "cmd.tmprt.sensors.debug_title".into(),
+        "ການກວດເຊັນເຊີ (LibreHardwareMonitor):".into(),
+    );
+
+    m.insert("cmd.tmprt.sensors.elevation".into(), "ການຍົກສິດ".into());
+
+    m.insert(
+        "cmd.tmprt.sensors.help_title".into(),
+        "ຄຳສັ່ງຍ່ອຍ tmprt sensors:".into(),
+    );
+
+    m.insert("cmd.tmprt.usage_title".into(), "ວິທີໃຊ້:".into());
+
+    m.insert("cmd.tmprt.weather.clouds".into(), "ເມກ".into());
+    m.insert("cmd.tmprt.weather.condition".into(), "ສະພາບ".into());
+    m.insert("cmd.tmprt.weather.coords".into(), "ພິກັດ".into());
+    m.insert("cmd.tmprt.weather.feels".into(), "ຮູ້ສຶກຄື".into());
+
+    m.insert(
+        "cmd.tmprt.weather.http_error".into(),
+        "OpenWeather ຜິດພາດ (HTTP {}): {}".into(),
+    );
+
+    m.insert("cmd.tmprt.weather.humidity".into(), "ຄວາມຊຸ່ມ".into());
+
+    m.insert(
+        "cmd.tmprt.weather.pressure".into(),
+        "ຄວາມກົດອາກາດ".into(),
+    );
+
+    m.insert(
+        "cmd.tmprt.weather.range".into(),
+        "ຕ່ຳສຸດ / ສູງສຸດ".into(),
+    );
+
+    m.insert("cmd.tmprt.weather.sunrise".into(), "ຕາເວັນຂຶ້ນ".into());
+    m.insert("cmd.tmprt.weather.sunset".into(), "ຕາເວັນຕົກ".into());
+    m.insert("cmd.tmprt.weather.temp".into(), "ອຸນຫະພູມ".into());
+    m.insert("cmd.tmprt.weather.title".into(), "ອາກາດ:".into());
+
+    m.insert(
+        "cmd.tmprt.weather.visibility".into(),
+        "ການມອງເຫັນ".into(),
+    );
+
+    m.insert("cmd.tmprt.weather.wind".into(), "ລົມ".into());
 }

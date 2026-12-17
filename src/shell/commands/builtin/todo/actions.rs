@@ -252,6 +252,87 @@ pub(super) fn cmd_add(args: &str, cwd: &Path) -> Result<bool> {
     Ok(false)
 }
 
+/// Append `addition` to the end of `existing`. A single space separates the
+/// old and new text. A trailing `!` / `!!` on the addition sets the task
+/// priority instead of staying in the text. Returns `None` when the addition
+/// is empty.
+pub(super) fn append_text(existing: &str, addition: &str) -> Option<(String, Option<u8>)> {
+    let (body, priority) = strip_priority_suffix(addition.trim());
+    if body.is_empty() {
+        return None;
+    }
+    let base = existing.trim_end();
+    let text = if base.is_empty() {
+        body
+    } else {
+        format!("{base} {body}")
+    };
+    Some((text, (priority > 0).then_some(priority)))
+}
+
+pub(super) fn cmd_append(args: &str, cwd: &Path) -> Result<bool> {
+    let args = args.trim();
+    let (num_part, rest) = match args.split_once(' ') {
+        Some((num, rest)) if !rest.trim().is_empty() => (num.trim(), rest.trim()),
+        _ => {
+            print_error(&t!("cmd.todo.append_usage"));
+            return Ok(false);
+        }
+    };
+    let n: usize = match num_part.parse() {
+        Ok(n) if n > 0 => n,
+        Ok(_) => {
+            print_error(&t!("cmd.todo.one_based"));
+            return Ok(false);
+        }
+        Err(_) => {
+            print_error(&t!("cmd.todo.append_usage"));
+            return Ok(false);
+        }
+    };
+
+    // Quotes are optional: an OS shell usually removes them before ntc sees
+    // the argv, so both `todo append 2 more` and `todo append 2 "more"` work.
+    let addition = match rest.strip_prefix('"') {
+        Some(after) => match after.find('"') {
+            Some(end) => {
+                let trailing = after[end + 1..].trim();
+                if !trailing.is_empty() {
+                    print_error(&t!("cmd.todo.unexpected_text", trailing));
+                    return Ok(false);
+                }
+                after[..end].trim()
+            }
+            None => {
+                print_error(&t!("cmd.todo.missing_quote"));
+                return Ok(false);
+            }
+        },
+        None => rest,
+    };
+
+    let mut tasks = load_tasks(cwd)?;
+    let task = match get_task_mut(&mut tasks, n) {
+        Ok(t) => t,
+        Err(e) => {
+            print_error(&e.to_string());
+            return Ok(false);
+        }
+    };
+    let Some((text, priority)) = append_text(&task.text, addition) else {
+        print_error(&t!("cmd.todo.append_usage"));
+        return Ok(false);
+    };
+    task.text = text;
+    if let Some(priority) = priority {
+        task.priority = priority;
+    }
+    let label = task.text.clone();
+    save_tasks(cwd, &tasks)?;
+    print_success(&t!("cmd.todo.task_appended", label));
+    Ok(false)
+}
+
 pub(super) fn cmd_done(args: &str, cwd: &Path) -> Result<bool> {
     let n = match parse_index(args, "cmd.todo.done_usage") {
         Ok(n) => n,

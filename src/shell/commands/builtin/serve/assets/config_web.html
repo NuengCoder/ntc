@@ -92,11 +92,13 @@ const LABELS = {
   color_enabled: "Color output",
   autosuggest_enabled: "Autosuggest",
   idle_hint_enabled: "Idle ghost typing",
+  exec_info_enabled: "Command execution info",
   git_integration_enabled: "Git integration",
   integration_shell_enabled: "Integrated shell",
   code_tools_enabled: "Code tool completions",
   dir_view_enabled: "Directory view",
   file_view_enabled: "File view",
+  auto_clear_screen: "Auto clear screen",
   intro_view_enabled: "Intro view",
   update_check_enabled: "Update check",
   auto_size_files: "Auto size (files)",
@@ -106,7 +108,12 @@ const LABELS = {
   file_watcher_enabled: "File watcher",
   watch_limit: "Watch limit",
   todo_format: "Todo format",
-  language: "Language"
+  language: "Language",
+  nfe_layout: "nfe layout",
+  nfe_thumb: "nfe thumbnail (cells)",
+  nfe_density: "nfe image density",
+  nfe_show_hidden: "nfe hidden files",
+  nfe_sort: "nfe sort order"
 };
 
 const HINTS = {
@@ -114,10 +121,17 @@ const HINTS = {
   max_depth: "1-20 levels for tree walks.",
   num_threads: "1-64 worker threads.",
   idle_hint_enabled: "What the empty prompt types after you stop.",
+  exec_info_enabled: "Show Executing, completed and exit notices around external commands.",
+  auto_clear_screen: "Clear the screen when cd, tp, tpb or gos draws the next tree.",
   watch_limit: "How many paths the watcher reports before trimming.",
   snip_name: "Pasted screenshots: <prefix>_1.png. Use 1-32 letters, digits, - or _.",
   todo_format: "Default format for the todo command.",
-  language: "Language packs reload immediately."
+  language: "Language packs reload immediately.",
+  nfe_layout: "Pane split for the nfe browser: half, wide or full.",
+  nfe_thumb: "Preview image width: fill the pane, or 16/24/32/48 cells.",
+  nfe_density: "Text-cell image density: auto, sextant or half.",
+  nfe_show_hidden: "List dotfiles/dot-dirs when nfe starts.",
+  nfe_sort: "Column nfe sorts by on startup: name, size, date or type."
 };
 
 const statusEl = document.getElementById("status");

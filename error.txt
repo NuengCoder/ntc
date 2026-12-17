@@ -1,16 +1,16 @@
-android: (ntc ran android)
-error: cannot find macro `anyhow` in this scope
-   --> src\shell\commands\support\path_env.rs:813:13
-    |
-813 |         Err(anyhow!("{}", t!("cmd.pathman.platform_unsupported")))
-    |             ^^^^^^
-    |
-    = note: `anyhow` is in scope, but it is a crate, not a macro
+[test ubuntu ci fail]
+failures:
 
-error: could not compile `ntc` (lib) due to 1 previous error
-note: If the build failed due to a missing target, you can run this command:
-note:
-note:     rustup target install aarch64-linux-android
+---- shell::commands::builtin::skill::skill::tests::harness_scan_reads_every_skill_folder stdout ----
 
-x Command exited with code: 101
-x [android] Command failed — aborting
+thread 'shell::commands::builtin::skill::skill::tests::harness_scan_reads_every_skill_folder' (5399) panicked at src/shell/commands/builtin/skill/skill/mod.rs:1265:9:
+assertion `left == right` failed
+  left: ["managed", "handmade"]
+ right: ["handmade", "managed"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shell::commands::builtin::skill::skill::tests::harness_scan_reads_every_skill_folder
+
+test result: FAILED. 2274 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 20.47s

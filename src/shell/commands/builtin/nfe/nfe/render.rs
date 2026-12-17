@@ -33,7 +33,10 @@ const PREVIEW_MAX_BYTES: u64 = 128 * 1024;
 /// Read at most `max_lines` lines from the head of `path`, streaming with a
 /// bounded buffer. Returns the lines plus whether more content follows;
 /// `None` means unreadable or not UTF-8.
-fn read_preview_lines(path: &std::path::Path, max_lines: usize) -> Option<(Vec<String>, bool)> {
+pub(crate) fn read_preview_lines(
+    path: &std::path::Path,
+    max_lines: usize,
+) -> Option<(Vec<String>, bool)> {
     use std::io::{BufRead, BufReader, Read};
 
     let file = std::fs::File::open(path).ok()?;
@@ -298,12 +301,10 @@ impl NfeState {
     }
 
     fn render_preview(&mut self, stdout: &mut impl Write) -> std::io::Result<()> {
-        let num_w = self.line_number_width();
-        let list_w = self.list_width();
         let preview_w = self.preview_width();
         let list_h = self.list_height();
         let content_top = 1;
-        let preview_x = num_w + list_w + 1;
+        let preview_x = self.preview_x();
 
         let theme = crate::utils::theme::ThemeManager::current();
         let bg = theme.editor.run_panel_bg.to_crossterm();
@@ -330,7 +331,11 @@ impl NfeState {
                 {
                     let (cw, ch) =
                         crate::shell::commands::builtin::nfe::nfe::sixel::cell_pixel_size();
-                    let key = (path.clone(), preview_w, list_h, cw, ch);
+                    // Pixel blits are thumbnails too: fixed nominal
+                    // width, centred in whatever the pane gives us.
+                    let blit_w = self.preview_blit_width();
+                    // Key on the blit width: `t` must rebuild the blit.
+                    let key = (path.clone(), blit_w, list_h, cw, ch, self.preview_zoom());
                     let shown = self.panel_shown.clone();
                     if shown.as_ref() != Some(&key) {
                         if shown.is_some() {
@@ -350,15 +355,20 @@ impl NfeState {
                             crate::utils::theme::ThemeColor::Rgb { r, g, b } => (r, g, b),
                             _ => (0, 0, 0),
                         };
-                        self.build_panel_seq(&path, preview_w, list_h, cw, ch, bg_rgb);
+                        self.build_panel_seq(&path, blit_w, list_h, cw, ch, bg_rgb);
                         if let Some(blit) = self
                             .panel_seq
                             .as_ref()
                             .and_then(|(k, b)| (*k == key).then(|| b.clone()))
                         {
+                            // Pixel protocols paint from the cursor cell:
+                            // centre the blit on both axes.
+                            let (bw, bh) = self.panel_geom.unwrap_or((blit_w, list_h));
+                            let bx = preview_x + preview_w.saturating_sub(bw) / 2;
+                            let by = content_top + list_h.saturating_sub(bh) / 2;
                             match blit {
                                 crate::shell::commands::builtin::nfe::nfe::state::PanelBlit::Sixel(seq) => {
-                                    queue!(stdout, MoveTo(preview_x as u16, content_top as u16))?;
+                                    queue!(stdout, MoveTo(bx as u16, by as u16))?;
                                     stdout.flush()?;
                                     stdout.write_all(seq.as_bytes())?;
                                     stdout.flush()?;
@@ -367,12 +377,21 @@ impl NfeState {
                                     queue!(
                                         stdout,
                                         Print(crate::shell::commands::builtin::nfe::nfe::kitty::delete_cmd()),
-                                        MoveTo(preview_x as u16, content_top as u16),
+                                        MoveTo(bx as u16, by as u16),
                                     )?;
                                     stdout.flush()?;
                                     for chunk in &chunks {
                                         stdout.write_all(chunk.as_bytes())?;
                                     }
+                                    stdout.flush()?;
+                                }
+                                crate::shell::commands::builtin::nfe::nfe::state::PanelBlit::Iip(seq) => {
+                                    // OSC 1337 anchors to the cells at the
+                                    // cursor and is erased with them, so no
+                                    // delete command is needed.
+                                    queue!(stdout, MoveTo(bx as u16, by as u16))?;
+                                    stdout.flush()?;
+                                    stdout.write_all(seq.as_bytes())?;
                                     stdout.flush()?;
                                 }
                             }
@@ -404,6 +423,7 @@ impl NfeState {
                 }
             }
             self.panel_seq = None;
+            self.panel_geom = None;
         }
 
         for i in 0..list_h {
@@ -520,12 +540,10 @@ impl NfeState {
         img: &crate::shell::commands::builtin::nfe::nfe::image::ImagePreview,
     ) -> std::io::Result<()> {
         use crossterm::style::Color;
-        let num_w = self.line_number_width();
-        let list_w = self.list_width();
         let preview_w = self.preview_width();
         let list_h = self.list_height();
         let content_top = 1;
-        let preview_x = num_w + list_w + 1;
+        let preview_x = self.preview_x();
 
         let theme = crate::utils::theme::ThemeManager::current();
         let bg = theme.editor.run_panel_bg.to_crossterm();
@@ -547,15 +565,23 @@ impl NfeState {
             ResetColor,
         )?;
 
-        let max_cells = max_w.min(img.cells_wide());
-        for i in 1..list_h {
-            let img_row = self.preview_scroll + (i - 1);
-            if img_row >= img.rows.len() {
-                break;
-            }
-            let row = content_top + i;
-            for (dx, cell) in img.rows[img_row].iter().take(max_cells).enumerate() {
-                let x = preview_x + dx;
+        // Show a pane-sized window of the (possibly zoomed) grid: the
+        // centre of a zoomed image, the whole fitted one at 1x. Both axes
+        // centre whatever is left over instead of pinning to the corner.
+        let img_w = img.cells_wide();
+        let img_h = img.rows.len();
+        let avail = list_h.saturating_sub(1);
+        let vis_w = max_w.min(img_w);
+        let vis_h = avail.min(img_h);
+        let ox = img_w.saturating_sub(max_w) / 2;
+        let oy = img_h.saturating_sub(avail) / 2;
+        let pad_x = max_w.saturating_sub(vis_w) / 2;
+        let pad_y = avail.saturating_sub(vis_h) / 2;
+        for i in 0..vis_h {
+            let img_row = oy + i;
+            let row = content_top + 1 + pad_y + i;
+            for (dx, cell) in img.rows[img_row].iter().skip(ox).take(vis_w).enumerate() {
+                let x = preview_x + pad_x + dx;
                 let cell_fg = Color::Rgb {
                     r: cell.fg.0,
                     g: cell.fg.1,
@@ -682,9 +708,23 @@ impl NfeState {
                 None
             }
         };
+        #[cfg(feature = "image")]
+        let iip_blit: Option<(
+            String,
+            crate::shell::commands::builtin::nfe::nfe::image::BlitGeom,
+        )> = {
+            use crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend;
+            if self.viewer_backend() == PixelBackend::Iip && self.viewer_src.is_some() {
+                let (gw, gh) = self.viewer_dims();
+                let (cw, ch) = crate::shell::commands::builtin::nfe::nfe::sixel::cell_pixel_size();
+                self.iip_seq(gw, gh, cw, ch)
+            } else {
+                None
+            }
+        };
         let paints_grid = self.viewer_grid.is_some();
         #[cfg(feature = "image")]
-        let paints_pixels = sixel_blit.is_some() || kitty_blit.is_some();
+        let paints_pixels = sixel_blit.is_some() || kitty_blit.is_some() || iip_blit.is_some();
         #[cfg(not(feature = "image"))]
         let paints_pixels = false;
         if paints_pixels || paints_grid {
@@ -720,13 +760,18 @@ impl NfeState {
         let backend_label = {
             #[cfg(feature = "image")]
             {
-                match self.viewer_backend() {
-                    crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Kitty => "kitty".to_string(),
-                    crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Sixel => "sixel".to_string(),
-                    crate::shell::commands::builtin::nfe::nfe::sixel::PixelBackend::Sextant => match self.preview_mode {
-                        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant => "sextant".to_string(),
-                        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half => "half".to_string(),
-                    },
+                let backend = self.viewer_backend();
+                if backend.is_pixels() {
+                    backend.label().to_string()
+                } else {
+                    match self.preview_mode {
+                        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant => {
+                            "sextant".to_string()
+                        }
+                        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half => {
+                            "half".to_string()
+                        }
+                    }
                 }
             }
             #[cfg(not(feature = "image"))]
@@ -752,7 +797,7 @@ impl NfeState {
         )?;
 
         #[cfg(feature = "image")]
-        if kitty_blit.is_some() || sixel_blit.is_some() {
+        if kitty_blit.is_some() || sixel_blit.is_some() || iip_blit.is_some() {
             // Kitty first: a fresh payload deletes the previous
             // placement, then transmits at the target cell. Cursor must
             // be placed (and flushed) before the final chunk lands.
@@ -766,6 +811,23 @@ impl NfeState {
                 for chunk in &chunks {
                     stdout.write_all(chunk.as_bytes())?;
                 }
+                stdout.flush()?;
+                self.paint_box(
+                    stdout,
+                    g.pad_x,
+                    1 + g.pad_y,
+                    g.w,
+                    g.h,
+                    cols,
+                    rows,
+                    border_fg,
+                    bg,
+                )?;
+            } else if let Some((seq, g)) = iip_blit {
+                // OSC 1337 is placed at the cursor and sized in cells.
+                queue!(stdout, MoveTo(g.pad_x as u16, (1 + g.pad_y) as u16))?;
+                stdout.flush()?;
+                stdout.write_all(seq.as_bytes())?;
                 stdout.flush()?;
                 self.paint_box(
                     stdout,
@@ -818,8 +880,19 @@ impl NfeState {
                 crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half => (1u32, 2u32),
             };
             let (samp_w, samp_h) = self.viewer_samp;
-            let shown_w = grid.rows.first().map(|r| r.len()).unwrap_or(0).min(gw);
-            let shown_h = grid.rows.len().min(gh);
+            // Only the cells that actually carry samples count as the
+            // image: the fitted view is smaller than the screen in one
+            // axis, and centring must use that, not the full grid.
+            let vis_cols = (samp_w / sx) as usize;
+            let vis_rows = (samp_h / sy) as usize;
+            let shown_w = grid
+                .rows
+                .first()
+                .map(|r| r.len())
+                .unwrap_or(0)
+                .min(gw)
+                .min(vis_cols.max(1));
+            let shown_h = grid.rows.len().min(gh).min(vis_rows.max(1));
             let pad_x = gw.saturating_sub(shown_w) / 2;
             let pad_y = gh.saturating_sub(shown_h) / 2;
             self.paint_box(
@@ -959,12 +1032,144 @@ impl NfeState {
         lines
     }
 
+    /// Adopt a finished preload entry for `entry`. `false` means a
+    /// miss: the caller computes synchronously and stores the result,
+    /// so a cold start is only slower, never different.
+    fn adopt_preloaded(
+        &mut self,
+        entry: &crate::shell::commands::builtin::nfe::nfe::state::FileEntry,
+    ) -> bool {
+        use crate::shell::commands::builtin::nfe::nfe::preload::{self, GridResult, Preview};
+        if crate::shell::commands::builtin::nfe::nfe::image::is_image_file(&entry.path) {
+            // Pixel backends build their payload lazily in the render
+            // path (and key it themselves); only text cells preload.
+            if self.viewer_backend().is_pixels() {
+                return false;
+            }
+            let (w, h) = self.preview_grid_size();
+            let Some(key) = preload::grid_key(&entry.path, w, h, self.preview_mode) else {
+                return false;
+            };
+            return match preload::get_grid(&key) {
+                Some(GridResult::Grid(grid)) => {
+                    self.preview_image = Some(grid);
+                    true
+                }
+                Some(GridResult::Failed(msg)) => {
+                    self.preview_content = vec![msg];
+                    true
+                }
+                None => false,
+            };
+        }
+        if crate::filetype::is_supported_format(&entry.path) {
+            let max_lines = self.list_height() * 2;
+            let Some(key) = preload::text_key(&entry.path, max_lines) else {
+                return false;
+            };
+            return match preload::get_text(&key) {
+                Some(Preview::Text(lines)) => {
+                    self.preview_content = lines;
+                    true
+                }
+                Some(Preview::Failed(msg)) => {
+                    self.preview_content = vec![msg];
+                    true
+                }
+                _ => false,
+            };
+        }
+        false
+    }
+
+    /// Queue background previews for the visible page.
+    fn prefetch_page(&mut self, gen: u64) {
+        use crate::shell::commands::builtin::nfe::nfe::preload;
+        let list_h = self.list_height();
+        let start = self.scroll.min(self.entries.len());
+        let end = (self.scroll + list_h).min(self.entries.len());
+        let (w, h) = self.preview_grid_size();
+        let text_backend = !self.viewer_backend().is_pixels();
+        let mut queued = 0usize;
+        for entry in &self.entries[start..end] {
+            if queued >= 12 {
+                break;
+            }
+            if entry.is_dir {
+                preload::request_listing(&entry.path, gen);
+            } else if crate::shell::commands::builtin::nfe::nfe::image::is_image_file(&entry.path) {
+                if text_backend {
+                    if let Some(key) = preload::grid_key(&entry.path, w, h, self.preview_mode) {
+                        preload::request_grid(key, w, h, gen);
+                    }
+                }
+            } else if crate::filetype::is_supported_format(&entry.path) {
+                if let Some(key) = preload::text_key(&entry.path, list_h * 2) {
+                    preload::request_text(key, gen);
+                }
+            } else {
+                continue;
+            }
+            queued += 1;
+        }
+    }
+
+    /// Preload pump: called on every idle tick of the event loop.
+    /// Returns true when a preview became available for the newly
+    /// selected row (the caller then repaints).
+    pub fn tick(&mut self) -> bool {
+        if self.help_visible || self.viewer_active {
+            return false;
+        }
+        let stamp = (
+            self.current_dir.clone(),
+            self.preview_grid_width(),
+            self.list_height(),
+            self.in_find,
+            matches!(
+                self.preview_mode,
+                crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half
+            ),
+        );
+        if self.prefetch_stamp.as_ref() != Some(&stamp) {
+            self.prefetch_stamp = Some(stamp);
+            // A new window abandons the old queue: fast scrolling must
+            // not finish previews the user has already passed.
+            let gen = crate::shell::commands::builtin::nfe::nfe::preload::bump_generation();
+            self.prefetch_page(gen);
+        }
+        let stale = self
+            .current_entry()
+            .map(|e| self.preview_file.as_ref() != Some(&e.path))
+            .unwrap_or(false);
+        if !stale {
+            return false;
+        }
+        let Some(entry) = self.current_entry().cloned() else {
+            return false;
+        };
+        if self.adopt_preloaded(&entry) {
+            self.preview_scroll = 0;
+            self.preview_file = Some(entry.path);
+            return true;
+        }
+        false
+    }
+
     pub fn load_preview_content(&mut self) {
         self.preview_scroll = 0;
         self.preview_content.clear();
         self.preview_image = None;
         let entry = self.current_entry().cloned();
         if let Some(entry) = entry {
+            // Preloaded results are adopted without any I/O; a cold
+            // miss computes synchronously (same answer, just later).
+            if !entry.is_dir {
+                if self.adopt_preloaded(&entry) {
+                    self.preview_file = Some(entry.path);
+                    return;
+                }
+            }
             if entry.is_dir {
                 self.preview_content = self.render_dir_preview_lines(&entry);
             } else if crate::shell::commands::builtin::nfe::nfe::image::is_image_file(&entry.path) {
@@ -979,29 +1184,39 @@ impl NfeState {
                     self.preview_content.clear();
                     self.preview_image = None;
                     self.panel_seq = None;
+                    self.panel_geom = None;
                 } else {
                     #[cfg(feature = "image")]
                     {
-                        let w = self.preview_width().saturating_sub(1).max(8);
-                        let h = self.list_height().saturating_sub(1).max(4);
-                        match self.preview_mode {
-                            crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant => {
-                                match crate::shell::commands::builtin::nfe::nfe::image::load_sextants(&entry.path, w, h) {
-                                    Ok(prev) => self.preview_image = Some(prev),
-                                    Err(e) => {
-                                        self.preview_content =
-                                            vec![format!("(cannot preview image: {})", e)];
-                                    }
-                                }
-                            }
-                            crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half => {
-                                match crate::shell::commands::builtin::nfe::nfe::image::load_halfblock(&entry.path, w, h) {
-                                    Ok(prev) => self.preview_image = Some(prev),
-                                    Err(e) => {
-                                        self.preview_content =
-                                            vec![format!("(cannot preview image: {})", e)];
-                                    }
-                                }
+                        let (w, h) = self.preview_grid_size();
+                        let result = crate::shell::commands::builtin::nfe::nfe::image::load_grid(
+                            &entry.path,
+                            w,
+                            h,
+                            self.preview_mode,
+                        );
+                        // Park the sync result in the preload cache so
+                        // the same row never decodes twice.
+                        if let Some(key) = crate::shell::commands::builtin::nfe::nfe::preload::grid_key(
+                            &entry.path,
+                            w,
+                            h,
+                            self.preview_mode,
+                        ) {
+                            let cached = match &result {
+                                Ok(prev) => crate::shell::commands::builtin::nfe::nfe::preload::Preview::Grid(prev.clone()),
+                                Err(e) => crate::shell::commands::builtin::nfe::nfe::preload::Preview::Failed(format!(
+                                    "(cannot preview image: {})",
+                                    e
+                                )),
+                            };
+                            crate::shell::commands::builtin::nfe::nfe::preload::put_grid(key, cached);
+                        }
+                        match result {
+                            Ok(prev) => self.preview_image = Some(prev),
+                            Err(e) => {
+                                self.preview_content =
+                                    vec![format!("(cannot preview image: {})", e)];
                             }
                         }
                     }
@@ -1014,17 +1229,37 @@ impl NfeState {
                 }
             } else if crate::filetype::is_supported_format(&entry.path) {
                 let max_lines = self.list_height() * 2;
-                match read_preview_lines(&entry.path, max_lines) {
+                // Read once, then park it in the preload cache so a
+                // revisit (cursor up/down, re-filter) never re-reads.
+                let key = crate::shell::commands::builtin::nfe::nfe::preload::text_key(
+                    &entry.path,
+                    max_lines,
+                );
+                let value = match read_preview_lines(&entry.path, max_lines) {
                     Some((mut lines, truncated)) => {
                         if truncated {
                             lines.push("... (file truncated)".to_string());
                         }
-                        self.preview_content = lines;
+                        crate::shell::commands::builtin::nfe::nfe::preload::Preview::Text(lines)
                     }
-                    None => {
-                        self.preview_content = vec!["(cannot read file)".to_string()];
-                    }
+                    None => crate::shell::commands::builtin::nfe::nfe::preload::Preview::Failed(
+                        "(cannot read file)".to_string(),
+                    ),
+                };
+                if let Some(key) = key {
+                    crate::shell::commands::builtin::nfe::nfe::preload::put_text(key, value.clone());
                 }
+                self.preview_content = match value {
+                    crate::shell::commands::builtin::nfe::nfe::preload::Preview::Text(lines) => {
+                        lines
+                    }
+                    crate::shell::commands::builtin::nfe::nfe::preload::Preview::Failed(msg) => {
+                        vec![msg]
+                    }
+                    crate::shell::commands::builtin::nfe::nfe::preload::Preview::Grid(_) => {
+                        Vec::new()
+                    }
+                };
             } else {
                 self.preview_content = vec!["(binary file)".to_string()];
             }
@@ -1387,7 +1622,8 @@ impl NfeState {
             bl("  e r d n m       Open, rename, delete, new file/dir", bw),
             bs(bw),
             bl("  VIEW", bw),
-            bl("  i s S v V       Hidden, sort, direction, image, view", bw),
+            bl("  i s S v V p     Hidden, sort, dir, image, view, layout", bw),
+            bl("  t               Image thumbnail width", bw),
             bl("  +/-/0   o       Zoom in/out/fit, open in OS viewer", bw),
             bl("  F5              Refresh", bw),
             bs(bw),

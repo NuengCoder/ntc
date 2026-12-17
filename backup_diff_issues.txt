@@ -1,0 +1,27 @@
+backup diff:
+==================================================
+Select a backup to diff against current project
+==================================================
+ 1. Backup #1 — 2026-12-15 11:02:27 — 13.70 MB — 1911 files
+  0. Cancel
+
+Select backup (1-1): 1
+i Comparing current project with backup #1...
++ Diff report saved to: C:\Users\Trivico\Desktop\ntc_ntc_backup_1.html
+'\\?\C:\Users\Trivico\Desktop\NTCLI\ntc'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+
+
+i want it to be like:
+==================================================
+Select a backup to diff against current project
+==================================================
+ 1. Backup #1 — 2026-12-15 11:02:27 — 13.70 MB — 1911 files
+  0. Cancel
+
+Select backup (1-1): 1
+i Comparing current project with backup #1...
++ Diff report saved to: C:\Users\Trivico\Desktop\ntc_ntc_backup_1.html
+'\\?\C:\Users\Trivico\Desktop\NTCLI\ntc'
+i Opening C:\Users\Trivico\Desktop\ntc_ntc_backup_1.html

@@ -159,6 +159,33 @@ pub(super) fn config_debug(args: &str) -> Result<bool> {
     Ok(false)
 }
 
+/// `config info [on|off]`: show or hide the notices around external commands
+/// (`Executing:`, completion and exit lines). ON is the historical behaviour.
+pub(super) fn config_exec_info(args: &str) -> Result<bool> {
+    if args.is_empty() {
+        println!(
+            "{}",
+            t!(
+                "msg.setInfo.status",
+                on_off(Config::global_get_exec_info_enabled())
+            )
+        );
+    } else {
+        match Config::parse_on_off(args) {
+            Some(state) => {
+                Config::global_set_exec_info_enabled(state);
+                if state {
+                    print_success(&t!("msg.setInfo.on"));
+                } else {
+                    print_warning(&t!("msg.setInfo.off"));
+                }
+            }
+            None => print_error(&t!("msg.setInfo.error")),
+        }
+    }
+    Ok(false)
+}
+
 pub(super) fn config_integration_shell(args: &str) -> Result<bool> {
     if args.is_empty() {
         let state = if Config::global_get_integration_shell_enabled() {
@@ -329,6 +356,34 @@ pub(super) fn config_dir_view(args: &str) -> Result<bool> {
                 print_warning(&t!("msg.setDV.off"));
             }
             _ => print_error(&t!("msg.setDV.error")),
+        }
+    }
+    Ok(false)
+}
+
+/// `config auto_clear_screen [on|off]` (also `acs`): whether navigation
+/// commands (`cd`, `tp`, `tpb`, `gos`) wipe the screen before drawing the new
+/// tree. ON is the historical behaviour; OFF keeps the scrollback.
+pub(super) fn config_auto_clear_screen(args: &str) -> Result<bool> {
+    if args.is_empty() {
+        println!(
+            "{}",
+            t!(
+                "msg.setACS.status",
+                on_off(Config::global_get_auto_clear_screen())
+            )
+        );
+    } else {
+        match Config::parse_on_off(args) {
+            Some(state) => {
+                Config::global_set_auto_clear_screen(state);
+                if state {
+                    print_success(&t!("msg.setACS.on"));
+                } else {
+                    print_warning(&t!("msg.setACS.off"));
+                }
+            }
+            None => print_error(&t!("msg.setACS.error")),
         }
     }
     Ok(false)
@@ -518,6 +573,86 @@ pub(super) fn parse_size_action(args: &str) -> Option<SizeAction> {
         }
         _ => None,
     }
+}
+
+/// `config nfe`: defaults for the nfe browser — pane layout, image
+/// thumbnail width (cells) and image density. Bare `config nfe` shows
+/// the current defaults.
+pub(super) fn config_nfe(args: &str) -> Result<bool> {
+    let args = args.trim();
+    if args.is_empty() {
+        // One row per setting: easier to scan than a packed sentence.
+        println!("{}", t!("msg.setNfe.header"));
+        println!(
+            "{}",
+            t!("msg.setNfe.layout", Config::global_get_nfe_layout())
+        );
+        println!(
+            "{}",
+            t!(
+                "msg.setNfe.thumb",
+                crate::config::nfe_thumb_label(Config::global_get_nfe_thumb())
+            )
+        );
+        println!(
+            "{}",
+            t!("msg.setNfe.density", Config::global_get_nfe_density())
+        );
+        println!(
+            "{}",
+            t!(
+                "msg.setNfe.hidden",
+                on_off(Config::global_get_nfe_show_hidden())
+            )
+        );
+        println!(
+            "{}",
+            t!("msg.setNfe.sort", Config::global_get_nfe_sort())
+        );
+        return Ok(false);
+    }
+    let (key, value) = args.split_once(char::is_whitespace).unwrap_or((args, ""));
+    let value = value.trim().to_lowercase();
+    match (key.to_lowercase().as_str(), value.as_str()) {
+        ("layout" | "l", v) if crate::config::VALID_NFE_LAYOUTS.contains(&v) => {
+            Config::global_set_nfe_layout(v);
+            print_success(&t!("msg.setNfe.set", "layout", v));
+        }
+        ("density" | "grid" | "d", v) if crate::config::VALID_NFE_DENSITIES.contains(&v) => {
+            Config::global_set_nfe_density(v);
+            print_success(&t!("msg.setNfe.set", "density", v));
+        }
+        ("hidden" | "show_hidden" | "h", v) => match Config::parse_on_off(v) {
+            Some(state) => {
+                Config::global_set_nfe_show_hidden(state);
+                print_success(&t!("msg.setNfe.set", "hidden", on_off(state)));
+            }
+            None => print_error(&t!("msg.setNfe.error", value)),
+        },
+        ("sort" | "s", v) if crate::config::VALID_NFE_SORTS.contains(&v) => {
+            Config::global_set_nfe_sort(v);
+            print_success(&t!("msg.setNfe.set", "sort", v));
+        }
+        ("thumb" | "thumbnail" | "t", v) => {
+            let parsed = match v {
+                "fill" | "pane" | "auto" => Some(0),
+                _ => v.parse::<usize>().ok(),
+            };
+            match parsed {
+                Some(n) if crate::config::NFE_THUMB_SIZES.contains(&n) => {
+                    Config::global_set_nfe_thumb(n);
+                    print_success(&t!(
+                        "msg.setNfe.set",
+                        "thumb",
+                        crate::config::nfe_thumb_label(n)
+                    ));
+                }
+                _ => print_error(&t!("msg.setNfe.error", value)),
+            }
+        }
+        _ => print_error(&t!("msg.setNfe.error", args)),
+    }
+    Ok(false)
 }
 
 pub(super) fn config_update_check(args: &str) -> Result<bool> {

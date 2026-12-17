@@ -17,8 +17,9 @@ pub(crate) fn apply_igcare(
     } else {
         let mut count = 0;
         for item in args.split(',').map(|s| s.trim()).filter(|s| !s.is_empty()) {
-            if action(item, scope).is_ok() {
-                count += 1;
+            match action(item, scope) {
+                Ok(()) => count += 1,
+                Err(e) => crate::output::print_error(&e.to_string()),
             }
         }
         Config::reload_global();

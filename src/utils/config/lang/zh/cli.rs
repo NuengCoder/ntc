@@ -971,4 +971,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cli.usage.input".into(),
         " ntc -i <路径> [-o <输出>]".into(),
     );
+
+    m.insert(
+        "cli.new.usage_here".into(),
+        "  ntc --here                在当前目录启动交互式外壳".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_path".into(),
+        "  ntc -p, --path <path>     在 <path> 启动交互式外壳".into(),
+    );
+
+    m.insert("cli.path.missing".into(), "缺少 -p/--path 的值".into());
+
+    m.insert("cli.path.not_a_directory".into(), "不是目录：{}".into());
 }

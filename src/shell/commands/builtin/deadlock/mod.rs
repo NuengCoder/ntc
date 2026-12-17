@@ -8,6 +8,7 @@ pub(crate) mod completion;
 #[allow(clippy::module_inception)] // engine submodule keeps its name for grep-ability
 pub(crate) mod deadlock;
 pub(crate) mod help;
+pub(crate) mod hinter;
 
 use crate::navigator::Navigator;
 use crate::output::print_error;

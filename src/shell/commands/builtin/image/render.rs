@@ -51,14 +51,13 @@ fn display_viewport(term_w: u16, term_h: u16) -> (usize, usize) {
 /// Cell dims preserving aspect for a `cols × rows` cell grid whose
 /// cells pack `sx × sy` sub-pixels: `(cols, rows)` for an `ow × oh`
 /// image fitted inside `(vw, vh)`. Pure for testability.
-fn fit_cells(ow: u32, oh: u32, vw: usize, vh: usize, sx: u32, sy: u32) -> (usize, usize) {
+/// Fit into the viewport using the shared text-cell aspect model (a
+/// cell is 1 wide × 2 tall), so the inline preview is not stretched.
+fn fit_cells(ow: u32, oh: u32, vw: usize, vh: usize) -> (usize, usize) {
     if ow == 0 || oh == 0 {
         return (vw.min(80), vh.min(40));
     }
-    let scale = ((vw as f32 * sx as f32) / ow as f32).min((vh as f32 * sy as f32) / oh as f32);
-    let cols = ((ow as f32 * scale / sx as f32) as usize).clamp(1, vw);
-    let rows = ((oh as f32 * scale / sy as f32) as usize).clamp(1, vh);
-    (cols, rows)
+    crate::shell::commands::builtin::nfe::nfe::image::fit_cells(ow, oh, vw, vh)
 }
 
 /// Paint one sextant grid row with raw 24-bit ANSI colors:
@@ -110,11 +109,7 @@ fn display_image(path: &std::path::Path, force_sixel: bool) -> Result<()> {
         None,
     );
     if force_sixel && detected != PixelBackend::Sixel {
-        let label = match detected {
-            PixelBackend::Kitty => "kitty",
-            PixelBackend::Sixel => "sixel",
-            PixelBackend::Sextant => "sextants",
-        };
+        let label = detected.label();
         print_warning(&t!("cmd.image.sixel_forced_warn", label));
     }
     let backend = if force_sixel {
@@ -181,14 +176,42 @@ fn display_image(path: &std::path::Path, force_sixel: bool) -> Result<()> {
             println!();
             io::stdout().flush()?;
         }
+        PixelBackend::Iip => {
+            println!(
+                "{}",
+                t!("cmd.image.displaying", name, ow, oh, "iip").dimmed()
+            );
+            // Same conservative 8x16 cell estimate as the other pixel
+            // paths (cooked shell never runs a CSI 14 t query).
+            let scale =
+                ((vw as f32 * 8.0) / ow.max(1) as f32).min((vh as f32 * 16.0) / oh.max(1) as f32);
+            let dw = ((ow as f32 * scale) as u32).clamp(1, vw as u32 * 8);
+            let dh = ((oh as f32 * scale) as u32).clamp(1, vh as u32 * 16);
+            let img = image::open(path)
+                .map_err(|e| anyhow::anyhow!("Cannot decode '{}': {}", path.display(), e))?;
+            let small = img
+                .resize_exact(dw, dh, image::imageops::FilterType::Lanczos3)
+                .to_rgb8();
+            let cols = dw.div_ceil(8) as usize;
+            let rows = dh.div_ceil(16) as usize;
+            let seq = crate::shell::commands::builtin::nfe::nfe::iip::transmit_rgb(
+                &small, cols, rows,
+            )
+            .map_err(|e| anyhow::anyhow!("{}", e))?;
+            print!("{}", seq);
+            println!();
+            io::stdout().flush()?;
+        }
         PixelBackend::Sextant => {
             println!(
                 "{}",
                 t!("cmd.image.displaying", name, ow, oh, "sextants").dimmed()
             );
-            let (cols, rows) = fit_cells(ow, oh, vw, vh, 2, 3);
+            let (cols, rows) = fit_cells(ow, oh, vw, vh);
             let grid =
-                crate::shell::commands::builtin::nfe::nfe::image::load_sextants(path, cols, rows)
+                crate::shell::commands::builtin::nfe::nfe::image::load_sextants_direct(
+                    path, cols, rows,
+                )
                     .map_err(|e| anyhow::anyhow!("Cannot preview '{}': {}", path.display(), e))?;
             for row in &grid.rows {
                 println!("{}", paint_sextant_row(row));
@@ -334,16 +357,17 @@ mod tests {
 
     #[test]
     fn fit_cells_keeps_aspect_inside_viewport() {
-        // Wide image in a wide viewport: fills width.
-        let (c, r) = fit_cells(800, 200, 100, 40, 2, 3);
-        assert_eq!((c, r), (100, 16));
-        // Tall image: fills height instead.
-        let (c, r) = fit_cells(100, 800, 100, 40, 2, 3);
-        assert_eq!((c, r), (7, 40));
+        // 4:1 image in 100x40 cells: width-limited, so the grid is
+        // 100 cells wide and 100/(2*4) = 12.5 → 13 cells tall.
+        let (c, r) = fit_cells(800, 200, 100, 40);
+        assert_eq!((c, r), (100, 13));
+        // Tall image: fills height instead (aspect 1:8 → 10 cols).
+        let (c, r) = fit_cells(100, 800, 100, 40);
+        assert_eq!((c, r), (10, 40));
         // Never exceeds the viewport, never zero.
-        let (c, r) = fit_cells(1, 1, 100, 40, 2, 3);
+        let (c, r) = fit_cells(1, 1, 100, 40);
         assert!(c >= 1 && c <= 100 && r >= 1 && r <= 40);
-        let (c, r) = fit_cells(0, 0, 100, 40, 2, 3);
+        let (c, r) = fit_cells(0, 0, 100, 40);
         assert!(c >= 1 && c <= 100 && r >= 1 && r <= 40);
     }
 

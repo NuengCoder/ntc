@@ -7,6 +7,7 @@ pub(crate) mod script;
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use super::super::support::check::{self as check_common, formats as check_formats};
 use super::super::{execute_command, run_system_command};
+use crate::config::Config;
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info, print_success, print_warning};
 use crate::shell::alias::expand_command_line_interactive;
@@ -269,17 +270,24 @@ fn resolve_script_path(file: &str, cwd: &Path) -> PathBuf {
 
 /// Run a system command and report success/failure like ran does.
 fn run_system_ok(cmd: &str, cwd: &Path) -> bool {
-    print_info(&t!("scr.syscmd", cmd));
-    println!();
+    let show_info = Config::global_get_exec_info_enabled();
+    if show_info {
+        print_info(&t!("scr.syscmd", cmd));
+        println!();
+    }
     match run_system_command(cmd, cwd) {
         Ok(status) => {
-            println!();
+            if show_info {
+                println!();
+            }
             if status.success() {
                 true
             } else {
-                match status.code() {
-                    Some(code) => print_error(&t!("scr.syscmd_exit", code)),
-                    None => print_warning(&t!("scr.syscmd_terminated")),
+                if show_info {
+                    match status.code() {
+                        Some(code) => print_error(&t!("scr.syscmd_exit", code)),
+                        None => print_warning(&t!("scr.syscmd_terminated")),
+                    }
                 }
                 false
             }

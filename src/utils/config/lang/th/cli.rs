@@ -1035,4 +1035,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cli.usage.input".into(),
         " ntc -i <path> [-o <output>]".into(),
     );
+
+    m.insert(
+        "cli.new.usage_here".into(),
+        "  ntc --here                เริ่ม shell แบบโต้ตอบในโฟลเดอร์ปัจจุบัน".into(),
+    );
+
+    m.insert(
+        "cli.new.usage_path".into(),
+        "  ntc -p, --path <path>     เริ่ม shell แบบโต้ตอบใน <path>".into(),
+    );
+
+    m.insert(
+        "cli.path.missing".into(),
+        "ไม่พบค่าสำหรับ -p/--path".into(),
+    );
+
+    m.insert(
+        "cli.path.not_a_directory".into(),
+        "ไม่ใช่โฟลเดอร์: {}".into(),
+    );
+
 }

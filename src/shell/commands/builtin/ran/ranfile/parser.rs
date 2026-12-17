@@ -1,6 +1,7 @@
 use crate::shell::commands::builtin::ran::ranfile::types::{
     RanFormat, RanTarget, Ranfile, RanfileOut,
 };
+use crate::shell::commands::builtin::ran::ranfile::platform;
 use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::{Context, Result};
@@ -9,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 /// Target names reserved for `ran` subcommands — cannot be used in a ranfile.
 pub(crate) const RESERVED_TARGET_NAMES: &[&str] = &[
-    "init", "deinit", "help", "list", "ls", "check", "fmt", "info",
+    "add", "edit", "init", "deinit", "help", "list", "ls", "check", "fmt", "info",
 ];
 
 /// Default ranfile name (TOML).
@@ -64,8 +65,12 @@ pub(crate) const RANFILE_TEMPLATE: &str = r##"# NTCRANFILE — ntc task runner c
 #   deps — list of other targets that must run first
 #   cmd  — shell command to execute (goes through ntc's alias system, so
 #          run aliases, @teleports, and system commands all work)
+#   os   — platforms this target belongs to: windows, linux, mac, android,
+#          termux, wsl, or one distro as linux@arch / linux@debian.
+#          Omit it (or use "any") for every platform.
 #   good — command run after the target succeeds (optional)
 #   bad  — command run when the target fails or is aborted (optional)
+#   comment — free-text note shown by `ran list` / `ran info` (optional)
 # Hooks belong to the target you run: a dependency never carries its hooks.
 
 [targets]
@@ -74,12 +79,14 @@ pub(crate) const RANFILE_TEMPLATE: &str = r##"# NTCRANFILE — ntc task runner c
 # Default target — runs when `ran` is typed without arguments
 deps = []
 cmd = "echo 'Hello from ran!'"
+comment = "Smoke test: prints a greeting"
 
 # [targets.build]
 # deps = ["lint"]
 # cmd = "echo Building..."
 # good = "echo Build finished"
 # bad = "echo Build failed"
+# comment = "Compile every crate in release mode"
 
 # [targets.lint]
 # deps = []
@@ -92,6 +99,17 @@ cmd = "echo 'Hello from ran!'"
 # [targets.clean]
 # deps = []
 # cmd = "rm -rf *.o dist/"
+
+# Only for one platform: skipped (not failed) everywhere else.
+# [targets.package]
+# deps = ["build"]
+# os = ["windows"]
+# cmd = "iscc installer.iss"
+#
+# One distro, or a family through ID_LIKE:
+# [targets.appimg]
+# os = ["linux@arch"]
+# cmd = "appimagetool dist/AppDir"
 "##;
 
 /// YAML starter file: the same shape as the TOML template, comments included.
@@ -113,6 +131,11 @@ pub(crate) const RANFILE_YAML_TEMPLATE: &str = r##"# NTCRANFILE — ntc task run
 # targets run before the target that lists them (in order). `good` runs
 # after the target succeeds, `bad` after it fails or is aborted; only the
 # target you run carries its hooks, never its dependencies.
+#
+# `os = ["windows"]` limits a target to those platforms (windows, linux,
+# mac, android, termux, wsl), and `os = ["linux@arch"]` to one distro;
+# omit it for every platform. Targets and dependencies for another
+# platform are skipped, not failed.
 
 vars: {}
 #   CC: gcc
@@ -127,14 +150,24 @@ targets:
   standalone:
     deps: []
     cmd: "echo 'Hello from ran!'"
+    comment: "Smoke test: prints a greeting"
   # build:
   #   deps: [lint]
   #   cmd: "echo Building..."
   #   good: "echo Build finished"
   #   bad: "echo Build failed"
+  #   comment: "Compile every crate in release mode"
   # lint:
   #   deps: []
   #   cmd: "ruff check ."
+  # Only for one platform: skipped (not failed) everywhere else.
+  # package:
+  #   deps: [build]
+  #   os: [windows]
+  #   cmd: "iscc installer.iss"
+  # appimg:
+  #   os: [linux@arch]
+  #   cmd: "appimagetool dist/AppDir"
 "##;
 
 /// Usage lines written at the top of every converted ranfile.
@@ -157,6 +190,9 @@ const RANFILE_USAGE: &[&str] = &[
     "  ntc ran fmt <fmt>           -> convert this file to toml / json / yaml",
     "  ntc ran help                -> show full usage",
     "Targets may set good = \"…\" (after success) and bad = \"…\" (after failure/abort);",
+    "Targets may set comment = \"…\" (free-text note shown by `ran list` / `ran info`);",
+    "Targets may set os = [\"windows\"] (windows, linux, mac, android, termux, wsl; omit for any)",
+    "or os = [\"linux@arch\"] for one distro; a target or dependency for another platform is skipped.",
     "only the target you run carries its hooks, never its dependencies.",
     "Inside the ntc shell, omit the `ntc` prefix: `ran <target>` works too.",
 ];
@@ -315,8 +351,10 @@ fn default_ranfile() -> Ranfile {
         RanTarget {
             deps: Vec::new(),
             cmd: "echo 'Hello from ran!'".to_string(),
+            os: Vec::new(),
             good: String::new(),
             bad: String::new(),
+            comment: String::new(),
         },
     );
     Ranfile {
@@ -470,9 +508,16 @@ pub(crate) fn list_targets(ranfile: &Ranfile) {
     let mut names: Vec<&String> = ranfile.targets.keys().collect();
     names.sort();
 
+    // `ran` scopes targets to this platform, so the list shows only what can
+    // run here; the rest are named once, dimmed, so nothing silently vanishes.
+    let (visible, hidden): (Vec<&String>, Vec<&String>) = names
+        .iter()
+        .copied()
+        .partition(|name| platform::applies(&ranfile.targets[*name].os));
+
     println!("{}", t!("ranfile.available_title").cyan().bold());
     println!();
-    for name in names {
+    for name in visible {
         let target = &ranfile.targets[name];
         let dep_str = if target.deps.is_empty() {
             String::new()
@@ -481,23 +526,41 @@ pub(crate) fn list_targets(ranfile: &Ranfile) {
         };
         println!("  {}{}", name.green(), dep_str.yellow());
 
+        // The free-text note (`ran add|edit -m`) explains what the target is
+        // for, so it sits right under the name.
+        if !target.comment.trim().is_empty() {
+            println!("      # {}", target.comment.trim().dimmed());
+        }
+
         // Show the actual command (with variables expanded), indented below the target.
         if !target.cmd.is_empty() {
             let cmd = expand_command(&target.cmd, ranfile);
-            println!("    {}", cmd.dimmed());
+            println!("      cmd: {}", cmd.dimmed());
         }
         if !target.good.trim().is_empty() {
             println!(
-                "{}",
+                "  {}",
                 t!("ranfile.on_good", expand_command(&target.good, ranfile)).dimmed()
             );
         }
         if !target.bad.trim().is_empty() {
             println!(
-                "{}",
+                "  {}",
                 t!("ranfile.on_bad", expand_command(&target.bad, ranfile)).dimmed()
             );
         }
+    }
+
+    if !hidden.is_empty() {
+        let list: Vec<String> = hidden
+            .iter()
+            .map(|name| format!("{} [{}]", name, platform::label(&ranfile.targets[*name].os)))
+            .collect();
+        println!();
+        println!(
+            "{}",
+            t!("ranfile.hidden_targets", platform::host_label(), list.join(", ")).dimmed()
+        );
     }
 
     if !ranfile.env.is_empty() {
@@ -540,6 +603,40 @@ cmd = "echo lint"
         let mut names: Vec<String> = ranfile.targets.keys().cloned().collect();
         names.sort();
         names
+    }
+
+    #[test]
+    fn the_starter_templates_are_valid_ranfiles() {
+        // Both comment blocks show an `os = [...]` target; keep the whole
+        // template parseable so the example never teaches broken syntax.
+        let toml = parse_text(RANFILE_TEMPLATE, RanFormat::Toml).expect("toml template");
+        assert!(toml.targets.contains_key("standalone"));
+        let yaml = parse_text(RANFILE_YAML_TEMPLATE, RanFormat::Yaml).expect("yaml template");
+        assert!(yaml.targets.contains_key("standalone"));
+        let json = template(RanFormat::Json).expect("json template");
+        parse_text(&json, RanFormat::Json).expect("json template parses");
+    }
+
+    #[test]
+    fn os_survives_every_format() {
+        let body = "[targets.standalone]\r\ndeps = []\r\nos = [\"windows\", \"mac\"]\r\ncmd = \"echo hi\"\r\n";
+        let toml_ranfile = parse_text(body, RanFormat::Toml).expect("toml");
+        assert_eq!(toml_ranfile.targets["standalone"].os, vec!["windows", "mac"]);
+
+        // A target without the field stays valid and means "every platform".
+        let plain = parse_text("[targets.a]\r\ncmd = \"x\"\r\n", RanFormat::Toml).expect("plain");
+        assert!(plain.targets["a"].os.is_empty());
+
+        for fmt in [RanFormat::Json, RanFormat::Yaml] {
+            let rendered = render(&toml_ranfile, fmt).expect("render");
+            let back = parse_text(&rendered, fmt).expect("re-parse");
+            assert_eq!(
+                back.targets["standalone"].os,
+                vec!["windows", "mac"],
+                "{} lost os",
+                fmt.ext()
+            );
+        }
     }
 
     #[test]

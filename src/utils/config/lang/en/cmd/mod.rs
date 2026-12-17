@@ -19,6 +19,7 @@ pub(crate) mod nav;
 pub(crate) mod nms;
 pub(crate) mod nsheet;
 pub(crate) mod nssh;
+pub(crate) mod open;
 pub(crate) mod pathman;
 pub(crate) mod qr;
 pub(crate) mod qsc;

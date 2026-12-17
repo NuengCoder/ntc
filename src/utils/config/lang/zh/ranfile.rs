@@ -15,4 +15,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ranfile.runner.hint".into(),
         "运行 {} 查看可用目标。".into(),
     );
+
+    m.insert(
+        "ranfile.hidden_targets".into(),
+        "  不用于 {}：{}".into(),
+    );
 }

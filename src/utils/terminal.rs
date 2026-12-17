@@ -4,6 +4,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// Global flag set by config::load() — theme.rs reads it to pick ASCII icons.
 static ASCII_MODE: AtomicBool = AtomicBool::new(false);
 
+/// Whether `ui modern` is active: keeps the full box-drawing characters.
+/// When false (`ui normal`, the default), non-ASCII UI characters are
+/// converted to simple ASCII equivalents (tree connectors, box borders,
+/// arrows, spinner).
+static UI_MODERN: AtomicBool = AtomicBool::new(false);
+
 /// Cached result of the Windows VT-enablement attempt.
 /// `None` (false + NOT_INITIALIZED) means `init()` was never called;
 /// callers should treat that as "unknown, try init first".
@@ -22,6 +28,25 @@ pub fn set_ascii_mode(enabled: bool) {
 /// Whether ASCII-only output should be used (icons, box-drawing, etc).
 pub fn is_ascii_mode() -> bool {
     ASCII_MODE.load(Ordering::Relaxed)
+}
+
+/// Set the `ui modern` mode (called by `ui` command and config load).
+pub fn set_ui_modern(enabled: bool) {
+    UI_MODERN.store(enabled, Ordering::Relaxed);
+}
+
+/// Whether `ui modern` mode is active.
+pub fn is_ui_modern() -> bool {
+    UI_MODERN.load(Ordering::Relaxed)
+}
+
+/// Whether UI output should use the simple ASCII character set.
+/// `ui normal` (the default) is simple ASCII; `ui modern` uses the full
+/// box-drawing characters. The explicit UI mode wins over the automatic
+/// ASCII fallback so `ui modern` works even when the terminal reports no
+/// colour or non-TTY stdout.
+pub fn use_ascii_ui() -> bool {
+    !is_ui_modern()
 }
 
 /// Whether VT processing is available for color output.
@@ -195,22 +220,58 @@ fn termux_detected() -> bool {
     std::env::var("PREFIX").is_ok_and(|p| p.contains("/data/data/com.termux"))
 }
 
-/// Replace unicode box-drawing characters with ASCII equivalents
-/// when `is_ascii_mode()` is active.
+/// Replace non-normal UI characters with simple ASCII equivalents when
+/// `ui normal` (the default) or ASCII-fallback mode is active.
+/// - Tree connectors `├── ` / `└── ` → `|-- ` / `` `-- ``; `↳` → `>`
 /// - Corners/T-junctions → `+`
 /// - Verticals → `|`
-/// - Horizontals → `-`
+/// - Horizontals → `=`
+/// - Braille spinner frames → `|`, `/`, `-`, `\`
 pub fn asciify(s: &str) -> String {
-    if !is_ascii_mode() {
+    if !use_ascii_ui() {
         return s.to_string();
     }
-    s.chars()
+    asciify_text(s)
+}
+
+fn asciify_text(s: &str) -> String {
+    let replaced = s
+        .replace("├──", "|--")
+        .replace("└──", "`--")
+        .replace('↳', ">");
+    replaced
+        .chars()
         .map(|c| match c {
             '╔' | '╗' | '╚' | '╝' | '╒' | '╕' | '╘' | '╛' | '╠' | '╣' | '╞' | '╡' | '╤' | '╧'
             | '╪' | '┌' | '┐' | '└' | '┘' | '├' | '┤' | '┬' | '┴' | '┼' => '+',
             '║' | '│' => '|',
-            '═' | '─' => '-',
+            '═' | '─' => '=',
+            '⠋' => '|',
+            '⠙' => '/',
+            '⠹' => '-',
+            '⠸' => '\\',
+            '⠼' => '|',
+            '⠴' => '/',
+            '⠦' => '-',
+            '⠧' => '\\',
+            '⠇' => '|',
+            '⠏' => '/',
             _ => c,
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normal_ui_converts_tree_box_and_spinner_chars() {
+        assert_eq!(asciify_text("├── src"), "|-- src");
+        assert_eq!(asciify_text("└── main.rs"), "`-- main.rs");
+        assert_eq!(asciify_text("│   file"), "|   file");
+        assert_eq!(asciify_text("↳ echo hi"), "> echo hi");
+        assert_eq!(asciify_text("╔═╗║╚╝┌─┐│└┘"), "+=+|+++=+|++");
+        assert_eq!(asciify_text("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"), "|/-\\|/-\\|/");
+    }
 }

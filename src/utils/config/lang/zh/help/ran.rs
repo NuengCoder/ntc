@@ -7,6 +7,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.add".into(),
+        "ntc ran add <target> -c \"…\" ## 从命令行创建或更新目标".into(),
+    );
+
+    m.insert(
+        "help.ran.edit".into(),
+        "ntc ran edit <target> -c \"…\" ## 修改已有目标；没有传入的字段保持不变".into(),
+    );
+
+    m.insert(
         "help.ran.deinit".into(),
         "ntc ran deinit ## 删除 NTCRANFILE.toml".into(),
     );
@@ -77,4 +87,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ran.title".into(), "RAN / 任务运行器命令：".into());
+
+    m.insert(
+        "help.ran.platforms".into(),
+        "目标可以设置 os = [\"windows\"]（windows、linux、mac、android、termux、wsl），或用 os = [\"linux@arch\"] 指定某个发行版；其他平台的目标或依赖会被跳过。".into(),
+    );
+
 }

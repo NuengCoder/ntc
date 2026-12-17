@@ -304,8 +304,11 @@ function renderList() {
          <ul class="deps-list${open ? " open" : ""}">${t.deps.map(dep => `<li>${esc(dep)}</li>`).join("")}</ul>`
       : "";
     const bad = t.order_error ? '<span class="badge bad">order error</span>' : "";
+    const plat = (t.os && t.os.length)
+      ? `<span class="badge${t.applicable ? "" : " bad"}">${esc(t.os.join(", "))}</span>`
+      : "";
     return `<div class="target${active}" data-name="${esc(t.name)}">
-      <div class="target-line">${spinner}<span class="name">${esc(t.name)}</span>${bad}</div>
+      <div class="target-line">${spinner}<span class="name">${esc(t.name)}</span>${bad}${plat}</div>
       ${deps}
     </div>`;
   }).join("");
@@ -332,6 +335,7 @@ function renderDetail() {
   $("detail").innerHTML = `
     <div class="row"><label>Target</label><div><strong>${esc(t.name)}</strong></div></div>
     <div class="row"><label>Dependencies</label><div>${esc(t.deps.join(", ")) || "&mdash;"}</div></div>
+    ${(t.os && t.os.length) ? `<div class="row"><label>Platforms</label><div>${esc(t.os.join(", "))}</div></div>` : ""}
     <div class="row"><label>Run order</label><div>${esc((t.order || []).join(" -> ")) || "&mdash;"}</div></div>
     <div class="row"><label>Command</label><div><pre>${esc(t.command)}</pre></div></div>
     <div class="row"><label>Expanded</label><div><pre>${esc(t.expanded)}</pre></div></div>
@@ -341,7 +345,9 @@ function renderDetail() {
     <div class="toolbar"><button id="plan">Show dry-run plan</button></div>
     <div id="plan-out"></div>
     <div class="section-title">Run</div>
-    ${state.allow_run
+    ${!t.applicable
+      ? `<div class="warn">This target is for ${esc(t.os.join(", "))}; this server is ${esc(state.host || "another platform")}.</div>`
+      : state.allow_run
       ? `<div class="toolbar">
            <button id="run" class="primary">Run ${esc(t.name)}</button>
            <button id="cancel" class="danger" disabled>Cancel run</button>

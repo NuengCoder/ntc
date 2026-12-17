@@ -709,4 +709,51 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.idle".into(),
         " idle|gt [on|off]  ເປີດ/ປິດ ghost typing ເທິງ prompt ຫວ່າງ (ຊື່ອື່ນ: ghost_typing)".into(),
     );
+
+    m.insert(
+        "cmd.config.env.store_local".into(),
+        "ທ້ອງຖິ່ນ (ntconfig.toml)".into(),
+    );
+
+    m.insert("cmd.config.lang.active".into(), "{} (ໃຊ້ຢູ່)".into());
+
+    m.insert(
+        "cmd.config.lang.coming_soon".into(),
+        "{} (ຕັ້ງແລ້ວ, ຈະມາໄວໆ)".into(),
+    );
+
+    m.insert(
+        "cmd.config.qsc.hotkey_status".into(),
+        "ປຸ່ມລັດ QSC: {}".into(),
+    );
+
+    m.insert(
+        "cmd.config.resetcg.default_history".into(),
+        " • ປະຫວັດ → ປິດ".into(),
+    );
+
+    m.insert(
+        "cmd.config.resetcg.default_threads".into(),
+        " • ເທຣດ → 4".into(),
+    );
+
+    m.insert(
+        "cmd.config.resetcg.default_watcher".into(),
+        " • ຕົວເຝົ້າໄຟລ໌ → ປິດ".into(),
+    );
+
+    m.insert(
+        "cmd.config.showcg.lang_coming_soon".into(),
+        "{} (ຈະມາໄວໆ)".into(),
+    );
+
+    m.insert(
+        "cmd.config.showcg.qsc_label".into(),
+        "ປຸ່ມລັດ QSC:".into(),
+    );
+
+    m.insert(
+        "cmd.config.watch.trigger_label".into(),
+        "ນາມແທນຕົວກະຕຸ້ນ:".into(),
+    );
 }

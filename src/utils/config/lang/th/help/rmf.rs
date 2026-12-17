@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rmf.usage".into(),
-        "rmf <file>[, ...] ## ลบไฟล์ (ถามยืนยัน)".into(),
+        "rmf <file|pattern>[, ...] ## ลบไฟล์ ('*' ถามยืนยันสองครั้ง)".into(),
     );
 
     m.insert("help.rmf.example1".into(), "rmf old.log ## ลบไฟล์".into());

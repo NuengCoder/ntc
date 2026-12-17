@@ -23,6 +23,18 @@ pub fn cmd_txtc(args: &str, nav: &mut Navigator) -> Result<bool> {
             return Ok(false);
         }
     };
+    let range =
+        match crate::output::parse_file_range(parsed.head, parsed.tail, parsed.betw.as_deref()) {
+            Ok(r) => r,
+            Err(()) => {
+                print_error(&t!(
+                    "cmd.report.invalid_range",
+                    parsed.betw.clone().unwrap_or_default()
+                ));
+                println!("{}", t!("help.txtc.usage"));
+                return Ok(false);
+            }
+        };
     if let Some(ref file) = parsed.file {
         let expanded = crate::utils::paths::expand_path_str(file);
         let target = Path::new(&expanded);
@@ -31,7 +43,14 @@ pub fn cmd_txtc(args: &str, nav: &mut Navigator) -> Result<bool> {
                 // `--line` / `--no-line` override the config default, exactly
                 // like `txtf`.
                 let show_lines = txtc_show_lines(parsed.lines);
-                let content = crate::output::cat_file_with_line_numbers(target, show_lines)?;
+                let Some(content) = crate::output::cat_file_with_line_numbers_range(
+                    target,
+                    show_lines,
+                    range.clone(),
+                )?
+                else {
+                    return Ok(false);
+                };
 
                 #[cfg(target_os = "android")]
                 {
@@ -70,7 +89,7 @@ pub fn cmd_txtc(args: &str, nav: &mut Navigator) -> Result<bool> {
     } else {
         // No file on the line: pick one interactively, same line-number rule.
         let files = list_supported_files(nav)?;
-        show_file_selection_menu_range(nav, files, true, None, parsed.lines)?;
+        show_file_selection_menu_range(nav, files, true, range, parsed.lines)?;
     }
     Ok(false)
 }

@@ -69,7 +69,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.qur.many_results".into(),
-        "qur: พบ {} รายการ แสดงเฉพาะ 20,000 รายการแรก โปรดจำกัดการค้นหา".into(),
+        "qur: พบ {} รายการ แสดงเฉพาะ 5,000 รายการแรก โปรดจำกัดการค้นหา".into(),
     );
 
     m.insert(
@@ -429,7 +429,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.gs.many_results".into(),
-        "gs: พบ {} จากการตรงกัน แสดง 20,000 รายการแรก. แคบการค้นหาให้แคบลง.".into(),
+        "gs: พบ {} จากการตรงกัน แสดง 5,000 รายการแรก. แคบการค้นหาให้แคบลง.".into(),
     );
 
     m.insert(
@@ -612,7 +612,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "มี {} ไฟล์ตรงกับ '{}':".into(),
     );
 
-    m.insert("misc.rmf.confirm_delete".into(), "ลบ {} ไฟล์หรือไม่?".into());
+    m.insert(
+        "misc.rmf.confirm_delete".into(),
+        "ลบ {} ไฟล์ที่ตรงกับ '{}' หรือไม่?".into(),
+    );
+
+    m.insert(
+        "misc.rmf.confirm_again".into(),
+        "แน่ใจหรือไม่? {} ไฟล์จะถูกลบถาวร".into(),
+    );
 
     m.insert("misc.rmf.cancelled".into(), "ยกเลิกแล้ว".into());
 
@@ -625,7 +633,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rnmd.bad_pattern".into(),
-        "rnmd: '{}' และ '{}' ต้องมี '*' อย่างละหนึ่งตัว".into(),
+        "rnmd: '{}' และ '{}' ต้องมี '*' จำนวนเท่ากัน".into(),
     );
 
     m.insert(
@@ -672,18 +680,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.sub_done".into(),
+        "เปลี่ยนชื่อแล้ว {} โฟลเดอร์: แทน '{}' ด้วย '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.same".into(),
         "rnmd: ต้นทางและปลายทางเป็นไดเรกทอรีเดียวกัน: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmd.usage".into(),
-        " การใช้งาน: rnmd <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f]".into(),
+        " การใช้งาน: rnmd <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f] หรือ rnmd -s <ข้อความ> [-rp <ข้อความ>] [-e|--ext <นามสกุล,...>] [โฟลเดอร์]".into(),
     );
 
     m.insert(
         "misc.rnmf.bad_pattern".into(),
-        "rnmf: '{}' และ '{}' ต้องมี '*' อย่างละหนึ่งตัว".into(),
+        "rnmf: '{}' และ '{}' ต้องมี '*' จำนวนเท่ากัน".into(),
     );
 
     m.insert(
@@ -738,13 +751,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmf.sub_done".into(),
+        "เปลี่ยนชื่อแล้ว {} ไฟล์: แทน '{}' ด้วย '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.same".into(),
         "rnmf: ต้นทางและปลายทางเป็นไฟล์เดียวกัน: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmf.usage".into(),
-        " การใช้งาน: rnmf <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f]".into(),
+        " การใช้งาน: rnmf <ชื่อเดิม|รูปแบบ> <ชื่อใหม่|รูปแบบ> [-f] หรือ rnmf -s <ข้อความ> [-rp <ข้อความ>] [-e|--ext <นามสกุล,...>] [โฟลเดอร์]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());
@@ -1012,9 +1030,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "  tpb history - แสดงประวัติเทเลพอร์ต".into(),
     );
 
+    m.insert("cmd.ui.status".into(), "โหมด UI: {}".into());
+    m.insert("cmd.ui.mode_normal".into(), "normal".into());
+    m.insert("cmd.ui.mode_modern".into(), "modern".into());
+    m.insert("cmd.ui.set_normal".into(), "ตั้งโหมด UI เป็น normal แล้ว".into());
+    m.insert("cmd.ui.set_modern".into(), "ตั้งโหมด UI เป็น modern แล้ว".into());
     m.insert(
-        "misc.ui.removed".into(),
-        "UI สมัยใหม่ถูกลบแล้ว. มีเฉพาะเชลล์แบบคลาสสิก.".into(),
+        "cmd.ui.error".into(),
+        "ui: โหมดไม่รู้จัก '{}' (ใช้ normal หรือ modern)".into(),
     );
 
     m.insert("misc.venva.activated".into(), "เปิดใช้งานแล้ว: {}".into());

@@ -55,6 +55,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.info".into(),
+        "config info ON|OFF ## 显示/隐藏命令的 Executing、完成和退出提示".into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## 在shell中显示/隐藏目录树".into(),
     );
@@ -67,6 +72,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.file_view".into(),
         "config file_view ON|OFF ## 在自动导航树中包含文件（别名：fv）".into(),
+    );
+
+    m.insert(
+        "help.config.auto_clear_screen".into(),
+        "config auto_clear_screen ON|OFF ## cd/tp/tpb/gos 时清屏（别名：acs）".into(),
     );
 
     m.insert(
@@ -148,6 +158,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.integration_shell".into(),
         "config integration_shell ON|OFF ## 补全已安装的 shell 名称（powershell 仅 Windows、bash 仅 Linux 桌面、cmd 等）、启动参数，并在 Windows 上启用 ntc ps 模式、在 Linux 上启用 ntc <发行版> 模式（别名: is）".into(),
+    );
+
+    m.insert(
+        "help.config.nfe".into(),
+        "config nfe [layout half|wide|full] [thumb fill|16|24|32|48] [density auto|sextant|half] [hidden on|off] [sort name|size|date|type] ## nfe 浏览器默认设置（别名: nf）".into(),
     );
 
     m.insert(

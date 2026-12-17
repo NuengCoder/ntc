@@ -2,7 +2,7 @@
 
 pub(crate) mod help;
 
-use crate::navigator::{clear_screen, DriveRoot, Navigator};
+use crate::navigator::{clear_screen_if_auto, DriveRoot, Navigator};
 use crate::output::print_error;
 use crate::shell::helpers::show_nav_view;
 use crate::t;
@@ -20,7 +20,7 @@ fn wanted_label(arg: &str) -> String {
 
 fn go_to_root(nav: &mut Navigator, root: &DriveRoot) -> Result<()> {
     nav.go_to(&root.path)?;
-    clear_screen();
+    clear_screen_if_auto();
     show_nav_view(nav);
     Ok(())
 }

@@ -15,4 +15,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ranfile.runner.hint".into(),
         "ເຮັດວຽກ {} ເພື່ອເບິ່ງ targets ທີ່ມີ.".into(),
     );
+
+    m.insert(
+        "ranfile.hidden_targets".into(),
+        "  ບໍ່ສຳລັບ {}: {}".into(),
+    );
+
 }

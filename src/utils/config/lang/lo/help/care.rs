@@ -22,4 +22,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.care.example1".into(),
         "care dir src ## ຍົກເລີກບໍ່ສົນໃຈໄດເຣັກທໍຣີ src".into(),
     );
+
+    m.insert(
+        "help.care.example2".into(),
+        "care dir .release4 ## ຂ້າມກົດການ ignore ສຳລັບຊື່ໜຶ່ງ".into(),
+    );
 }

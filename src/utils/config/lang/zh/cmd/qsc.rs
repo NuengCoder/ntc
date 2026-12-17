@@ -36,7 +36,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.qsc.help_conf_off".into(),
-        "    config qsc off            Disable QSC hotkey".into(),
+        "    config qsc off            关闭 QSC 热键".into(),
     );
 
     m.insert("cmd.qsc.help_configure".into(), "  请先配置热键：".into());
@@ -100,4 +100,19 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.qsc.stopped".into(), "QSC 守护进程已停止。".into());
 
     m.insert("cmd.qsc.usage_title".into(), "QSC 全局热键：".into());
+
+    m.insert(
+        "cmd.qsc.help_conf_ex1".into(),
+        "    config qsc \"#c 0\"        把热键设为 Ctrl+0".into(),
+    );
+
+    m.insert(
+        "cmd.qsc.help_conf_ex2".into(),
+        "    config qsc \"#c #s a\"     把热键设为 Ctrl+Shift+A".into(),
+    );
+
+    m.insert(
+        "cmd.qsc.help_conf_ex3".into(),
+        "    config qsc \"#c #s #a F1\"  把热键设为 Ctrl+Shift+Alt+F1".into(),
+    );
 }

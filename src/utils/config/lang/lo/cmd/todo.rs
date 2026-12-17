@@ -2,6 +2,18 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "cmd.todo.append_usage".into(),
+        "ວິທີໃຊ້: todo append <N> \"ຂໍ້ຄວາມທີ່ຈະຕື່ມ\"".into(),
+    );
+
+    m.insert(
+        "cmd.todo.help_append".into(),
+        "  todo append <N> \"ຂໍ້ຄວາມ\"   ຕື່ມຂໍ້ຄວາມຕໍ່ທ້າຍໜ້າວຽກ N".into(),
+    );
+
+    m.insert("cmd.todo.task_appended".into(), "ອັບເດດໜ້າວຽກແລ້ວ: {}".into());
+
+    m.insert(
         "cmd.todo.add_usage".into(),
         "ວິທີໃຊ້: todo add \"task name\" [-> N]".into(),
     );

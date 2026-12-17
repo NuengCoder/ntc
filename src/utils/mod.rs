@@ -2,6 +2,7 @@
 // ntc utility modules — all core library modules that were previously top-level .rs files
 
 pub mod ansi_text;
+pub(crate) mod atomic_write;
 pub mod backup;
 pub mod backup_diff;
 pub mod backup_manifest;

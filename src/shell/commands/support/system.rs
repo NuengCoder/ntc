@@ -1,6 +1,7 @@
 //! System-command execution: spawn, capture, Ctrl-C handling and shutdown
 //! flags shared by the fallback dispatcher and `run`/`scr`/`ran`.
 
+use crate::config::Config;
 use crate::output::{print_error, print_info, print_success, print_warning};
 use crate::t;
 use anyhow::Result;
@@ -10,29 +11,32 @@ use std::sync::{Arc, Mutex};
 
 /// Execute a system command
 pub(crate) fn execute_system_command(cmd: &str, cwd: &Path) -> Result<bool> {
-    let quiet = crate::shell::pipeline::is_quiet();
-    if !quiet {
+    let info_enabled = Config::global_get_exec_info_enabled();
+    let show_info = !crate::shell::pipeline::is_quiet() && info_enabled;
+    if show_info {
         print_info(&format!("Executing: {}", cmd));
         println!();
     }
 
     let status = run_system_command(cmd, cwd);
-    if !quiet {
+    if show_info {
         println!();
     }
 
     match status {
         Ok(exit_status) => {
             if exit_status.success() {
-                if !quiet {
+                if show_info {
                     print_success(&t!("cmd.completed"));
                 }
             } else {
                 // Non-zero exit counts as a failure for `&&` / `||`.
                 crate::shell::pipeline::mark_failed();
-                match exit_status.code() {
-                    Some(code) => print_error(&format!("Command exited with code: {}", code)),
-                    None => print_warning(&t!("cmd.terminated")),
+                if info_enabled {
+                    match exit_status.code() {
+                        Some(code) => print_error(&format!("Command exited with code: {}", code)),
+                        None => print_warning(&t!("cmd.terminated")),
+                    }
                 }
             }
             Ok(false)

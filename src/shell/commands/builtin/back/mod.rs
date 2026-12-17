@@ -2,7 +2,7 @@
 
 pub(crate) mod help;
 
-use crate::navigator::{clear_screen, Navigator};
+use crate::navigator::{clear_screen_if_auto, Navigator};
 use crate::output::print_error;
 use crate::shell::helpers::show_nav_view;
 use crate::t;
@@ -14,7 +14,7 @@ pub(crate) fn cmd_back(args: &str, nav: &mut Navigator) -> Result<bool> {
     if args.is_empty() {
         match nav.go_back() {
             Ok(()) => {
-                clear_screen();
+                clear_screen_if_auto();
                 show_nav_view(nav);
             }
             Err(e) => print_error(&format!("{}", e)),
@@ -38,7 +38,7 @@ pub(crate) fn cmd_back(args: &str, nav: &mut Navigator) -> Result<bool> {
                     }
                 }
                 if success {
-                    clear_screen();
+                    clear_screen_if_auto();
                     show_nav_view(nav);
                 }
             }

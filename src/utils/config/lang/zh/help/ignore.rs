@@ -27,4 +27,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ignore.example2".into(),
         "ignore ext .log ## 忽略 .log 文件".into(),
     );
+
+    m.insert(
+        "help.ignore.example3".into(),
+        "ignore dir .release* ## 继续忽略新的 .release* 目录".into(),
+    );
+
 }

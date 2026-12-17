@@ -510,7 +510,9 @@ pub(crate) fn parse_qur_stdin_args(
     }
 
     match select {
-        Some(s) if !s.trim().is_empty() => Ok((expand_escapes(&s), replace, limit, options)),
+        // A whitespace-only pattern is a real pattern (`-s " "` finds spaces),
+        // so only an empty value counts as missing.
+        Some(s) if !s.is_empty() => Ok((expand_escapes(&s), replace, limit, options)),
         _ => Err("stdin_needs_select".into()),
     }
 }
@@ -593,8 +595,8 @@ fn run_qur_stdin(args: &str, text: &str) -> Result<bool> {
             matches.truncate(lim);
         }
     }
-    if matches.len() > 20_000 {
-        matches.truncate(20_000);
+    if matches.len() > 5_000 {
+        matches.truncate(5_000);
     }
     print!(
         "{}",
@@ -678,7 +680,9 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
 
     // ── select mode ──
     let pattern = parsed.select.clone().unwrap();
-    if pattern.trim().is_empty() {
+    // Only a truly empty pattern is an error: `-s " "` searches for the space
+    // character itself (blank-separated words), which used to be rejected.
+    if pattern.is_empty() {
         print_error(&t!("misc.qur.empty_select"));
         return Ok(false);
     }
@@ -796,9 +800,9 @@ pub fn cmd_qur(args: &str, nav: &mut Navigator) -> Result<bool> {
     // ── display mode (-dp): gs-style detailed lines ──
     if parsed.display {
         let mut shown = matches;
-        if shown.len() > 20_000 {
+        if shown.len() > 5_000 {
             print_warning(&t!("misc.qur.many_results", shown.len()));
-            shown.truncate(20_000);
+            shown.truncate(5_000);
         }
         if let Some(lim) = parsed.limit {
             if shown.len() > lim {
@@ -967,6 +971,25 @@ mod tests {
         assert!(o.case_sensitive);
         assert_eq!(o.mode, MatchMode::StartsWith);
         assert!(parse_qur_stdin_args("-h -g -s foo").is_err());
+    }
+
+    /// `-s " "` must reach the search as a one-space pattern: blank-separated
+    /// words are a real thing to look for, not a missing value.
+    #[test]
+    fn space_pattern_is_accepted_in_file_and_stdin_modes() {
+        let a = parse_qur_args("sample.txt -s \" \"").unwrap();
+        assert_eq!(a.select.as_deref(), Some(" "));
+        assert_eq!(a.globs, vec!["sample.txt".to_string()]);
+
+        let b = parse_qur_args("' ' -s '  '").unwrap();
+        assert_eq!(b.select.as_deref(), Some("  "));
+
+        // Piped mode keeps it too.
+        let (p, _, _, _) = parse_qur_stdin_args("-s \" \"").unwrap();
+        assert_eq!(p, " ");
+
+        // An empty value is still an error.
+        assert!(parse_qur_stdin_args("-s \"\"").is_err());
     }
 
     #[test]

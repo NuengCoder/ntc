@@ -96,6 +96,24 @@ pub(crate) fn cmd_showcg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     );
     println!(
         "│ {:<20} {:<42}",
+        t!("msg.showcg.label_auto_clear_screen"),
+        if Config::global_get_auto_clear_screen() {
+            t!("status.on").green()
+        } else {
+            t!("status.off").red()
+        }
+    );
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_exec_info"),
+        if Config::global_get_exec_info_enabled() {
+            t!("status.on").green()
+        } else {
+            t!("status.off").red()
+        }
+    );
+    println!(
+        "│ {:<20} {:<42}",
         t!("msg.showcg.label_auto_size"),
         t!(
             "msg.showcg.auto_size_value",
@@ -143,6 +161,36 @@ pub(crate) fn cmd_showcg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
         } else {
             t!("status.off").red()
         }
+    );
+    // nfe browser defaults (`config nfe`).
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_nfe_layout"),
+        Config::global_get_nfe_layout().cyan()
+    );
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_nfe_thumb"),
+        crate::config::nfe_thumb_label(Config::global_get_nfe_thumb()).yellow()
+    );
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_nfe_density"),
+        Config::global_get_nfe_density().cyan()
+    );
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_nfe_hidden"),
+        if Config::global_get_nfe_show_hidden() {
+            t!("status.on").green()
+        } else {
+            t!("status.off").red()
+        }
+    );
+    println!(
+        "│ {:<20} {:<42}",
+        t!("msg.showcg.label_nfe_sort"),
+        Config::global_get_nfe_sort().cyan()
     );
     println!(
         "│ {:<20} {:<42}",

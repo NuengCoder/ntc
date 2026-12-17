@@ -60,4 +60,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewd.example4".into(),
         "viewd @docs/ ## แสดงไดเรกทอรีของจุดเทเลพอร์ต".into(),
     );
+
+    m.insert(
+        "help.viewd.ignore_dir".into(),
+        "viewd -id, --ignore-dir <name|glob,...> ## ซ่อนไดเรกทอรีตามชื่อหรือ glob (node_*, build/)".into(),
+    );
 }

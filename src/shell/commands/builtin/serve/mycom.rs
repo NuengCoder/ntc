@@ -433,6 +433,9 @@ fn info(system: &Arc<Mutex<System>>, allow_edit: bool, show_all: bool) -> Value 
             "long_os": System::long_os_version().unwrap_or_default(),
             "kernel": System::kernel_version().unwrap_or_default(),
             "arch": arch,
+            "system_type": crate::shell::commands::builtin::spec::system_type(),
+            "system_sku": crate::shell::commands::builtin::spec::system_sku()
+                .unwrap_or_default(),
             "cpu": brand,
             "cores": cores,
             "threads": threads,
@@ -635,6 +638,10 @@ mod tests {
         assert!(value["wifi"].is_null());
         assert_eq!(value["spec"]["gpus"].as_array().unwrap().len(), 0);
         assert!(value["spec"]["disks"].as_array().is_some());
+        assert!(value["spec"]["system_type"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty()));
+        assert!(value["spec"]["system_sku"].is_string());
         assert!(value["env"]["all"].is_object());
         assert!(value["autoup"].get("supported").is_some());
         assert!(value["uptime"].as_u64().is_some());

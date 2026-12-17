@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("ranfile.hidden_targets".into(), "  not for {}: {}".into());
+
     m.insert(
         "ranfile.available_title".into(),
         "Available targets:".into(),

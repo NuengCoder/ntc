@@ -529,4 +529,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "alias.ral.installed".into(),
         "ติดตั้ง aliases จาก {} แล้ว".into(),
     );
+
+    m.insert("alias.ral.info_source_global".into(), "ทั่วไป".into());
+    m.insert(
+        "alias.ral.info_source_local".into(),
+        "ท้องถิ่น (ntconfig.toml)".into(),
+    );
 }

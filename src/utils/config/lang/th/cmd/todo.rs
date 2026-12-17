@@ -2,6 +2,18 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "cmd.todo.append_usage".into(),
+        "วิธีใช้: todo append <N> \"ข้อความที่ต้องการต่อท้าย\"".into(),
+    );
+
+    m.insert(
+        "cmd.todo.help_append".into(),
+        "  todo append <N> \"ข้อความ\"   ต่อข้อความท้ายงาน N".into(),
+    );
+
+    m.insert("cmd.todo.task_appended".into(), "อัปเดตงานแล้ว: {}".into());
+
+    m.insert(
         "cmd.todo.add_usage".into(),
         "การใช้งาน: todo add \"ชื่องาน\" [-> N]".into(),
     );

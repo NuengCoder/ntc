@@ -83,7 +83,7 @@ pub(crate) fn parse_txtf_args(args: &str) -> Result<TxtfArgs, (String, String)> 
 /// (original line numbers kept). `label` is echoed in messages.
 pub(crate) fn display_txtf_file(
     target: &Path,
-    range: Option<crate::output::FileLineRange>,
+    range: Option<crate::output::RangeSpec>,
     label: &str,
     lines: Option<bool>,
 ) -> Result<()> {

@@ -242,6 +242,32 @@ fn handle_key(state: &mut NfeState, key: crossterm::event::KeyEvent) -> Result<A
             Ok(Action::Continue)
         }
 
+        // ── p: cycle pane layout (half / wide / full) ──
+        KeyCode::Char('p') => {
+            state.cycle_preview_layout();
+            Ok(Action::Continue)
+        }
+
+        // ── t: cycle image thumbnail width (cells) ──
+        KeyCode::Char('t') => {
+            state.cycle_thumb_width();
+            Ok(Action::Continue)
+        }
+
+        // ── +/-/0: zoom the preview pane (1x fit .. 4x) ──
+        KeyCode::Char('+') | KeyCode::Char('=') => {
+            state.step_preview_zoom(1);
+            Ok(Action::Continue)
+        }
+        KeyCode::Char('-') | KeyCode::Char('_') => {
+            state.step_preview_zoom(-1);
+            Ok(Action::Continue)
+        }
+        KeyCode::Char('0') => {
+            state.reset_preview_zoom();
+            Ok(Action::Continue)
+        }
+
         KeyCode::Char('s') => {
             state.cycle_sort();
             Ok(Action::Continue)

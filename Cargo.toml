@@ -1,6 +1,6 @@
 [package]
 name = "ntc"
-version = "2.5.1"
+version = "2.5.2"
 edition = "2021"
 description = "Navigate, Toolkit, Center - A Combine of Navigation , Project Toolkit Center hub"
 authors = ["NuengCoder"]
@@ -22,7 +22,7 @@ os-login = ["dep:pam"]
 
 [dependencies]
 walkdir = "2.5"
-rustyline = "15.0"
+rustyline = "19.0"
 anyhow = "1.0"
 chrono = "0.4"
 dirs = "6.0"
@@ -30,6 +30,9 @@ indicatif = "0.17"
 image =  { version = "0.25" , optional = true }
 serde = { version = "1.0", features = ["derive"] }
 toml = "0.8"
+# `ran add` edits NTCRANFILE.toml in place so the commented template survives;
+# `toml_edit` is already in the tree through `toml`, so this adds no package.
+toml_edit = "0.22"
 colored = "3"
 rayon = "1.10"
 notify = "7"
@@ -53,7 +56,7 @@ rand = "0.10"
 libc = "0.2"
 crossterm = "0.29"
 sysinfo = "0.33"
-portable-pty = "0.8"
+portable-pty = "0.9"
 vte = "0.13"
 ureq = "3"
 base64 = "0.22"
@@ -113,7 +116,10 @@ features = [
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = "0.13"
 
-[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
+# OpenHarmony (target_os = "linux", target_env = "ohos") has no PAM, so the
+# `pam` crate must not be built there even when the default `os-login` feature
+# is on.
+[target.'cfg(all(unix, not(any(target_os = "android", target_env = "ohos"))))'.dependencies]
 pam = { version = "0.8", optional = true }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
@@ -141,7 +147,9 @@ tempfile = "3.15"
 # bindgen dlopen()s libclang through LIBCLANG_PATH instead. Restricted to
 # Linux because the `pam` crate only compiles there; macOS builds with
 # `--no-default-features --features image`.
-[target.'cfg(target_os = "linux")'.build-dependencies]
+# OpenHarmony has no PAM, so pam-sys is not in its tree and bindgen is not
+# needed (nor is libclang available to a cross build).
+[target.'cfg(all(target_os = "linux", not(target_env = "ohos")))'.build-dependencies]
 bindgen = { version = "0.69", default-features = false, features = ["runtime"] }
 
 [target.'cfg(windows)'.build-dependencies]
@@ -155,9 +163,6 @@ extended-description = """\
 ntc is a  Combine of Navigation , Project Toolkit Center hub.
 It helps navigate, visualize, and report on directory structures."""
 depends = "$auto"  # Automatically detects if you need libc, etc.
-[patch.crates-io]
-termios = { path = "patches/termios" }
-
 [package.metadata.generate-rpm]
 summary = "Navigate, Toolkit, Center - A Combine of Navigation, Project Toolkit Center hub"
 license = "MIT"

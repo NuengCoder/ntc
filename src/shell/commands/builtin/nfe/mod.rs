@@ -10,6 +10,15 @@ use anyhow::Result;
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 
 pub(crate) fn cmd_explorer(args: &str, _nav: &mut Navigator) -> Result<bool> {
+    // `nfe env` / `nfe --env`: print the adapter table without opening
+    // the TUI — the equivalent of Yazi's `ya env`.
+    let trimmed = args.trim();
+    if trimmed == "env" || trimmed == "--env" {
+        for line in nfe::drivers::report_lines() {
+            println!("{}", line);
+        }
+        return Ok(false);
+    }
     let path = if args.is_empty() {
         None
     } else {

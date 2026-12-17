@@ -64,6 +64,35 @@ fn ran_info_offers_target_names() {
     );
 }
 
+/// `ran edit` changes an existing target, so the names already in the
+/// ranfile are the only useful answer in that slot.
+#[test]
+fn ran_edit_offers_target_names() {
+    let _cwd = TempCwd::with_fixture(
+        &[(
+            "NTCRANFILE.toml",
+            "[targets.build]\ncmd = \"echo build\"\n\n[targets.lint]\ncmd = \"echo lint\"\n",
+        )],
+        &[],
+    );
+    let h = NtcHinter::new();
+    let candidates = h.candidates_for("ran edit ");
+    assert!(
+        candidates.contains(&"build".to_string()),
+        "got: {candidates:?}"
+    );
+    assert!(
+        candidates.contains(&"lint".to_string()),
+        "got: {candidates:?}"
+    );
+    // A prefix narrows the same list instead of replacing it.
+    assert_eq!(
+        h.candidates_for("ran edit bu"),
+        vec!["build".to_string()],
+        "prefix filtering"
+    );
+}
+
 #[test]
 fn import_slots_offer_format_files() {
     let _cwd = TempCwd::with_fixture(

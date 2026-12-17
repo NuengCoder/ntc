@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmf.usage".into(),
-        "rnmf <旧名称|模式> <新名称|模式> [-f] ## 重命名文件（旧名是模式时新名也须是模式）".into(),
+        "rnmf <旧名称|模式> <新名称|模式> [-f] | rnmf -s \" \" -rp \"_\" [-e|--ext mp3,mp4] ## 重命名一个或多个文件（'*' 保留捕获的文本；这些标志替换名称中的文本）".into(),
     );
 
     m.insert(

@@ -152,14 +152,58 @@ pub fn grid_for_panel(cols: usize, rows: usize) -> (usize, usize) {
     (cols.max(1), rows.max(1))
 }
 
+/// Aspect model of a text grid: a terminal cell is about 1 wide and 2
+/// tall, and both densities divide a cell into the same physical
+/// sub-cell aspect (sextant: 2 across, 3 down; half-block: 1 across,
+/// 2 down). A `c × r` grid therefore shows an image with aspect
+/// `c / (2r)` regardless of density.
+pub const CELL_ASPECT: f32 = 2.0;
+
+
+/// Largest `cols × rows` text grid that shows `ow × oh` at its true
+/// aspect inside the panel. Filling the panel outright (the old
+/// behaviour) squashed wide screenshots into tall preview panes and
+/// made tall images look flat; every text-cell preview, the viewer
+/// and the `image` command now share this fit.
+/// Falls back to a square fit when the source size is unknown.
+pub fn fit_cells(ow: u32, oh: u32, max_cols: usize, max_rows: usize) -> (usize, usize) {
+    let mc = max_cols.max(1) as f32;
+    let mr = max_rows.max(1) as f32;
+    let a = ow.max(1) as f32 / oh.max(1) as f32;
+    // cols = a * CELL_ASPECT * rows at the true aspect.
+    let cols_at_full_height = a * CELL_ASPECT * mr;
+    if cols_at_full_height <= mc {
+        (
+            cols_at_full_height.round().clamp(1.0, mc) as usize,
+            mr as usize,
+        )
+    } else {
+        (
+            mc as usize,
+            (mc / (a * CELL_ASPECT)).round().clamp(1.0, mr) as usize,
+        )
+    }
+}
+
+/// Source dimensions straight from the file header (no full decode),
+/// used to choose the fitted grid before spending time on pixels.
+#[cfg(feature = "image")]
+fn source_dims(path: &Path) -> (u32, u32) {
+    image::image_dimensions(path).unwrap_or((0, 0))
+}
+
 /// Decode `path` and downscale to a `cols × rows` half-block grid.
 #[cfg(feature = "image")]
 pub fn load_halfblock(path: &Path, cols: usize, rows: usize) -> anyhow::Result<ImagePreview> {
-    let (gw, gh) = grid_for_panel(cols, rows);
+    // Callers cap `cols` to the current thumbnail width (`t`), so the
+    // cache key and the grid shrink together.
+    let (max_gw, max_gh) = grid_for_panel(cols, rows);
+    let (ow, oh) = source_dims(path);
+    let (gw, gh) = fit_cells(ow, oh, max_gw, max_gh);
     if gw.saturating_mul(gh).saturating_mul(2) > MAX_SAMPLE_PIXELS {
         anyhow::bail!("image preview too large for panel");
     }
-    let rgb = decode_rgb(path)?;
+    let rgb = decode_rgb_cached(path, gw as u32, gh as u32 * 2)?;
     let sample_h = (gh as u32).saturating_mul(2).max(1);
     let small = resize_rgb(&rgb.pixels, gw as u32, sample_h);
 
@@ -276,13 +320,44 @@ pub fn sextant_cell(samples: [(u8, u8, u8); 6], ax: u32, ay: u32) -> ImageCell {
 
 /// Decode `path` and downscale to a `cols × rows` sextant grid
 /// (2x3 micro-pixels per cell: 3x the vertical detail of half-blocks).
+/// Goes through the two-pass cache: the browser revisits the same
+/// files constantly, so the slow decode happens once.
 #[cfg(feature = "image")]
 pub fn load_sextants(path: &Path, cols: usize, rows: usize) -> anyhow::Result<ImagePreview> {
-    let (gw, gh) = grid_for_panel(cols, rows);
+    sextant_grid(path, cols, rows, true)
+}
+
+/// Same grid, straight from the source with no cache read or write.
+/// Used by the one-shot `image` command, whose behaviour (and output)
+/// must not depend on — or populate — the browser's thumbnail cache.
+#[cfg(feature = "image")]
+pub fn load_sextants_direct(
+    path: &Path,
+    cols: usize,
+    rows: usize,
+) -> anyhow::Result<ImagePreview> {
+    sextant_grid(path, cols, rows, false)
+}
+
+#[cfg(feature = "image")]
+fn sextant_grid(
+    path: &Path,
+    cols: usize,
+    rows: usize,
+    cached: bool,
+) -> anyhow::Result<ImagePreview> {
+    let (max_gw, max_gh) = grid_for_panel(cols, rows);
+    // Fit before decoding so the thumbnail is only as big as it shows.
+    let (ow, oh) = source_dims(path);
+    let (gw, gh) = fit_cells(ow, oh, max_gw, max_gh);
     if gw.saturating_mul(2).saturating_mul(gh.saturating_mul(3)) > MAX_SAMPLE_PIXELS {
         anyhow::bail!("image preview too large for panel");
     }
-    let rgb = decode_rgb(path)?;
+    let rgb = if cached {
+        decode_rgb_cached(path, gw as u32 * 2, gh as u32 * 3)?
+    } else {
+        decode_rgb(path)?
+    };
     let small = resize_rgb(
         &rgb.pixels,
         (gw as u32).saturating_mul(2).max(1),
@@ -338,6 +413,45 @@ fn decode_rgb(path: &Path) -> anyhow::Result<RawDecoded> {
         orig_w,
         orig_h,
     })
+}
+
+/// Decode through the two-pass cache: big sources are downscaled once
+/// to `max_w × max_h` on disk, so previews reuse that instead of
+/// re-reading the original on every cursor move.
+#[cfg(feature = "image")]
+fn decode_rgb_cached(path: &Path, max_w: u32, max_h: u32) -> anyhow::Result<RawDecoded> {
+    let cached = super::cache::decode_cached(path, max_w.max(1), max_h.max(1))?;
+    Ok(RawDecoded {
+        pixels: cached.pixels,
+        orig_w: cached.orig_w,
+        orig_h: cached.orig_h,
+    })
+}
+
+/// Build a text-cell grid in the requested density (the shared entry
+/// point for the preloader and the synchronous fallback).
+#[cfg(feature = "image")]
+pub fn load_grid(
+    path: &Path,
+    cols: usize,
+    rows: usize,
+    mode: ImageMode,
+) -> anyhow::Result<ImagePreview> {
+    match mode {
+        ImageMode::Sextant => load_sextants(path, cols, rows),
+        ImageMode::Half => load_halfblock(path, cols, rows),
+    }
+}
+
+/// Without the `image` feature no grid can be built.
+#[cfg(not(feature = "image"))]
+pub fn load_grid(
+    _path: &Path,
+    _cols: usize,
+    _rows: usize,
+    _mode: ImageMode,
+) -> anyhow::Result<ImagePreview> {
+    anyhow::bail!("image support not compiled in")
 }
 
 /// Decode once for the viewer cache (no downscale yet).
@@ -537,10 +651,20 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("red.png");
         img.save(&path).unwrap();
-        let prev = load_halfblock(&path, 40, 20).unwrap();
+        // 2:1 image in a 32-column thumbnail: width-limited, so 32 wide
+        // and 32/(2*2) = 8 rows tall — the aspect is kept.
+        let prev = load_halfblock(&path, 32, 20).unwrap();
         assert_eq!((prev.orig_w, prev.orig_h), (200, 100));
-        assert_eq!(prev.cells_high(), 20);
-        assert_eq!(prev.cells_wide(), 40);
+        assert_eq!(prev.cells_wide(), 32);
+        assert_eq!(prev.cells_high(), 8);
+        // A wider allowance is honoured (the caller caps it per `t`).
+        let wide = load_halfblock(&path, 60, 20).unwrap();
+        assert_eq!(wide.cells_wide(), 60);
+        assert_eq!(wide.cells_high(), 15);
+        // A pane narrower than the thumbnail still wins.
+        let narrow = load_halfblock(&path, 20, 20).unwrap();
+        assert_eq!(narrow.cells_wide(), 20);
+        assert_eq!(narrow.cells_high(), 5);
         assert!(
             prev.rows.iter().flatten().all(|c| c.ch == ' '),
             "solid image must use space cells"

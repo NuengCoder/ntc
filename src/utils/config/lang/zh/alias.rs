@@ -207,7 +207,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_rest".into(),
-        "ral add hi \"echo $*{x}\"    # hi \"wow nice\" -> echo wow nice".into(),
+        "ral add hi \"echo $*{x}\"    # hi \"wow nice\" -> 输出 echo wow nice".into(),
     );
 
     m.insert(

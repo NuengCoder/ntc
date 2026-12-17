@@ -55,6 +55,12 @@ enum DiffOp {
 
 pub struct BackupDiff;
 
+/// Drop the Windows `\\?\` verbatim prefix so paths can be shown to the user
+/// and handed to programs (notably `cmd.exe`) that reject it.
+fn strip_verbatim_prefix(path: &str) -> String {
+    path.strip_prefix(r"\\?\").unwrap_or(path).to_string()
+}
+
 impl BackupDiff {
     pub fn run_diff_interactive(project_root: &Path) -> Result<()> {
         let backups = BackupManager::list_backups(project_root)?;
@@ -780,19 +786,28 @@ function filterFiles() {{
     }
 
     fn open_in_browser(path: &Path) {
-        let url = path.to_string_lossy();
+        let url = strip_verbatim_prefix(&path.to_string_lossy());
         #[cfg(windows)]
         {
-            let _ = std::process::Command::new("cmd")
-                .args(["/C", "start", "", &url])
-                .status();
+            let mut cmd = std::process::Command::new("cmd");
+            cmd.args(["/C", "start", "", &url]);
+            // cmd.exe rejects a `\\?\` verbatim current directory (printing a
+            // UNC-path warning), so hand it the normal spelling instead.
+            if let Ok(cwd) = std::env::current_dir() {
+                let cwd = strip_verbatim_prefix(&cwd.to_string_lossy());
+                cmd.current_dir(cwd);
+            }
+            crate::output::print_info(&t!("backup_diff.opening", url));
+            let _ = cmd.status();
         }
         #[cfg(target_os = "macos")]
         {
+            crate::output::print_info(&t!("backup_diff.opening", url));
             let _ = std::process::Command::new("open").arg(&*url).status();
         }
         #[cfg(target_os = "linux")]
         {
+            crate::output::print_info(&t!("backup_diff.opening", url));
             let _ = std::process::Command::new("xdg-open").arg(&*url).status();
         }
         #[cfg(target_os = "android")]

@@ -2,7 +2,7 @@ use crate::t;
 use crate::utils::theme::style::ThemeColorize;
 use anyhow::Result;
 use rustyline::completion::Completer;
-use rustyline::error::ReadlineError;
+use rustyline::error::{ReadlineError, Signal};
 use rustyline::highlight::Highlighter;
 use rustyline::hint::{Hint, Hinter};
 use rustyline::history::DefaultHistory;
@@ -268,7 +268,7 @@ where
         match editor.readline(prompt) {
             Ok(line) => return Ok(Some(line.trim().to_string())),
             Err(ReadlineError::Interrupted) | Err(ReadlineError::Eof) => return Ok(None),
-            Err(ReadlineError::WindowResized) => continue,
+            Err(ReadlineError::Signal(Signal::Resize)) => continue,
             Err(err) => return Err(anyhow::anyhow!("{}", err)),
         }
     }

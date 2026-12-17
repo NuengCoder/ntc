@@ -347,6 +347,8 @@ mod tests {
         "ran.info_good",
         "ran.info_bad",
         "ran.info_none",
+        "ran.info_os",
+        "ran.info_os_other",
         "help.ran.info",
     ];
 
@@ -509,6 +511,111 @@ mod tests {
         assert_keys_present(super::zh::build_map(), "chinese", QUR_KEYS);
         assert_keys_present(super::th::build_map(), "thai", QUR_KEYS);
         assert_keys_present(super::lo::build_map(), "lao", QUR_KEYS);
+    }
+
+    /// Every `secops` shell and help key must exist in all four packs.
+    const SECOPS_KEYS: &[&str] = &[
+        "secops.no_args",
+        "secops.editor_fail",
+        "secops.unknown_cmd",
+        "secops.hint_help",
+        "secops.bye",
+        "secops.scan_usage",
+        "secops.report_written",
+        "secops.report_usage",
+        "secops.firewall_usage",
+        "secops.firewall_policy_usage",
+        "secops.firewall_add_usage",
+        "secops.firewall_remove_usage",
+        "secops.firewall_block_usage",
+        "secops.firewall_program_usage",
+        "secops.firewall_log_usage",
+        "secops.firewall_profile_usage",
+        "secops.firewall_reset_confirm",
+        "secops.firewall_reset_cancelled",
+        "secops.firewall_export_usage",
+        "secops.firewall_import_usage",
+        "secops.firewall_no_profiles",
+        "secops.firewall_ufw_program",
+        "secops.firewall_ufw_hint",
+        "secops.firewall_linux_remove_hint",
+        "secops.firewall_linux_import_hint",
+        "secops.firewall_missing_value",
+        "secops.firewall_unknown_flag",
+        "secops.admin_required",
+        "secops.linux_ufw_missing",
+        "secops.not_supported",
+        "secops.macos_rules",
+        "secops.audit_admin_hint",
+        "secops.audit_unavailable",
+        "secops.admin_hint_users",
+        "help.secops.title",
+        "help.secops.launch",
+        "help.secops.overview",
+        "help.secops.firewall",
+        "help.secops.hardening",
+        "help.secops.ports",
+        "help.secops.users",
+        "help.secops.scan",
+        "help.secops.audit",
+        "help.secops.report",
+        "help.secops.clear",
+        "help.secops.exit",
+        "help.secops.note",
+        "help.secops.example1",
+        "help.secops.example2",
+        "help.secops.example3",
+        "help.compact.secops",
+    ];
+
+    /// Every key the English master pack defines must exist in the other
+    /// three packs, so a new string cannot ship in English only. Translation
+    /// quality is checked per feature above; this is the completeness net.
+    #[test]
+    fn every_english_key_exists_in_all_packs() {
+        let en = super::en::build_map();
+        let packs = [
+            ("chinese", super::zh::build_map()),
+            ("thai", super::th::build_map()),
+            ("lao", super::lo::build_map()),
+        ];
+        for (lang, map) in packs {
+            let mut missing: Vec<&String> = en.keys().filter(|k| !map.contains_key(*k)).collect();
+            missing.sort();
+            assert!(
+                missing.is_empty(),
+                "{} pack is missing {} key(s): {:?}",
+                lang,
+                missing.len(),
+                missing
+            );
+        }
+    }
+
+    #[test]
+    fn secops_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SECOPS_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SECOPS_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SECOPS_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SECOPS_KEYS);
+    }
+
+    #[test]
+    fn secops_prose_is_translated_outside_english() {
+        let en = super::en::build_map();
+        let prose: Vec<&str> = SECOPS_KEYS
+            .iter()
+            .copied()
+            .filter(|k| {
+                !matches!(
+                    *k,
+                    "help.secops.example1" | "help.secops.example2" | "help.secops.example3"
+                )
+            })
+            .collect();
+        assert_translated(super::zh::build_map(), &en, "chinese", &prose);
+        assert_translated(super::th::build_map(), &en, "thai", &prose);
+        assert_translated(super::lo::build_map(), &en, "lao", &prose);
     }
 
     fn assert_all_present(map: HashMap<String, String>, lang: &str) {
@@ -928,6 +1035,42 @@ mod tests {
         assert_keys_present(super::zh::build_map(), "chinese", FILE_VIEW_SIZE_KEYS);
         assert_keys_present(super::th::build_map(), "thai", FILE_VIEW_SIZE_KEYS);
         assert_keys_present(super::lo::build_map(), "lao", FILE_VIEW_SIZE_KEYS);
+    }
+
+    /// Every `auto_clear_screen` (`cfg acs`) key must exist in all four packs.
+    const AUTO_CLEAR_KEYS: &[&str] = &[
+        "help.config.auto_clear_screen",
+        "msg.setACS.status",
+        "msg.setACS.on",
+        "msg.setACS.off",
+        "msg.setACS.error",
+        "msg.showcg.label_auto_clear_screen",
+    ];
+
+    #[test]
+    fn auto_clear_screen_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", AUTO_CLEAR_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", AUTO_CLEAR_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", AUTO_CLEAR_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", AUTO_CLEAR_KEYS);
+    }
+
+    /// Every `info` (`cfg info`) key must exist in all four packs.
+    const EXEC_INFO_KEYS: &[&str] = &[
+        "help.config.info",
+        "msg.setInfo.status",
+        "msg.setInfo.on",
+        "msg.setInfo.off",
+        "msg.setInfo.error",
+        "msg.showcg.label_exec_info",
+    ];
+
+    #[test]
+    fn exec_info_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", EXEC_INFO_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", EXEC_INFO_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", EXEC_INFO_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", EXEC_INFO_KEYS);
     }
 
     /// Every `ndb` (database shell) key must exist in all four bundled packs.

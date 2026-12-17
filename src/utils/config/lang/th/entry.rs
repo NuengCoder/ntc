@@ -26,4 +26,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "entry.welcome_fmt".into(),
         " ยินดีต้อนรับสู่ ntc {} - Navigate, Toolkit, Center ".into(),
     );
+
+    m.insert(
+        "entry.watch_trigger".into(),
+        "ตัวกระตุ้น watch: {}".into(),
+    );
 }

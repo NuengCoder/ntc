@@ -15,6 +15,7 @@ pub(crate) fn print_expansion_help_section() {
             "help.expansion.list",
             "help.expansion.lastarg",
             "help.expansion.lastargref",
+            "help.expansion.substitution",
             "help.expansion.cdback",
         ],
         &["help.expansion.preview", "help.expansion.note"],
@@ -24,6 +25,8 @@ pub(crate) fn print_expansion_help_section() {
             "help.expansion.example3",
             "help.expansion.example4",
             "help.expansion.example5",
+            "help.expansion.example6",
+            "help.expansion.example7",
         ],
     );
 }

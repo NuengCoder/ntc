@@ -193,4 +193,36 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "math.empty_expression".into(),
         "ສຳນວນຫວ່າງເປົ່າ: ພິມບາງຢ່າງ ເຊັ່ນ 2^8 ຫຼື sqrt(144)".into(),
     );
+
+    m.insert("math.builtin_agg".into(), "  ລວມ:  sum, min, max, avg".into());
+    m.insert(
+        "math.builtin_constants".into(),
+        "  ຄ່າຄົງທີ່: PI, E, PHI, TAU".into(),
+    );
+    m.insert(
+        "math.builtin_conv".into(),
+        "  ແປງ: toBinary, toHex, to8/toOctal, toDecimal, toHB".into(),
+    );
+    m.insert(
+        "math.builtin_inv_trig".into(),
+        "  ສ່ວນກົງກັນຂ້າມ:  arcsin/asin, arccos/acos, arctan/atan, arccot/acot, arcsec/asec, arccsc/acsc".into(),
+    );
+    m.insert(
+        "math.builtin_math".into(),
+        "  ຄະນິດ: sqrt, pow(x,y), abs, floor, ceil, round, ln/log, log2, log10".into(),
+    );
+    m.insert(
+        "math.builtin_print".into(),
+        "  print: ພິມຄ່າ (ຄື Python)".into(),
+    );
+    m.insert("math.builtin_rand".into(), "  ສຸ່ມ: rand(min,max)".into());
+    m.insert(
+        "math.builtin_trig".into(),
+        "  ໄຕຣໂກນ: sin, cos, tan, cot, sec, csc".into(),
+    );
+    m.insert("math.lap_time".into(), "ຮອບ: {} ວິນາທີ".into());
+    m.insert(
+        "math.timer_usage".into(),
+        "ວິທີໃຊ້: math timer <seconds>".into(),
+    );
 }

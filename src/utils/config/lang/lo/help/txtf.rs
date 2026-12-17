@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtf.usage".into(),
-        "txtf [--head N|--tail N|--betw A:B] [file|dir|@tp/file|@tp/dir] ## ສະແດງເນື້ອໃນໄຟລ໌ ຫຼື ເລືອກໄຟລ໌ຈາກ directory (ເລກແຖວເດີມ)".into(),
+        "txtf [--head N|--tail N|--betw A[:B]] [--line|--no-line] [file|dir|@tp/file|@tp/dir] ## ສະແດງເນື້ອໃນໄຟລ໌ ຫຼື ເລືອກໄຟລ໌ຈາກ directory (--betw ໃຊ້ຮູບແບບດຽວກັບ betw: f/l/m, Np, ...)".into(),
     );
 
     m.insert(

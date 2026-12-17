@@ -175,6 +175,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Code tools (compilers/programming binaries): {}".into(),
     );
     m.insert("msg.setCT.on".into(), "Code tools: ON".into());
+
+    m.insert("msg.setNfe.header".into(), "nfe defaults:".into());
+    m.insert("msg.setNfe.layout".into(), "  Layout:    {}".into());
+    m.insert("msg.setNfe.thumb".into(), "  Thumbnail: {}".into());
+    m.insert("msg.setNfe.density".into(), "  Density:   {}".into());
+    m.insert("msg.setNfe.hidden".into(), "  Hidden:    {}".into());
+    m.insert("msg.setNfe.sort".into(), "  Sort:      {}".into());
+    m.insert("msg.setNfe.set".into(), "nfe {}: {}".into());
+    m.insert(
+        "msg.setNfe.error".into(),
+        "Invalid nfe setting or value: {}. Use layout half|wide|full, thumb fill|16|24|32|48, density auto|sextant|half, hidden on|off, sort name|size|date|type.".into(),
+    );
     m.insert("msg.setCT.off".into(), "Code tools: OFF".into());
     m.insert(
         "msg.setCT.error".into(),
@@ -242,6 +254,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("msg.setDebug.success".into(), "Debug timing: {}".into());
 
+    m.insert(
+        "msg.setInfo.error".into(),
+        "Usage: config info ON|OFF".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.status".into(),
+        "Command execution info: {}".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.on".into(),
+        "Command execution info enabled (Executing and exit notices are shown).".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.off".into(),
+        "Command execution info disabled (only command output is shown).".into(),
+    );
+
     m.insert("msg.setO.status".into(), "Current output path: {}".into());
 
     m.insert("msg.setO.success".into(), "Output path set to: {}".into());
@@ -288,6 +320,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.showcg.label_dir_view".into(), "Dir View:".into());
 
     m.insert("msg.showcg.label_file_view".into(), "File View:".into());
+    m.insert(
+        "msg.showcg.label_auto_clear_screen".into(),
+        "Auto Clear:".into(),
+    );
+
+    m.insert("msg.showcg.label_exec_info".into(), "Exec Info:".into());
 
     m.insert("msg.showcg.label_auto_size".into(), "Auto Size:".into());
 
@@ -469,6 +507,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Integration Shell:".into(),
     );
     m.insert("msg.showcg.label_code_tools".into(), "Code Tools:".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "NFE Layout:".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "NFE Thumbnail:".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "NFE Density:".into());
+    m.insert("msg.showcg.label_nfe_hidden".into(), "NFE Hidden:".into());
+    m.insert("msg.showcg.label_nfe_sort".into(), "NFE Sort:".into());
 
     m.insert("msg.setDV.status".into(), "Dir view is: {}".into());
 
@@ -493,6 +536,26 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "msg.setFV.error".into(),
         "Usage: config file_view ON|OFF".into(),
+    );
+
+    m.insert(
+        "msg.setACS.status".into(),
+        "Auto clear screen on cd/tp/tpb/gos is: {}".into(),
+    );
+
+    m.insert(
+        "msg.setACS.on".into(),
+        "Auto clear screen enabled (navigation wipes the screen).".into(),
+    );
+
+    m.insert(
+        "msg.setACS.off".into(),
+        "Auto clear screen disabled (navigation keeps the scrollback).".into(),
+    );
+
+    m.insert(
+        "msg.setACS.error".into(),
+        "Usage: config auto_clear_screen ON|OFF".into(),
     );
 
     m.insert("msg.setTD.status".into(), "Todo format is: {}".into());

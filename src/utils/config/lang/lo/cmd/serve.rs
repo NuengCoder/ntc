@@ -1304,4 +1304,115 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.tutorial_shell_kept".into(),
         "`{}` ຈະປິດ shell ຂອງຫ້ອງທົດລອງ: ເປີດບົດຮຽນອື່ນແທນ".into(),
     );
+
+    m.insert(
+        "cmd.serve.help_title".into(),
+        "ເຊີບເວີໄຟລ໌ HTTP".into(),
+    );
+    m.insert(
+        "cmd.serve.example_tunnel".into(),
+        "  serve files --tunnel   HTTP + ອຸໂມງ cloudflared".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  ເປີດແດຊບອດເຄື່ອງທີ່ພອດ 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     ທີ່ຢູ່ທີ່ຜູກ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     ພອດທີ່ຮັບຟັງ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "ຜູກກັບທີ່ຢູ່ທີ່ບໍ່ແມ່ນ loopback: ໃຜທີ່ເຂົ້າເຖິງໄດ້ຈະເຫັນໂປຣເຊສ ແລະ ສະພາບແວດລ້ອມຂອງເຄື່ອງນີ້".into(),
+    );
+    m.insert("cmd.serve.mycom_serving".into(), "ແດຊບອດເຄື່ອງທີ່ {}".into());
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "ແດຊບອດເຄື່ອງ (UI ໃນບຣາວເຊີ)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  ເປີດຕົວກວດສອບນາມແທນທີ່ພອດ 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     ທີ່ຢູ່ທີ່ຜູກ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     ພອດທີ່ຮັບຟັງ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "ຜູກກັບ loopback: ສະເພາະເຄື່ອງນີ້ກວດສອບນາມແທນໄດ້ (ໃຊ້ --bind 0.0.0.0 ເພື່ອແບ່ງປັນ)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "ຜູກກັບ non-loopback: ປິດການແກ້ໄຂ; ເລີ່ມໃໝ່ເທິງ 127.0.0.1 ເພື່ອປ່ຽນນາມແທນ".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_serving".into(),
+        "ຕົວກວດສອບນາມແທນທີ່ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "ນາມແທນ run (UI ໃນບຣາວເຊີ)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  ເປີດແດຊບອດວຽກທີ່ພອດ 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  ເປີດແດຊບອດພ້ອມການລັນເປົ້າໝາຍ".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       ເປີດໃຫ້ລັນເປົ້າໝາຍຈາກແດຊບອດ (ສະເພາະ loopback)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     ທີ່ຢູ່ທີ່ຜູກ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     ພອດທີ່ຮັບຟັງ (ຄ່າເລີ່ມຕົ້ນ: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "ຜູກກັບ loopback: ສະເພາະເຄື່ອງນີ້ກວດສອບ ranfile ໄດ້ (ໃຊ້ --bind 0.0.0.0 ເພື່ອແບ່ງປັນ)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "ເປີດການລັນເປົ້າໝາຍແລ້ວ (ສະເພາະ loopback); ການລັນບໍ່ມີການຢືນຢັນຕົວຕົນ — ເກັບແທັບໄວ້ເປັນສ່ວນຕົວ".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run ຕ້ອງຜູກກັບ loopback (127.0.0.1, localhost ຫຼື ::1)".into(),
+    );
+    m.insert("cmd.serve.ran_serving".into(), "ແດຊບອດວຽກທີ່ {}".into());
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "ແດຊບອດວຽກ (UI ໃນບຣາວເຊີ)".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       ເຄື່ອງຄິດເລກ: ຄະນິດ, ເຂົ້າລະຫັດ, ຖອດລະຫັດ ແລະ ແປງຫົວໜ່ວຍ".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         ແດຊບອດເຄື່ອງ: CPU, ຄວາມຈຳ, ດິສ, ໂປຣເຊສ, ສະເປັກ ແລະ env".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           ສະຕູດິໂອນາມແທນ: ສະແດງນາມແທນ, ເບິ່ງຄຳແນະນຳ, ເບິ່ງຕົວຢ່າງການຂະຫຍາຍ".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           ແດຊບອດວຽກ: ເບິ່ງເປົ້າໝາຍ NTCRANFILE, ການຂຶ້ນກັບ ແລະ ແຜນ dry-run".into(),
+    );
 }

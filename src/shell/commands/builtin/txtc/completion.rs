@@ -3,7 +3,17 @@
 use crate::shell::commands::core::completion::CompletionSpec;
 
 pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
-    root: &["--line", "--lines", "-l", "--no-line", "--no-lines", "-nl"],
+    root: &[
+        "--head",
+        "--tail",
+        "--betw",
+        "--line",
+        "--lines",
+        "-l",
+        "--no-line",
+        "--no-lines",
+        "-nl",
+    ],
     flat: true,
     nodes: &[],
 };

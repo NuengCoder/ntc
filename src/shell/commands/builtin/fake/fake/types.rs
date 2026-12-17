@@ -333,6 +333,12 @@ pub static TYPES: &[TypeDef] = &[
         g_hash_crc32,
     ),
     td(
+        "hash_ck",
+        Category::Misc,
+        "POSIX cksum line (<crc> <bytes>)",
+        g_hash_ck,
+    ),
+    td(
         "image_url",
         Category::Misc,
         "placeholder image URL",
@@ -1258,6 +1264,15 @@ fn g_hash_crc32(g: &mut Gen) -> String {
     g.hex(8)
 }
 
+/// POSIX `cksum` output: a decimal CRC-32 and the byte count.
+fn g_hash_ck(g: &mut Gen) -> String {
+    format!(
+        "{} {}",
+        g.range_usize(0, 4_294_967_294),
+        g.range_usize(0, 999_999)
+    )
+}
+
 fn g_image_url(g: &mut Gen) -> String {
     format!(
         "https://picsum.photos/seed/{}/{}",
@@ -1562,6 +1577,16 @@ mod tests {
                 "{name} should be hex, got {v}"
             );
         }
+    }
+
+    #[test]
+    fn hash_ck_is_a_cksum_line() {
+        let mut g = Gen::seeded(5);
+        let value = (find("hash_ck").unwrap().gen)(&mut g);
+        let (crc, bytes) = value.split_once(' ').expect("two fields");
+        assert!(crc.parse::<u32>().is_ok(), "{value}");
+        assert!(bytes.parse::<usize>().is_ok(), "{value}");
+        assert!(value.split_whitespace().count() == 2, "{value}");
     }
 
     #[test]

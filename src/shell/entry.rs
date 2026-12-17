@@ -721,16 +721,20 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         // running a freshly created alias still counts.
         crate::shell::commands::builtin::tutorial::tutorial::note_input(raw_line);
 
-        // `!!` → previous command, `!?` → its last argument, then `{…}`
-        // brace expansion. All run before alias lookup so an expanded alias
-        // name is picked up.
+        // `!!` → previous command, `!?` → its last argument, then `$(…)`
+        // command substitution and `{…}` brace expansion. All run before
+        // alias lookup so an expanded alias name is picked up. Substitution
+        // comes first: the output of `$(…)` may itself be a brace list.
         let history_line =
             super::expand::expand_history_refs(raw_line, previous_command.as_deref());
         let last_arg_line =
             super::expand::expand_last_argument_refs(&history_line, previous_command.as_deref());
-        let braced_line = super::expand::expand_braces(&last_arg_line);
+        let substituted_line =
+            super::expand::expand_command_substitution(&last_arg_line, nav.current_path());
+        let braced_line = super::expand::expand_braces(&substituted_line);
         let history_changed = last_arg_line != raw_line;
-        let braces_changed = braced_line != last_arg_line;
+        let braces_changed = braced_line != substituted_line;
+        let substituted = substituted_line != last_arg_line;
         let line = braced_line.trim();
         if line.is_empty() {
             continue;
@@ -741,11 +745,16 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         // (`rmf *.{png,jpg}`, `sudo rm -rf {…}`, …) to avoid noise on
         // everyday `echo {1..3}`-style lines. Scripts stay quiet.
         if !script_input
-            && (history_changed || (braces_changed && super::expand::is_risky_command(line)))
+            && (history_changed
+                || ((braces_changed || substituted) && super::expand::is_risky_command(line)))
         {
             println!(
                 "{}",
-                crate::utils::theme::ThemeColor::BrightBlack.paint_ansi(&format!("↳ {}", line))
+                crate::utils::theme::ThemeColor::BrightBlack.paint_ansi(&format!(
+                    "{} {}",
+                    crate::utils::terminal::asciify("↳"),
+                    line
+                ))
             );
         }
 

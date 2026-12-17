@@ -6,6 +6,8 @@ use crate::shell::commands::core::completion::CompletionSpec;
 // topic, alphabetically (mirrors `HELP_ORDER`).
 pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
     root: &[
+        "--all",
+        "--category",
         "arc",
         "autoup",
         "back",
@@ -90,6 +92,7 @@ pub(crate) static COMPLETION: CompletionSpec = CompletionSpec {
         "say",
         "scan",
         "scr",
+        "secops",
         "serve",
         "showcg",
         "showenv",

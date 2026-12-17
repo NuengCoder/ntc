@@ -39,7 +39,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("igcare_export.prompt".into(), "igcare-export>".into());
 
-    m.insert("igcare_export.select".into(), "ເລືອກ/ຍົກເລີກຕາມເບີ".into());
+    m.insert(
+        "igcare_export.select".into(),
+        "ເລືອກ/ຍົກເລີກຕາມເບີ (ຫຼາຍເບີໄດ້ ເຊັ່ນ 1 3 5)".into(),
+    );
 
     m.insert("igcare_export.selected".into(), "ຖືກເລືອກ".into());
 

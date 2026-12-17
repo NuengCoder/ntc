@@ -62,4 +62,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gs.example7".into(),
         "gs -z Main -h ## ตัวพิมพ์ตรง: บรรทัดที่ขึ้นต้นด้วย 'Main'".into(),
     );
+
+    m.insert(
+        "help.gs.ignore".into(),
+        "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## ข้ามไฟล์และ subtree ของโฟลเดอร์ที่ตรงเงื่อนไข; -i ยังเป็น alias ของ pager เดิม ให้ใช้ --ignore; -c จะค้นรายการที่ถูกเพิกเฉยด้วย".into(),
+    );
+
 }

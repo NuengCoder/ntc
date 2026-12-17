@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmd.usage".into(),
-        "rnmd <old|pattern> <new|pattern> [-f] ## ປ່ຽນຊື່ໄດເຣັກທໍຣີ (ຖ້າເກົ່າເປັນຮູບແບບ ໃໝ່ຕ້ອງເປັນຮູບແບບດ້ວຍ)"
+        "rnmd <old|pattern> <new|pattern> [-f] | rnmd -s \" \" -rp \"_\" [-e|--ext mp3,mp4] ## ປ່ຽນຊື່ໄດເຣັກທໍຣີໜຶ່ງ ຫຼື ຫຼາຍອັນ ('*' ຮັກສາຂໍ້ຄວາມທີ່ຈັບໄດ້; flags ປ່ຽນຂໍ້ຄວາມໃນຊື່)"
             .into(),
     );
 

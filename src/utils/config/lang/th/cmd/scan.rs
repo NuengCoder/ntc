@@ -214,4 +214,184 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.scan.waep_some_failed".into(),
         "{} จาก {} probe ไม่มีการตอบกลับ (หมดเวลาหรือถูกปฏิเสธการเชื่อมต่อ)".into(),
     );
+
+    m.insert(
+        "cmd.scan.help_pid".into(),
+        "  scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]  แสดงโปรเซสของเครื่องนี้".into(),
+    );
+
+    m.insert(
+        "cmd.scan.listen_unavailable".into(),
+        "อ่านซ็อกเก็ตที่รอรับของเครื่องนี้ไม่ได้ ({}); รายงานเฉพาะผลการเชื่อมต่อ TCP".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_auth_no_tty".into(),
+        "SSH ยืนยันตัวตนกับ {} ไม่สำเร็จ; ไม่มีเทอร์มินัลให้ใส่รหัสผ่าน (ใช้ --key หรือ --pass-env)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_filter".into(),
+        "ข้อความกรองว่างไม่ได้".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_host".into(),
+        "โฮสต์ไม่ถูกต้อง: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_limit".into(),
+        "ค่า --limit ไม่ถูกต้อง: '{}' (ใช้จำนวนเต็มบวก)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_max_memory".into(),
+        "ค่า --max-memory ไม่ถูกต้อง: '{}' (เช่น 512K, 100MB, 1.5GB)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_min_memory".into(),
+        "ค่า --min-memory ไม่ถูกต้อง: '{}' (เช่น 512K, 100MB, 1.5GB)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_offset".into(),
+        "ค่า --offset ไม่ถูกต้อง: '{}' (ใช้จำนวนเต็มไม่ติดลบ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_port".into(),
+        "พอร์ตไม่ถูกต้อง: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_range".into(),
+        "--min-memory ต้องไม่มากกว่า --max-memory".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_sort".into(),
+        "ค่า --sort ไม่ถูกต้อง: '{}' (ใช้ memory, pid หรือ name)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_timeout".into(),
+        "ค่า --timeout ไม่ถูกต้อง: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_user".into(),
+        "ชื่อผู้ใช้ SSH ว่างไม่ได้".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_connecting".into(),
+        "กำลังเชื่อมต่อ {} ผ่าน SSH...".into(),
+    );
+
+    m.insert("cmd.scan.pid_done".into(), "รวม {} โปรเซส".into());
+
+    m.insert(
+        "cmd.scan.pid_done_limited".into(),
+        "แสดง {} จาก {} โปรเซส".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_header".into(),
+        "      PID  ชื่อ                               หน่วยความจำ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_local_only".into(),
+        "scan pid แสดงเฉพาะเครื่องนี้; '{}' เป็นเป้าหมายระยะไกล (ใช้ ps บนโฮสต์นั้น)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_missing".into(),
+        "ไม่มีค่าหลัง '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match".into(),
+        "ไม่พบโปรเซสที่ตรงกับ '{}' บน {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range".into(),
+        "ไม่พบโปรเซสที่ใช้ {} บน {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range_filter".into(),
+        "ไม่พบโปรเซสที่ตรงกับ '{}' และใช้หน่วยความจำ {} บน {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_none".into(), "ไม่พบโปรเซสบน {}".into());
+
+    m.insert(
+        "cmd.scan.pid_offset_empty".into(),
+        "ไม่มีโปรเซสที่ตำแหน่ง {} (ตรงเพียง {} รายการ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_password_prompt".into(),
+        "รหัสผ่านสำหรับ {}: ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_profile_bad".into(),
+        "โปรไฟล์ nssh '{}' มีโฮสต์หรือพอร์ตไม่ถูกต้อง".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_profile_error".into(),
+        "อ่านโปรไฟล์ nssh ไม่ได้: {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_empty".into(),
+        "'{}' ไม่คืนแถวโปรเซส".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_failed".into(),
+        "แสดงโปรเซสบน {} ไม่ได้ (ลอง POSIX ps และ PowerShell แล้ว): {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status".into(),
+        "'{}' ออกด้วยสถานะ {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status_msg".into(),
+        "'{}' ออกด้วยสถานะ {}: {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_range_between".into(),
+        "ระหว่าง {} ถึง {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_range_max".into(), "ไม่เกิน {}".into());
+
+    m.insert("cmd.scan.pid_range_min".into(), "อย่างน้อย {}".into());
+
+    m.insert(
+        "cmd.scan.pid_remote_failed".into(),
+        "ค้นหาโปรเซสบน {} ผ่าน SSH ล้มเหลว: {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_title".into(), "โปรเซสบน {}:".into());
+
+    m.insert(
+        "cmd.scan.pid_title_remote".into(),
+        "โปรเซสบน {} (ผ่าน SSH):".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_usage".into(),
+        "วิธีใช้: scan pid [localhost] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]".into(),
+    );
 }

@@ -57,6 +57,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.info".into(),
+        "config info ON|OFF ## แสดง/ซ่อนข้อความ Executing, completed และ exit ระหว่างคำสั่ง".into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## แสดง/ซ่อนแผนผังไดเรกทอรีใน shell".into(),
     );
@@ -69,6 +74,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.file_view".into(),
         "config file_view ON|OFF ## แสดงไฟล์ในแผนผังนำทางอัตโนมัติ (alias: fv)".into(),
+    );
+
+    m.insert(
+        "help.config.auto_clear_screen".into(),
+        "config auto_clear_screen ON|OFF ## ล้างหน้าจอเมื่อ cd/tp/tpb/gos (alias: acs)".into(),
     );
 
     m.insert(
@@ -151,6 +161,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.integration_shell".into(),
         "config integration_shell ON|OFF ## เติมชื่อเชลล์ที่ติดตั้ง (powershell บน Windows, bash บน Linux desktop, cmd, …), แฟล็กตัวเรียก และเปิดโหมด ntc ps บน Windows / ntc <distro> บน Linux (alias: is)".into(),
+    );
+
+    m.insert(
+        "help.config.nfe".into(),
+        "config nfe [layout half|wide|full] [thumb fill|16|24|32|48] [density auto|sextant|half] [hidden on|off] [sort name|size|date|type] ## ค่าเริ่มต้นของ nfe (alias: nf)".into(),
     );
 
     m.insert(

@@ -1,6 +1,8 @@
+pub(crate) mod add;
 pub(crate) mod completion;
 pub(crate) mod help;
 pub(crate) mod ranfile;
+use crate::config::Config;
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_success};
 use crate::shell::alias::expand_command_line_interactive;
@@ -65,6 +67,8 @@ pub(crate) fn cmd_ran(args: &str, nav: &mut Navigator) -> Result<bool> {
     };
 
     match sub {
+        "add" => add::cmd_ran_add(rest, nav),
+        "edit" => add::cmd_ran_edit(rest, nav),
         "init" => cmd_ran_init(rest),
         "deinit" => cmd_ran_deinit(rest),
         "help" => {
@@ -340,18 +344,27 @@ fn cmd_ran_list(nav: &mut Navigator) -> Result<bool> {
 
 fn run_target_cmd(cmd: &str, cwd: &Path) -> bool {
     use crate::output::print_info;
-    print_info(&t!("ran.executing", cmd));
-    println!();
+    let show_info = Config::global_get_exec_info_enabled();
+    if show_info {
+        print_info(&t!("ran.executing", cmd));
+        println!();
+    }
     match super::super::run_system_command(cmd, cwd) {
         Ok(status) => {
-            println!();
+            if show_info {
+                println!();
+            }
             if status.success() {
-                crate::output::print_success(&t!("ran.completed"));
+                if show_info {
+                    crate::output::print_success(&t!("ran.completed"));
+                }
                 true
             } else {
-                match status.code() {
-                    Some(code) => crate::output::print_error(&t!("ran.exit_code", code)),
-                    None => crate::output::print_warning(&t!("ran.terminated")),
+                if show_info {
+                    match status.code() {
+                        Some(code) => crate::output::print_error(&t!("ran.exit_code", code)),
+                        None => crate::output::print_warning(&t!("ran.terminated")),
+                    }
                 }
                 false
             }
@@ -364,6 +377,15 @@ fn run_target_cmd(cmd: &str, cwd: &Path) -> bool {
     }
 }
 
+/// The reserved-name hint, derived from [`parser::RESERVED_TARGET_NAMES`] so the
+/// help can never list a different set of names than the parser rejects.
+fn reserved_names_hint() -> String {
+    t!(
+        "ran.desc_reserved",
+        parser::RESERVED_TARGET_NAMES.join(", ")
+    )
+}
+
 fn print_ran_usage() {
     println!("{}", t!("ran.help_title").cyan().bold());
     println!();
@@ -371,6 +393,8 @@ fn print_ran_usage() {
     println!("{}", t!("ran.help_standalone"));
     println!("{}", t!("ran.help_target"));
     println!("{}", t!("ran.help_dry_run"));
+    println!("{}", t!("ran.help_add"));
+    println!("{}", t!("ran.help_edit"));
     let preferred = parser::preferred_format();
     println!("{}", t!("ran.help_init_fmt", preferred.file_name()));
     println!("{}", t!("ran.help_deinit_fmt", parser::ranfile_names()));
@@ -407,6 +431,11 @@ fn print_ran_usage() {
     println!("  good = \"echo build ok\"");
     println!("  bad = \"echo build failed\"");
     println!();
+    println!("  [targets.win32]");
+    println!("  deps = []");
+    println!("  os = [\"windows\"]");
+    println!("  cmd = \"build.cmd\"");
+    println!();
     println!("  [targets.clean]");
     println!("  deps = []");
     println!("  cmd = \"rm -rf *.o app\"");
@@ -428,8 +457,11 @@ fn print_ran_usage() {
     println!("{}", t!("ran.desc_aliases"));
     println!("{}", t!("ran.desc_aliases2"));
     println!();
+    println!("{}", t!("ran.section_platforms").yellow());
+    println!("{}", t!("ran.desc_platforms"));
+    println!();
     println!("{}", t!("ran.section_reserved").red());
-    println!("{}", t!("ran.desc_reserved"));
+    println!("{}", reserved_names_hint());
     println!();
     println!("{}", t!("ran.section_note").yellow());
     println!("{}", t!("ran.desc_note"));
@@ -437,7 +469,23 @@ fn print_ran_usage() {
 
 #[cfg(test)]
 mod tests {
-    use super::split_dry_run;
+    use super::{reserved_names_hint, split_dry_run};
+    use crate::shell::commands::builtin::ran::ranfile::parser::RESERVED_TARGET_NAMES;
+
+    #[test]
+    fn help_reserved_names_hint_lists_every_reserved_name() {
+        let hint = reserved_names_hint();
+        for name in RESERVED_TARGET_NAMES {
+            assert!(
+                hint.contains(name),
+                "`ran help` omitted reserved target name `{name}`: {hint}"
+            );
+        }
+        assert!(
+            hint.contains("edit"),
+            "`ran help` must list `edit` as a reserved name: {hint}"
+        );
+    }
 
     #[test]
     fn dry_run_flag_is_read_before_or_after_the_target() {

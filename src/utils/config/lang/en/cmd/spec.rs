@@ -31,6 +31,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.spec.computer_model".into(), "Computer Model".into());
 
+    m.insert("cmd.spec.system_type".into(), "System Type".into());
+
+    m.insert("cmd.spec.system_sku".into(), "System SKU".into());
+
     m.insert("cmd.spec.serial".into(), "Serial Number".into());
 
     m.insert("cmd.spec.hostname".into(), "Hostname".into());

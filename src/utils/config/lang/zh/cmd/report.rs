@@ -143,4 +143,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.report.project_usage".into(),
         "用法：report project <txt|md|html|json|pdf|docx|xlsx> [path] [--name <output>]".into(),
     );
+
+    m.insert(
+        "cmd.report.missing_value".into(),
+        "选项 {} 需要一个值".into(),
+    );
 }

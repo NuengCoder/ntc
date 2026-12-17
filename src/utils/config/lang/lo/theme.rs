@@ -247,4 +247,34 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "theme.installed_active".into(),
         "ຕິດຕັ້ງ ແລະ ສະຫຼັບໄປທີມ '{}' ແລ້ວ".into(),
     );
+
+    m.insert("theme.info_author".into(), "ຜູ້ຂຽນ".into());
+    m.insert("theme.info_description".into(), "ຄຳອະທິບາຍ".into());
+    m.insert("theme.info_editor".into(), "ສີຂອງຕົວແກ້ໄຂ".into());
+    m.insert("theme.info_shell".into(), "ສີຂອງເຊລ".into());
+    m.insert("theme.info_syntax".into(), "ສີໄວຍາກອນ".into());
+    m.insert("theme.info_title".into(), "ທີມ: {}".into());
+    m.insert("theme.ui.title".into(), "ຕົວຈັດການທີມ ntc".into());
+    m.insert("theme.usage_add".into(), "ວິທີໃຊ້: theme add <name>".into());
+    m.insert(
+        "theme.usage_export".into(),
+        "ວິທີໃຊ້: theme export <name> [output_file]".into(),
+    );
+    m.insert(
+        "theme.usage_import".into(),
+        "ວິທີໃຊ້: theme import <file.ntc_theme>".into(),
+    );
+    m.insert("theme.usage_info".into(), "ວິທີໃຊ້: theme info <name>".into());
+    m.insert(
+        "theme.usage_rename".into(),
+        "ວິທີໃຊ້: theme rename <old_name> to <new_name>".into(),
+    );
+    m.insert(
+        "theme.usage_rnm".into(),
+        "ວິທີໃຊ້: theme rnm <old_name> to <new_name>".into(),
+    );
+    m.insert(
+        "theme.usage_update".into(),
+        "ວິທີໃຊ້: theme update <name>".into(),
+    );
 }

@@ -482,6 +482,18 @@ fn startup_header_enabled(high_performance: bool) -> bool {
     views_enabled && !high_performance
 }
 
+/// Print the destination path for a one-shot navigation command
+/// (`ntc tp`, `ntc gos`, `ntc gosc`). Returns `true` when the path was
+/// printed, so the caller can skip the interactive success message and tree.
+/// `cd "$(ntc tp work)"` then works from any shell.
+pub(crate) fn print_one_shot_path(nav: &Navigator) -> bool {
+    if crate::shell::entry::in_interactive_shell() {
+        return false;
+    }
+    println!("{}", nav.display_path());
+    true
+}
+
 /// Render the automatic navigation tree for the current directory.
 pub(crate) fn show_nav_view(nav: &Navigator) {
     let Some(view) = nav_view_snapshot(nav.current_path()) else {
@@ -785,10 +797,13 @@ pub(super) fn gosc_loop(nav: &mut Navigator) -> Result<()> {
     let error_style = |s: &str| c_error.paint_ansi(s);
     let success_style = |s: &str| c_success.paint_ansi(s);
 
+    let interactive = crate::shell::entry::in_interactive_shell();
     loop {
         let dirs = nav.list_subdirs()?;
-        crate::navigator::clear_screen();
-        show_nav_view(nav);
+        if interactive {
+            crate::navigator::clear_screen();
+            show_nav_view(nav);
+        }
 
         println!();
         println!("{}", a(&format!("╔{}╗", border)));
@@ -945,7 +960,8 @@ where
         let frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
         let mut i = 0;
         while !done_clone.load(Ordering::Relaxed) {
-            print!("\r{} {} ", frames[i], msg_clone);
+            let frame = crate::utils::terminal::asciify(frames[i]);
+            print!("\r{} {} ", frame, msg_clone);
             let _ = io::stdout().flush();
             thread::sleep(Duration::from_millis(80));
             i = (i + 1) % frames.len();
@@ -971,6 +987,33 @@ where
 fn export_path(name: &str, ext: &str) -> std::path::PathBuf {
     let out = Config::global_get_output_path();
     out.join(format!("{}.{}", name, ext))
+}
+
+/// Parse one answer of the interactive `--select` pickers into 1-based
+/// indices. Several indices may be given at once, separated by spaces and/or
+/// commas (`1 3 5 8 9`, `1,3,5`). Returns the first token that is neither a
+/// number nor inside `1..=total` so the caller can report it.
+fn parse_selection_indices(input: &str, total: usize) -> std::result::Result<Vec<usize>, String> {
+    let mut picked = Vec::new();
+    for token in input.split(|c: char| c.is_whitespace() || c == ',') {
+        if token.is_empty() {
+            continue;
+        }
+        match token.parse::<usize>() {
+            Ok(n) if n >= 1 && n <= total => picked.push(n),
+            _ => return Err(token.to_string()),
+        }
+    }
+    Ok(picked)
+}
+
+/// Report a rejected `--select` answer: a number outside the list gets the
+/// range message, anything else the generic invalid-input one.
+fn report_bad_selection(token: &str, total: usize) {
+    match token.parse::<usize>() {
+        Ok(num) => print_error(&t!("helpers.invalid_num_range", num, total)),
+        Err(_) => print_error(&t!("helpers.invalid_input", token)),
+    }
 }
 
 pub(crate) fn ral_export_all(name: &str) -> Result<()> {
@@ -1097,18 +1140,17 @@ pub(crate) fn ral_export_select(nav: &mut Navigator, name: &str) -> Result<()> {
             return Ok(());
         }
 
-        if let Ok(num) = input.parse::<usize>() {
-            if num >= 1 && num <= sorted.len() {
-                if selected.contains(&num) {
-                    selected.remove(&num);
-                } else {
-                    selected.insert(num);
+        match parse_selection_indices(&input, sorted.len()) {
+            Ok(picked) => {
+                for num in picked {
+                    if selected.contains(&num) {
+                        selected.remove(&num);
+                    } else {
+                        selected.insert(num);
+                    }
                 }
-            } else {
-                print_error(&t!("helpers.invalid_num_range", num, sorted.len()));
             }
-        } else {
-            print_error(&t!("helpers.invalid_input", input));
+            Err(token) => report_bad_selection(&token, sorted.len()),
         }
     }
 }
@@ -1363,18 +1405,17 @@ pub(crate) fn igcare_export_select(name: &str) -> Result<()> {
             return Ok(());
         }
 
-        if let Ok(num) = input.parse::<usize>() {
-            if num >= 1 && num <= total {
-                if selected.contains(&num) {
-                    selected.remove(&num);
-                } else {
-                    selected.insert(num);
+        match parse_selection_indices(&input, total) {
+            Ok(picked) => {
+                for num in picked {
+                    if selected.contains(&num) {
+                        selected.remove(&num);
+                    } else {
+                        selected.insert(num);
+                    }
                 }
-            } else {
-                print_error(&t!("helpers.invalid_num_range", num, total));
             }
-        } else {
-            print_error(&t!("helpers.invalid_input", input));
+            Err(token) => report_bad_selection(&token, total),
         }
     }
 }
@@ -1711,5 +1752,20 @@ mod tests {
             );
             assert!(resolve_file_operand("@ghost/file.txt", &nav).is_err());
         });
+    }
+
+    #[test]
+    fn selection_accepts_several_indices_at_once() {
+        // The `--select` pickers take one answer with several numbers.
+        assert_eq!(
+            parse_selection_indices("1 3 5 8 9", 10).unwrap(),
+            vec![1, 3, 5, 8, 9]
+        );
+        assert_eq!(parse_selection_indices("1,3,5", 10).unwrap(), vec![1, 3, 5]);
+        assert_eq!(parse_selection_indices(" 4 ", 4).unwrap(), vec![4]);
+        // Out-of-range numbers and words are reported, not silently dropped.
+        assert_eq!(parse_selection_indices("1 11", 10), Err("11".to_string()));
+        assert_eq!(parse_selection_indices("1 zero", 10), Err("zero".into()));
+        assert!(parse_selection_indices("", 10).unwrap().is_empty());
     }
 }

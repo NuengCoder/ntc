@@ -1,6 +1,35 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("ran.info_os".into(), "  os: {}".into());
+
+    m.insert(
+        "ran.info_os_other".into(),
+        "  os: {} (this platform: {})".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os".into(),
+        "Target '{}' is for {}; this platform is {}".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os_unknown".into(),
+        "Target '{}' names an unknown os '{}' \u{2014} use {}, or \"any\"".into(),
+    );
+
+    m.insert(
+        "ran.skip_os".into(),
+        "Skipping {} (not this platform)".into(),
+    );
+
+    m.insert("ran.section_platforms".into(), "Platforms:".into());
+
+    m.insert(
+        "ran.desc_platforms".into(),
+        " os = [\"windows\"] limits a target to those platforms (windows, linux, mac, android, termux, wsl), and os = [\"linux@arch\"] to one distro (linux@<ID or ID_LIKE>); omit it, or use \"any\", for every platform. A target or dependency for another platform is skipped, not failed.".into(),
+    );
+
     m.insert(
         "ran.already_exists".into(),
         "{} already exists in {}".into(),
@@ -46,8 +75,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, info, check, fmt \u{2014} these cannot be used as target names."
-            .into(),
+        " {} \u{2014} these cannot be used as target names.".into(),
     );
 
     m.insert(
@@ -138,6 +166,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.info_command".into(), "  command:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
     m.insert("ran.info_good".into(), "  on success: {}".into());
+    m.insert("ran.info_comment".into(), "  note: {}".into());
+
     m.insert("ran.info_bad".into(), "  on failure: {}".into());
     m.insert("ran.info_none".into(), "(none)".into());
 
@@ -273,5 +303,86 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "ran.fmt.no_terminal".into(),
         "Not a terminal: pass -y to confirm the conversion.".into(),
+    );
+
+    m.insert(
+        "ran.add_usage".into(),
+        "Usage: ntc ran add <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <comment>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_add".into(),
+        " ntc ran add <target> [-c <cmd>] [-m <note>] Create or update a target from the command line".into(),
+    );
+
+    m.insert(
+        "ran.edit_usage".into(),
+        "Usage: ntc ran edit <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <comment>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_edit".into(),
+        " ntc ran edit <target> [-c <cmd>] [-m <note>] Change an existing target; fields you do not pass stay as they are"
+            .into(),
+    );
+
+    m.insert(
+        "ran.edit_no_target".into(),
+        "No target '{}' in the ranfile. Run `ntc ran add {} -c \"...\"` to create it.".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_flags".into(),
+        "Nothing to change: pass at least one of -c, -d, -os, -g, -b or -m.".into(),
+    );
+
+    m.insert("ran.edited".into(), "Edited target '{}'.".into());
+
+    m.insert(
+        "ran.add_no_file".into(),
+        "No {} found in {}. Run `ntc ran init` first.".into(),
+    );
+
+    m.insert(
+        "ran.add_cmd_required".into(),
+        "Target '{}' needs a command: pass -c \"...\".".into(),
+    );
+
+    m.insert(
+        "ran.add_unknown_os".into(),
+        "Unknown os '{}' \u{2014} use {}, or \"any\".".into(),
+    );
+
+    m.insert("ran.add_unknown_flag".into(), "Unknown option '{}'.".into());
+
+    m.insert(
+        "ran.add_unexpected".into(),
+        "Unexpected argument '{}'.".into(),
+    );
+
+    m.insert(
+        "ran.add_reserved_name".into(),
+        "'{}' is a reserved name and cannot be used as a target.".into(),
+    );
+
+    m.insert("ran.added".into(), "Added target '{}'.".into());
+
+    m.insert("ran.updated".into(), "Updated target '{}'.".into());
+
+    m.insert(
+        "ran.add_invalid_toml".into(),
+        "Ranfile is not valid TOML: {}".into(),
+    );
+
+    m.insert(
+        "ran.add_targets_not_table".into(),
+        "'targets' in the ranfile is not a table.".into(),
+    );
+
+    m.insert(
+        "ran.add_target_not_table".into(),
+        "Target '{}' in the ranfile is not a table.".into(),
     );
 }

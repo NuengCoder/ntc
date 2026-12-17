@@ -89,4 +89,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("git.help_example1".into(), "git status".into());
 
     m.insert("git.help_example2".into(), "git checkout main".into());
+
+    m.insert("git.detached_header".into(), "HEAD แยก".into());
+
+    m.insert("git.help_title".into(), "การผสาน GIT:".into());
 }

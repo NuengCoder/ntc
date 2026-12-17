@@ -15,4 +15,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ranfile.runner.hint".into(),
         "เรียก {} เพื่อดู target ที่มี.".into(),
     );
+
+    m.insert(
+        "ranfile.hidden_targets".into(),
+        "  ไม่ใช้กับ {}: {}".into(),
+    );
 }

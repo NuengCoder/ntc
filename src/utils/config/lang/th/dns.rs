@@ -34,4 +34,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "dns.help.usage_line".into(),
         "  dns <host> [options]".into(),
     );
+
+    m.insert("dns.help.title".into(), "ค้นหา DNS".into());
 }

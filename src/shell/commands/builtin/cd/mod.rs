@@ -2,7 +2,7 @@
 
 pub(crate) mod help;
 
-use crate::navigator::{clear_screen, Navigator};
+use crate::navigator::{clear_screen_if_auto, Navigator};
 use crate::output::{print_error, print_info, print_success};
 use crate::shell::helpers::show_nav_view;
 use crate::t;
@@ -100,7 +100,7 @@ fn cd_to(nav: &mut Navigator, target: PathBuf) -> Result<()> {
         *slot = Some(previous.clone());
     }
     TeleportManager::remember_location(previous);
-    clear_screen();
+    clear_screen_if_auto();
     print_success(&t!("cmd.nav.cd.navigated", nav.display_path()));
     show_nav_view(nav);
     Ok(())

@@ -21,3 +21,35 @@ rustflags = ["-Ctarget-feature=+crt-static"]
 linker = "rust-lld"
 rustflags = ["-Clinker-flavor=lld-link"]
 
+# OpenHarmony (OHOS) cross builds use the clang/llvm-ar from the HarmonyOS
+# Command Line Tools SDK. The wrapper scripts shipped in llvm/bin are POSIX
+# shell scripts (useless to CreateProcess on Windows), so call clang.exe with
+# explicit --target/--sysroot flags. Override these paths per machine with
+# packaging\build_ohos.cmd (OHOS_SDK=...) or the matching env vars.
+[target.aarch64-unknown-linux-ohos]
+linker = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/clang.exe"
+ar = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/llvm-ar.exe"
+rustflags = [
+    "-Clink-arg=--target=aarch64-unknown-linux-ohos",
+    "-Clink-arg=--sysroot=D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/sysroot",
+    "-Clink-arg=-D__MUSL__",
+]
+
+[target.x86_64-unknown-linux-ohos]
+linker = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/clang.exe"
+ar = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/llvm-ar.exe"
+rustflags = [
+    "-Clink-arg=--target=x86_64-unknown-linux-ohos",
+    "-Clink-arg=--sysroot=D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/sysroot",
+    "-Clink-arg=-D__MUSL__",
+]
+
+# C compilers for crates with build scripts (rusqlite bundled, ring, zstd,
+# bzip2, lzma, ...). `force = false` keeps an explicit shell/script override.
+[env]
+CC_aarch64_unknown_linux_ohos = { value = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/clang.exe", force = false }
+AR_aarch64_unknown_linux_ohos = { value = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/llvm-ar.exe", force = false }
+CFLAGS_aarch64_unknown_linux_ohos = { value = "--target=aarch64-unknown-linux-ohos --sysroot=D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/sysroot -D__MUSL__", force = false }
+CC_x86_64_unknown_linux_ohos = { value = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/clang.exe", force = false }
+AR_x86_64_unknown_linux_ohos = { value = "D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/llvm/bin/llvm-ar.exe", force = false }
+CFLAGS_x86_64_unknown_linux_ohos = { value = "--target=x86_64-unknown-linux-ohos --sysroot=D:/HarmonyOS/cli/command-line-tools/sdk/default/openharmony/native/sysroot -D__MUSL__", force = false }

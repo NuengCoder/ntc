@@ -23,7 +23,7 @@ const DEFAULT_CONTEXT: usize = 5;
 const MAX_CONTEXT: usize = 10;
 const MAX_CACHED_FILE_LINES: usize = 50_000;
 /// Re-searches from the pager are capped like `gs` itself.
-const MAX_MATCHES: usize = 20_000;
+const MAX_MATCHES: usize = 5_000;
 /// Each interactive page holds exactly 10 matches, keyed to `0`-`9`.
 pub const GS_PAGE_SIZE: usize = 10;
 

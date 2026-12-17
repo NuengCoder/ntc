@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtc.usage".into(),
-        "txtc [--line|--no-line] <文件> ## 将文件内容复制到剪贴板（行号开关）".into(),
+        "txtc [--head N|--tail N|--betw A[:B]] [--line|--no-line] <文件> ## 将文件内容复制到剪贴板（--betw 与 betw 使用相同格式；行号开关）".into(),
     );
 
     m.insert(

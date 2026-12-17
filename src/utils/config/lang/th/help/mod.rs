@@ -6,6 +6,7 @@ pub(crate) mod back;
 pub(crate) mod backup;
 pub(crate) mod betw;
 pub(crate) mod care;
+pub(crate) mod category;
 pub(crate) mod cd;
 pub(crate) mod clear;
 pub(crate) mod clip;
@@ -62,10 +63,12 @@ pub(crate) mod nsheet;
 pub(crate) mod nssh;
 pub(crate) mod ntpkg;
 pub(crate) mod ntpx;
+pub(crate) mod open;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
+pub(crate) mod plugin;
 pub(crate) mod py_activate;
 pub(crate) mod py_deactivate;
 pub(crate) mod qel;
@@ -86,6 +89,7 @@ pub(crate) mod run;
 pub(crate) mod say;
 pub(crate) mod scan;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod serve;
 pub(crate) mod showcg;
 pub(crate) mod showenv;
@@ -126,31 +130,31 @@ pub(crate) mod wi;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.expansion.title".into(),
-        "SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:".into(),
+        "การขยายเชลล์และทางลัด [ไม่ใช่คำสั่ง]:".into(),
     );
     m.insert(
         "help.expansion.history".into(),
-        "!! ## Replace with the previous command".into(),
+        "!! ## แทนด้วยคำสั่งก่อนหน้า".into(),
     );
     m.insert(
         "help.expansion.range".into(),
-        "{1..5} ## 1 2 3 4 5 (numeric range)".into(),
+        "{1..5} ## 1 2 3 4 5 (ช่วงตัวเลข)".into(),
     );
     m.insert(
         "help.expansion.step".into(),
-        "{1..9..2} ## 1 3 5 7 9 (range with step)".into(),
+        "{1..9..2} ## 1 3 5 7 9 (ช่วงแบบมีขั้น)".into(),
     );
     m.insert(
         "help.expansion.chars".into(),
-        "{a..e} / {A-Z} ## Character ranges".into(),
+        "{a..e} / {A-Z} ## ช่วงตัวอักษร".into(),
     );
     m.insert(
         "help.expansion.list".into(),
-        "{png,jpg,ico} ## Comma-separated alternatives".into(),
+        "{png,jpg,ico} ## ตัวเลือกคั่นด้วยจุลภาค".into(),
     );
     m.insert(
         "help.expansion.lastarg".into(),
-        "Alt+. ## Insert previous command's last argument".into(),
+        "Alt+. ## แทรกอาร์กิวเมนต์สุดท้ายของคำสั่งก่อนหน้า".into(),
     );
     m.insert(
         "help.expansion.lastargref".into(),
@@ -158,31 +162,31 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert(
         "help.expansion.cdback".into(),
-        "cd - ## Toggle between the last two directories".into(),
+        "cd - ## สลับระหว่างสองไดเรกทอรีล่าสุด".into(),
     );
     m.insert(
         "help.expansion.preview".into(),
-        "Previews appear for !! and !? and for destructive brace-expanded commands".into(),
+        "ตัวอย่างจะแสดงสำหร้บ !! และ !? และคำสั่งที่ขยายปีกกาซึ่งอาจทำลายข้อมูล".into(),
     );
     m.insert(
         "help.expansion.note".into(),
-        "Each brace alternative becomes its own command, joined with ' ; '".into(),
+        "ตัวเลือกในปีกกาแต่ละตัวเป็นคำสั่งแยก เชื่อมด้วย ' ; '".into(),
     );
     m.insert(
         "help.expansion.example1".into(),
-        "sudo !! ## Repeat the previous command with sudo".into(),
+        "sudo !! ## ทำคำสั่งก่อนหน้าซ้ำด้วย sudo".into(),
     );
     m.insert(
         "help.expansion.example2".into(),
-        "mkd pdir/shiyan{1..3} ## Create pdir/shiyan1, shiyan2 and shiyan3".into(),
+        "mkd pdir/shiyan{1..3} ## สร้าง pdir/shiyan1, shiyan2 และ shiyan3".into(),
     );
     m.insert(
         "help.expansion.example3".into(),
-        "cp report.{md,pdf} backup/ ## Two cp commands (one per file)".into(),
+        "cp report.{md,pdf} backup/ ## สองคำสั่ง cp (หนึ่งไฟล์ต่อคำสั่ง)".into(),
     );
     m.insert(
         "help.expansion.example4".into(),
-        "cd src ; cd - ## Go to src, then back to the previous directory".into(),
+        "cd src ; cd - ## ไปที่ src แล้วกลับไปไดเรกทอรีเดิม".into(),
     );
     m.insert(
         "help.expansion.example5".into(),
@@ -194,5 +198,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.unknown_topic".into(),
         "ไม่พบหัวข้อช่วยเหลือ: '{}' เรียก 'help' เพื่อดูทั้งหมด".into(),
+    );
+
+    m.insert(
+        "help.expansion.substitution".into(),
+        "$(cmd) ## รันคำสั่งและแทรกผลลัพธ์ลงในบรรทัด".into(),
+    );
+
+    m.insert(
+        "help.expansion.example6".into(),
+        "cd $(where) ## ไปยังไดเรกทอรีที่มีไฟล์ ntc".into(),
+    );
+
+    m.insert(
+        "help.expansion.example7".into(),
+        "say nice: $(spec | enhash sha256) ## nice: <แฮชของตาราง spec>".into(),
     );
 }

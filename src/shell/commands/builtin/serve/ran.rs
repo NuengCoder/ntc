@@ -13,7 +13,8 @@ use crate::navigator::Navigator;
 use crate::output::{print_error, print_info, print_warning};
 use crate::shell::commands::builtin::ran::ranfile::check;
 use crate::shell::commands::builtin::ran::ranfile::parser;
-use crate::shell::commands::builtin::ran::ranfile::runner::resolve_order;
+use crate::shell::commands::builtin::ran::ranfile::platform;
+use crate::shell::commands::builtin::ran::ranfile::runner::{resolve_order, skipped_deps};
 use crate::shell::commands::support::args::is_help_request;
 use crate::shell::commands::support::net::http::respond;
 use crate::shell::commands::support::net::tokenize;
@@ -217,6 +218,8 @@ fn state(cwd: &Path, allow_run: bool) -> Value {
             "deps": target.deps,
             "command": target.cmd,
             "expanded": parser::expand_command(&target.cmd, &ranfile),
+            "os": target.os,
+            "applicable": platform::applies(&target.os),
             "good": target.good,
             "good_expanded": parser::expand_command(&target.good, &ranfile),
             "bad": target.bad,
@@ -231,6 +234,7 @@ fn state(cwd: &Path, allow_run: bool) -> Value {
         "allow_run": allow_run,
         "path": path_text,
         "format": fmt.ext(),
+        "host": platform::host_label(),
         "vars": sorted_map(&ranfile.vars),
         "env": sorted_map(&ranfile.env),
         "targets": targets,
@@ -255,10 +259,15 @@ fn plan(cwd: &Path, target: &str) -> std::result::Result<Value, String> {
         })
         .collect();
     let root = &ranfile.targets[target];
+    let skipped: Vec<Value> = skipped_deps(target, &ranfile)
+        .into_iter()
+        .map(|(name, os)| json!({ "name": name, "os": os }))
+        .collect();
     let good = parser::expand_command(&root.good, &ranfile);
     let bad = parser::expand_command(&root.bad, &ranfile);
     Ok(json!({
         "target": target,
+        "skipped": skipped,
         "order": order,
         "steps": steps,
         "good": if good.trim().is_empty() { Value::Null } else { json!(good) },
@@ -320,6 +329,19 @@ fn start_run(
     let ranfile = parser::parse(cwd).map_err(|e| (400, e.to_string()))?;
     if !ranfile.targets.contains_key(target) {
         return Err((404, format!("target '{}' not found", target)));
+    }
+    // A target written for another OS would fail mid-run behind the page; the
+    // request is refused with the reason instead of starting it.
+    if !platform::applies(&ranfile.targets[target].os) {
+        return Err((
+            409,
+            format!(
+                "target '{}' is for {}; this server is {}",
+                target,
+                platform::label(&ranfile.targets[target].os),
+                platform::host_label()
+            ),
+        ));
     }
     let order = resolve_order(target, &ranfile).map_err(|e| (400, e))?;
     let steps: Vec<(String, String)> = order

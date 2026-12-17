@@ -46,5 +46,5 @@ pub(crate) fn fill(m: &mut HashMap<String, String>) {
         "help.user.supow".into(),
         "user supow <username> on|off ## เพิ่มหรือถอดสมาชิกกลุ่มผู้ดูแลระบบ".into(),
     );
-    m.insert("help.user.title".into(), "USER:".into());
+    m.insert("help.user.title".into(), "ผู้ใช้:".into());
 }

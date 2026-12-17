@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.footer".into(),
-        "输入 'help <命令>' 查看详情，'help --all' 查看完整参考。".into(),
+        "输入 'help <命令>' 查看详情，'help --category' 查看命令分类，'help --all' 查看完整参考。".into(),
     );
 
     m.insert("help.compact.arc".into(), "创建压缩包".into());
@@ -368,7 +368,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "显示文件内容或从目录中选择文件（保留原始行号）".into(),
     );
 
-    m.insert("help.compact.ui".into(), "显示当前UI模式".into());
+    m.insert("help.compact.ui".into(), "切换 UI 模式 (normal|modern)".into());
 
     m.insert("help.compact.up".into(), "上传文件".into());
 
@@ -399,4 +399,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.compact.wi".into(), "实时文件更改流（q=退出）".into());
 
     m.insert("help.compact.line".into(), "为每行编号".into());
+
+    m.insert(
+        "help.compact.open".into(),
+        "在编辑器中打开文件，或用对应程序打开网页、文件夹、媒体".into(),
+    );
+
+    m.insert(
+        "help.compact.plugin".into(),
+        "安装、信任并运行插件".into(),
+    );
+
 }

@@ -151,6 +151,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Code tools (คอมไพเลอร์/โปรแกรมช่วยเขียนโค้ด): {}".into(),
     );
     m.insert("msg.setCT.on".into(), "Code tools: ON".into());
+
+    m.insert("msg.setNfe.header".into(), "ค่าเริ่มต้น nfe:".into());
+    m.insert("msg.setNfe.layout".into(), "  เลย์เอาต์:      {}".into());
+    m.insert("msg.setNfe.thumb".into(), "  ขนาดย่อ:    {}".into());
+    m.insert("msg.setNfe.density".into(), "  ความละเอียด: {}".into());
+    m.insert("msg.setNfe.hidden".into(), "  ซ่อนไฟล์:    {}".into());
+    m.insert("msg.setNfe.sort".into(), "  เรียงตาม:   {}".into());
+    m.insert("msg.setNfe.set".into(), "nfe {}: {}".into());
+    m.insert(
+        "msg.setNfe.error".into(),
+        "การตั้งค่าหรือค่า nfe ไม่ถูกต้อง: {} ใช้ layout half|wide|full, thumb fill|16|24|32|48, density auto|sextant|half, hidden on|off, sort name|size|date|type".into(),
+    );
     m.insert("msg.setCT.off".into(), "Code tools: OFF".into());
     m.insert(
         "msg.setCT.error".into(),
@@ -220,6 +232,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.setDebug.status".into(), "ดีบักไทม์มิ่ง: {}".into());
 
     m.insert("msg.setDebug.success".into(), "ดีบักไทม์มิ่ง: {}".into());
+
+    m.insert(
+        "msg.setInfo.error".into(),
+        "การใช้งาน: config info ON|OFF".into(),
+    );
+
+    m.insert("msg.setInfo.status".into(), "ข้อมูลการเรียกคำสั่ง: {}".into());
+
+    m.insert(
+        "msg.setInfo.on".into(),
+        "เปิดข้อมูลการเรียกคำสั่ง (แสดงข้อความ Executing และ exit)".into(),
+    );
+
+    m.insert(
+        "msg.setInfo.off".into(),
+        "ปิดข้อมูลการเรียกคำสั่ง (แสดงเฉพาะผลลัพธ์ของคำสั่ง)".into(),
+    );
 
     m.insert("msg.setO.status".into(), "เส้นทางผลลัพธ์ปัจจุบัน: {}".into());
 
@@ -374,6 +403,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("msg.showcg.label_file_view".into(), "มุมมองไฟล์:".into());
+    m.insert(
+        "msg.showcg.label_auto_clear_screen".into(),
+        "ล้างจออัตโนมัติ:".into(),
+    );
+    m.insert("msg.showcg.label_exec_info".into(), "ข้อมูลคำสั่ง:".into());
 
     m.insert("msg.showcg.label_auto_size".into(), "ขนาดอัตโนมัติ:".into());
 
@@ -429,6 +463,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Integration Shell:".into(),
     );
     m.insert("msg.showcg.label_code_tools".into(), "Code Tools:".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "NFE Layout:".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "NFE Thumbnail:".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "NFE Density:".into());
+    m.insert("msg.showcg.label_nfe_hidden".into(), "NFE Hidden:".into());
+    m.insert("msg.showcg.label_nfe_sort".into(), "NFE Sort:".into());
 
     m.insert("msg.setDV.status".into(), "Dir view: {}".into());
 
@@ -453,6 +492,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "msg.setFV.error".into(),
         "การใช้งาน: config file_view ON|OFF".into(),
+    );
+    m.insert(
+        "msg.setACS.status".into(),
+        "ล้างหน้าจออัตโนมัติเมื่อ cd/tp/tpb/gos: {}".into(),
+    );
+    m.insert(
+        "msg.setACS.on".into(),
+        "เปิดการล้างหน้าจออัตโนมัติแล้ว (การนำทางจะล้างหน้าจอ)".into(),
+    );
+    m.insert(
+        "msg.setACS.off".into(),
+        "ปิดการล้างหน้าจออัตโนมัติแล้ว (การนำทางจะเก็บข้อความเดิม)".into(),
+    );
+    m.insert(
+        "msg.setACS.error".into(),
+        "การใช้งาน: config auto_clear_screen ON|OFF".into(),
     );
 
     m.insert(
@@ -554,5 +609,56 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "msg.showcg.label_serve_network".into(),
         "Serve network:".into(),
+    );
+
+    m.insert("msg.setCT.off".into(), "เครื่องมือเขียนโค้ด: ปิด".into());
+    m.insert("msg.setCT.on".into(), "เครื่องมือเขียนโค้ด: เปิด".into());
+    m.insert("msg.setIS.off".into(), "เชลล์ผสาน: ปิด".into());
+    m.insert("msg.setIS.on".into(), "เชลล์ผสาน: เปิด".into());
+    m.insert(
+        "msg.setIS.status".into(),
+        "เชลล์ผสาน (คำใบ้เชลล์ + ntc ps): {}".into(),
+    );
+    m.insert(
+        "msg.setSZ.status".into(),
+        "ขนาดอัตโนมัติ: ไฟล์ {}, โฟลเดอร์ {}".into(),
+    );
+    m.insert("msg.setUC.status".into(), "ตรวจอัปเดต: {}".into());
+    m.insert(
+        "msg.showcg.label_code_tools".into(),
+        "เครื่องมือเขียนโค้ด:".into(),
+    );
+    m.insert("msg.showcg.label_dir_view".into(), "มุมมองไดเรกทอรี:".into());
+    m.insert(
+        "msg.showcg.label_integration_shell".into(),
+        "เชลล์ผสาน:".into(),
+    );
+    m.insert("msg.showcg.label_intro_view".into(), "มุมมองเริ่มต้น:".into());
+    m.insert("msg.showcg.label_nfe_density".into(), "ความหนาแน่น NFE:".into());
+    m.insert("msg.showcg.label_nfe_hidden".into(), "NFE ที่ซ่อน:".into());
+    m.insert("msg.showcg.label_nfe_layout".into(), "รูปแบบ NFE:".into());
+    m.insert("msg.showcg.label_nfe_sort".into(), "การเรียง NFE:".into());
+    m.insert("msg.showcg.label_nfe_thumb".into(), "ภาพย่อ NFE:".into());
+
+    m.insert("msg.showcg.label_serve_arc".into(), "เสิร์ฟ arc:".into());
+    m.insert("msg.showcg.label_serve_backup".into(), "เสิร์ฟ backup:".into());
+    m.insert("msg.showcg.label_serve_calmath".into(), "เสิร์ฟ calmath:".into());
+    m.insert("msg.showcg.label_serve_chess".into(), "เสิร์ฟ chess:".into());
+    m.insert("msg.showcg.label_serve_config".into(), "เสิร์ฟ config:".into());
+    m.insert("msg.showcg.label_serve_deadlock".into(), "เสิร์ฟ deadlock:".into());
+    m.insert("msg.showcg.label_serve_fake".into(), "เสิร์ฟ fake:".into());
+    m.insert("msg.showcg.label_serve_files".into(), "เสิร์ฟไฟล์:".into());
+    m.insert("msg.showcg.label_serve_git".into(), "เสิร์ฟ git:".into());
+    m.insert("msg.showcg.label_serve_http".into(), "เสิร์ฟ http:".into());
+    m.insert("msg.showcg.label_serve_igcare".into(), "เสิร์ฟ igcare:".into());
+    m.insert("msg.showcg.label_serve_mdview".into(), "เสิร์ฟ mdview:".into());
+    m.insert("msg.showcg.label_serve_mycom".into(), "เสิร์ฟ mycom:".into());
+    m.insert("msg.showcg.label_serve_ndb".into(), "เสิร์ฟ ndb:".into());
+    m.insert("msg.showcg.label_serve_ral".into(), "เสิร์ฟ ral:".into());
+    m.insert("msg.showcg.label_serve_ran".into(), "เสิร์ฟ ran:".into());
+    m.insert("msg.showcg.label_serve_theme".into(), "เสิร์ฟ theme:".into());
+    m.insert(
+        "msg.showcg.label_serve_tutorial".into(),
+        "เสิร์ฟ tutorial:".into(),
     );
 }

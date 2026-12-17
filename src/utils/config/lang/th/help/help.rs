@@ -14,6 +14,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help <คำสั่ง> ## แสดงคำอธิบายของคำสั่งเดียว".into(),
     );
     m.insert(
+        "help.help.category".into(),
+        "help --category ## แสดงคำสั่งตามกลุ่ม".into(),
+    );
+    m.insert(
         "help.help.all".into(),
         "help --all ## พิมพ์คำอธิบายของทุกคำสั่ง".into(),
     );

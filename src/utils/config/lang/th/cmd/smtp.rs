@@ -343,4 +343,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.smtp.missing_read_file".into(),
         "ไม่มีไฟล์การตั้งค่าหลัง -r (ตัวอย่าง: -r ntc_smtp.json)".into(),
     );
+
+    m.insert(
+        "cmd.smtp.help_title".into(),
+        "ไคลเอนต์อีเมล SMTP".into(),
+    );
+
+    m.insert("cmd.smtp.id_label".into(), "ID:".into());
 }

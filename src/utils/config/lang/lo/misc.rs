@@ -69,7 +69,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.qur.many_results".into(),
-        "qur: ພົບ {} ລາຍການ ສະແດງພຽງ 20,000 ລາຍການທຳອິດ ກະລຸນາຈຳກັດການຄົ້ນຫາ".into(),
+        "qur: ພົບ {} ລາຍການ ສະແດງພຽງ 5,000 ລາຍການທຳອິດ ກະລຸນາຈຳກັດການຄົ້ນຫາ".into(),
     );
 
     m.insert(
@@ -420,7 +420,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.gs.many_results".into(),
-        "gs: ພົບ {} ລາຍການ, ສະແດງ 20,000 ທຳອິດ. ຈຳກັດການຄົ້ນຫາໃຫ້ແຄບລົງ.".into(),
+        "gs: ພົບ {} ລາຍການ, ສະແດງ 5,000 ທຳອິດ. ຈຳກັດການຄົ້ນຫາໃຫ້ແຄບລົງ.".into(),
     );
 
     m.insert(
@@ -597,7 +597,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ມີ {} ໄຟລ໌ກົງກັບ '{}':".into(),
     );
 
-    m.insert("misc.rmf.confirm_delete".into(), "ລຶບ {} ໄຟລ໌ບໍ?".into());
+    m.insert(
+        "misc.rmf.confirm_delete".into(),
+        "ລຶບ {} ໄຟລ໌ທີ່ກົງກັບ '{}' ບໍ?".into(),
+    );
+
+    m.insert(
+        "misc.rmf.confirm_again".into(),
+        "ແນ່ໃຈບໍ? {} ໄຟລ໌ຈະຖືກລຶບຖາວອນ".into(),
+    );
 
     m.insert("misc.rmf.cancelled".into(), "ຍົກເລີກແລ້ວ".into());
 
@@ -610,7 +618,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "misc.rnmd.bad_pattern".into(),
-        "rnmd: '{}' และ '{}' ต้องมี '*' ຢ່າງລະໜຶ່ງໂຕ".into(),
+        "rnmd: '{}' ແລະ '{}' ຕ້ອງມີ '*' ຈຳນວນເທົ່າກັນ".into(),
     );
 
     m.insert(
@@ -657,18 +665,23 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "misc.rnmd.sub_done".into(),
+        "ປ່ຽນຊື່ {} ໄດເຣັກທໍຣີແລ້ວ: ປ່ຽນ '{}' ເປັນ '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmd.same".into(),
         "rnmd: ຕົ້ນທາງ ແລະ ປາຍທາງ ເປັນໄດເຣັກທໍຣີດຽວກັນ: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmd.usage".into(),
-        " Usage: rnmd <old|pattern> <new|pattern> [-f]".into(),
+        " ການໃຊ້: rnmd <old|pattern> <new|pattern> [-f] ຫຼື rnmd -s <text> [-rp <text>] [-e|--ext <ext,...>] [dir]".into(),
     );
 
     m.insert(
         "misc.rnmf.bad_pattern".into(),
-        "rnmf: '{}' และ '{}' ต้องมี '*' ຢ່າງລະໜຶ່ງໂຕ".into(),
+        "rnmf: '{}' ແລະ '{}' ຕ້ອງມີ '*' ຈຳນວນເທົ່າກັນ".into(),
     );
 
     m.insert(
@@ -717,13 +730,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("misc.rnmf.renamed".into(), "ປ່ຽນຊື່ '{}' -> '{}'".into());
 
     m.insert(
+        "misc.rnmf.sub_done".into(),
+        "ປ່ຽນຊື່ {} ໄຟລ໌ແລ້ວ: ປ່ຽນ '{}' ເປັນ '{}'".into(),
+    );
+
+    m.insert(
         "misc.rnmf.same".into(),
         "rnmf: ຕົ້ນທາງ ແລະ ປາຍທາງ ເປັນໄຟລ໌ດຽວກັນ: '{}'".into(),
     );
 
     m.insert(
         "misc.rnmf.usage".into(),
-        " Usage: rnmf <old|pattern> <new|pattern> [-f]".into(),
+        " ການໃຊ້: rnmf <old|pattern> <new|pattern> [-f] ຫຼື rnmf -s <text> [-rp <text>] [-e|--ext <ext,...>] [dir]".into(),
     );
 
     m.insert("misc.mv.error".into(), "mv: {}".into());
@@ -988,9 +1006,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         " tpb history - ສະແດງ teleport history".into(),
     );
 
+    m.insert("cmd.ui.status".into(), "ໂໝດ UI: {}".into());
+    m.insert("cmd.ui.mode_normal".into(), "normal".into());
+    m.insert("cmd.ui.mode_modern".into(), "modern".into());
+    m.insert("cmd.ui.set_normal".into(), "ຕັ້ງໂໝດ UI ເປັນ normal ແລ້ວ".into());
+    m.insert("cmd.ui.set_modern".into(), "ຕັ້ງໂໝດ UI ເປັນ modern ແລ້ວ".into());
     m.insert(
-        "misc.ui.removed".into(),
-        "The modern UI ຖືກລຶບແລ້ວ. ມີແຕ່ classic shell ເທົ່ານັ້ນ.".into(),
+        "cmd.ui.error".into(),
+        "ui: ບໍ່ຮູ້ໂໝດ '{}' (ໃຊ້ normal ຫຼື modern)".into(),
     );
 
     m.insert("misc.venva.activated".into(), "ເປີດໃຊ້ແລ້ວ: {}".into());
@@ -1094,4 +1117,82 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ຊ້ອນ shell ntc ພາຍໃນ ntceditor ບໍ່ໄດ້ - ເທີມິນອນນີ້ຣັນ ntc ຢູ່ແລ້ວ".into(),
     );
     m.insert("misc.ne.already_in_editor".into(), "ທ່ານຢູ່ໃນຕົວແກ້ໄຂແລ້ວ".into());
+
+    m.insert(
+        "misc.cp.usage".into(),
+        "ວິທີໃຊ້: cp <src|@tp|pattern> <dst|@tp> [-f]".into(),
+    );
+    m.insert(
+        "misc.ds.usage".into(),
+        "ວິທີໃຊ້: ds <pattern> [-d <depth>] [--no-fuzzy|-no-fz]".into(),
+    );
+    m.insert(
+        "misc.fs.usage".into(),
+        "ວິທີໃຊ້: fs <pattern> [-d <depth>] [--no-fuzzy|-no-fz]".into(),
+    );
+    m.insert(
+        "misc.fsc.usage".into(),
+        "ວິທີໃຊ້: fsc <pattern> [-d <depth>] [-c|--care] [--no-fuzzy|-no-fz]".into(),
+    );
+    m.insert(
+        "misc.locate.usage".into(),
+        "ວິທີໃຊ້: locate <pattern> [-d <depth>] [--no-fuzzy|-no-fz]".into(),
+    );
+    m.insert(
+        "misc.mv.usage".into(),
+        "ວິທີໃຊ້: mv <src|@tp|pattern> <dst|@tp> [-f]".into(),
+    );
+    m.insert(
+        "misc.ne.editor_error".into(),
+        "ຕົວແກ້ໄຂຜິດພາດ: {}".into(),
+    );
+    m.insert(
+        "misc.ne.hyper_error".into(),
+        "ໂປຣເຈັກ Hyper ຜິດພາດ: {}".into(),
+    );
+    m.insert(
+        "misc.nprintf.usage".into(),
+        "ວິທີໃຊ້: nprintf <format> [arguments...]".into(),
+    );
+    m.insert(
+        "misc.say.usage".into(),
+        "ວິທີໃຊ້: say <text> [--loop N] [-n|-t]".into(),
+    );
+    m.insert(
+        "misc.show_env.ntc_local".into(),
+        "ທ້ອງຖິ່ນ (ntconfig.toml)".into(),
+    );
+    m.insert("misc.show_env.os_label".into(), "OS:".into());
+    m.insert("misc.show_env.path_full".into(), "PATH (ເຕັມ):".into());
+    m.insert("misc.show_env.shell_label".into(), "ເຊລ:".into());
+    m.insert(
+        "misc.show_env.venv_header".into(),
+        "ສະພາບແວດລ້ອມສະເໝືອນ Python:".into(),
+    );
+    m.insert("misc.size.bytes_label".into(), "ໄບຕ໌:".into());
+    m.insert("misc.size.human_label".into(), "ແບບອ່ານງ່າຍ:".into());
+    m.insert("misc.size.time_label".into(), "ເວລາ:".into());
+    m.insert("misc.tp.info_canonical".into(), "ພາດຕົ້ນສະບັບ".into());
+    m.insert("misc.tp.info_exists".into(), "ມີຢູ່".into());
+    m.insert("misc.tp.info_global".into(), "ທົ່ວໄປ".into());
+    m.insert("misc.tp.info_index".into(), "ລຳດັບ".into());
+    m.insert("misc.tp.info_name".into(), "ຊື່".into());
+    m.insert("misc.tp.info_path".into(), "ເສັ້ນທາງ".into());
+    m.insert("misc.tp.info_source".into(), "ແຫຼ່ງ".into());
+    m.insert("misc.tp.usage_add".into(), "ວິທີໃຊ້: tp add <name> [path]".into());
+    m.insert("misc.tp.usage_info".into(), "ວິທີໃຊ້: tp info <name>".into());
+    m.insert(
+        "misc.tp.usage_jump".into(),
+        "ວິທີໃຊ້: tp jump <name|number>".into(),
+    );
+    m.insert(
+        "misc.tp.usage_rm".into(),
+        "ວິທີໃຊ້: tp rm <name|number>[, <name|number>, ...]".into(),
+    );
+    m.insert(
+        "misc.tp.usage_rnm".into(),
+        "ວິທີໃຊ້: tp rnm <old_name> to <new_name>".into(),
+    );
+    m.insert("misc.tpb.usage".into(), "ວິທີໃຊ້:".into());
+    m.insert("misc.wi.usage".into(), "ວິທີໃຊ້: wi [path]".into());
 }

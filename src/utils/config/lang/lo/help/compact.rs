@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.compact.footer".into(),
-        "ພິມ 'help <ຄຳສັ່ງ>' ເພື່ອເບິ່ງລາຍລະອຽດ, 'help --all' ເພື່ອເບິ່ງທັງໝົດ.".into(),
+        "ພິມ 'help <ຄຳສັ່ງ>' ເພື່ອເບິ່ງລາຍລະອຽດ, 'help --category' ເພື່ອເບິ່ງກຸ່ມຄຳສັ່ງ, 'help --all' ເພື່ອເບິ່ງທັງໝົດ.".into(),
     );
 
     m.insert("help.compact.arc".into(), "ສ້າງໄຟລ໌ບີບอัด".into());
@@ -399,7 +399,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ສະແດງເນື້ອໃນໄຟລ໌ ຫຼື ເລືອກໄຟລ໌ຈາກ directory (ເລກແຖວເດີມ)".into(),
     );
 
-    m.insert("help.compact.ui".into(), "ສະແດງໂໝດ UI ປັດຈຸບັນ".into());
+    m.insert("help.compact.ui".into(), "ສະຫຼັບໂໝດ UI (normal|modern)".into());
 
     m.insert("help.compact.up".into(), "ອັບໂຫຼດໄຟລ໌".into());
 
@@ -445,4 +445,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.compact.line".into(), "ໃສ່ເລກແຕ່ລະແຖວ".into());
+
+    m.insert(
+        "help.compact.open".into(),
+        "ເປີດໄຟລ໌ໃນເອດິຕອນ ຫຼື ເປີດໜ້າເວັບ ໂຟນເດີ ສື່ ດ້ວຍແອັບທີ່ເໝາະສົມ".into(),
+    );
+
+    m.insert(
+        "help.compact.plugin".into(),
+        "ຕິດຕັ້ງ ໄວ້ວາງໃຈ ແລະ ຮັນປລັກອິນ".into(),
+    );
+
 }

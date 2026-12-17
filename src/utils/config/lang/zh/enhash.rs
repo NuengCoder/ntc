@@ -10,12 +10,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "enhash.algorithm_list".into(),
-        "  算法：md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s".into(),
+        "  算法：md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s, ck, crc".into(),
     );
 
     m.insert(
         "enhash.unknown_algorithm".into(),
-        "未知哈希算法 '{}'。请使用 md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s。".into(),
+        "未知哈希算法 '{}'。请使用 md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s, ck, crc。".into(),
     );
 
     m.insert(

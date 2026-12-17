@@ -14,6 +14,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help <命令> ## 显示单个命令的说明".into(),
     );
     m.insert(
+        "help.help.category".into(),
+        "help --category ## 按分类显示命令".into(),
+    );
+    m.insert(
         "help.help.all".into(),
         "help --all ## 打印所有命令的说明".into(),
     );

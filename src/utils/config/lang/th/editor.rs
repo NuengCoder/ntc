@@ -1221,4 +1221,43 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "editor.lsp_usage".into(),
         "lsp [on|off] — สลับการเติมคำ ช่วยลายเซ็น และข้อความลอย".into(),
     );
+
+    m.insert("editor.compl_builtin".into(), "[ในโปรแกรม]".into());
+    m.insert("editor.compl_other".into(), "[อื่น ๆ]".into());
+    m.insert("editor.edit_wrap".into(), "ตัดบรรทัด".into());
+    m.insert("editor.ff_prompt_find_prefix".into(), "ค้นหา:".into());
+    m.insert("editor.hint_find_prefix".into(), "ค้นหา —".into());
+    m.insert("editor.hint_gosc".into(), "ไปที่: {}".into());
+    m.insert("editor.hint_query".into(), "คำค้น: {}".into());
+    m.insert("editor.hover_title".into(), " ข้อมูล ".into());
+    m.insert("editor.mode.command".into(), "[คำสั่ง]".into());
+    m.insert("editor.mode.finder".into(), "[ค้นหาไฟล์]".into());
+    m.insert("editor.mode.help".into(), "[ช่วยเหลือ]".into());
+    m.insert("editor.mode.insert".into(), "[แทรก]".into());
+    m.insert("editor.mode.insert_star".into(), "[แทรก *]".into());
+    m.insert("editor.mode.jump".into(), "[ไป]".into());
+    m.insert("editor.mode.normal".into(), "[ปกติ]".into());
+    m.insert("editor.mode.query".into(), "[คำค้น]".into());
+    m.insert("editor.mode.run".into(), "[รัน]".into());
+    m.insert("editor.mode.search".into(), "[ค้นหา]".into());
+    m.insert("editor.mode.term".into(), "[เทอร์ม]".into());
+    m.insert("editor.mode.visual".into(), "[เลือก]".into());
+    m.insert("editor.mode_command".into(), "[คำสั่ง]".into());
+    m.insert("editor.mode_finder".into(), "[ค้นหาไฟล์]".into());
+    m.insert("editor.mode_help".into(), "[ช่วยเหลือ]".into());
+    m.insert("editor.mode_insert".into(), "[แทรก]".into());
+    m.insert("editor.mode_insert_multi".into(), "[แทรก *]".into());
+    m.insert("editor.mode_jump".into(), "[ไป]".into());
+    m.insert("editor.mode_normal".into(), "[ปกติ]".into());
+    m.insert("editor.mode_query".into(), "[คำค้น]".into());
+    m.insert("editor.mode_run".into(), "[รัน]".into());
+    m.insert("editor.mode_run_err".into(), "รัน: {}".into());
+    m.insert("editor.mode_search".into(), "[ค้นหา]".into());
+    m.insert("editor.mode_terminal".into(), "[เทอร์ม]".into());
+    m.insert("editor.mode_visual".into(), "[เลือก]".into());
+    m.insert("editor.panel_run".into(), "รัน:".into());
+    m.insert("editor.scratch".into(), "[ยินดีต้อนรับ]".into());
+    m.insert("editor.scratch_label".into(), "[ยินดีต้อนรับ]".into());
+    m.insert("editor.untitled".into(), "ไม่มีชื่อ".into());
+    m.insert("editor.untitled_label".into(), "ไม่มีชื่อ".into());
 }

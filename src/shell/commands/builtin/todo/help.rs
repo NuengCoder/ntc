@@ -11,6 +11,7 @@ pub(crate) fn print_todo_help_section() {
     usage("help.todo.info");
     usage("help.todo.add");
     usage("help.todo.add_at");
+    usage("help.todo.append");
     usage("help.todo.done");
     usage("help.todo.undo");
     usage("help.todo.edit");

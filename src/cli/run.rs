@@ -17,7 +17,8 @@ pub(crate) const STAY_ENV: &str = "NTC_STAY";
 /// - `ntc <command> [args...]` → expand ral aliases, run through the shell;
 ///   the second field is the process exit code (0 or 1)
 /// - `ntc -c/--command <line>` → run that exact command line, without
-///   reconstructing it from argv (so cmd/bash quoting is preserved)
+///   reconstructing it from argv (so cmd/bash quoting is preserved); `{…}`
+///   brace groups are still expanded exactly like the interactive shell
 /// - `ntc -n` / `ntc --new [command...]` → open a new terminal (stay interactive), `Ok((false, 0))`
 /// - `ntc --upgrade/-u` → self-upgrade, `Ok((false, 0))`
 /// - `ntc --version` / `ntc -v` → version, `Ok((false, 0))`
@@ -82,7 +83,10 @@ pub fn run_cli() -> Result<(bool, i32)> {
             Ok((true, 0))
         }
         "-n" | "--new" => {
-            let child_args: Vec<String> = args[1..].to_vec();
+            // The child would recover PowerShell's ScriptBlock argv itself,
+            // but decode here too so `-n` behaves like the other one-shot
+            // paths and hands the new terminal a normal command line.
+            let child_args = restore_powershell_scriptblocks(&args[1..]);
             let stay = !child_args.is_empty();
             spawn_new_terminal(&child_args, stay)?;
             println!("{}", t!("cli.new.opened"));
@@ -102,7 +106,7 @@ pub fn run_cli() -> Result<(bool, i32)> {
             }
         }
         _ => {
-            let cmd = quote_argv(args);
+            let cmd = quote_argv(&restore_powershell_scriptblocks(args));
             if cmd.trim().is_empty() {
                 return Ok((true, 0));
             }
@@ -158,11 +162,21 @@ fn run_shell_command_line(cmd: &str) -> Result<(bool, i32)> {
         crate::shell::pipeline::set_heredoc_bodies(Vec::new());
     }
 
-    let expanded = match crate::shell::alias::expand_command_line_interactive(cmd, &mut nav)? {
+    let mut exit_code = 0;
+    // Apply the same line expansions the interactive shell does before alias
+    // lookup: `$(…)` command substitution, then `{…}` brace expansion. A
+    // shell that already expanded the braces (`ntc mkf file{1..10}` in bash)
+    // hands over plain words, which pass through untouched; a shell that does
+    // not (cmd, or a quoted `"file{1..10}"`) would otherwise reach the command
+    // with the literal braces and create a single oddly named file instead of
+    // ten. PowerShell's ScriptBlock form is turned back into braces in
+    // `restore_powershell_scriptblocks` before the line is built.
+    let substituted = crate::shell::expand::expand_command_substitution(cmd, nav.current_path());
+    let braced = crate::shell::expand::expand_braces(&substituted);
+    let expanded = match crate::shell::alias::expand_command_line_interactive(&braced, &mut nav)? {
         None => return Ok((false, 0)),
         Some(s) => s,
     };
-    let mut exit_code = 0;
     if !expanded.trim().is_empty() {
         let (_, success) = execute_command_with_status(&expanded, &mut nav, &None)?;
         if !success {
@@ -193,6 +207,80 @@ fn quote_argv(args: &[String]) -> String {
         .map(|arg| quote_arg(arg))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Windows PowerShell turns an unquoted `{…}` in an argument to a native
+/// command into a ScriptBlock and serialises the ScriptBlock as the pair
+/// `-encodedCommand <base64>`, followed by `-inputFormat xml -outputFormat
+/// <text|xml>` at the end of argv (`text` on a console, `xml` when the
+/// output is piped or captured). `ntc mkf file{1..10}` would otherwise reach
+/// the command as the literal words `file`, `-encodedCommand`, …, so the
+/// issue is undone here and the brace expansion can run.
+fn restore_powershell_scriptblocks(args: &[String]) -> Vec<String> {
+    let Some(tail_start) = powershell_tail_start(args) else {
+        return args.to_vec();
+    };
+    let Some(encoded) = args[..tail_start]
+        .iter()
+        .position(|arg| arg == "-encodedCommand")
+    else {
+        return args.to_vec();
+    };
+    let Some(body) = args
+        .get(encoded + 1)
+        .filter(|_| encoded + 1 < tail_start)
+        .and_then(|b64| decode_scriptblock(b64))
+    else {
+        return args.to_vec();
+    };
+
+    let mut out: Vec<String> = args[..tail_start].to_vec();
+    out.drain(encoded..encoded + 2);
+    let block = format!("{{{body}}}");
+    // `file{1..10}` reached PowerShell as the two words `file` and the
+    // ScriptBlock, so a group after the command word is glued back onto the
+    // word before it. A group straight after the command (`{1..3}`) was its
+    // own argument and stays one.
+    if encoded > 1 {
+        out[encoded - 1].push_str(&block);
+    } else {
+        out.insert(encoded.min(out.len()), block);
+    }
+    out
+}
+
+/// Start of the `-inputFormat xml -outputFormat <text|xml>` tail PowerShell
+/// appends after serialising a ScriptBlock, or `None` for ordinary argv.
+fn powershell_tail_start(args: &[String]) -> Option<usize> {
+    let start = args.len().checked_sub(4)?;
+    let tail = &args[start..];
+    (tail[0] == "-inputFormat"
+        && tail[1].eq_ignore_ascii_case("xml")
+        && tail[2] == "-outputFormat"
+        && (tail[3].eq_ignore_ascii_case("text") || tail[3].eq_ignore_ascii_case("xml")))
+    .then_some(start)
+}
+
+/// Decode a PowerShell `-encodedCommand` payload: base64 of UTF-16LE script
+/// text (`1..10` for `{1..10}`). Anything that is not clean text is refused so
+/// a genuine flag argument is never rewritten.
+fn decode_scriptblock(encoded: &str) -> Option<String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .ok()?;
+    if bytes.is_empty() || bytes.len() % 2 != 0 {
+        return None;
+    }
+    let units: Vec<u16> = bytes
+        .chunks_exact(2)
+        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+        .collect();
+    let body = String::from_utf16_lossy(&units);
+    if body.trim().is_empty() || body.chars().any(|c| c.is_control() && !c.is_whitespace()) {
+        return None;
+    }
+    Some(body)
 }
 
 fn quote_arg(arg: &str) -> String {
@@ -282,6 +370,114 @@ mod tests {
         assert_eq!(
             quote_argv(&["nprintf".into(), "%s".into(), "|".into()]),
             "nprintf %s \"|\""
+        );
+    }
+
+    #[test]
+    fn powershell_scriptblocks_become_brace_groups_again() {
+        let args = |items: &[&str]| items.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+
+        // `ntc mkf file{1..10}` in Windows PowerShell.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "mkf",
+                "file",
+                "-encodedCommand",
+                "MQAuAC4AMQAwAA==",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "text",
+            ])),
+            vec!["mkf", "file{1..10}"]
+        );
+        // `ntc mkf {1..3}`: the group is its own argument.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "mkf",
+                "-encodedCommand",
+                "MQAuAC4AMwA=",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "text",
+            ])),
+            vec!["mkf", "{1..3}"]
+        );
+        // `ntc mkf file{1..10} trailing`: later words are kept.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "mkf",
+                "file",
+                "-encodedCommand",
+                "MQAuAC4AMQAwAA==",
+                "trailing",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "text",
+            ])),
+            vec!["mkf", "file{1..10}", "trailing"]
+        );
+        // Piped or captured PowerShell output uses `-outputFormat xml`.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "mkf",
+                "file",
+                "-encodedCommand",
+                "MQAuAC4AMQAwAA==",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "xml",
+            ])),
+            vec!["mkf", "file{1..10}"]
+        );
+        // `rmf r{1..3}` with the same piped serialisation.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "rmf",
+                "r",
+                "-encodedCommand",
+                "MQAuAC4AMwA=",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "xml",
+            ])),
+            vec!["rmf", "r{1..3}"]
+        );
+        // Ordinary argv and a lookalike flag without the PowerShell tail stay put.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&["mkf", "a.txt", "b.txt"])),
+            vec!["mkf", "a.txt", "b.txt"]
+        );
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&["mkf", "-encodedCommand", "MQAuAC4AMwA="])),
+            vec!["mkf", "-encodedCommand", "MQAuAC4AMwA="]
+        );
+        // A payload that is not UTF-16 text is left alone.
+        assert_eq!(
+            restore_powershell_scriptblocks(&args(&[
+                "mkf",
+                "x",
+                "-encodedCommand",
+                "!!!",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "text",
+            ])),
+            vec![
+                "mkf",
+                "x",
+                "-encodedCommand",
+                "!!!",
+                "-inputFormat",
+                "xml",
+                "-outputFormat",
+                "text",
+            ]
         );
     }
 

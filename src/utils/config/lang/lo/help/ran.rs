@@ -7,6 +7,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.add".into(),
+        "ntc ran add <target> -c \"…\" ## ສ້າງ ຫຼື ອັບເດດ target ຈາກ command line".into(),
+    );
+
+    m.insert(
+        "help.ran.edit".into(),
+        "ntc ran edit <target> -c \"…\" ## ແກ້ target ທີ່ມີຢູ່; ຊ່ອງທີ່ບໍ່ສົ່ງມາຈະຄົງໄວ້".into(),
+    );
+
+    m.insert(
         "help.ran.deinit".into(),
         "ntc ran deinit ## ລຶບ NTCRANFILE.toml".into(),
     );
@@ -77,4 +87,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ran.title".into(), "ຄຳສັ່ງ RAN / TASK RUNNER:".into());
+
+    m.insert(
+        "help.ran.platforms".into(),
+        "target ສາມາດຕັ້ງ os = [\"windows\"] (windows, linux, mac, android, termux, wsl) ຫຼື os = [\"linux@arch\"] ສຳລັບດິສໂຕຣໜຶ່ງ; target ຫຼື dependency ຂອງແພລັດຟອມອື່ນຈະຖືກຂ້າມ".into(),
+    );
+
 }

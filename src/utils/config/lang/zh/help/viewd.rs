@@ -57,4 +57,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewd.example4".into(),
         "viewd @docs/ ## 显示传送点中的目录".into(),
     );
+
+    m.insert(
+        "help.viewd.ignore_dir".into(),
+        "viewd -id, --ignore-dir <name|glob,...> ## 按名称或 glob 隐藏目录（node_*、build/）".into(),
+    );
 }

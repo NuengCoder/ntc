@@ -1,12 +1,10 @@
 use std::path::Path;
 
-// Linux-only build-dependency declared purely so that its `runtime` feature
-// unifies with `pam-sys`'s build script (see the comment above that entry in
-// Cargo.toml). Nothing here calls it, which makes Cargo's
-// `cargo::unused_dependencies` lint flag it on nightly, so reference the crate
-// to keep the dependency honest — `as _` binds nothing and emits no warning.
-#[cfg(target_os = "linux")]
-use bindgen as _;
+// The Linux-only bindgen build-dependency exists purely so that its `runtime`
+// feature unifies with `pam-sys`'s build script (see Cargo.toml). It is not
+// referenced here because a build script is compiled for the host, not the
+// target: a Linux host cross-building for OpenHarmony has no pam-sys and no
+// bindgen in the tree, so importing it here would fail for that target.
 
 fn build_frontend() {
     let dist_dir = Path::new("ntc_web").join("dist");

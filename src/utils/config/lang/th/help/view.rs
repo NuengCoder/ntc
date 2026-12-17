@@ -40,7 +40,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.view.file_usage".into(),
-        "view <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A:B] ## แสดงเนื้อหาไฟล์ (เหมือน txtf)".into(),
+        "view <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A[:B]] ## แสดงเนื้อหาไฟล์ (เหมือน txtf; --betw ใช้รูปแบบเดียวกับ betw)".into(),
     );
 
     m.insert(
@@ -141,5 +141,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.view.example12".into(),
         "view @docs/readme.md ## แสดงไฟล์ในจุดเทเลพอร์ต".into(),
+    );
+
+    m.insert(
+        "help.view.ignore".into(),
+        "view -i, --ignore <file|dir/> ## ซ่อนไฟล์ตามชื่อ/glob; / ต่อท้ายหมายถึงไดเรกทอรี".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_dir".into(),
+        "view -id, --ignore-dir <name|glob,...> ## ซ่อนไดเรกทอรีตามชื่อหรือ glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_ext".into(),
+        "view -ie, --ignore-ext <ext,...> ## ซ่อนไฟล์ตามนามสกุล (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_file".into(),
+        "view -if, --ignore-file <name|glob,...> ## ซ่อนไฟล์ตามชื่อหรือ glob (*.log, Makefile)".into(),
     );
 }

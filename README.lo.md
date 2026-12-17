@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
+  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
 </p>
 
-<h1 align="center">ntc 2.5.1</h1>
+<h1 align="center">ntc 2.5.2</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -82,39 +82,70 @@ cp report.{md,pdf} backup/    # ສອງຄຳສັ່ງ cp, ໜຶ່ງໄ�
 
 `ntc` ຈະພິມແຖວທີ່ຖືກຂຽນຄືນ (`↳ …`) ກ່ອນຮັນ `!!` ແລະ ກ່ອນຄຳສັ່ງທີ່ຂະຫຍາຍວົງເລັບແລ້ວເປັນອັນຕະລາຍ ເພື່ອໃຫ້ເຫັນສິ່ງທີ່ຈະເກີດຂຶ້ນ ພິມ `help expansion` ເພື່ອເບິ່ງຂໍ້ມູນອ້າງອີງທັງໝົດ
 
+ຮູບແບບວົງເລັບດຽວກັນນີ້ໃຊ້ໄດ້ກັບຄຳສັ່ງແບບຄັ້ງດຽວທີ່ເອີ້ນຈາກນອກເຊລຂອງ ntc:
+`ntc mkf file{1..10}` ຈະສ້າງສິບໄຟລ໌ bash ຈະຂະຫຍາຍວົງເລັບກ່ອນ ntc ເລີ່ມເຮັດວຽກ
+ສ່ວນ cmd ຈະສົ່ງຕໍ່ມາແລະ ntc ເປັນຜູ້ຂະຫຍາຍ Windows PowerShell ຈະແປງກຸ່ມທີ່ບໍ່ໄດ້ໃສ່ຄຳພູດ
+ເປັນ ScriptBlock ທີ່ເຂົ້າລະຫັດໄວ້ ແລ້ວ ntc ຈະຖອດລະຫັດກັບຄືນ ດັ່ງນັ້ນຄຳສັ່ງດຽວກັນຈຶ່ງໃຊ້ໄດ້ໃນ PowerShell ເຊັ່ນກັນ
+ໃນ PowerShell ໃຫ້ໃສ່ຄຳພູດສຳລັບຮູບແບບທີ່ແຍກບໍ່ໄດ້ ຫຼື ຈະຖືກຕັດຖິ້ມ:
+`ntc mkd 'pdir/{a,b}'` ແລະ ກຸ່ມທີ່ມີຂໍ້ຄວາມຕໍ່ທ້າຍ ເຊັ່ນ `ntc mkf 'file{1..10}.txt'`
+
 ---
 
 ## ມີຫຍັງໃໝ່
 
+- `open <path>` ເປີດໂຟນເດີໃນ file manager, ເປີດໜ້າເວັບ, ຮູບ, ວິດີໂອ, ເອກະສານ,
+  ໄຟລ໌ບີບອັດ ແລະ ໂປຣແກຣມດ້ວຍໂປຣແກຣມເລີ່ມຕົ້ນຂອງລະບົບ, ແລະ ເປີດໄຟລ໌ອື່ນໝົດ ທັງໄຟລ໌ຂໍ້ຄວາມ,
+  source ຫຼື ນາມສະກຸນທີ່ບໍ່ຮູ້ຈັກ ດ້ວຍ editor ຂອງ ntc, ແລະ `open -e` (`--edit`)
+  ບັງຄັບໃຫ້ເປີດທຸກໄຟລ໌ດ້ວຍ editor; ພິມ `index.html`, `src/`
+  ຫຼື `"my notes.md"` ໄດ້ເລີຍ ໃນ Windows ຕົວຕິດຕັ້ງຈະເພີ່ມ ntc ໃນລາຍການ
+  **Open with** ຂອງ Explorer
+- target ຂອງ `ran` ກຳນົດ `os = ["windows"]` ຫຼື `os = ["linux@arch"]` ໄດ້
+  ດັ່ງນັ້ນ `NTCRANFILE` ໄຟລ໌ດຽວປ່ອຍງານໄດ້ທຸກແພລດຟອມ target ທີ່ບໍ່ກົງກັບເຄື່ອງນີ້
+  ຈະຖືກປະຕິເສດ, dependency ທີ່ບໍ່ກ່ຽວຈະຖືກຂ້າມທັງ subtree, ແລະ `ran check`
+  ລາຍງານຊື່ແພລດຟອມ ຫຼື ດິສໂຕຣທີ່ພິມຜິດ
+- `rmf *` ຖາມສອງເທື່ອ: ຢືນຢັນການລຶບໄຟລ໌ທີ່ສະແດງ ແລ້ວຖາມອີກຄັ້ງວ່າ "ແນ່ໃຈບໍ"
+  ສ່ວນການລະບຸໄຟລ໌ດຽວຍັງລຶບໄດ້ໂດຍບໍ່ຖາມ
+- `rnmf` ແລະ `rnmd` ຮອງຮັບຊື່ທີ່ມີຊ່ອງວ່າງ: ໃຊ້ `*` ຫຼາຍຕົວ ແລະ ຊຸດນາມສະກຸນ
+  `{mp3,mp4}` ໄດ້ທັງສອງຝັ່ງ ແລະ `rnmf -s " " -rp "_" -e "{mp3,mp4}"`
+  ຂຽນຊື່ໃໝ່ໃນບ່ອນໄດ້ເລີຍ
+- `ndb er` ສ້າງ ER diagram ເປັນໄຟລ໌ດຽວ `<db>.er.html` ໄວ້ຂ້າງຖານຂໍ້ມູນ
+  (ລາກກາດໄດ້, ໄຮໄລທ໌ foreign key) ສ່ວນ `serve ndb` ສະແດງ diagram ດຽວກັນ
+  ໃນເບົາຣ໌ເຊີໂດຍບໍ່ຕ້ອງຂຽນໄຟລ໌
 - `serve` ແຕ່ລະບໍລິການມີ**ພອດເລີ່ມຕົ້ນຂອງຕົວເອງ** ແລະ ຜູກກັບ `127.0.0.1`
-  (http-server 5080, files 5555, fake 6115, git 7124, igcare 9730, …)
+  (files 5555, http-server 5080, git 7124, igcare 9730, …)
   ຈະເຂົ້າເຖິງຈາກ LAN ໄດ້ກໍ່ຕໍ່ເມື່ອໃສ່ `--bind`
-- `serve files` ພິມ log ພ້ອມ IP ຂອງ client ທຸກຄັ້ງທີ່ອັບໂຫຼດ ດາວໂຫຼດ ສ້າງໂຟນເດີ
-  ປ່ຽນຊື່ ແລະ ລຶບ; `--quiet` / `--no-log` ປິດໄດ້
-- `serve mycom --all` (ລວມ `sys --all` / `top --all`) ເພີ່ມລາຍການ GPU ແລະ
-  ເຄືອຂ່າຍ Wi-Fi ປັດຈຸບັນໃນໜ້າເວັບ ລາຍງານຂໍ້ຄວາມ ແລະ JSON
-- `txtf` ສະແດງຄ່າໃນ `.env` ເປັນ `NAME=******` ເມື່ອ ntc ບໍ່ໄດ້ລັນເປັນ root/admin
-- `config env NAME=value` ໃຊ້ໄດ້ຄືກັບ `config env NAME value` ແລ້ວ
-- `ntpkg` ຕິດຕັ້ງ **Docker Desktop** ເປັນ `docker`; ແພັກເກັດໄບນາຣີ CLI ເດີມ
-  ກາຍເປັນ `docker-cli` ແລະ ເພີ່ມ `postman` ເຂົ້າໃນລາຍການແພັກເກັດ
-- `serve <service> help` ສະແດງ flag ແລະ ຕົວຢ່າງຂອງບໍລິການນັ້ນ (hinter ເຕີມ `help`
-  ຫຼັງຊື່ບໍລິການທຸກອັນ)
+- `serve files` ພິມ log ພ້ອມ IP ຂອງ client ທຸກຄັ້ງທີ່ຖ່າຍໂອນ ຫຼື ຈັດການໄຟລ໌
+  `--quiet` / `--no-log` ປິດໄດ້
+- `serve <service> help` ສະແດງ flag ແລະ ຕົວຢ່າງຂອງບໍລິການນັ້ນ ແລະ hinter ເຕີມ
+  `help` ຫຼັງຊື່ບໍລິການທຸກອັນ
+- `ntpkg` ຕິດຕັ້ງ **Docker Desktop** ເປັນ `docker` (ແພັກເກັດ CLI ເດີມກາຍເປັນ
+  `docker-cli`) ແລະ ເພີ່ມ `postman` ເຂົ້າໃນລາຍການ
 - hinter ຂອງ `git` ເຕີມ flag ໃຫ້ `branch`, `switch`, `log`, `reset` ແລະ `remote`
   ແລະ `git log <flags>` ເອີ້ນ git ຕົວຈິງແລ້ວ
-- `serve mycom` ເປັນແດັສບອດເຄື່ອງທີ່ມີແຖບນຳທາງດ້ານຊ້າຍ (**Sys**, **Pid**,
-  **This machine**, **User path**, **System path**, **Startup**, **Env**);
-  `--allow-edit` ປົດລັອກການແກ້ໄຂ startup ສ່ວນການແກ້ PATH ຕ້ອງມີສິດ admin/root ນຳ
-- `serve calmath` ເອີ້ນເອນຈິນຄະນິດຂອງ shell ໃນເບົາຣ໌ເຊີ ແລະ encode, decode ຫຼື ແປງຮູບແບບໄດ້
-- `serve igcare` ແກ້ໄຂລາຍການ ignore/care ຂອງທັງສອງບ່ອນເກັບໄດ້ໃນເບົາຣ໌ເຊີ ພ້ອມ import/export
-  ໄຟລ໌ `.ntc.igcare` ໂດຍ `--allow-edit` (loopback ເທົ່ານັ້ນ) ໃຊ້ເພີ່ມ ແລະ ລຶບລາຍການ
-- `serve deadlock` ປົດລັອກຕູ້ລະຫັດຜ່ານແບບເຂົ້າລະຫັດໃນເບົາຣ໌ເຊີ ລະຫັດຫຼັກຢູ່ໃນແທັບເທົ່ານັ້ນ
-  ແລະ ສົ່ງໄປກັບທຸກຄຳຮ້ອງຂໍ ສ່ວນທີ່ຢູ່ທີ່ຟັງຈຳກັດ loopback ເທົ່ານັ້ນ
-- `serve tutorial` ອ່ານບົດຮຽນແບບແນະນຳໃນເບົາຣ໌ເຊີ ທັງເປົ້າໝາຍຂອງແຕ່ລະຂັ້ນ ຄຳສັ່ງທີ່ຕ້ອງພິມ
-  ຄຳແນະນຳ ແລະ ຄຳສັ່ງເພີ່ມ ພ້ອມກະກຽມ sandbox ໃຫ້ `tutorial` ໃນ terminal ໃຊ້ ຄວາມຄືບໜ້າເກັບໄວ້ໃນແທັບ
-- `serve tutorial --full` ເພີ່ມແຜງ lab ທີ່ລັນແຕ່ລະຂັ້ນໃນໜ້າເວັບໄດ້ເລີຍ (loopback ເທົ່ານັ້ນ)
-  ພ້ອມຄຳແນະນຳ ຂ້າມຂັ້ນ ແລະ ເລີ່ມໃໝ່ ໂດຍໃຊ້ລາຍການອະນຸຍາດຊຸດດຽວກັບບົດຮຽນໃນ terminal
-- `serve network` ເປັນຕົວສ້າງຄຳຮ້ອງແບບ Postman (method, URL, params, headers, auth, body, timeout)
-  ພ້ອມໜ້າເບິ່ງຜົນຕອບ ແລະ ກັອບປີ້ເປັນ cURL; ໜ້າດຽວກັນຍັງຄົ້ນຫາ DNS ແລະ ສະແກນພອດໄດ້
+- `serve` ມີບໍລິການໃໝ່ຫຼາຍອັນ: `mycom` (ແດັສບອດເຄື່ອງ), `network` (ສະໜາມທົດສອບແບບ
+  Postman), `tutorial --full` (terminal ຕົວຈິງໃນໜ້າເວັບ), `deadlock` (ຕູ້ລະຫັດຜ່ານ
+  ໃນເບົາຣ໌ເຊີ), `igcare` (ຕົວແກ້ໄຂລາຍການ ignore/care) ແລະ `calmath` (ຄິດໄລ່ ແລະ ແປງຮູບແບບ)
+- `ran add <target> -c "cmd"` ສ້າງ target ແລະ ອັບເດດສະເພາະ flag ທີ່ສົ່ງມາ
+  (`-d`, `-os`, `-g`, `-b`), ແລະ `ran edit <target>` ເຮັດແບບດຽວກັນກັບ target
+  ທີ່ມີຢູ່ແລ້ວ; ຄຳເຫັນໃນ ranfile ແບບ TOML ຍັງຢູ່
+- `todo append <n> "text"` ຕື່ມຂໍ້ຄວາມຕໍ່ທ້າຍໜ້າວຽກ N ແລະ `!` ຫຼື `!!`
+  ທ້າຍຂໍ້ຄວາມຈະຕັ້ງລຳດັບຄວາມສຳຄັນ
+- `enhash` ເພີ່ມ `crc` (CRC-32 ເປັນ hex 8 ຕົວ) ແລະ `ck` (POSIX `cksum`)
+  ສ່ວນ `fake` ເພີ່ມຊະນິດ `hash_ck`
+- ນອກ ntc shell, `ntc tp` ພິມສະເພາະ path ທີ່ເລືອກ ສ່ວນ `ntc gos` / `ntc gosc`
+  ພິມ path ຫຼັງເມນູ ແລະ ບໍ່ສະແດງ tree ດັ່ງນັ້ນ `cd "$(ntc tp work)"` ໃຊ້ໄດ້
+  ເມື່ອ clipboard ໃຊ້ບໍ່ໄດ້ `ntc pathcp` ຈະພິມ path
+- ການບັນທຶກ config ປອດໄພຂຶ້ນ: ຂຽນລົ້ມເຫຼວບໍ່ເຮັດໃຫ້ `config.toml` ຂາດ
+  ໄຟລ໌ທີ່ເສຍຖືກເກັບເປັນ `config.toml.corrupt-<stamp>` ແລະ `ntconfig.toml`
+  ທີ່ເສຍຈະບໍ່ຖືກແທນ
+- `help --category` (`help -c`) ຈັດກຸ່ມຄຳສັ່ງຕາມໝວດ — ເຄືອຂ່າຍ, ການນຳທາງ,
+  ໄຟລ໌, ຮັນ/alias, path/config, ຄົ້ນຫາ, ຂໍ້ຄວາມ ແລະ ອື່ນໆ — ສ່ວນ `help` ຍັງເປັນ
+  ລາຍການສັ້ນ ແລະ `help --all` ຍັງເປັນຄູ່ມືເຕັມ ຫົວຂໍ້ໝວດແປຄົບທັງສີ່ພາສາ
+- `txtf`, `txtc`, `view` ແລະ `viewf` ຮັບ `--betw A[:B]` ດ້ວຍຮູບແບບດຽວກັບ
+  `betw` (ແຖວດຽວ, `f/s/h`, `l/g/e`, `m`, `fm/mf`, `ml/lm`, `10p`, …)
+  ແລະ `txtc` ຮັບ `--head` ກັບ `--tail` ນຳ
+- `ui normal|modern` ສະຫຼັບອັກສອນ UI: `ui normal` (ເລີ່ມຕົ້ນ) ໃຊ້ ASCII ງ່າຍໆ
+  (`|--`, `+`, `=`, `|`, spinner `|/-\`) ສ່ວນ `ui modern` ໃຊ້ອັກສອນວາດກອບເຕັມຮູບແບບ
 
 ---
 
@@ -187,6 +218,8 @@ Android/Termux arm64 ແລະ Windows ARM64 ບໍ່ມີໃນ PyPI — ໃ�
 - GitHub Releases — ໄຟລ໌ໄບນາຣີສຳເລັດຮູບສຳລັບທຸກແພລດຟອມທີ່ຮອງຮັບ:
   https://github.com/NuengCoder/ntc/releases
 - ຕົວຕິດຕັ້ງ Windows — ເບິ່ງຕາຕະລາງຂ້າງລຸ່ມ
+- Discord — ຄຳຖາມ, ຂໍ້ສະເໜີແລະ ຂ່າວການອອກເວີຊັນ:
+  https://discord.gg/gpUxpVuyV
 
 ---
 
@@ -218,10 +251,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. ກວດແຫຼ່ງທີ່ມາ
 cosign verify-blob \
-  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.1-linux-x86_64.tar.gz
+  ntc-v2.5.2-linux-x86_64.tar.gz
 ```
 
 **macOS:** ໄຟລ໌ Mach-O ບໍ່ໄດ້ລົງນາມ ເພາະບໍ່ມີ Apple Developer ID ຫຼື notarization ແບບຟຣີ. ການດາວໂຫຼດຜ່ານ npm ແລະ curl ບໍ່ຕັ້ງ quarantine ຜູ້ໃຊ້ສ່ວນໃຫຍ່ຈຶ່ງບໍ່ເຫັນ Gatekeeper. ສຳລັບດາວໂຫຼດຜ່ານ browser ໃຫ້ໃຊ້ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ໄດ້ຍົກເລີກວິທີຄລິກຂວາແລ້ວ).
@@ -248,5 +281,6 @@ ntc
 <p align="center">
   <a href="https://github.com/NuengCoder/ntc">GitHub</a> ·
   <a href="https://github.com/NuengCoder/ntc/releases">Releases</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://discord.gg/gpUxpVuyV">Discord</a>
 </p>

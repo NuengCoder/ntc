@@ -284,6 +284,18 @@ impl Config {
         cfg.save();
     }
 
+    /// Whether external commands print `Executing:` and completion/exit
+    /// notices (`config info`). Defaults to true.
+    pub fn global_get_exec_info_enabled() -> bool {
+        Self::read_global().exec_info_enabled
+    }
+
+    pub fn global_set_exec_info_enabled(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.exec_info_enabled = enabled;
+        cfg.save();
+    }
+
     pub fn global_get_integration_shell_enabled() -> bool {
         Self::read_global().integration_shell_enabled
     }
@@ -1140,13 +1152,26 @@ impl Config {
         Ok(LocalConfig::default())
     }
 
-    /// Write local config file
+    /// Write local config file.
+    ///
+    /// An existing `ntconfig.toml` that does not parse is **never** replaced
+    /// with defaults: doing so silently destroys the user's local settings,
+    /// so the write is refused and the caller reports the error instead.
     fn write_local_config(
         local: &LocalConfig,
     ) -> std::result::Result<(), Box<dyn std::error::Error>> {
         if let Some(path) = Self::get_local_config_path() {
+            if let Ok(content) = std::fs::read_to_string(&path) {
+                if !content.trim().is_empty() && toml::from_str::<LocalConfig>(&content).is_err() {
+                    return Err(format!(
+                        "'{}' is not valid TOML; it was left untouched. Fix it, then retry.",
+                        path.display()
+                    )
+                    .into());
+                }
+            }
             let toml = toml::to_string_pretty(local)?;
-            std::fs::write(&path, toml)?;
+            crate::utils::atomic_write::write_atomic_str(&path, &toml)?;
         }
         Ok(())
     }
@@ -1827,6 +1852,18 @@ impl Config {
         cfg.save();
     }
 
+    // ---- UI mode ----
+
+    pub fn global_get_ui_modern() -> bool {
+        Self::read_global().ui_modern
+    }
+
+    pub fn global_set_ui_modern(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.ui_modern = enabled;
+        cfg.save();
+    }
+
     // ---- tmprt (OpenWeather) ----
 
     pub fn global_get_openweather_api_key() -> Option<String> {
@@ -1886,6 +1923,56 @@ impl Config {
         cfg.save();
     }
 
+    pub fn global_get_nfe_layout() -> String {
+        Self::read_global().nfe_layout.clone()
+    }
+
+    pub fn global_set_nfe_layout(layout: &str) {
+        let mut cfg = Self::write_global();
+        cfg.nfe_layout = layout.to_string();
+        cfg.save();
+    }
+
+    pub fn global_get_nfe_thumb() -> usize {
+        Self::read_global().nfe_thumb
+    }
+
+    pub fn global_set_nfe_thumb(cols: usize) {
+        let mut cfg = Self::write_global();
+        cfg.nfe_thumb = cols;
+        cfg.save();
+    }
+
+    pub fn global_get_nfe_density() -> String {
+        Self::read_global().nfe_density.clone()
+    }
+
+    pub fn global_set_nfe_density(density: &str) {
+        let mut cfg = Self::write_global();
+        cfg.nfe_density = density.to_string();
+        cfg.save();
+    }
+
+    pub fn global_get_nfe_show_hidden() -> bool {
+        Self::read_global().nfe_show_hidden
+    }
+
+    pub fn global_set_nfe_show_hidden(show: bool) {
+        let mut cfg = Self::write_global();
+        cfg.nfe_show_hidden = show;
+        cfg.save();
+    }
+
+    pub fn global_get_nfe_sort() -> String {
+        Self::read_global().nfe_sort.clone()
+    }
+
+    pub fn global_set_nfe_sort(sort: &str) {
+        let mut cfg = Self::write_global();
+        cfg.nfe_sort = sort.to_string();
+        cfg.save();
+    }
+
     pub fn global_get_dir_view_enabled() -> bool {
         Self::read_global().dir_view_enabled
     }
@@ -1903,6 +1990,18 @@ impl Config {
     pub fn global_set_file_view_enabled(enabled: bool) {
         let mut cfg = Self::write_global();
         cfg.file_view_enabled = enabled;
+        cfg.save();
+    }
+
+    /// Whether navigation commands (`cd`, `tp`, `tpb`, `gos`) clear the screen
+    /// before drawing the new tree (`config acs`).
+    pub fn global_get_auto_clear_screen() -> bool {
+        Self::read_global().auto_clear_screen
+    }
+
+    pub fn global_set_auto_clear_screen(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.auto_clear_screen = enabled;
         cfg.save();
     }
 
@@ -2306,6 +2405,17 @@ mod tests {
             assert_eq!(global.get("ll").map(String::as_str), Some("global ll"));
             assert_eq!(local.get("ll").map(String::as_str), Some("local ll"));
         });
+    }
+
+    #[test]
+    fn corrupt_local_config_is_never_replaced() {
+        let _cwd = TempCwd::with_fixture(&[("ntconfig.toml", "not = [valid")], &[]);
+        let path = Path::new("ntconfig.toml");
+        let before = std::fs::read_to_string(path).unwrap();
+
+        let err = Config::write_local_config(&LocalConfig::default()).unwrap_err();
+        assert!(err.to_string().contains("not valid TOML"), "{err}");
+        assert_eq!(std::fs::read_to_string(path).unwrap(), before);
     }
 
     #[test]

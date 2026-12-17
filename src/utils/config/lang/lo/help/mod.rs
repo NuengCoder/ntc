@@ -6,6 +6,7 @@ pub(crate) mod back;
 pub(crate) mod backup;
 pub(crate) mod betw;
 pub(crate) mod care;
+pub(crate) mod category;
 pub(crate) mod cd;
 pub(crate) mod clear;
 pub(crate) mod clip;
@@ -62,10 +63,12 @@ pub(crate) mod nsheet;
 pub(crate) mod nssh;
 pub(crate) mod ntpkg;
 pub(crate) mod ntpx;
+pub(crate) mod open;
 pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
+pub(crate) mod plugin;
 pub(crate) mod py_activate;
 pub(crate) mod py_deactivate;
 pub(crate) mod qel;
@@ -86,6 +89,7 @@ pub(crate) mod run;
 pub(crate) mod say;
 pub(crate) mod scan;
 pub(crate) mod scr;
+pub(crate) mod secops;
 pub(crate) mod serve;
 pub(crate) mod showcg;
 pub(crate) mod showenv;
@@ -194,5 +198,74 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.unknown_topic".into(),
         "ບໍ່ພົບຫົວຂໍ້ຊ່ວຍເຫຼືອ: '{}'. ໃຊ້ 'help' ເພື່ອເບິ່ງທັງໝົດ".into(),
+    );
+
+    m.insert(
+        "help.expansion.title".into(),
+        "ການຂະຫຍາຍເຊລ ແລະ ທາງລັດ [ບໍ່ແມ່ນຄຳສັ່ງ]:".into(),
+    );
+    m.insert(
+        "help.expansion.history".into(),
+        "!! ## ແທນດ້ວຍຄຳສັ່ງກ່ອນໜ້າ".into(),
+    );
+    m.insert(
+        "help.expansion.range".into(),
+        "{1..5} ## 1 2 3 4 5 (ຊ່ວງເລກ)".into(),
+    );
+    m.insert(
+        "help.expansion.step".into(),
+        "{1..9..2} ## 1 3 5 7 9 (ຊ່ວງແບບມີຂັ້ນ)".into(),
+    );
+    m.insert(
+        "help.expansion.chars".into(),
+        "{a..e} / {A-Z} ## ຊ່ວງຕົວອັກສອນ".into(),
+    );
+    m.insert(
+        "help.expansion.list".into(),
+        "{png,jpg,ico} ## ທາງເລືອກຄັ່ນດ້ວຍຈຸນພາກ".into(),
+    );
+    m.insert(
+        "help.expansion.lastarg".into(),
+        "Alt+. ## ແຊກອາກິວເມັນສຸດທ້າຍຂອງຄຳສັ່ງກ່ອນໜ້າ".into(),
+    );
+    m.insert(
+        "help.expansion.cdback".into(),
+        "cd - ## ສະຫຼັບລະຫວ່າງສອງໂຟນເດີຫຼ້າສຸດ".into(),
+    );
+    m.insert(
+        "help.expansion.preview".into(),
+        "!! ແລະ !? ແລະ ຄຳສັ່ງທີ່ຂະຫຍາຍປີກກາຊຶ່ງອາດທຳລາຍຂໍ້ມູນ ຈະສະແດງຕົວຢ່າງ".into(),
+    );
+    m.insert(
+        "help.expansion.note".into(),
+        "ແຕ່ລະທາງເລືອກໃນປີກກາເປັນຄຳສັ່ງແຍກ ເຊື່ອມດ້ວຍ ' ; '".into(),
+    );
+    m.insert(
+        "help.expansion.example1".into(),
+        "sudo !! ## ເຮັດຄຳສັ່ງກ່ອນໜ້າຊ້ຳດ້ວຍ sudo".into(),
+    );
+    m.insert(
+        "help.expansion.example2".into(),
+        "mkd pdir/shiyan{1..3} ## ສ້າງ pdir/shiyan1, shiyan2 ແລະ shiyan3".into(),
+    );
+    m.insert(
+        "help.expansion.example3".into(),
+        "cp report.{md,pdf} backup/ ## ສອງຄຳສັ່ງ cp (ໜຶ່ງໄຟລ໌ຕໍ່ຄຳສັ່ງ)".into(),
+    );
+    m.insert(
+        "help.expansion.example4".into(),
+        "cd src ; cd - ## ໄປທີ່ src ແລ້ວກັບໄປໂຟນເດີເດີມ".into(),
+    );
+    m.insert(
+        "help.expansion.example6".into(),
+        "cd $(where) ## ໄປໂຟນເດີທີ່ມີໄຟລ໌ ntc".into(),
+    );
+    m.insert(
+        "help.expansion.example7".into(),
+        "say nice: $(spec | enhash sha256) ## nice: <ແຮັດຂອງຕາຕະລາງ spec>".into(),
+    );
+    m.insert(
+        "help.expansion.substitution".into(),
+        "$(cmd) ## ລັນຄຳສັ່ງ ແລະ ແຊກຜົນລັບເຂົ້າໃນແຖວ".into(),
     );
 }

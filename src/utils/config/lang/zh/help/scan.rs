@@ -107,4 +107,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scan.waep_recursive".into(),
         "scan waep <目标> [-r] [-d 1-4] [-c 1-64] [--timeout <毫秒>] [-H '名称: 值'] [-A <ua>] [-o <文件>] [-q] ## 递归、速度、请求头、输出".into(),
     );
+
+    m.insert(
+        "help.scan.pid".into(),
+        "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## 列出本机进程".into(),
+    );
+
 }

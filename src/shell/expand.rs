@@ -1,6 +1,9 @@
 //! Shell line expansions that run before alias expansion: `!!` / `!?`
-//! history references, `{…}` brace expansion, and the readline `Alt+.`
-//! helper.
+//! history references, `{…}` brace expansion, `$(…)` command substitution and
+//! the readline `Alt+.` helper.
+
+use std::path::Path;
+use std::process::{Command, Stdio};
 
 /// Replace every `!!` in `line` with the previous command. A line without a
 /// previous command is returned unchanged ("event not found" is left to the
@@ -74,6 +77,144 @@ pub(crate) fn is_risky_command(line: &str) -> bool {
             | "erase"
             | "shred"
     )
+}
+
+/// How many `$(…)` references one line may expand. A pathological line must
+/// not turn into a hundred child processes.
+const MAX_SUBSTITUTIONS: usize = 32;
+
+/// Expand `$(…)` command substitutions in a whole command line.
+///
+/// The inner text is run as its own ntc command line — built-ins, run
+/// aliases, `@teleport` jumps and system programs all work, and a pipeline
+/// inside the parentheses is fine — and its standard output replaces the
+/// reference with the trailing newlines dropped, the way `$(cmd)` behaves in
+/// bash. That makes `cd $(where)` land in the ntc binary's directory and
+/// `say nice: $(spec | enhash sha256)` print `nice: <hash>`.
+///
+/// Rules:
+/// - several references on one line expand left to right;
+/// - nested references are expanded by the child process, one level each;
+/// - `'$(…)'` in single quotes is literal (bash's rule), `"$(…)"` expands;
+/// - a reference whose command fails keeps its literal text, so a typo — or a
+///   ranfile `$(VAR)` typed on the command line — cannot silently disappear;
+/// - an unclosed `$(` leaves the rest of the line alone.
+pub(crate) fn expand_command_substitution(line: &str, cwd: &Path) -> String {
+    if !line.contains("$(") {
+        return line.to_string();
+    }
+    expand_substitutions(line, |inner| run_substitution(inner, cwd))
+}
+
+/// The scanner behind [`expand_command_substitution`], with the runner passed
+/// in so the splicing rules can be tested without spawning ntc.
+fn expand_substitutions<F>(line: &str, run: F) -> String
+where
+    F: Fn(&str) -> Option<String>,
+{
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    let mut done = 0usize;
+    while done < MAX_SUBSTITUTIONS {
+        let Some(start) = find_substitution(rest) else {
+            break;
+        };
+        out.push_str(&rest[..start]);
+        let inner_start = start + 2;
+        let Some(close) = matching_paren(&rest[inner_start..]) else {
+            // Unclosed `$(`: keep everything from here verbatim.
+            out.push_str(&rest[start..]);
+            return out;
+        };
+        let inner = &rest[inner_start..inner_start + close];
+        match run(inner) {
+            Some(value) => out.push_str(&value),
+            None => {
+                out.push_str("$(");
+                out.push_str(inner);
+                out.push(')');
+            }
+        }
+        rest = &rest[inner_start + close + 1..];
+        done += 1;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Byte offset of the first `$(` outside single quotes, if any.
+fn find_substitution(line: &str) -> Option<usize> {
+    let bytes = line.as_bytes();
+    let mut single = false;
+    let mut double = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\'' if !double => single = !single,
+            b'"' if !single => double = !double,
+            b'$' if !single && bytes.get(i + 1) == Some(&b'(') => return Some(i),
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Offset of the `)` that closes a `$(` group, given the text just after the
+/// `(`. Parentheses nested inside are counted; quoted text is skipped.
+fn matching_paren(text: &str) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let mut depth = 0usize;
+    let mut single = false;
+    let mut double = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\'' if !double => single = !single,
+            b'"' if !single => double = !double,
+            b'(' if !single => depth += 1,
+            b')' if !single => {
+                if depth == 0 {
+                    return Some(i);
+                }
+                depth -= 1;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Run one substitution and return the text that replaces it.
+///
+/// `None` means "leave the reference literal": the command failed, or ntc
+/// itself could not be started. A successful command's stderr is forwarded,
+/// so warnings stay visible without landing inside the command line.
+fn run_substitution(inner: &str, cwd: &Path) -> Option<String> {
+    let inner = inner.trim();
+    if inner.is_empty() {
+        return Some(String::new());
+    }
+    let exe = std::env::current_exe().ok()?;
+    let child = Command::new(exe)
+        .arg("-c")
+        .arg(inner)
+        .current_dir(cwd)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .ok()?;
+    let output = child.wait_with_output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    if !output.stderr.is_empty() {
+        eprint!("{}", String::from_utf8_lossy(&output.stderr));
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    Some(text.trim_end_matches(['\n', '\r']).to_string())
 }
 
 /// Expand `{…}` groups in a whole command line.
@@ -376,5 +517,82 @@ mod tests {
         assert_eq!(expand_braces("echo {name}"), "echo {name}");
         assert_eq!(expand_braces("echo '{1..3}'"), "echo '{1..3}'");
         assert_eq!(expand_braces("echo {a,b"), "echo {a,b");
+    }
+
+    /// A stand-in runner: the map decides what each reference "prints", and a
+    /// missing entry means the command failed.
+    fn fake_runner(
+        outputs: &'static [(&'static str, &'static str)],
+    ) -> impl Fn(&str) -> Option<String> {
+        move |inner: &str| {
+            outputs
+                .iter()
+                .find(|(cmd, _)| *cmd == inner)
+                .map(|(_, out)| out.to_string())
+        }
+    }
+
+    #[test]
+    fn a_substitution_is_replaced_by_its_output() {
+        let run = fake_runner(&[("where", r"C:\tools\ntc.exe")]);
+        assert_eq!(
+            expand_substitutions("cd $(where)", &run),
+            r"cd C:\tools\ntc.exe"
+        );
+        // The reference can be part of a word, and several expand in order.
+        assert_eq!(
+            expand_substitutions("say ver=$(where) done", &run),
+            r"say ver=C:\tools\ntc.exe done"
+        );
+        assert_eq!(
+            expand_substitutions("cp $(where) $(where)", &run),
+            r"cp C:\tools\ntc.exe C:\tools\ntc.exe"
+        );
+    }
+
+    #[test]
+    fn nested_references_hand_the_whole_inner_line_to_the_runner() {
+        // Nesting is resolved by the child process, so the scanner must not
+        // stop at the first `)`.
+        let run = fake_runner(&[("enhash sha256 $(spec)", "abc123")]);
+        assert_eq!(
+            expand_substitutions("say nice: $(enhash sha256 $(spec))", &run),
+            "say nice: abc123"
+        );
+        // Parentheses that are not a reference stay put.
+        assert_eq!(
+            expand_substitutions("say $(echo hi)", &fake_runner(&[("echo hi", "hi")])),
+            "say hi"
+        );
+    }
+
+    #[test]
+    fn quotes_and_unclosed_groups_keep_their_text() {
+        let run = fake_runner(&[("where", "/bin/ntc")]);
+        // Single quotes are literal (bash's rule); double quotes expand.
+        assert_eq!(
+            expand_substitutions("ran add b -c 'echo $(where)'", &run),
+            "ran add b -c 'echo $(where)'"
+        );
+        assert_eq!(
+            expand_substitutions("say \"$(where)\"", &run),
+            "say \"/bin/ntc\""
+        );
+        // A `$(` without its `)` leaves the rest of the line alone.
+        assert_eq!(
+            expand_substitutions("say $(where", &run),
+            "say $(where"
+        );
+        assert_eq!(expand_substitutions("say $ (where)", &run), "say $ (where)");
+    }
+
+    #[test]
+    fn a_failing_command_keeps_the_reference_literal() {
+        // No entry → the runner returns None, the way a failed command does.
+        let run = fake_runner(&[]);
+        assert_eq!(
+            expand_substitutions("ran add b -c \"echo $(CC)\"", &run),
+            "ran add b -c \"echo $(CC)\""
+        );
     }
 }

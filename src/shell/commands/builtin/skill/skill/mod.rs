@@ -691,6 +691,9 @@ fn scan_harness(registry: &Registry, root: &Path, scope: &str) -> Vec<HarnessEnt
             description,
         });
     }
+    // Directory order is not stable across filesystems, so callers get a
+    // deterministic list.
+    out.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.path.cmp(&b.path)));
     out
 }
 

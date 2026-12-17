@@ -5,12 +5,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.enhash.usage".into(),
-        "enhash <算法> <目标> [-o <文件>] ## 十六进制摘要（md5、sha1、sha2、sha3、blake2）".into(),
+        "enhash <算法> <目标> [-o <文件>] ## 摘要（md5、sha1、sha2、sha3、blake2、ck、crc）".into(),
     );
 
     m.insert(
         "help.enhash.algorithms".into(),
-        "  算法：md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s".into(),
+        "  算法：md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, blake2b, blake2s, ck, crc".into(),
     );
 
     m.insert(

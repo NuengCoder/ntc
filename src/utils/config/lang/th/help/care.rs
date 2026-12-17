@@ -22,4 +22,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.care.example1".into(),
         "care dir src ## เลิกละเว้นไดเรกทอรี src".into(),
     );
+
+    m.insert(
+        "help.care.example2".into(),
+        "care dir .release4 ## แทนที่รูปแบบการเพิกเฉยสำหรับชื่อเดียว".into(),
+    );
+
 }

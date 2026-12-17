@@ -45,4 +45,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.example2".into(),
         "views src --size 1KB --sort size ## 大于等于 1KB 的条目，最大在前，显示大小".into(),
     );
+
+    m.insert(
+        "help.views.ignore".into(),
+        "views -i, --ignore <file|dir/> ## 按名称/glob 隐藏文件；结尾的 / 表示目录".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_dir".into(),
+        "views -id, --ignore-dir <name|glob,...> ## 按名称或 glob 隐藏目录（node_*、build/）".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_ext".into(),
+        "views -ie, --ignore-ext <ext,...> ## 按扩展名隐藏文件（log、.tmp、*.bak）".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_file".into(),
+        "views -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
+    );
 }

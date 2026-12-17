@@ -150,4 +150,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.nav.where.title".into(), "ข้อมูลตำแหน่งของ ntc".into());
 
     m.insert("cmd.nav.where.tutorial".into(), "บทเรียน:".into());
+
+    m.insert("cmd.nav.where.deadlock".into(), "ตู้เซฟ Deadlock:".into());
+
+    m.insert("cmd.nav.where.home".into(), "บ้าน NTC:".into());
 }

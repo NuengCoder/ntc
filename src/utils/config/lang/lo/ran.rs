@@ -1,6 +1,29 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("ran.info_os".into(), "  os: {}".into());
+
+    m.insert("ran.info_os_other".into(), "  os: {} (ແພລດຟອມນີ້: {})".into());
+
+    m.insert(
+        "ran.refuse_os".into(),
+        "ເປົ້າໝາຍ '{}' ສຳລັບ {}; ແພລດຟອມນີ້ແມ່ນ {}".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os_unknown".into(),
+        "ເປົ້າໝາຍ '{}' ລະບຸ os '{}' ທີ່ບໍ່ຮູ້ຈັກ — ໃຊ້ {} ຫຼື \"any\"".into(),
+    );
+
+    m.insert("ran.skip_os".into(), "ຂ້າມ {} (ບໍ່ແມ່ນແພລດຟອມນີ້)".into());
+
+    m.insert("ran.section_platforms".into(), "ແພລດຟອມ:".into());
+
+    m.insert(
+        "ran.desc_platforms".into(),
+        " os = [\"windows\"] ຈຳກັດເປົ້າໝາຍໃຫ້ເຮັດວຽກສະເພາະແພລດຟອມເຫຼົ່ານັ້ນ (windows, linux, mac, android, termux, wsl) ແລະ os = [\"linux@arch\"] ຈຳກັດໃຫ້ດິສໂຕຣດຽວ (linux@<ID ຫຼື ID_LIKE>); ລະໄວ້ ຫຼືໃຊ້ \"any\" ສຳລັບທຸກແພລດຟອມ ເປົ້າໝາຍ ຫຼື dependency ຂອງແພລດຟອມອື່ນຈະຖືກຂ້າມ".into(),
+    );
+
     m.insert("ran.already_exists".into(), "{} ມີຢູ່ແລ້ວໃນ {}".into());
 
     m.insert(
@@ -39,8 +62,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, info, check, fmt \u{2014} ສິ່ງເຫຼົ່ານີ້ບໍ່ສາມາດໃຊ້ເປັນຊື່ target."
-            .into(),
+        " {} \u{2014} ສິ່ງເຫຼົ່ານີ້ບໍ່ສາມາດໃຊ້ເປັນຊື່ target.".into(),
     );
 
     m.insert(
@@ -125,6 +147,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.info_command".into(), "  ຄຳສັ່ງ:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
     m.insert("ran.info_good".into(), "  ເມື່ອສຳເລັດ: {}".into());
+    m.insert("ran.info_comment".into(), "  ໝາຍເຫດ: {}".into());
     m.insert("ran.info_bad".into(), "  ເມື່ອລົ້ມເຫຼວ: {}".into());
     m.insert("ran.info_none".into(), "(ບໍ່ມີ)".into());
 
@@ -250,4 +273,101 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ran.fmt.no_terminal".into(),
         "ບໍ່ແມ່ນເທີມິນັລ: ໃສ່ -y ເພື່ອຢືນຢັນການແປງ".into(),
     );
+
+    m.insert(
+        "ran.add_usage".into(),
+        "ການໃຊ້: ntc ran add <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <ໝາຍເຫດ>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_add".into(),
+        " ntc ran add <target> [-c <cmd>] [-m <ໝາຍເຫດ>] ສ້າງ ຫຼື ອັບເດດ target ຈາກ command line".into(),
+    );
+
+    m.insert(
+        "ran.edit_usage".into(),
+        "ການໃຊ້: ntc ran edit <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <ໝາຍເຫດ>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_edit".into(),
+        " ntc ran edit <target> [-c <cmd>] [-m <ໝາຍເຫດ>] ແກ້ target ທີ່ມີຢູ່; ຊ່ອງທີ່ບໍ່ສົ່ງມາຈະຄົງໄວ້".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_target".into(),
+        "ບໍ່ພົບ target '{}' ໃນ ranfile; ລັນ `ntc ran add {} -c \"...\"` ເພື່ອສ້າງ".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_flags".into(),
+        "ບໍ່ມີຫຍັງໃຫ້ແກ້: ໃສ່ -c, -d, -os, -g, -b ຫຼື -m ຢ່າງໜ້ອຍໜຶ່ງອັນ".into(),
+    );
+
+    m.insert("ran.edited".into(), "ແກ້ target '{}' ແລ້ວ".into());
+
+    m.insert(
+        "ran.add_no_file".into(),
+        "ບໍ່ພົບ {} ໃນ {}. ລັນ `ntc ran init` ກ່ອນ.".into(),
+    );
+
+    m.insert(
+        "ran.add_cmd_required".into(),
+        "target '{}' ຕ້ອງມີຄຳສັ່ງ: ໃສ່ -c \"...\"".into(),
+    );
+
+    m.insert(
+        "ran.add_unknown_os".into(),
+        "ບໍ່ຮູ້ຈັກ os '{}' \u{2014} ໃຊ້ {}, ຫຼື \"any\"".into(),
+    );
+
+    m.insert("ran.add_unknown_flag".into(), "ບໍ່ຮູ້ຈັກຕົວເລືອກ '{}'".into());
+
+    m.insert("ran.add_unexpected".into(), "ອາກິວເມັນເກີນ: '{}'".into());
+
+    m.insert(
+        "ran.add_reserved_name".into(),
+        "'{}' ເປັນຊື່ສະຫງວນ ແລະ ໃຊ້ເປັນ target ບໍ່ໄດ້".into(),
+    );
+
+    m.insert("ran.added".into(), "ເພີ່ມ target '{}' ແລ້ວ".into());
+
+    m.insert("ran.updated".into(), "ອັບເດດ target '{}' ແລ້ວ".into());
+
+    m.insert(
+        "ran.add_invalid_toml".into(),
+        "ranfile ບໍ່ແມ່ນ TOML ທີ່ຖືກຕ້ອງ: {}".into(),
+    );
+
+    m.insert(
+        "ran.add_targets_not_table".into(),
+        "'targets' ໃນ ranfile ບໍ່ແມ່ນຕາຕະລາງ".into(),
+    );
+
+    m.insert(
+        "ran.add_target_not_table".into(),
+        "target '{}' ໃນ ranfile ບໍ່ແມ່ນຕາຕະລາງ".into(),
+    );
+
+    m.insert("ran.bad_failed".into(), "[{}] hook bad ລົ້ມເຫຼວ".into());
+    m.insert("ran.good_failed".into(), "[{}] hook good ລົ້ມເຫຼວ".into());
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good ເຮັດວຽກຫຼັງ target ສຳເລັດ; bad ເຮັດວຽກເມື່ອລົ້ມເຫຼວ ຫຼື ຖືກຍົກເລີກ. ສະເພາະ target ທີ່ທ່ານລັນມີ hook — dependency ບໍ່ມີ".into(),
+    );
+    m.insert("ran.dry_run.env".into(), "ສະພາບແວດລ້ອມ: {}".into());
+    m.insert("ran.help_usage".into(), "ວິທີໃຊ້:".into());
+    m.insert("ran.hook_bad".into(), "ເມື່ອລົ້ມເຫຼວ".into());
+    m.insert("ran.hook_good".into(), "ເມື່ອສຳເລັດ".into());
+    m.insert("ran.info_deps".into(), "  ການຂຶ້ນກັບ: {}".into());
+    m.insert("ran.info_env".into(), "  ສະພາບແວດລ້ອມ: {}".into());
+    m.insert("ran.info_title".into(), "ເປົ້າໝາຍ: {}".into());
+    m.insert("ran.section_aliases".into(), "ນາມແທນ run:".into());
+    m.insert("ran.section_deps".into(), "ການຂຶ້ນກັບ:".into());
+    m.insert("ran.section_env".into(), "ສະພາບແວດລ້ອມ:".into());
+    m.insert("ran.section_hooks".into(), "Hook:".into());
+    m.insert("ran.section_note".into(), "ໝາຍເຫດ:".into());
+    m.insert("ran.section_vars".into(), "ຕົວແປ:".into());
 }

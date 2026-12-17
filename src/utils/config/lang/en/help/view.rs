@@ -40,7 +40,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.view.file_usage".into(),
-        "view <file|@tp/file|@tp/dirs/file> [--head N|--tail N|--betw A:B] ## Display file content (same as txtf)".into(),
+        "view <file|@tp/file|@tp/dirs/file> [--head N|--tail N|--betw A[:B]] ## Display file content (same as txtf; --betw accepts betw forms)".into(),
     );
 
     m.insert(

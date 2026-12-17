@@ -10,7 +10,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.viewf.file_usage".into(),
-        "viewf <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A:B] ## ສະແດງເນື້ອໃນໄຟລ໌ (ຄື txtf)".into(),
+        "viewf <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A[:B]] ## ສະແດງເນື້ອໃນໄຟລ໌ (ຄື txtf; --betw ໃຊ້ຮູບແບບດຽວກັບ betw)".into(),
     );
 
     m.insert(
@@ -61,5 +61,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.viewf.example4".into(),
         "viewf @docs/readme.md --head 20 ## ສະແດງໄຟລ໌ໃນ teleport".into(),
+    );
+
+    m.insert(
+        "help.viewf.ignore_ext".into(),
+        "viewf -ie, --ignore-ext <ext,...> ## ເຊື່ອງໄຟລ໌ຕາມນາມສະກຸນ (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.viewf.ignore_file".into(),
+        "viewf -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
     );
 }

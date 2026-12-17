@@ -5,6 +5,7 @@
 //! sitting where a `key = "value"` line belongs.
 
 use crate::shell::commands::builtin::ran::ranfile::parser::RESERVED_TARGET_NAMES;
+use crate::shell::commands::builtin::ran::ranfile::platform;
 use crate::shell::commands::builtin::ran::ranfile::types::{RanFormat, Ranfile};
 use std::collections::{HashMap, HashSet};
 
@@ -362,6 +363,20 @@ fn semantic_problems(ranfile: &Ranfile, content: &str, fmt: RanFormat) -> Vec<Pr
                 0,
                 format!("'{}' is reserved and cannot be a target name", name),
                 Some(format!("reserved names: {}", reserved)),
+            ));
+        }
+
+        // A misspelled platform matches nothing at run time, so the target
+        // would quietly never run; name the bad tag and the accepted ones.
+        for tag in platform::unknown(&target.os) {
+            out.push(Problem::at(
+                line,
+                0,
+                format!("unknown os '{}' on target '{}'", tag, name),
+                Some(format!(
+                    "use {}, or \"any\" for every platform",
+                    platform::accepted()
+                )),
             ));
         }
 
@@ -742,6 +757,39 @@ cmd = "echo $(arc)"
             problems.iter().any(|m| m.contains("reserved")),
             "{problems:?}"
         );
+    }
+
+    #[test]
+    fn an_unknown_distro_is_reported() {
+        let content = "[targets.a]\r\nos = [\"linux@ubutnu\"]\r\ncmd = \"x\"\r\n";
+        let all = messages_of(check_text(content));
+        assert!(
+            all.iter()
+                .any(|m| m.contains("unknown os 'linux@ubutnu'")),
+            "{all:?}"
+        );
+
+        // A distro from os-release, and a family through ID_LIKE, is fine.
+        let ok = messages_of(check_text(
+            "[targets.a]\r\nos = [\"linux@arch\", \"linux@debian\"]\r\ncmd = \"x\"\r\n",
+        ));
+        assert!(!ok.iter().any(|m| m.contains("unknown os")), "{ok:?}");
+    }
+
+    #[test]
+    fn an_unknown_os_tag_is_reported() {
+        let content = "[targets.a]\r\nos = [\"winows\"]\r\ncmd = \"x\"\r\n";
+        let all = messages_of(check_text(content));
+        assert!(
+            all.iter().any(|m| m.contains("unknown os 'winows'")),
+            "{all:?}"
+        );
+
+        // Known platforms are never a problem, whatever this host is.
+        let ok = messages_of(check_text(
+            "[targets.a]\r\nos = [\"windows\", \"linux\"]\r\ncmd = \"x\"\r\n",
+        ));
+        assert!(!ok.iter().any(|m| m.contains("unknown os")), "{ok:?}");
     }
 
     fn messages_of(problems: Vec<Problem>) -> Vec<String> {

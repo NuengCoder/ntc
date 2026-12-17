@@ -10,6 +10,8 @@ pub(crate) fn print_ran_help_section() {
     usage("help.ran.run");
     usage("help.ran.target");
     usage("help.ran.dry_run");
+    usage("help.ran.add");
+    usage("help.ran.edit");
     usage("help.ran.init");
     usage("help.ran.deinit");
     usage("help.ran.list");
@@ -21,6 +23,7 @@ pub(crate) fn print_ran_help_section() {
         usable_note("help.ran.shell_note");
     }
     usable_note("help.ran.hooks");
+    usable_note("help.ran.platforms");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.ran.example1");
     example_row("help.ran.example2");

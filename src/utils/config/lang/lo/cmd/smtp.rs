@@ -349,4 +349,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.smtp.missing_read_file".into(),
         "ບໍ່ມີໄຟລ໌ການຕັ້ງຄ່າຫຼັງ -r (ຕົວຢ່າງ: -r ntc_smtp.json)".into(),
     );
+
+    m.insert(
+        "cmd.smtp.help_title".into(),
+        "ໄຄລເອັນອີເມວ SMTP".into(),
+    );
+
+    m.insert("cmd.smtp.help_ports_title".into(), "ພອດ:".into());
+    m.insert("cmd.smtp.id_label".into(), "ID:".into());
+    m.insert("cmd.smtp.password_label".into(), "ລະຫັດຜ່ານ:".into());
+    m.insert("cmd.smtp.port_label".into(), "ພອດ:".into());
+    m.insert(
+        "cmd.smtp.profile_label".into(),
+        "ໂປຣໄຟລ໌ SMTP:".into(),
+    );
+    m.insert(
+        "cmd.smtp.profiles_title".into(),
+        "ໂປຣໄຟລ໌ SMTP:".into(),
+    );
+    m.insert("cmd.smtp.server_label".into(), "ເຊີບເວີ:".into());
+    m.insert("cmd.smtp.user_label".into(), "ຜູ້ໃຊ້:".into());
 }

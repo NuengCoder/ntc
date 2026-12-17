@@ -140,11 +140,11 @@ impl UserBackend for UnixBackend {
             Some(PasswordState::Locked) => return Err(UserError::Locked),
             _ => {}
         }
-        #[cfg(feature = "os-login")]
+        #[cfg(all(feature = "os-login", not(target_env = "ohos")))]
         {
             super::pam_login::verify(name, password)
         }
-        #[cfg(not(feature = "os-login"))]
+        #[cfg(not(all(feature = "os-login", not(target_env = "ohos"))))]
         {
             let _ = password;
             Err(UserError::Unsupported(

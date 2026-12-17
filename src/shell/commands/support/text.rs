@@ -15,7 +15,10 @@
 //! Output is plain — no line numbers, no header — so the commands compose in
 //! pipelines; the pipeline capture path strips any ANSI when redirected.
 
-use crate::output::{print_error, read_file_as_string, slice_numbered_lines, FileLineRange};
+use crate::output::{
+    parse_betw_spec, print_error, read_file_as_string, slice_numbered_lines, BetwSpec,
+    FileLineRange,
+};
 use crate::shell::stdin;
 use crate::t;
 use anyhow::Result;
@@ -50,55 +53,6 @@ impl Kind {
     }
 }
 
-/// One resolved-by-line-count `betw` endpoint.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum BetwBound {
-    /// An explicit, 1-based line number.
-    Line(usize),
-    /// A position in thousandths of the line count (`500` = 50%).
-    Permille(u32),
-}
-
-impl BetwBound {
-    fn resolve(self, total: usize) -> usize {
-        match self {
-            BetwBound::Line(n) => n,
-            BetwBound::Permille(_) if total == 0 => 1,
-            BetwBound::Permille(pm) => {
-                let numerator = pm as usize * total;
-                let resolved = numerator.div_ceil(1000);
-                resolved.clamp(1, total)
-            }
-        }
-    }
-}
-
-/// A `betw` range before it is resolved against the file's line count.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct BetwSpec {
-    start: BetwBound,
-    /// `None` for the single-endpoint form (`betw A`).
-    end: Option<BetwBound>,
-    raw: String,
-}
-
-impl BetwSpec {
-    fn raw(&self) -> &str {
-        &self.raw
-    }
-
-    /// Resolve both endpoints to integer line numbers. A reversed range is an
-    /// error; an endpoint beyond EOF is left for the slicer to handle.
-    fn resolve(&self, total: usize) -> std::result::Result<FileLineRange, ()> {
-        let start = self.start.resolve(total);
-        let end = self.end.unwrap_or(self.start).resolve(total);
-        if start == 0 || end == 0 || start > end {
-            return Err(());
-        }
-        Ok(FileLineRange::Between(start, end))
-    }
-}
-
 /// A parsed line window: already concrete for `head`/`tail`, deferred for
 /// `betw` because its aliases need the total line count.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -114,52 +68,6 @@ impl Window {
             Window::Betw(spec) => spec.resolve(total),
         }
     }
-}
-
-/// Parse one `betw` endpoint. Case-insensitive; `p` values are whole
-/// percentages from 1 to 100.
-fn parse_betw_bound(raw: &str) -> Option<BetwBound> {
-    let value = raw.trim();
-    if value.is_empty() {
-        return None;
-    }
-    if let Ok(n) = value.parse::<usize>() {
-        return (n > 0).then_some(BetwBound::Line(n));
-    }
-    if let Some(pct) = value.strip_suffix('p').or_else(|| value.strip_suffix('P')) {
-        let pct: u32 = pct.trim().parse().ok()?;
-        return (1..=100)
-            .contains(&pct)
-            .then_some(BetwBound::Permille(pct * 10));
-    }
-    let bound = match value.to_ascii_lowercase().as_str() {
-        "f" | "s" | "h" => BetwBound::Line(1),
-        "l" | "g" | "e" => BetwBound::Permille(1000),
-        "m" => BetwBound::Permille(500),
-        "fm" | "mf" => BetwBound::Permille(250),
-        "ml" | "lm" => BetwBound::Permille(750),
-        "ffm" => BetwBound::Permille(125),
-        "llm" => BetwBound::Permille(875),
-        "fml" => BetwBound::Permille(625),
-        "lmf" => BetwBound::Permille(375),
-        _ => return None,
-    };
-    Some(bound)
-}
-
-/// Parse `A` or `A:B` into a line-count-independent [`BetwSpec`].
-fn parse_betw_spec(raw: &str) -> Option<BetwSpec> {
-    let start = raw.split_once(':').map_or(raw, |(a, _)| a);
-    let start = parse_betw_bound(start)?;
-    let end = match raw.split_once(':') {
-        Some((_, b)) => Some(parse_betw_bound(b)?),
-        None => None,
-    };
-    Some(BetwSpec {
-        start,
-        end,
-        raw: raw.to_string(),
-    })
 }
 
 /// Why parsing failed; the caller turns each into a localized message.

@@ -268,6 +268,15 @@ pub fn clear_screen() {
     let _ = std::io::Write::flush(&mut std::io::stdout());
 }
 
+/// Clear the screen only when `config auto_clear_screen` (`cfg acs`) is ON.
+/// Navigation commands (`cd`, `tp`, `tpb`, `gos`) use this instead of
+/// [`clear_screen`] so `cfg acs off` keeps the scrollback above the prompt.
+pub fn clear_screen_if_auto() {
+    if crate::config::Config::global_get_auto_clear_screen() {
+        clear_screen();
+    }
+}
+
 /// Remove Windows extended‑length prefix (\\?\) for display.
 fn strip_extended_prefix(path: &Path) -> String {
     strip_unc_prefix(path)

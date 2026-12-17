@@ -909,10 +909,23 @@ fn format_tree_inner(
     labels: TreeLabels,
 ) -> String {
     let mut output = String::new();
+    let ascii_ui = crate::utils::terminal::use_ascii_ui();
     let connector = match node.depth {
         0 => "",
-        _ if is_last => "└── ",
-        _ => "├── ",
+        _ if is_last => {
+            if ascii_ui {
+                "`-- "
+            } else {
+                "└── "
+            }
+        }
+        _ => {
+            if ascii_ui {
+                "|-- "
+            } else {
+                "├── "
+            }
+        }
     };
     let mut name = node.name.clone();
     if node.is_dir && node.depth > 0 {
@@ -967,7 +980,13 @@ fn format_tree_inner(
         let new_prefix = match node.depth {
             0 => String::new(),
             _ if is_last => format!("{}    ", prefix),
-            _ => format!("{}│   ", prefix),
+            _ => {
+                if ascii_ui {
+                    format!("{}|   ", prefix)
+                } else {
+                    format!("{}│   ", prefix)
+                }
+            }
         };
         output.push_str(&format_tree_inner(
             child,
@@ -1052,7 +1071,11 @@ pub fn tree_line_kind(line: &str) -> TreeLineKind {
         TreeLineKind::Ignored
     } else if line.contains("[Directory]") || line.contains("[Dir]") || ends_with_slash(line) {
         TreeLineKind::Directory
-    } else if line.trim().starts_with("├──") || line.trim().starts_with("└──") {
+    } else if line.trim().starts_with("├──")
+        || line.trim().starts_with("└──")
+        || line.trim().starts_with("|--")
+        || line.trim().starts_with("`--")
+    {
         TreeLineKind::Branch
     } else {
         TreeLineKind::Normal

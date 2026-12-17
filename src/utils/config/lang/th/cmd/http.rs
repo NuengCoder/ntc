@@ -220,4 +220,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("cmd.http.verbose_prefix".into(), ">".into());
 
     m.insert("cmd.http.write_fail".into(), "ไม่สามารถเขียนไปยัง {}".into());
+
+    m.insert("cmd.http.help_title".into(), "ไคลเอนต์ HTTP API".into());
 }

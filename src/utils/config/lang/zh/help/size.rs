@@ -39,4 +39,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.size.title".into(), "大小命令：".into());
+
+    m.insert(
+        "help.size.ignore".into(),
+        "size -i, --ignore <file|dir/> ## 按名称/glob 隐藏文件；结尾的 / 表示目录".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_dir".into(),
+        "size -id, --ignore-dir <name|glob,...> ## 按名称或 glob 隐藏目录（node_*、build/）".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_ext".into(),
+        "size -ie, --ignore-ext <ext,...> ## 按扩展名隐藏文件（log、.tmp、*.bak）".into(),
+    );
+
+    m.insert(
+        "help.size.ignore_file".into(),
+        "size -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
+    );
 }

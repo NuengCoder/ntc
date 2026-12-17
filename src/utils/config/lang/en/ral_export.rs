@@ -16,7 +16,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ral_export.select".into(),
-        "select/deselect by number".into(),
+        "select/deselect by number(s) — e.g. 1 3 5".into(),
     );
 
     m.insert("ral_export.selected".into(), "selected".into());

@@ -22,4 +22,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.care.example1".into(),
         "care dir src ## 取消忽略 src 目录".into(),
     );
+
+    m.insert(
+        "help.care.example2".into(),
+        "care dir .release4 ## 为单个名称覆盖忽略规则".into(),
+    );
+
 }

@@ -1,6 +1,32 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
+    m.insert("ran.info_os".into(), "  os: {}".into());
+
+    m.insert(
+        "ran.info_os_other".into(),
+        "  os: {} (แพลตฟอร์มนี้: {})".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os".into(),
+        "เป้าหมาย '{}' สำหรับ {}; แพลตฟอร์มนี้คือ {}".into(),
+    );
+
+    m.insert(
+        "ran.refuse_os_unknown".into(),
+        "เป้าหมาย '{}' ระบุ os '{}' ที่ไม่รู้จัก — ใช้ {} หรือ \"any\"".into(),
+    );
+
+    m.insert("ran.skip_os".into(), "ข้าม {} (ไม่ใช่แพลตฟอร์มนี้)".into());
+
+    m.insert("ran.section_platforms".into(), "แพลตฟอร์ม:".into());
+
+    m.insert(
+        "ran.desc_platforms".into(),
+        " os = [\"windows\"] จำกัดเป้าหมายให้ทำงานเฉพาะแพลตฟอร์มเหล่านั้น (windows, linux, mac, android, termux, wsl) และ os = [\"linux@arch\"] จำกัดเฉพาะดิสโทรเดียว (linux@<ID หรือ ID_LIKE>); ละไว้หรือใช้ \"any\" เพื่อทุกแพลตฟอร์ม เป้าหมายหรือ dependency ของแพลตฟอร์มอื่นจะถูกข้าม ไม่ถือว่าล้มเหลว".into(),
+    );
+
     m.insert("ran.already_exists".into(), "{} มีอยู่แล้วใน {}".into());
 
     m.insert(
@@ -39,8 +65,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ran.desc_reserved".into(),
-        " init, deinit, help, list, ls, info, check, fmt \u{2014} ชื่อเหล่านี้ใช้เป็นชื่อ target ไม่ได้."
-            .into(),
+        " {} \u{2014} ชื่อเหล่านี้ใช้เป็นชื่อ target ไม่ได้.".into(),
     );
 
     m.insert(
@@ -125,6 +150,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ran.info_command".into(), "  คำสั่ง:".into());
     m.insert("ran.info_env".into(), "  env: {}".into());
     m.insert("ran.info_good".into(), "  เมื่อสำเร็จ: {}".into());
+    m.insert("ran.info_comment".into(), "  หมายเหตุ: {}".into());
     m.insert("ran.info_bad".into(), "  เมื่อล้มเหลว: {}".into());
     m.insert("ran.info_none".into(), "(ไม่มี)".into());
 
@@ -250,4 +276,95 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ran.fmt.no_terminal".into(),
         "ไม่ใช่เทอร์มินัล: ใส่ -y เพื่อยืนยันการแปลง".into(),
     );
+
+    m.insert(
+        "ran.add_usage".into(),
+        "วิธีใช้: ntc ran add <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <หมายเหตุ>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_add".into(),
+        " ntc ran add <target> [-c <cmd>] [-m <หมายเหตุ>] สร้างหรืออัปเดต target จากบรรทัดคำสั่ง".into(),
+    );
+
+    m.insert(
+        "ran.edit_usage".into(),
+        "วิธีใช้: ntc ran edit <target> [-c <cmd>] [-d <deps>] [-os <platforms>] [-g <cmd>] [-b <cmd>] [-m <หมายเหตุ>]"
+            .into(),
+    );
+
+    m.insert(
+        "ran.help_edit".into(),
+        " ntc ran edit <target> [-c <cmd>] [-m <หมายเหตุ>] แก้ target ที่มีอยู่; ช่องที่ไม่ส่งมาจะคงไว้".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_target".into(),
+        "ไม่พบ target '{}' ใน ranfile; รัน `ntc ran add {} -c \"...\"` เพื่อสร้าง".into(),
+    );
+
+    m.insert(
+        "ran.edit_no_flags".into(),
+        "ไม่มีอะไรจะแก้: ใส่ -c, -d, -os, -g, -b หรือ -m อย่างน้อยหนึ่งตัว".into(),
+    );
+
+    m.insert("ran.edited".into(), "แก้ target '{}' แล้ว".into());
+
+    m.insert(
+        "ran.add_no_file".into(),
+        "ไม่พบ {} ใน {}; รัน `ntc ran init` ก่อน".into(),
+    );
+
+    m.insert(
+        "ran.add_cmd_required".into(),
+        "target '{}' ต้องมีคำสั่ง: ใส่ -c \"...\"".into(),
+    );
+
+    m.insert(
+        "ran.add_unknown_os".into(),
+        "ไม่รู้จัก os '{}' \u{2014} ใช้ {}, หรือ \"any\"".into(),
+    );
+
+    m.insert("ran.add_unknown_flag".into(), "ไม่รู้จักตัวเลือก '{}'".into());
+
+    m.insert("ran.add_unexpected".into(), "อาร์กิวเมนต์เกิน: '{}'".into());
+
+    m.insert(
+        "ran.add_reserved_name".into(),
+        "'{}' เป็นชื่อสงวนและใช้เป็น target ไม่ได้".into(),
+    );
+
+    m.insert("ran.added".into(), "เพิ่ม target '{}' แล้ว".into());
+
+    m.insert("ran.updated".into(), "อัปเดต target '{}' แล้ว".into());
+
+    m.insert(
+        "ran.add_invalid_toml".into(),
+        "ranfile ไม่ใช่ TOML ที่ถูกต้อง: {}".into(),
+    );
+
+    m.insert(
+        "ran.add_targets_not_table".into(),
+        "'targets' ใน ranfile ไม่ใช่ตาราง".into(),
+    );
+
+    m.insert(
+        "ran.add_target_not_table".into(),
+        "target '{}' ใน ranfile ไม่ใช่ตาราง".into(),
+    );
+
+    m.insert("ran.bad_failed".into(), "[{}] hook bad ล้มเหลว".into());
+    m.insert("ran.good_failed".into(), "[{}] hook good ล้มเหลว".into());
+    m.insert(
+        "ran.desc_hooks".into(),
+        " good ทำงานหลัง target สำเร็จ; bad ทำงานเมื่อล้มเหลวหรือถูกยกเลิก เฉพาะ target ที่คุณรันมี hook — dependency ไม่มี".into(),
+    );
+    m.insert("ran.hook_bad".into(), "เมื่อล้มเหลว".into());
+    m.insert("ran.hook_good".into(), "เมื่อสำเร็จ".into());
+    m.insert("ran.info_deps".into(), "  การพึ่งพา: {}".into());
+    m.insert("ran.info_env".into(), "  สภาพแวดล้อม: {}".into());
+    m.insert("ran.section_aliases".into(), "นามแฝง run:".into());
+    m.insert("ran.section_deps".into(), "การพึ่งพา:".into());
+    m.insert("ran.section_hooks".into(), "Hook:".into());
 }

@@ -174,6 +174,9 @@ impl Editor {
             "c" | "cs" => {
                 self.clear_selection();
                 self.clear_extra_cursors();
+                // Clearing also drops the search-mode highlight (the
+                // search query + matches) so no stale selection stays lit.
+                self.clear_search_highlight();
                 self.status_msg = Some(t!("editor.query_selection_cleared"));
                 true
             }
@@ -1357,6 +1360,28 @@ mod tests {
         assert!(!editor.has_selection());
         assert!(editor.cursor.extra_cursors.is_empty());
         assert!(editor.exec_one("cs"));
+    }
+
+    #[test]
+    fn c_also_clears_search_mode_highlight() {
+        let mut editor = test_editor(&["foo bar foo", "baz foo"]);
+        // A search-mode highlight (`f`) left on screen: query + matches.
+        editor.search.query = "foo".to_string();
+        editor.search.matches = vec![(0, 0, 3), (0, 8, 11), (1, 4, 7)];
+        editor.search.match_idx = 1;
+        editor.cmd_select_next("foo");
+        assert!(editor.has_selection());
+        assert!(editor.exec_one("/c"));
+        assert!(!editor.has_selection());
+        assert!(editor.search.query.is_empty());
+        assert!(editor.search.matches.is_empty());
+        assert_eq!(editor.search.match_idx, 0);
+        // `/cs` does the same.
+        editor.search.query = "bar".to_string();
+        editor.search.matches = vec![(0, 4, 7)];
+        assert!(editor.exec_one("/cs"));
+        assert!(editor.search.query.is_empty());
+        assert!(editor.search.matches.is_empty());
     }
 
     #[test]

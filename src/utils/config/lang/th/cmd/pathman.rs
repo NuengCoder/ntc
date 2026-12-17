@@ -178,4 +178,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.pathman.sudo_write".into(),
         "PATH ของระบบเป็นของ root — กำลังเขียน {} ด้วย sudo …".into(),
     );
+
+    m.insert("cmd.pathman.system_level".into(), "ระบบ".into());
+
+    m.insert("cmd.pathman.user_level".into(), "ผู้ใช้".into());
 }

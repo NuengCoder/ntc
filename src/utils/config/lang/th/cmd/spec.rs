@@ -31,6 +31,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("cmd.spec.computer_model".into(), "รุ่นเครื่อง".into());
 
+    m.insert("cmd.spec.system_type".into(), "ประเภทระบบ".into());
+
+    m.insert("cmd.spec.system_sku".into(), "SKU ระบบ".into());
+
     m.insert("cmd.spec.serial".into(), "เลขซีเรียล".into());
 
     m.insert("cmd.spec.hostname".into(), "ชื่อโฮสต์".into());

@@ -14,7 +14,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("ral_export.prompt".into(), "ral-export>".into());
 
-    m.insert("ral_export.select".into(), "เลือก/ยกเลิกโดยระบุหมายเลข".into());
+    m.insert(
+        "ral_export.select".into(),
+        "เลือก/ยกเลิกโดยระบุหมายเลข (หลายค่าได้ เช่น 1 3 5)".into(),
+    );
 
     m.insert("ral_export.selected".into(), "เลือกแล้ว".into());
 

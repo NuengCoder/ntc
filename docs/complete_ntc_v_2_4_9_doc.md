@@ -243,6 +243,7 @@ deeper inside the same command folder.
 | `doctor` | — | Check config, PATH, ranfile and ntpkg health | `doctor/` (+ `support/check/`) |
 | `ds` | — | Search directories by name | `ds/` (+ `utils/search.rs`) |
 | `encode` | — | Encode hex, base64, URL and binary | `encode/` (+ `support/codec.rs`) |
+| `enhash` | — | Hash text, files or piped input: MD5, SHA-1/2/3, BLAKE2, CRC-32 and POSIX `cksum` | `enhash/` |
 | `exit` | `quit`, `esc` | Exit ntc | `exit/` |
 | `fake` | — | Generate fake data (people, tech, education types) | `fake/` |
 | `fgo` | — | Find files and jump to the chosen one | `fgo/` |
@@ -251,8 +252,8 @@ deeper inside the same command folder.
 | `fsc` | — | Search files and open the chosen one | `fsc/` |
 | `git` | — | Git shortcuts: status, branch, log and friends | `git/` (+ `utils/git.rs`) |
 | `godrive` | `god` | Switch drives (Windows) or `/mnt` mounts (Unix) | `godrive/` |
-| `gos` | — | Pick a subdirectory from a menu and enter it | `gos/` |
-| `gosc` | — | Browse subdirectories continuously | `gosc/` |
+| `gos` | — | Pick a subdirectory from a menu and enter it; outside the shell, prints the chosen path | `gos/` |
+| `gosc` | — | Browse subdirectories continuously (`0` exits); outside the shell, prints the chosen path | `gosc/` |
 | `gs` | — | Search file contents with match filters, context and an interactive pager | `gs/` |
 | `head` | — | Print the first N lines of a file or piped input | `head/` (+ `support/text.rs`) |
 | `help` | — | Compact overview, `help <command>`, `help --all` | `help/` (+ `shell/help/`) |
@@ -281,7 +282,7 @@ deeper inside the same command folder.
 | `ntpkg` | — | Install and manage tools: Docker Desktop (`docker`), standalone `docker-cli`, Postman, runtimes and security tools | `ntpkg/` + `ntpkg/ntpkg/` |
 | `ntpx` | — | Run a binary installed by `ntpkg` | `ntpx/` |
 | `opencg` | `editcfg`, `editcg` | Open `config.toml` in the editor | `opencg/` |
-| `pathcp` | — | Copy the current path to the clipboard | `pathcp/` |
+| `pathcp` | — | Copy the current path to the clipboard, or print it when no clipboard is available | `pathcp/` |
 | `ping` | — | Ping a host with portable flags | `ping/` (+ `support/net/`) |
 | `py_activate` | — | Activate a Python virtualenv | `py_activate/` (+ `shell/venv.rs`) |
 | `py_deactivate` | — | Deactivate the Python virtualenv | `py_deactivate/` |
@@ -289,7 +290,7 @@ deeper inside the same command folder.
 | `qsc` | — | Quick command listener | `qsc/` (+ `utils/qsc.rs`) |
 | `qur` | — | Query files and replace text | `qur/` |
 | `ral` | — | Parameterised aliases, with `#param --hint-*` annotations | `ral/` |
-| `ran` | — | Run tasks and builds from `NTCRANFILE.toml` | `ran/` |
+| `ran` | — | Run tasks and builds from `NTCRANFILE.toml`; `ran add` creates or updates one target, `ran edit` changes only the fields you pass | `ran/` |
 | `report` | — | Project reports (`report project <fmt> [path] --name <file>`) | `report/` (+ `support/report_project.rs`) |
 | `resetcg` | `reset-config` | Reset the configuration to defaults | `resetcg/` |
 | `restorecg` | `restore-config` | Restore the configuration from its backup | `restorecg/` |
@@ -317,7 +318,7 @@ deeper inside the same command folder.
 | `time` | — | Time a command or run a countdown | `time/` |
 | `tl` | — | Count lines in files (optional directory) | `tl/` |
 | `tmprt` | — | Temperature and weather | `tmprt/` |
-| `todo` | `td` | Project todo list in txt/md/json/toml/yaml/html, with move/replace | `todo/` (+ `support/todo.rs`) |
+| `todo` | `td` | Project todo list in txt/md/json/toml/yaml/html, with add/append/move/replace | `todo/` (+ `support/todo.rs`) |
 | `tp` | — | Teleport savepoints: add, list, remove, jump | `tp/` (+ `utils/teleport.rs`) |
 | `tpb` | — | Teleport back through the history stack | `tpb/` |
 | `trace` | `tracert`, `traceroute` | Trace the route to a host (TTL-walk fallback) | `trace/` (+ `support/net/`) |
@@ -395,7 +396,7 @@ Their flags complete after the pipe as well.
 | Quoting: `"…"` keeps spaces together; `'…'` is preserved by the pipeline tokenizer | `shell/pipeline.rs`, per-command tokenizers |
 | `$NAME` / `${NAME}` expansion before the line runs (local ntc → global ntc → OS env) | `utils/paths.rs`, `utils/config/` |
 | History reference `!!`, plus `Alt+.` for the previous command's last argument | `shell/expand.rs`, `shell/entry.rs` |
-| Brace expansion: `{1..5}`, `{1..9..3}`, `{a..e}`, `{A-Z}`, `{png,jpg,ico}`; each alternative becomes its own `;`-joined command | `shell/expand.rs`, `shell/entry.rs` |
+| Brace expansion: `{1..5}`, `{1..9..3}`, `{a..e}`, `{A-Z}`, `{png,jpg,ico}`; each alternative becomes its own `;`-joined command; also applied to one-shot `ntc <command>` after cmd/PowerShell argv is normalized | `shell/expand.rs`, `shell/entry.rs`, `cli/run.rs` |
 | Expansion preview (`↳ …`) for `!!` and destructive brace-expanded commands | `shell/entry.rs` |
 | `cd -` toggles back to the previous directory | `builtin/cd/mod.rs` |
 | `~` expansion in every path argument | `utils/paths.rs` |

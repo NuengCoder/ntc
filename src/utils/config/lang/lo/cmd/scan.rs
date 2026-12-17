@@ -205,4 +205,184 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.scan.waep_some_failed".into(),
         "{} ຈາກ {} probe ບໍ່ມີການຕອບສະໜອງ (ໝົດເວລາ ຫຼື ຖືກປະຕິເສດການເຊື່ອມຕໍ່)".into(),
     );
+
+    m.insert(
+        "cmd.scan.help_pid".into(),
+        "  scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]  ສະແດງໂປຣເຊສຂອງເຄື່ອງນີ້".into(),
+    );
+
+    m.insert(
+        "cmd.scan.listen_unavailable".into(),
+        "ອ່ານຊອກເກັດທີ່ລໍຮັບຂອງເຄື່ອງນີ້ບໍ່ໄດ້ ({}); ລາຍງານສະເພາະຜົນການເຊື່ອມຕໍ່ TCP".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_auth_no_tty".into(),
+        "SSH ຢືນຢັນຕົວຕົນກັບ {} ບໍ່ສຳເລັດ; ບໍ່ມີເທີມິນັລໃຫ້ໃສ່ລະຫັດຜ່ານ (ໃຊ້ --key ຫຼື --pass-env)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_filter".into(),
+        "ຂໍ້ຄວາມກັ່ນຕອງຫວ່າງບໍ່ໄດ້".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_host".into(),
+        "ໂຮສບໍ່ຖືກຕ້ອງ: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_limit".into(),
+        "ຄ່າ --limit ບໍ່ຖືກຕ້ອງ: '{}' (ໃຊ້ຈຳນວນເຕັມບວກ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_max_memory".into(),
+        "ຄ່າ --max-memory ບໍ່ຖືກຕ້ອງ: '{}' (ເຊັ່ນ 512K, 100MB, 1.5GB)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_min_memory".into(),
+        "ຄ່າ --min-memory ບໍ່ຖືກຕ້ອງ: '{}' (ເຊັ່ນ 512K, 100MB, 1.5GB)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_offset".into(),
+        "ຄ່າ --offset ບໍ່ຖືກຕ້ອງ: '{}' (ໃຊ້ຈຳນວນເຕັມທີ່ບໍ່ຕິດລົບ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_port".into(),
+        "ພອດບໍ່ຖືກຕ້ອງ: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_range".into(),
+        "--min-memory ຕ້ອງບໍ່ຫຼາຍກວ່າ --max-memory".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_sort".into(),
+        "ຄ່າ --sort ບໍ່ຖືກຕ້ອງ: '{}' (ໃຊ້ memory, pid ຫຼື name)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_timeout".into(),
+        "ຄ່າ --timeout ບໍ່ຖືກຕ້ອງ: '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_bad_user".into(),
+        "ຊື່ຜູ້ໃຊ້ SSH ຫວ່າງບໍ່ໄດ້".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_connecting".into(),
+        "ກຳລັງເຊື່ອມຕໍ່ {} ຜ່ານ SSH...".into(),
+    );
+
+    m.insert("cmd.scan.pid_done".into(), "ລວມ {} ໂປຣເຊສ".into());
+
+    m.insert(
+        "cmd.scan.pid_done_limited".into(),
+        "ສະແດງ {} ຈາກ {} ໂປຣເຊສ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_header".into(),
+        "      PID  ຊື່                               ຄວາມຈຳ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_local_only".into(),
+        "scan pid ສະແດງສະເພາະເຄື່ອງນີ້; '{}' ເປັນເປົ້າໝາຍທາງໄກ (ໃຊ້ ps ເທິງໂຮສນັ້ນ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_missing".into(),
+        "ບໍ່ມີຄ່າຫຼັງ '{}'".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match".into(),
+        "ບໍ່ພົບໂປຣເຊສທີ່ກົງກັບ '{}' ເທິງ {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range".into(),
+        "ບໍ່ພົບໂປຣເຊສທີ່ໃຊ້ {} ເທິງ {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_no_match_range_filter".into(),
+        "ບໍ່ພົບໂປຣເຊສທີ່ກົງກັບ '{}' ແລະ ໃຊ້ຄວາມຈຳ {} ເທິງ {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_none".into(), "ບໍ່ພົບໂປຣເຊສເທິງ {}".into());
+
+    m.insert(
+        "cmd.scan.pid_offset_empty".into(),
+        "ບໍ່ມີໂປຣເຊສທີ່ຕຳແໜ່ງ {} (ກົງພຽງ {} ລາຍການ)".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_password_prompt".into(),
+        "ລະຫັດຜ່ານສຳລັບ {}: ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_profile_bad".into(),
+        "ໂປຣໄຟລ໌ nssh '{}' ມີໂຮສ ຫຼື ພອດທີ່ບໍ່ຖືກຕ້ອງ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_profile_error".into(),
+        "ອ່ານໂປຣໄຟລ໌ nssh ບໍ່ໄດ້: {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_empty".into(),
+        "'{}' ບໍ່ສົ່ງແຖວໂປຣເຊສກັບມາ".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_failed".into(),
+        "ສະແດງໂປຣເຊສເທິງ {} ບໍ່ໄດ້ (ລອງ POSIX ps ແລະ PowerShell ແລ້ວ): {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status".into(),
+        "'{}' ອອກດ້ວຍສະຖານະ {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_ps_status_msg".into(),
+        "'{}' ອອກດ້ວຍສະຖານະ {}: {}".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_range_between".into(),
+        "ລະຫວ່າງ {} ຫາ {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_range_max".into(), "ບໍ່ເກີນ {}".into());
+
+    m.insert("cmd.scan.pid_range_min".into(), "ຢ່າງໜ້ອຍ {}".into());
+
+    m.insert(
+        "cmd.scan.pid_remote_failed".into(),
+        "ຄົ້ນຫາໂປຣເຊສເທິງ {} ຜ່ານ SSH ລົ້ມເຫຼວ: {}".into(),
+    );
+
+    m.insert("cmd.scan.pid_title".into(), "ໂປຣເຊສເທິງ {}:".into());
+
+    m.insert(
+        "cmd.scan.pid_title_remote".into(),
+        "ໂປຣເຊສເທິງ {} (ຜ່ານ SSH):".into(),
+    );
+
+    m.insert(
+        "cmd.scan.pid_usage".into(),
+        "ວິທີໃຊ້: scan pid [localhost] [--sort memory|pid|name] [--desc] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>]".into(),
+    );
 }

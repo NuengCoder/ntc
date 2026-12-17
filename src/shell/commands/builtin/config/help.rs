@@ -16,6 +16,7 @@ pub(crate) fn print_config_help_section() {
             "help.config.idle",
             "help.config.git",
             "help.config.debug",
+            "help.config.info",
             "help.config.dir_view",
             "help.config.intro_view",
             "help.config.file_view",
@@ -36,6 +37,7 @@ pub(crate) fn print_config_help_section() {
             "help.config.update_check",
             "help.config.integration_shell",
             "help.config.code_tools",
+            "help.config.nfe",
         ],
         &[],
         &[

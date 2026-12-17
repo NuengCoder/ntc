@@ -277,209 +277,20 @@ pub fn da1_advertises_sixel(resp: &str) -> bool {
         .any(|f| f.trim().parse::<u32>().map(|n| n == 4).unwrap_or(false))
 }
 
-/// Viewer pixel backend, best first.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PixelBackend {
-    /// True pixels via Kitty graphics (kitty, ghostty, wezterm, iterm2).
-    Kitty,
-    /// True pixels via Sixel (Windows Terminal, foot, DA1-probed).
-    Sixel,
-    /// Sextant micro-blocks (universal fallback: vscode, VTE,
-    /// konsole, conhost, unknown).
-    Sextant,
-}
-
-/// Manual override via `NFE_IMG`: `kitty` | `sixel` | `cells`.
-/// The legacy `NFE_SIXEL=0/1` still maps to cells/sixel.
-fn env_override(env: &Env) -> Option<PixelBackend> {
-    match env.get("NFE_IMG").map(|s| s.to_lowercase()).as_deref() {
-        Some(v) if v == "kitty" => return Some(PixelBackend::Kitty),
-        Some(v) if v == "sixel" => return Some(PixelBackend::Sixel),
-        Some(v) if v == "cells" || v == "sextant" || v == "text" => {
-            return Some(PixelBackend::Sextant)
-        }
-        _ => {}
-    }
-    match env.get("NFE_SIXEL").as_deref() {
-        Some(v) if v == "0" || v == "off" || v == "false" => return Some(PixelBackend::Sextant),
-        Some(v) if v == "1" || v == "on" || v == "true" => return Some(PixelBackend::Sixel),
-        _ => None,
-    }
-}
-
-/// Minimal env snapshot for detection (presence matters for the
-/// `_SESSION`/`_WINDOW_ID` markers, hence the empty-string default).
-pub type Env = std::collections::HashMap<String, String>;
-
-pub fn snapshot_env() -> Env {
-    let mut m = Env::new();
-    for k in [
-        "NFE_IMG",
-        "NFE_SIXEL",
-        "KITTY_WINDOW_ID",
-        "WT_SESSION",
-        "TERM",
-        "TERM_PROGRAM",
-    ] {
-        m.insert(k.to_string(), std::env::var(k).unwrap_or_default());
-    }
-    m
-}
-
-fn env_is(env: &Env, key: &str) -> bool {
-    env.get(key).map(|v| !v.is_empty()).unwrap_or(false)
-}
-
-fn term_is(env: &Env, val: &str) -> bool {
-    env.get("TERM").map(|v| v == val).unwrap_or(false)
-}
-
-/// Pure backend detection over an env snapshot plus an optional DA1
-/// answer (`None` = not probed). Returns the backend and a short
-/// reason for the status line. Precedence: override > kitty env >
-/// sixel (trusted env, else DA1) > sextant text cells.
-pub fn detect_backend(env: &Env, da1: Option<bool>) -> (PixelBackend, &'static str) {
-    use PixelBackend::*;
-    if let Some(b) = env_override(env) {
-        return (b, "override");
-    }
-    // Kitty family (all speak the Kitty graphics protocol).
-    if env_is(env, "KITTY_WINDOW_ID")
-        || term_is(env, "xterm-kitty")
-        || term_is(env, "xterm-ghostty")
-    {
-        return (Kitty, "kitty-env");
-    }
-    if let Some(prog) = env.get("TERM_PROGRAM") {
-        match prog.as_str() {
-            "ghostty" | "Ghostty" | "WezTerm" | "wezterm" => return (Kitty, "kitty-env"),
-            // iTerm2 documents Kitty-protocol support (APC variant),
-            // so one encoder covers it — no separate OSC 1337 path.
-            "iTerm.app" | "iTerm2" => return (Kitty, "kitty-env"),
-            _ => {}
-        }
-    }
-    // Sixel: Windows Terminal is trusted outright (its ConPTY has a
-    // documented DA1 quirk — dropped ESC, microsoft/terminal#17813 —
-    // so a negative/missing probe must not veto it). Same for foot.
-    if env_is(env, "WT_SESSION") {
-        return (Sixel, "sixel-wt");
-    }
-    if env
-        .get("TERM")
-        .map(|v| v.starts_with("foot"))
-        .unwrap_or(false)
-    {
-        return (Sixel, "sixel-foot");
-    }
-    // Ambiguous terminals: the DA1 probe decides (mintty, xterm,
-    // patched st/rxvt, tmux passthrough).
-    match da1 {
-        Some(true) => (Sixel, "sixel-da1"),
-        Some(false) => (Sextant, "textcells"),
-        None => (Sextant, "textcells"),
-    }
-}
-
-/// True on a legacy Windows console: Windows with no WT_SESSION,
-/// no Kitty markers, and no TERM/TERM_PROGRAM at all (double-clicked
-/// conhost). No pixel protocol can ever work there; console fonts
-/// also lack sextant glyphs, so Half blocks are the correct default.
-pub fn is_legacy_console(env: &Env) -> bool {
-    #[cfg(not(windows))]
-    {
-        let _ = env;
-        return false;
-    }
-    #[cfg(windows)]
-    {
-        !env_is(env, "WT_SESSION")
-            && !env_is(env, "KITTY_WINDOW_ID")
-            && env
-                .get("TERM_PROGRAM")
-                .map(|v| v.is_empty())
-                .unwrap_or(true)
-            && env.get("TERM").map(|v| v.is_empty()).unwrap_or(true)
-    }
-}
-
-/// Default text-cell density: legacy conhost gets Half blocks,
-/// everything else gets Sextant micro-blocks.
-pub fn default_image_mode(
-    env: &Env,
-) -> crate::shell::commands::builtin::nfe::nfe::image::ImageMode {
-    if is_legacy_console(env) {
-        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Half
-    } else {
-        crate::shell::commands::builtin::nfe::nfe::image::ImageMode::Sextant
-    }
-}
-
-/// True when the env (without any probe) leaves the backend genuinely
-/// ambiguous: classic xterm-likes, screen/tmux, or unknown terms where
-/// a DA1 answer for attribute 4 would change the outcome.
-pub fn needs_probe(env: &Env) -> bool {
-    if env_override(env).is_some() {
-        return false;
-    }
-    // Known-negative terminals: no image protocols exist, probing
-    // would only stall the UI for 300ms.
-    if let Some(prog) = env.get("TERM_PROGRAM") {
-        if prog == "vscode" || prog == "Apple_Terminal" {
-            return false;
-        }
-    }
-    if env_is(env, "VTE_VERSION") || env_is(env, "KONSOLE_VERSION") {
-        return false;
-    }
-    if let Some(term) = env.get("TERM") {
-        if term == "linux" || term == "dumb" {
-            return false;
-        }
-    }
-    // Kitty/sixel env hits already decided above (mirror the table
-    // without running a probe for them).
-    let (b, _) = detect_backend(env, None);
-    if b != PixelBackend::Sextant {
-        return false;
-    }
-    let term = env.get("TERM").cloned().unwrap_or_default();
-    term.starts_with("xterm") || term.starts_with("screen") || term.starts_with("tmux")
-}
-
-static BACKEND_PROBE: std::sync::OnceLock<(PixelBackend, &'static str)> =
-    std::sync::OnceLock::new();
-
-/// Ask the terminal (DA1, attribute 4 = sixel) via the shared CSI
-/// query helper. `None` on timeout/error (no usable reply);
-/// `Some(answer)` when the terminal actually responded.
-fn da1_query(timeout_ms: u64) -> Option<bool> {
-    let resp = csi_query(b"\x1b[c", 'c', timeout_ms);
-    // A usable reply is an escape-introduced `?...c` sequence.
-    if resp.len() > 3 && resp.contains('\x1b') && resp.ends_with('c') {
-        Some(da1_advertises_sixel(&resp))
-    } else {
-        None
-    }
-}
-
-/// Detect the pixel backend once per process: override, then env
-/// table, then (only for ambiguous terms) a single DA1 round-trip.
-/// Never blocks the UI more than once.
-pub fn detect_cached() -> (PixelBackend, &'static str) {
-    *BACKEND_PROBE.get_or_init(|| {
-        let env = snapshot_env();
-        if !needs_probe(&env) {
-            return detect_backend(&env, None);
-        }
-        detect_backend(&env, da1_query(300))
-    })
-}
+// The adapter layer (driver table, env snapshot, detection) lives in
+// `drivers`; re-exported here so `sixel::PixelBackend` and friends keep
+// resolving for every existing call site. `Env`/`needs_probe` are used
+// by this module's tests, which `cargo check --lib` does not build.
+#[allow(unused_imports)]
+pub use super::drivers::{
+    default_image_mode, detect_backend, detect_cached, is_legacy_console, needs_probe,
+    snapshot_env, Backend as PixelBackend, Env,
+};
 
 /// Raw CSI query helper: writes `query`, collects the reply until
 /// `terminator` or timeout. Leading `ESC [` / `ESC O` framing is kept
 /// in the returned buffer for the caller to parse.
-fn csi_query(query: &[u8], terminator: char, timeout_ms: u64) -> String {
+pub(super) fn csi_query(query: &[u8], terminator: char, timeout_ms: u64) -> String {
     use crossterm::event::{poll, read, Event, KeyCode, KeyEventKind};
     use std::io::Write;
     use std::time::{Duration, Instant};
@@ -669,10 +480,9 @@ mod tests {
     }
 
     #[test]
-    fn detect_kitty_family() {
+    fn detect_kitty_and_inline_families() {
         use PixelBackend::*;
-        // Kitty itself, Ghostty (both markers), WezTerm, iTerm2 (Kitty
-        // protocol per its docs) — all Kitty, no probe involved.
+        // Kitty itself and Ghostty (both markers): Kitty graphics.
         assert_eq!(
             detect_backend(&env_of(&[("KITTY_WINDOW_ID", "1")]), None).0,
             Kitty
@@ -689,13 +499,20 @@ mod tests {
             detect_backend(&env_of(&[("TERM_PROGRAM", "ghostty")]), None).0,
             Kitty
         );
+        // WezTerm / iTerm2: the inline-images driver, matching Yazi's
+        // table (both also accept Kitty graphics, OSC 1337 is the
+        // documented common denominator).
         assert_eq!(
             detect_backend(&env_of(&[("TERM_PROGRAM", "WezTerm")]), None).0,
-            Kitty
+            Iip
         );
         assert_eq!(
             detect_backend(&env_of(&[("TERM_PROGRAM", "iTerm.app")]), None).0,
-            Kitty
+            Iip
+        );
+        assert_eq!(
+            detect_backend(&env_of(&[("TERM_PROGRAM", "vscode")]), None).0,
+            Iip
         );
     }
 

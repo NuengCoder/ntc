@@ -204,7 +204,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "alias.ral.example_rest".into(),
-        "ral add hi \"echo $*{x}\"    # hi \"wow nice\" -> echo wow nice".into(),
+        "ral add hi \"echo $*{x}\"    # hi \"wow nice\" → ໄດ້ echo wow nice".into(),
     );
 
     m.insert(
@@ -525,5 +525,71 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "alias.ral.installed".into(),
         "ຕິດຕັ້ງ aliases ຈາກ {} ແລ້ວ".into(),
+    );
+
+    m.insert(
+        "alias.ral.arr_sep_error".into(),
+        "ຜິດພາດ: {} ມີ {} ໂຕອັກສອນໃນອາຣເຣ {} ລອງ $x[,] ຫຼື $x[c]".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_added".into(),
+        "ບັນທຶກລາຍຊື່ຄຳແນະນຳ '{}' ແລ້ວ ({} ຄ່າ): {}".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_create_hint".into(),
+        "ສ້າງກ່ອນ: ral hintn add {} [values]".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_empty".into(),
+        "ຍັງບໍ່ມີລາຍຊື່ຄຳແນະນຳ. ໃຊ້ 'ral hintn add <name> [values]'".into(),
+    );
+    m.insert("alias.ral.hintn_info_name".into(), "ຊື່".into());
+    m.insert(
+        "alias.ral.hintn_info_title".into(),
+        "ຂໍ້ມູນລາຍຊື່ຄຳແນະນຳ".into(),
+    );
+    m.insert("alias.ral.hintn_info_used_by".into(), "ໃຊ້ໂດຍ".into());
+    m.insert("alias.ral.hintn_info_values".into(), "ຄ່າ".into());
+    m.insert(
+        "alias.ral.hintn_not_found".into(),
+        "ບໍ່ພົບລາຍຊື່ຄຳແນະນຳ '{}'".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_referenced".into(),
+        "ລາຍຊື່ຄຳແນະນຳ '{}' ຖືກໃຊ້ໂດຍ: {}. ໃຊ້ --force ເພື່ອລຶບຢູ່ດີ".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_removed".into(),
+        "ລຶບລາຍຊື່ຄຳແນະນຳ '{}' ແລ້ວ".into(),
+    );
+    m.insert(
+        "alias.ral.hintn_renamed".into(),
+        "ປ່ຽນຊື່ລາຍຊື່ຄຳແນະນຳ '{}' ເປັນ '{}' ແລ້ວ".into(),
+    );
+    m.insert("alias.ral.hintn_value_count".into(), "{} ຄ່າ".into());
+    m.insert("alias.ral.info_source_global".into(), "ທົ່ວໄປ".into());
+    m.insert(
+        "alias.ral.info_source_local".into(),
+        "ທ້ອງຖິ່ນ (ntconfig.toml)".into(),
+    );
+    m.insert(
+        "alias.ral.unknown_hint_list".into(),
+        "ບໍ່ຮູ້ຈັກລາຍຊື່ຄຳແນະນຳ: '{}'".into(),
+    );
+    m.insert(
+        "alias.ral.usage_hintn".into(),
+        "ວິທີໃຊ້: ral hintn add <name> [values] | ral hintn rm <name>[, ...] [--force] | ral hintn rnm <old> to <new> | ral hintn info <name> | ral hintn ls".into(),
+    );
+    m.insert(
+        "alias.ral.usage_hintn_info".into(),
+        "ວິທີໃຊ້: ral hintn info <name>".into(),
+    );
+    m.insert(
+        "alias.ral.usage_hintn_rm".into(),
+        "ວິທີໃຊ້: ral hintn rm <name>[, ...] [--force]".into(),
+    );
+    m.insert(
+        "alias.ral.usage_hintn_rnm".into(),
+        "ວິທີໃຊ້: ral hintn rnm <old> to <new>".into(),
     );
 }

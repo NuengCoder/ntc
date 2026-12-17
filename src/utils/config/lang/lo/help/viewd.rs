@@ -60,4 +60,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewd.example4".into(),
         "viewd @docs/ ## ສະແດງ directory ຂອງ teleport".into(),
     );
+
+    m.insert(
+        "help.viewd.ignore_dir".into(),
+        "viewd -id, --ignore-dir <name|glob,...> ## ເຊື່ອງໂຟນເດີຕາມຊື່ ຫຼື glob (node_*, build/)".into(),
+    );
 }

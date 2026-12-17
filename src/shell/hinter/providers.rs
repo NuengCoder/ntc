@@ -822,12 +822,15 @@ pub(crate) fn ral_hint_candidates_for(parent_parts: &[&str], last_frag: &str) ->
     vec![]
 }
 
-/// Returns the list of ran target names from NTCRANFILE.toml for `ran <target>`
-/// and `ran info <target>`.
+/// Returns the list of ran target names from NTCRANFILE.toml for `ran <target>`,
+/// `ran info <target>` and `ran edit <target>`.
 pub(crate) fn ran_target_names_for_command(parts: &[&str]) -> Vec<String> {
     let target_slot = match parts {
         [root] => root.eq_ignore_ascii_case("ran"),
-        [root, sub] => root.eq_ignore_ascii_case("ran") && sub.eq_ignore_ascii_case("info"),
+        [root, sub] => {
+            root.eq_ignore_ascii_case("ran")
+                && (sub.eq_ignore_ascii_case("info") || sub.eq_ignore_ascii_case("edit"))
+        }
         _ => false,
     };
     if !target_slot {
@@ -838,7 +841,15 @@ pub(crate) fn ran_target_names_for_command(parts: &[&str]) -> Vec<String> {
         Err(_) => return vec![],
     };
     match ran_parser::parse(&cwd) {
-        Ok(ranfile) => ranfile.targets.into_keys().collect(),
+        // A target for another platform cannot run here, so it is not offered.
+        Ok(ranfile) => ranfile
+            .targets
+            .into_iter()
+            .filter(|(_, target)| {
+                crate::shell::commands::builtin::ran::ranfile::platform::applies(&target.os)
+            })
+            .map(|(name, _)| name)
+            .collect(),
         Err(_) => vec![],
     }
 }

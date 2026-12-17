@@ -7,6 +7,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ran.add".into(),
+        "ntc ran add <target> -c \"…\" ## สร้างหรืออัปเดต target จากบรรทัดคำสั่ง".into(),
+    );
+
+    m.insert(
+        "help.ran.edit".into(),
+        "ntc ran edit <target> -c \"…\" ## แก้ target ที่มีอยู่; ช่องที่ไม่ส่งมาจะคงไว้".into(),
+    );
+
+    m.insert(
         "help.ran.deinit".into(),
         "ntc ran deinit ## ลบ NTCRANFILE.toml".into(),
     );
@@ -73,7 +83,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ran.hooks".into(),
-        "Targets may set good = \"…\" (after success) and bad = \"…\" (after failure or abort); only the target you run carries its hooks, never its dependencies.".into(),
+        "target ตั้ง good = \"…\" (หลังสำเร็จ) และ bad = \"…\" (หลังล้มเหลวหรือยกเลิก) ได้; เฉพาะ target ที่คุณรันมี hook, dependency ไม่มี".into(),
+    );
+
+    m.insert(
+        "help.ran.platforms".into(),
+        "target ตั้ง os = [\"windows\"] (windows, linux, mac, android, termux, wsl) หรือ os = [\"linux@arch\"] สำหรับดิสโทรเดียวได้; target หรือ dependency ของแพลตฟอร์มอื่นจะถูกข้าม".into(),
     );
 
     m.insert("help.ran.title".into(), "คำสั่ง RAN / TASK RUNNER:".into());

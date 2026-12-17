@@ -46,4 +46,24 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.example2".into(),
         "views src --size 1KB --sort size ## ລາຍການ >= 1KB ໃຫຍ່ສຸດກ່ອນ ສະແດງຂະໜາດ".into(),
     );
+
+    m.insert(
+        "help.views.ignore".into(),
+        "views -i, --ignore <file|dir/> ## ເຊື່ອງໄຟລ໌ຕາມຊື່/glob; / ທ້າຍຊີ້ວ່າເປັນໂຟນເດີ".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_dir".into(),
+        "views -id, --ignore-dir <name|glob,...> ## ເຊື່ອງໂຟນເດີຕາມຊື່ ຫຼື glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_ext".into(),
+        "views -ie, --ignore-ext <ext,...> ## ເຊື່ອງໄຟລ໌ຕາມນາມສະກຸນ (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.views.ignore_file".into(),
+        "views -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
+    );
 }

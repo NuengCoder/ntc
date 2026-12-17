@@ -15,7 +15,11 @@ pub(crate) mod macos;
 #[cfg(target_os = "windows")]
 pub(crate) mod windows;
 
-#[cfg(all(unix, not(target_os = "android"), feature = "os-login"))]
+#[cfg(all(
+    unix,
+    not(any(target_os = "android", target_env = "ohos")),
+    feature = "os-login"
+))]
 pub(crate) mod pam_login;
 
 use crate::shell::commands::builtin::user::store::UserError;

@@ -107,4 +107,15 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scan.waep_recursive".into(),
         "scan waep <ເປົ້າໝາຍ> [-r] [-d 1-4] [-c 1-64] [--timeout <ms>] [-H 'ຊື່: ຄ່າ'] [-A <ua>] [-o <ຟາຍ>] [-q] ## ການລົງເລິກ, ຄວາມໄວ, header, ຜົນອອກ".into(),
     );
+
+    m.insert(
+        "help.scan.pid".into(),
+        "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## ສະແດງໂປຣເຊສຂອງເຄື່ອງນີ້".into(),
+    );
+
+    m.insert(
+        "help.scan.pid".into(),
+        "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## ສະແດງລາຍການໂປຣເຊສຂອງເຄື່ອງນີ້".into(),
+    );
+
 }

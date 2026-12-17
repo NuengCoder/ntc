@@ -206,4 +206,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "deadlock.corrupt_restored".into(),
         "กู้คืน vault จากสำเนาสำรองแล้ว".into(),
     );
+
+    m.insert("deadlock.master_prompt".into(), "รหัสหลัก: ".into());
+    m.insert("deadlock.new_master_prompt".into(), "รหัสหลักใหม่: ".into());
+    m.insert("deadlock.old_master_prompt".into(), "รหัสหลักเก่า: ".into());
+    m.insert(
+        "deadlock.confirm_master_prompt".into(),
+        "ยืนยันรหัสหลักใหม่: ".into(),
+    );
+    m.insert("deadlock.value_prompt".into(), "รหัสผ่านจริง: ".into());
 }

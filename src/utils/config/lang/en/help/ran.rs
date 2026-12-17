@@ -2,8 +2,23 @@ use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
+        "help.ran.platforms".into(),
+        "Targets may set os = [\"windows\"] (windows, linux, mac, android, termux, wsl) or os = [\"linux@arch\"] for one distro; a target or dependency for another platform is skipped.".into(),
+    );
+
+    m.insert(
         "help.ran.check".into(),
         "ntc ran check ## Validate NTCRANFILE.toml and show where problems are".into(),
+    );
+
+    m.insert(
+        "help.ran.add".into(),
+        "ntc ran add <target> -c \"…\" [-m \"note\"] ## Create or update a target from the command line".into(),
+    );
+
+    m.insert(
+        "help.ran.edit".into(),
+        "ntc ran edit <target> -c \"…\" [-m \"note\"] ## Change an existing target; fields you do not pass stay".into(),
     );
 
     m.insert(

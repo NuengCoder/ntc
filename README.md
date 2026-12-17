@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.1-blue.svg" alt="Version 2.5.1"/>
+  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
 </p>
 
-<h1 align="center">ntc 2.5.1</h1>
+<h1 align="center">ntc 2.5.2</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -84,53 +84,93 @@ cp report.{md,pdf} backup/    # two copy commands, one per file
 destructive brace-expanded commands, so you can see what will happen. Run
 `help expansion` for the full reference.
 
+Brace groups also work in one-shot commands outside ntc's shell:
+`ntc mkf file{1..10}` creates ten files. bash expands the group
+before ntc starts; cmd passes it through and ntc expands it. Windows
+PowerShell hands an unquoted group over as an encoded ScriptBlock, which ntc
+restores, so the same command works there too. In PowerShell, quote forms it
+cannot parse or would truncate: `ntc mkd 'pdir/{a,b}'` and any group followed
+by more text, such as `ntc mkf 'file{1..10}.txt'`.
+
+`$(…)` runs a command and puts its output back into the line, like bash:
+
+```bash
+cd $(where)                   # go to the directory holding ntc
+say nice: $(spec | enhash sha256)   # nice: <hash of the spec table>
+mkf "$(gs -l 1 pattern)"       # quote it when the output may contain spaces
+```
+
+The inner line is a full ntc command line — built-ins, run aliases, teleports
+and system programs all work, and so do pipes. Several references on one line
+expand left to right, nested ones work, single quotes keep `$(…)` literal, and
+a command that fails leaves its reference as typed (so a ranfile `$(VAR)` on
+the command line is never eaten).
+
 ---
 
 ## What's new
 
-- Every `serve` service now has its **own default port** and binds `127.0.0.1`
-  (http-server 5080, files 5555, fake 6115, git 7124, igcare 9730, …); nothing is
+- `open <path>` opens a directory in **nfe**, ntc's own file explorer (the OS
+  file manager when there is no terminal), and a web page, image, video,
+  document, archive or program in the OS default program. Every other
+  file — text, source or an unknown extension — opens in ntc's own editor, and
+  `open -e` (`--edit`) forces the editor for any file. A bare `index.html`,
+  `src/` or `"my notes.md"` works too; on Windows the installer adds ntc to
+  Explorer's **Open with** list.
+- `ran` targets take `os = ["windows"]` or `os = ["linux@arch"]`, so one
+  `NTCRANFILE` can drive a release everywhere. A target for another platform is
+  refused, a dependency that does not apply is skipped with its subtree, and
+  `ran check` reports a misspelled platform or distro.
+- `rmf *` asks twice: first to delete the listed matches, then "are you sure".
+  A single named file still deletes without a prompt.
+- `rnmf` and `rnmd` handle names with spaces: several `*` and `{mp3,mp4}`
+  extension sets work in both operands, and `rnmf -s " " -rp "_" -e "{mp3,mp4}"`
+  rewrites names in place.
+- `ndb er` writes a self-contained `<db>.er.html` ER diagram next to the
+  database (draggable cards, highlighted foreign keys), and `serve ndb` frames
+  the same diagram in the browser without writing a file.
+- Every `serve` service has its **own default port** and binds `127.0.0.1`
+  (files 5555, http-server 5080, git 7124, igcare 9730, …); nothing is
   reachable on the LAN until you pass `--bind`.
-- `serve files` prints an access line with the client IP for every upload,
-  download, folder, rename and delete; `--quiet` / `--no-log` silence it.
-- `serve mycom --all` (also `sys --all` / `top --all`) adds the GPU list and the
-  current Wi-Fi network to the page, the text report and the JSON.
-- `txtf` shows dotenv values as `NAME=******` unless ntc runs as root or
-  administrator.
-- `config env NAME=value` is now accepted as the same thing as
-  `config env NAME value`.
-- `ntpkg` installs **Docker Desktop** as `docker`; the previous standalone
-  static CLI package is now `docker-cli`, and `postman` joins the package list.
-- `serve <service> help` prints any service's flags and examples (the hinter
-  suggests `help` after every service name too).
-- The `git` hinter completes the flags of `branch`, `switch`, `log`, `reset`
-  and `remote`, and `git log <flags>` now runs real git.
-- `serve mycom` is a machine dashboard with a left sidebar (**Sys**, **Pid**,
-  **This machine**, **User path**, **System path**, **Startup**, **Env**);
-  `--allow-edit` unlocks startup edits, and PATH edits also need an elevated
-  shell.
-- `serve calmath` runs the shell's math engine in the browser and encodes,
-  decodes or converts between formats.
-- `serve igcare` edits the ignore/care lists of both stores in the browser
-  (plus `.ntc.igcare` import and export); `--allow-edit` adds and removes
-  entries on loopback.
-- `serve deadlock` unlocks the encrypted vault in the browser: the master
-  password stays in the tab and is re-sent with every request, and the
-  listener is loopback only.
-- `serve tutorial` reads the guided lessons in the browser — each step's goal,
-  the line to type, its hint and one extra command — and prepares the sandbox
-  the terminal `tutorial` uses; progress is kept in the tab.
-- `serve tutorial --full` opens a real shell in the page (loopback only): the
-  server keeps one `ntc` child per session, so `cd`, aliases and variables
-  carry from step to step, and the tutorial itself marks a step done when the
-  command meets its goal. Hint, skip and restart stay, and the terminal
-  allowlist still applies.
-- `serve network` is a Postman-style bench: a request builder (method, URL,
-  params, headers, auth, body, timeout) with a response inspector and a `curl`
-  copy, typed DNS lookups and port sweeps, web-path scans, ping and trace,
-  downloads into a file and uploads from one, an SMTP test, and nmap / tshark /
-  hashcat / sqlmap when they are installed. Everything that runs a local
-  program or touches the filesystem needs a loopback bind.
+- `serve files` logs every transfer and file operation with the client IP;
+  `--quiet` / `--no-log` silence it.
+- `serve <service> help` prints any service's flags and examples, and the
+  hinter suggests `help` after every service name.
+- `ntpkg` installs **Docker Desktop** as `docker` (the static CLI package is now
+  `docker-cli`), and `postman` joins the package list.
+- The `git` hinter completes the flags of `branch`, `switch`, `log`, `reset` and
+  `remote`, and `git log <flags>` now runs real git.
+- `serve` gained new services: `mycom` (machine dashboard), `network`
+  (Postman-style bench), `tutorial --full` (a real shell in the page),
+  `deadlock` (browser password vault), `igcare` (ignore/care editor) and
+  `calmath` (calculator and format conversion).
+- `ran add <target> -c "cmd"` creates a target and updates only the flags you
+  pass (`-d`, `-os`, `-g`, `-b`, `-m "note"`); `ran edit <target>` does the
+  same for a target that already exists, and both complete the target name and
+  the flags. `-m` / `--comment` stores a free-text note that `ran list` and
+  `ran info` print, and it travels through TOML, JSON and YAML. Comments in a
+  TOML ranfile survive.
+- `todo append <n> "text"` adds text to the end of task N; a trailing `!` or
+  `!!` sets the task priority.
+- `enhash` gains `crc` (CRC-32 as 8 hex digits) and `ck` (POSIX `cksum`), and
+  `fake` gains the `hash_ck` type.
+- Outside the ntc shell, `ntc tp` prints only the chosen path, and `ntc gos`
+  / `ntc gosc` print it after their menu with no tree; so
+  `cd "$(ntc tp work)"` works. `ntc pathcp` prints the path when the
+  clipboard is not available.
+- Config saves are safer: a failed write cannot truncate `config.toml`, a
+  broken file is kept as `config.toml.corrupt-<stamp>`, and a broken
+  `ntconfig.toml` is never replaced.
+- `help --category` (`help -c`) groups the commands by area — network,
+  navigation, files, run/aliases, paths/config, search, text and more —
+  while plain `help` stays the compact list and `help --all` stays the full
+  reference. Group headings are translated in all four languages.
+- `txtf`, `txtc`, `view` and `viewf` take `--betw A[:B]` with the same forms
+  as `betw` (one line, `f/s/h`, `l/g/e`, `m`, `fm/mf`, `ml/lm`, `10p`, …),
+  and `txtc` also takes `--head` and `--tail`.
+- `ui normal|modern` switches the UI characters: `ui normal` (the default)
+  uses simple ASCII (`|--`, `+`, `=`, `|`, spinner `|/-\`), and
+  `ui modern` uses the full box-drawing characters.
 
 ---
 
@@ -236,10 +276,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. provenance
 cosign verify-blob \
-  --bundle ntc-v2.5.1-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.1-linux-x86_64.tar.gz
+  ntc-v2.5.2-linux-x86_64.tar.gz
 ```
 
 **macOS:** the Mach-O is unsigned because there is no free Apple Developer ID or notarization. npm and curl downloads do not set the quarantine attribute, so most users never see Gatekeeper. For a browser download, use **System Settings → Privacy & Security → Open Anyway** (macOS 15+ removed the right-click bypass).

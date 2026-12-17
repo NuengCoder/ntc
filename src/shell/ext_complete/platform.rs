@@ -66,6 +66,11 @@ pub(crate) struct Distro {
     pub name: String,
     /// Lowercase `ID` (`arch`, `ubuntu`, `alpine`, …), `linux` when absent.
     pub id: String,
+    /// Lowercase `ID_LIKE` ids (`debian` on Ubuntu), empty when absent.
+    /// Only Linux builds read it today (`ran` scoping); keep it filled on
+    /// every platform so the struct stays one shape.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    pub id_like: Vec<String>,
     pub package_manager: PackageManager,
 }
 
@@ -160,6 +165,7 @@ fn detect_distro() -> Option<Distro> {
         return Some(Distro {
             name: "Termux".to_string(),
             id: "termux".to_string(),
+            id_like: Vec::new(),
             package_manager: PackageManager::Pkg,
         });
     }
@@ -187,11 +193,17 @@ fn detect_distro() -> Option<Distro> {
         })
         .unwrap_or_else(|| "Linux".to_string());
     let id = normalize_id(id);
-    let package_manager =
-        ids_to_manager(id.as_str(), id_like).unwrap_or_else(probe_package_manager);
+    let id_like: Vec<String> = id_like
+        .split_ascii_whitespace()
+        .map(|token| token.trim().to_ascii_lowercase())
+        .filter(|token| !token.is_empty())
+        .collect();
+    let package_manager = ids_to_manager(id.as_str(), &id_like.join(" "))
+        .unwrap_or_else(probe_package_manager);
     Some(Distro {
         name,
         id,
+        id_like,
         package_manager,
     })
 }

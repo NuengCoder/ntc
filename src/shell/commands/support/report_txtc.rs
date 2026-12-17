@@ -2,13 +2,17 @@
 
 use crate::config::Config;
 
-use super::report_view::tokenize_spans;
+use super::report_view::{next_count, tokenize_spans};
 
-/// Parsed `txtc` args: an optional file plus the `--line` / `--no-line`
-/// override. Flags may come before or after the file (`txtc --line a.txt`).
+/// Parsed `txtc` args: an optional file plus display range flags and the
+/// `--line` / `--no-line` override. Flags may come before or after the file
+/// (`txtc --line a.txt`).
 #[derive(Debug, Default)]
 pub(crate) struct TxtcArgs {
     pub file: Option<String>,
+    pub head: Option<usize>,
+    pub tail: Option<usize>,
+    pub betw: Option<String>,
     pub lines: Option<bool>,
 }
 
@@ -20,8 +24,42 @@ pub(crate) fn parse_txtc_args(args: &str) -> Result<TxtcArgs, (String, String)> 
         .into_iter()
         .map(|(s, _, _)| s)
         .collect();
-    for tok in toks {
-        match tok.as_str() {
+    let mut i = 0;
+    while i < toks.len() {
+        match toks[i].as_str() {
+            "--head" => match next_count(&toks, i) {
+                Some(n) => {
+                    out.head = Some(n);
+                    i += 1;
+                }
+                None => {
+                    return Err((
+                        "cmd.report.invalid_count".to_string(),
+                        toks.get(i + 1).cloned().unwrap_or_default(),
+                    ));
+                }
+            },
+            "--tail" => match next_count(&toks, i) {
+                Some(n) => {
+                    out.tail = Some(n);
+                    i += 1;
+                }
+                None => {
+                    return Err((
+                        "cmd.report.invalid_count".to_string(),
+                        toks.get(i + 1).cloned().unwrap_or_default(),
+                    ));
+                }
+            },
+            "--betw" => match toks.get(i + 1) {
+                Some(v) => {
+                    out.betw = Some(v.clone());
+                    i += 1;
+                }
+                None => {
+                    return Err(("cmd.report.invalid_range".to_string(), String::new()));
+                }
+            },
             "--line" | "--lines" | "-l" => out.lines = Some(true),
             "--no-line" | "--no-lines" | "-nl" => out.lines = Some(false),
             other => {
@@ -31,6 +69,7 @@ pub(crate) fn parse_txtc_args(args: &str) -> Result<TxtcArgs, (String, String)> 
                 out.file = Some(other.to_string());
             }
         }
+        i += 1;
     }
     Ok(out)
 }
@@ -71,9 +110,16 @@ mod tests {
         let a = parse_txtc_args("--line \"my file.txt\"").unwrap();
         assert_eq!(a.file.as_deref(), Some("my file.txt"));
 
-        // A second bare token (or a range flag) is an error, never silent.
+        // A second bare token is an error, never silent.
         assert!(parse_txtc_args("a.txt b.txt").is_err());
-        assert!(parse_txtc_args("--head 5 a.txt").is_err());
+        // Range flags mirror txtf.
+        let a = parse_txtc_args("a.txt --head 5").unwrap();
+        assert_eq!((a.file.as_deref(), a.head), (Some("a.txt"), Some(5)));
+        let a = parse_txtc_args("--tail 3 --betw f:50p a.txt").unwrap();
+        assert_eq!(a.tail, Some(3));
+        assert_eq!(a.betw.as_deref(), Some("f:50p"));
+        assert!(parse_txtc_args("--head 0 a.txt").is_err());
+        assert!(parse_txtc_args("--betw").is_err());
 
         // An explicit flag always wins over the configured default, so
         // `txtc --no-line` can never keep line numbers — same rule as txtf.

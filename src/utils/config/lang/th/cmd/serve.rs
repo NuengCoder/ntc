@@ -1343,4 +1343,111 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.tutorial_shell_kept".into(),
         "`{}` จะปิดเชลล์ของห้องทดลอง: เปิดบทเรียนอื่นแทน".into(),
     );
+
+    m.insert(
+        "cmd.serve.help_title".into(),
+        "เซิร์ฟเวอร์ไฟล์ HTTP".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_example".into(),
+        "  serve mycom --port 9000  เปิดแดชบอร์ดเครื่องที่พอร์ต 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่รับฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.mycom_local_warning".into(),
+        "ผูกกับที่อยู่ที่ไม่ใช่ loopback: ใครที่เข้าถึงได้จะเห็นโปรเซสและสภาพแวดล้อมของเครื่องนี้".into(),
+    );
+    m.insert("cmd.serve.mycom_serving".into(), "แดชบอร์ดเครื่องที่ {}".into());
+    m.insert(
+        "cmd.serve.mycom_title".into(),
+        "แดชบอร์ดเครื่อง (UI ในเบราว์เซอร์)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_example".into(),
+        "  serve ral --port 9000  เปิดตัวตรวจสอบนามแฝงที่พอร์ต 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่รับฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_local_warning".into(),
+        "ผูกกับ loopback: เฉพาะเครื่องนี้ตรวจสอบนามแฝงได้ (ใช้ --bind 0.0.0.0 เพื่อแชร์)".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_read_only_warning".into(),
+        "ผูกกับ non-loopback: ปิดการแก้ไข; เริ่มใหม่บน 127.0.0.1 เพื่อเปลี่ยนนามแฝง".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_serving".into(),
+        "ตัวตรวจสอบนามแฝงที่ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.ral_title".into(),
+        "นามแฝง run (UI ในเบราว์เซอร์)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example".into(),
+        "  serve ran --port 9000  เปิดแดชบอร์ดงานที่พอร์ต 9000".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_example_run".into(),
+        "  serve ran --allow-run  เปิดแดชบอร์ดพร้อมการรันเป้าหมาย".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_allow_run".into(),
+        "  --allow-run, -r       เปิดให้รันเป้าหมายจากแดชบอร์ด (เฉพาะ loopback)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่รับฟัง (ค่าเริ่มต้น: {})".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_local_warning".into(),
+        "ผูกกับ loopback: เฉพาะเครื่องนี้ตรวจสอบ ranfile ได้ (ใช้ --bind 0.0.0.0 เพื่อแชร์)".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_enabled".into(),
+        "เปิดการรันเป้าหมายแล้ว (เฉพาะ loopback); การรันไม่มีการยืนยันตัวตน — เก็บแท็บไว้เป็นส่วนตัว".into(),
+    );
+    m.insert(
+        "cmd.serve.ran_run_loopback".into(),
+        "--allow-run ต้องผูกกับ loopback (127.0.0.1, localhost หรือ ::1)".into(),
+    );
+    m.insert("cmd.serve.ran_serving".into(), "แดชบอร์ดงานที่ {}".into());
+    m.insert(
+        "cmd.serve.ran_title".into(),
+        "แดชบอร์ดงาน (UI ในเบราว์เซอร์)".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_calmath".into(),
+        "  calmath       เครื่องคิดเลข: คณิต เข้ารหัส ถอดรหัส และแปลงหน่วย".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_mycom".into(),
+        "  mycom         แดชบอร์ดเครื่อง: CPU, หน่วยความจำ, ดิสก์, โปรเซส, สเปก และ env".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ral".into(),
+        "  ral           สตูดิโอนามแฝง: แสดงนามแฝง ดูคำแนะนำ ดูตัวอย่างการขยาย".into(),
+    );
+    m.insert(
+        "cmd.serve.services_row_ran".into(),
+        "  ran           แดชบอร์ดงาน: ดูเป้าหมาย NTCRANFILE, การพึ่งพา และแผน dry-run".into(),
+    );
 }

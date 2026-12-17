@@ -62,4 +62,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gs.example7".into(),
         "gs -z Main -h ## ຕົວພິມກົງ: ແຖວທີ່ເລີ່ມດ້ວຍ 'Main'".into(),
     );
+
+    m.insert(
+        "help.gs.ignore".into(),
+        "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## ຂ້າມໄຟລ໌ ແລະ ໂຟນເດີທີ່ກົງກັນ; -i ຍັງເປັນຊື່ເກົ່າຂອງ pager, ດັ່ງນັ້ນໃຊ້ --ignore; -c ຄົ້ນຫາໃນລາຍການທີ່ຖືກຂ້າມດ້ວຍ".into(),
+    );
 }

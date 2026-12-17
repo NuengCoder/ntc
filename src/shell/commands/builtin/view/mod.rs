@@ -219,9 +219,10 @@ pub(super) fn cmd_view_impl(mode: ViewMode, args: &str, nav: &mut Navigator) -> 
         let elapsed = crate::explorer::format_duration(start.elapsed());
         let time_label = t!("cmd.report.time_label");
         let w = time_label.len() + elapsed.len() + 8;
-        println!("┌{}┐", "─".repeat(w));
-        println!("│ {} {} ", time_label.cyan(), elapsed.cyan());
-        println!("└{}┘", "─".repeat(w));
+        let a = |s: &str| crate::utils::terminal::asciify(s);
+        println!("{}{}{}", a("┌"), a(&"─".repeat(w)), a("┐"));
+        println!("{} {} {} ", a("│"), time_label.cyan(), elapsed.cyan());
+        println!("{}{}{}", a("└"), a(&"─".repeat(w)), a("┘"));
     }
     Ok(false)
 }

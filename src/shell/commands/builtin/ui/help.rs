@@ -7,6 +7,6 @@ pub(crate) fn print_ui_help_section() {
         "help.ui.title",
         &["help.ui.usage"],
         &[],
-        &["help.ui.example1"],
+        &["help.ui.example1", "help.ui.example2"],
     );
 }

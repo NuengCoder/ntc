@@ -3,7 +3,7 @@
 pub(crate) mod completion;
 pub(crate) mod help;
 
-use crate::navigator::{clear_screen, Navigator};
+use crate::navigator::{clear_screen_if_auto, Navigator};
 use crate::output::{print_error, print_success};
 use crate::shell::helpers::show_nav_view;
 use crate::t;
@@ -70,7 +70,7 @@ pub(crate) fn cmd_fgo(args: &str, nav: &mut Navigator) -> Result<bool> {
             let target = &results[n - 1].full_path;
             let parent = target.parent().unwrap_or(target);
             nav.go_to(parent)?;
-            clear_screen();
+            clear_screen_if_auto();
             print_success(&t!("cmd.nav.cd.navigated", nav.display_path()));
             show_nav_view(nav);
         } else {

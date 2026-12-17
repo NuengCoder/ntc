@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.txtc.usage".into(),
-        "txtc [--line|--no-line] <ຟາຍ> ## ສຳເນົາເນື້ອໃນໃສ່ clipboard (ເປີດ/ປິດເລກແຖວ)".into(),
+        "txtc [--head N|--tail N|--betw A[:B]] [--line|--no-line] <ຟາຍ> ## ສຳເນົາເນື້ອໃນໃສ່ clipboard (--betw ໃຊ້ຮູບແບບດຽວກັບ betw; ເປີດ/ປິດເລກແຖວ)".into(),
     );
 
     m.insert(

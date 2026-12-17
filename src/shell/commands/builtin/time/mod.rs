@@ -2,6 +2,7 @@ pub(crate) mod completion;
 pub(crate) mod help;
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use super::super::{capture_system_command, run_system_command};
+use crate::config::Config;
 use crate::navigator::Navigator;
 use crate::output::{
     print_error, print_info, print_success, print_warning, with_captured_output_bytes,
@@ -292,14 +293,21 @@ fn run_timed(command: &str, nav: &mut Navigator) -> Result<bool> {
         print_error(&crate::t!("cmd.time.run_usage"));
         return Ok(false);
     }
-    print_info(&crate::t!("cmd.time.executing", command));
+    let show_info = Config::global_get_exec_info_enabled();
+    if show_info {
+        print_info(&crate::t!("cmd.time.executing", command));
+    }
     let outcome = run_once(command, nav, false)?;
-    println!();
+    if show_info {
+        println!();
+    }
     print_info(&crate::t!(
         "cmd.time.elapsed",
         format_elapsed(outcome.elapsed)
     ));
-    print_info(&crate::t!("cmd.time.exit_status", outcome.status));
+    if show_info {
+        print_info(&crate::t!("cmd.time.exit_status", outcome.status));
+    }
     if !outcome.success {
         crate::shell::pipeline::mark_failed();
     }

@@ -187,4 +187,35 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "math.empty_expression".into(),
         "表达式为空：请输入类似 2^8 或 sqrt(144) 的内容".into(),
     );
+
+    m.insert("math.builtin_agg".into(), "  汇总:  sum, min, max, avg".into());
+    m.insert(
+        "math.builtin_constants".into(),
+        "  常量: PI, E, PHI, TAU".into(),
+    );
+    m.insert(
+        "math.builtin_conv".into(),
+        "  转换: toBinary, toHex, to8/toOctal, toDecimal, toHB".into(),
+    );
+    m.insert(
+        "math.builtin_inv_trig".into(),
+        "  反三角:  arcsin/asin, arccos/acos, arctan/atan, arccot/acot, arcsec/asec, arccsc/acsc".into(),
+    );
+    m.insert(
+        "math.builtin_math".into(),
+        "  数学: sqrt, pow(x,y), abs, floor, ceil, round, ln/log, log2, log10".into(),
+    );
+    m.insert(
+        "math.builtin_print".into(),
+        "  print: 打印值（类似 Python）".into(),
+    );
+    m.insert("math.builtin_rand".into(), "  随机: rand(min,max)".into());
+    m.insert(
+        "math.builtin_trig".into(),
+        "  三角: sin, cos, tan, cot, sec, csc".into(),
+    );
+    m.insert(
+        "math.example_timer".into(),
+        "  math timer 10                        → 倒计时 10 秒".into(),
+    );
 }

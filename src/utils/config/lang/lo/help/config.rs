@@ -54,6 +54,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.config.info".into(),
+        "config info ON|OFF ## ສະແດງ/ເຊື່ອງຂໍ້ຄວາມ Executing, completed ແລະ exit ຂອງຄຳສັ່ງ".into(),
+    );
+
+    m.insert(
         "help.config.dir_view".into(),
         "config dir_view ON|OFF ## ສະແດງ/ເຊື່ອງຕົ້ນໄມ້ໃນ shell".into(),
     );
@@ -67,6 +72,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.file_view".into(),
         "config file_view ON|OFF ## ສະແດງໄຟລ໌ໃນແຜນຜົນເດີຍອັດຕະພາບ (alias: fv)".into(),
+    );
+
+    m.insert(
+        "help.config.auto_clear_screen".into(),
+        "config auto_clear_screen ON|OFF ## ລຶບໜ້າຈໍເມື່ອ cd/tp/tpb/gos (alias: acs)".into(),
     );
 
     m.insert(
@@ -149,6 +159,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.config.integration_shell".into(),
         "config integration_shell ON|OFF ## ເຕີມຊື່ shell ທີ່ຕິດຕັ້ງ (powershell ເທິງ Windows, bash ເທິງ Linux desktop, cmd, …), ແຟລັກໂຕເອີ້ນ ແລະ ເປີດໂໝດ ntc ps ເທິງ Windows / ntc <distro> ເທິງ Linux (alias: is)".into(),
+    );
+
+    m.insert(
+        "help.config.nfe".into(),
+        "config nfe [layout half|wide|full] [thumb fill|16|24|32|48] [density auto|sextant|half] [hidden on|off] [sort name|size|date|type] ## ຄ່າເລີ່ມຕົ້ນຂອງ nfe (alias: nf)".into(),
     );
 
     m.insert(

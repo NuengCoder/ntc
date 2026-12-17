@@ -40,7 +40,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.view.file_usage".into(),
-        "view <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A:B] ## ສະແດງເນື້ອໃນໄຟລ໌ (ຄື txtf)".into(),
+        "view <file|@tp/file|@tp/dir/file> [--head N|--tail N|--betw A[:B]] ## ສະແດງເນື້ອໃນໄຟລ໌ (ຄື txtf; --betw ໃຊ້ຮູບແບບດຽວກັບ betw)".into(),
     );
 
     m.insert(
@@ -141,5 +141,25 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.view.example12".into(),
         "view @docs/readme.md ## ສະແດງໄຟລ໌ໃນ teleport".into(),
+    );
+
+    m.insert(
+        "help.view.ignore".into(),
+        "view -i, --ignore <file|dir/> ## ເຊື່ອງໄຟລ໌ຕາມຊື່/glob; / ທ້າຍຊີ້ວ່າເປັນໂຟນເດີ".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_dir".into(),
+        "view -id, --ignore-dir <name|glob,...> ## ເຊື່ອງໂຟນເດີຕາມຊື່ ຫຼື glob (node_*, build/)".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_ext".into(),
+        "view -ie, --ignore-ext <ext,...> ## ເຊື່ອງໄຟລ໌ຕາມນາມສະກຸນ (log, .tmp, *.bak)".into(),
+    );
+
+    m.insert(
+        "help.view.ignore_file".into(),
+        "view -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
     );
 }

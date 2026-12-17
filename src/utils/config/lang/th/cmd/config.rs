@@ -712,4 +712,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.idle".into(),
         " idle|gt [on|off]  เปิด/ปิด ghost typing บนพร้อมท์ว่าง (ชื่ออื่น: ghost_typing)".into(),
     );
+
+    m.insert(
+        "cmd.config.env.store_local".into(),
+        "ท้องถิ่น (ntconfig.toml)".into(),
+    );
 }

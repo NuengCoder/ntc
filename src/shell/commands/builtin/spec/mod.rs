@@ -1,9 +1,10 @@
 //! `spec` command: print computer/system specifications.
 //!
 //! Shows CPU vendor / generation / model, cores & threads, GPU, RAM,
-//! storage, OS, manufacturer, model, serial number, hostname, kernel and
-//! uptime. Uses `sysinfo` for the parts it supports and platform tools
-//! (PowerShell/WMI, sysfs, lspci, system_profiler, ...) for the rest.
+//! storage, OS, manufacturer, model, system type, system SKU, serial
+//! number, hostname, kernel and uptime. Uses `sysinfo` for the parts it
+//! supports and platform tools (PowerShell/WMI, sysfs, lspci,
+//! system_profiler, ...) for the rest.
 
 pub(crate) mod help;
 
@@ -29,6 +30,9 @@ const PLACEHOLDERS: &[&str] = &[
     "default system serial number",
     "not specified",
     "not applicable",
+    "not available",
+    "system sku",
+    "system type",
     "none",
     "o.e.m.",
     "n/a",
@@ -92,6 +96,8 @@ pub fn cmd_spec(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     let os = format_os();
     let manufacturer = manufacturer_name();
     let computer_model = computer_model_name();
+    let sys_type = system_type();
+    let sys_sku = system_sku().unwrap_or_else(|| t!("cmd.spec.unknown").to_string());
     let serial = serial_number().unwrap_or_else(|| t!("cmd.spec.unknown").to_string());
     let hostname = System::host_name().unwrap_or_else(|| t!("cmd.spec.unknown").to_string());
     let kernel = System::kernel_version().unwrap_or_else(|| t!("cmd.spec.unknown").to_string());
@@ -154,6 +160,16 @@ pub fn cmd_spec(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     println!("{}", b(r(&t!("cmd.spec.os"), &os)));
     println!("{}", b(r(&t!("cmd.spec.manufacturer"), &manufacturer)));
     println!("{}", b(r(&t!("cmd.spec.computer_model"), &computer_model)));
+    println!("{}", b(r(&t!("cmd.spec.system_type"), &sys_type)));
+    // A long OEM SKU would be cut by the fixed value column, so continue it
+    // on blank-label rows the same way extra GPUs are listed.
+    let sku_chunks = wrap_value(&sys_sku, VAL_W);
+    if let Some((first, rest)) = sku_chunks.split_first() {
+        println!("{}", b(r(&t!("cmd.spec.system_sku"), first)));
+        for extra in rest {
+            println!("{}", b(r("", extra)));
+        }
+    }
     println!("{}", b(r(&t!("cmd.spec.serial"), &serial)));
     println!("{}", b(r(&t!("cmd.spec.hostname"), &hostname)));
     println!("{}", b(r(&t!("cmd.spec.kernel"), &kernel)));
@@ -602,6 +618,106 @@ fn serial_number() -> Option<String> {
     }
 }
 
+/// "System Type" in the same shape `msinfo32` prints ("x64-based PC").
+/// Windows reports it directly; everywhere else the CPU architecture is the
+/// only portable equivalent.
+pub(crate) fn system_type() -> String {
+    #[cfg(windows)]
+    {
+        if let Some(t) = run_capture(
+            "powershell",
+            &[
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).SystemType",
+            ],
+        ) {
+            if !is_placeholder(&t) {
+                return t;
+            }
+        }
+    }
+    arch_system_type(std::env::consts::ARCH)
+}
+
+fn arch_system_type(arch: &str) -> String {
+    match arch {
+        "x86_64" => "x64-based PC".to_string(),
+        "aarch64" => "ARM64-based PC".to_string(),
+        "x86" => "x86-based PC".to_string(),
+        "arm" => "ARM-based PC".to_string(),
+        other => format!("{}-based PC", other),
+    }
+}
+
+/// OEM system SKU (`Win32_ComputerSystem.SystemSKUNumber` on Windows) with a
+/// per-platform equivalent. `None` when the firmware does not expose one.
+pub(crate) fn system_sku() -> Option<String> {
+    #[cfg(windows)]
+    {
+        // Some OEMs leave the product-level SKU empty but fill the
+        // computer-system one, and vice versa (seen on Lenovo machines).
+        for query in [
+            "(Get-CimInstance Win32_ComputerSystem).SystemSKUNumber",
+            "(Get-CimInstance Win32_ComputerSystemProduct).SKUNumber",
+        ] {
+            if let Some(s) = run_capture("powershell", &["-NoProfile", "-Command", query]) {
+                if !is_placeholder(&s) {
+                    return Some(s);
+                }
+            }
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        for p in [
+            "/sys/class/dmi/id/product_sku",
+            "/sys/class/dmi/id/board_sku",
+        ] {
+            if let Ok(s) = std::fs::read_to_string(p) {
+                let s = s.trim().to_string();
+                if !is_placeholder(&s) {
+                    return Some(s);
+                }
+            }
+        }
+        if let Some(s) = run_capture("dmidecode", &["-s", "system-sku-number"]) {
+            if !is_placeholder(&s) {
+                return Some(s);
+            }
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        // Apple has no SKU field; the model identifier is the closest match.
+        if let Some(out) = run_capture("system_profiler", &["SPHardwareDataType"]) {
+            for line in out.lines() {
+                let tr = line.trim();
+                if let Some(idx) = tr.find(':') {
+                    let key = tr[..idx].trim();
+                    if key.eq_ignore_ascii_case("Model Identifier") {
+                        let val = tr[idx + 1..].trim().to_string();
+                        if !is_placeholder(&val) {
+                            return Some(val);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    #[cfg(target_os = "android")]
+    {
+        for prop in ["ro.boot.hardware.sku", "ro.product.vendor.device"] {
+            if let Some(s) = run_capture("getprop", &[prop]) {
+                if !is_placeholder(&s) {
+                    return Some(s);
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Graphics adapters as reported by the platform, in display order. Exposed
 /// so `serve mycom` can show the same list `spec` prints.
 pub(crate) fn gpu_names() -> Vec<String> {
@@ -764,6 +880,31 @@ fn parse_cpuinfo_brand(text: &str) -> Option<String> {
     None
 }
 
+/// Split `s` into chunks of at most `max` characters, never breaking a
+/// multi-byte character. Long identifiers (the System SKU) continue on
+/// blank-label rows instead of being truncated.
+fn wrap_value(s: &str, max: usize) -> Vec<&str> {
+    if s.is_empty() {
+        return Vec::new();
+    }
+    if max == 0 {
+        return vec![s];
+    }
+    let mut chunks = Vec::new();
+    let mut start = 0;
+    let mut count = 0;
+    for (idx, _) in s.char_indices() {
+        if count == max {
+            chunks.push(&s[start..idx]);
+            start = idx;
+            count = 0;
+        }
+        count += 1;
+    }
+    chunks.push(&s[start..]);
+    chunks
+}
+
 fn truncate(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
         return s.to_string();
@@ -807,6 +948,43 @@ mod tests {
         assert_eq!(format_disk_usage(0, 0), "0 B");
         // `available > total` means the filesystem reported nonsense.
         assert_eq!(format_disk_usage(5, 10), "5 B");
+    }
+
+    #[test]
+    fn arch_system_type_matches_msinfo32_labels() {
+        assert_eq!(arch_system_type("x86_64"), "x64-based PC");
+        assert_eq!(arch_system_type("aarch64"), "ARM64-based PC");
+        assert_eq!(arch_system_type("x86"), "x86-based PC");
+        assert_eq!(arch_system_type("arm"), "ARM-based PC");
+        assert_eq!(arch_system_type("riscv64"), "riscv64-based PC");
+    }
+
+    #[test]
+    fn wrap_value_keeps_short_values_and_splits_long_ones() {
+        assert_eq!(wrap_value("LENOVO_MT_83LY", VAL_W), vec!["LENOVO_MT_83LY"]);
+        let long = "LENOVO_MT_83LY_BU_idea_FM_Legion Y7000 IRX10_EXTRA";
+        let chunks = wrap_value(long, VAL_W);
+        assert_eq!(chunks.len(), 2);
+        assert_eq!(chunks.concat(), long);
+        assert!(chunks.iter().all(|c| c.chars().count() <= VAL_W));
+    }
+
+    #[test]
+    fn wrap_value_counts_characters_not_bytes() {
+        let value = "ก".repeat(VAL_W + 3);
+        let chunks = wrap_value(&value, VAL_W);
+        assert_eq!(
+            chunks.iter().map(|c| c.chars().count()).collect::<Vec<_>>(),
+            vec![VAL_W, 3]
+        );
+    }
+
+    #[test]
+    fn system_placeholders_are_rejected() {
+        assert!(is_placeholder("System SKU"));
+        assert!(is_placeholder("System Type"));
+        assert!(is_placeholder("Not Available"));
+        assert!(!is_placeholder("LENOVO_MT_83LY"));
     }
 
     #[test]

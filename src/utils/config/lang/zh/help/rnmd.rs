@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.rnmd.usage".into(),
-        "rnmd <旧名称|模式> <新名称|模式> [-f] ## 重命名目录（旧名是模式时新名也须是模式）".into(),
+        "rnmd <旧名称|模式> <新名称|模式> [-f] | rnmd -s \" \" -rp \"_\" [-e|--ext mp3,mp4] ## 重命名一个或多个目录（'*' 保留捕获的文本；这些标志替换名称中的文本）".into(),
     );
 
     m.insert(

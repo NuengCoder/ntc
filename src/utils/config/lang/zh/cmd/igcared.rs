@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.igcared.scope_help".into(),
         "本地条目优先；全局条目继续生效，全局配置不会被修改。".into(),
     );
+    m.insert("cmd.igcare.show_usage".into(), "用法：ignore|care show [dir|ext|file]".into());
 }

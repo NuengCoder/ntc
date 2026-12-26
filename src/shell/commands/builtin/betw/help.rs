@@ -17,6 +17,7 @@ pub(crate) fn print_expansion_help_section() {
             "help.expansion.lastargref",
             "help.expansion.substitution",
             "help.expansion.cdback",
+            "help.expansion.hints",
         ],
         &["help.expansion.preview", "help.expansion.note"],
         &[
@@ -62,8 +63,17 @@ pub(crate) fn print_pipe_help_section() {
 pub(crate) fn print_betw_help_section() {
     print_section(
         "help.betw.title",
-        &["help.betw.usage"],
+        &[
+            "help.betw.usage",
+        ],
         &[],
-        &["help.betw.example1", "help.betw.example2"],
+        &[
+            "help.betw.example1",
+            "help.betw.example2",
+            "help.betw.example3",
+            "help.betw.example4",
+            "help.betw.example5",
+            "help.betw.example6",
+        ],
     );
 }

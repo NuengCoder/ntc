@@ -123,4 +123,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ral.install".into(),
         "ral install ## ຕິດຕັ້ງ run aliases ຈາກແຄັດຕາລັອກ GitHub ຂອງ ntc".into(),
     );
+    m.insert("help.ral.example7".into(), "ral edit build \"cargo build --release\" ## ອັບເດດນາມແຝງ".into());
+    m.insert("help.ral.example8".into(), "ral rnm build to b ## ປ່ຽນຊື່ນາມແຝງ".into());
+    m.insert("help.ral.example9".into(), "ral rm build,test ## ເອົາສອງນາມແຝງ".into());
+    m.insert("help.ral.example10".into(), "ral info build ## ສະແດງລາຍລະອຽດ".into());
+    m.insert("help.ral.example11".into(), "ral import team.ntc.ral ## ນຳເຂົ້ານາມແຝງ".into());
+    m.insert("help.ral.example12".into(), "ral make deploy ## ສ້າງແມ່ແບບນາມແຝງ".into());
+    m.insert("help.ral.example13".into(), "ral install ## ຕິດຕັ້ງນາມແຝງຈາກລາຍການ".into());
+    m.insert("help.ral.example14".into(), "ral hintn add port [8080,5050] ## ບັນຊີລາຍຊື່ທີ່ມີຊື່ສໍາລັບ --hint-n".into());
 }

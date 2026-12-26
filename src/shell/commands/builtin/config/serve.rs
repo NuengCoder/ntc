@@ -111,6 +111,11 @@ fn print_serve_config_all() {
     print_serve_config_one(ServeService::Deadlock);
     print_serve_config_one(ServeService::Tutorial);
     print_serve_config_one(ServeService::Network);
+    print_serve_config_one(ServeService::Editor);
+    print_serve_config_one(ServeService::Xo);
+    print_serve_config_one(ServeService::Nsheet);
+    print_serve_config_one(ServeService::Ndoc);
+    print_serve_config_one(ServeService::Nppt);
 }
 
 fn print_serve_config_help() {

@@ -17,4 +17,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.rev.example2".into(),
         "rev -u notes.txt ## Upside down: last line first, first line last".into(),
     );
+    m.insert("help.rev.example3".into(), "gs TODO | rev ## Reverse each piped line".into());
 }

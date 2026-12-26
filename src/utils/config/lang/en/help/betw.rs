@@ -17,4 +17,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.betw.example2".into(),
         "betw f:10p app.log ## First line through 10% of the file".into(),
     );
+    m.insert("help.betw.example3".into(), "betw 10 app.log ## Print only line 10".into());
+    m.insert("help.betw.example4".into(), "betw 25p:75p app.log ## Middle half of a file".into());
+    m.insert("help.betw.example5".into(), "betw m:l app.log ## Midpoint through the last line".into());
+    m.insert("help.betw.example6".into(), "gs error | betw 1:5 ## First 5 lines of a pipe".into());
 }

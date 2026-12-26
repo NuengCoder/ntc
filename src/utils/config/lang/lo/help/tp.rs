@@ -70,4 +70,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tp.example5".into(),
         "@web ## ທາງລັດ teleport ດ່ວນ".into(),
     );
+    m.insert("help.tp.example6".into(), "tp info web ## ສະແດງລາຍລະອຽດຈຸດບັນທຶກ".into());
+    m.insert("help.tp.example7".into(), "tp rm web ## ເອົາຫນຶ່ງຈຸດປະຫຍັດ".into());
+    m.insert("help.tp.example8".into(), "tp rnm web to site ## ປ່ຽນຊື່ຈຸດປະຫຍັດ".into());
 }

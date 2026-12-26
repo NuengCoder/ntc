@@ -124,4 +124,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ral.example6".into(),
         "ral hintn add port [8080,5050] ## Named list for #x --hint-n port".into(),
     );
+    m.insert("help.ral.example7".into(), "ral edit build \"cargo build --release\" ## Update an alias".into());
+    m.insert("help.ral.example8".into(), "ral rnm build to b ## Rename an alias".into());
+    m.insert("help.ral.example9".into(), "ral rm build,test ## Remove two aliases".into());
+    m.insert("help.ral.example10".into(), "ral info build ## Show details".into());
+    m.insert("help.ral.example11".into(), "ral import team.ntc.ral ## Import aliases".into());
+    m.insert("help.ral.example12".into(), "ral make deploy ## Create an alias template".into());
+    m.insert("help.ral.example13".into(), "ral install ## Install aliases from the catalog".into());
+    m.insert("help.ral.example14".into(), "ral hintn add port [8080,5050] ## Named list for --hint-n".into());
 }

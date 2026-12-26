@@ -48,4 +48,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nsheet.view".into(),
         "nsheet view <ไฟล์> [ตัวเลือก] ## พิมพ์ตาราง (ค่าเริ่มต้น 50 แถว)".into(),
     );
+    m.insert("help.nsheet.example4".into(), "nsheet open data.tsv -d \";\" --header ## เปิดอัฒภาค TSV".into());
+    m.insert("help.nsheet.example5".into(), "nsheet view users.csv --limit 20 ## พิมพ์เพียง 20 แถว".into());
+    m.insert("help.nsheet.example6".into(), "nsheet view users.csv --sort age --desc ## เรียงจากเก่าไปหาหนุ่ม".into());
+    m.insert("help.nsheet.example7".into(), "nsheet view users.csv --filter \"city~york\" ## ตัวกรองสตริงย่อย".into());
+    m.insert("help.nsheet.example8".into(), "nsheet view users.csv --export json -o users.json ## ส่งออก JSON".into());
 }

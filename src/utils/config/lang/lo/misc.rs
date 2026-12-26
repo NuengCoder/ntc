@@ -433,7 +433,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.wi.start_error".into(), "wi: ເຝົ້າລະວັງບໍ່ໄດ້: {}".into());
 
-    m.insert("misc.wi.usage".into(), "Usage: wi [path]".into());
+    m.insert("misc.wi.usage".into(), "ການໃຊ້: wi [path] [-c|--cmd <cmd>] [-d|--delay <ວິນາທີ>] [-l|--log]".into());
 
     m.insert(
         "misc.locate.example1".into(),
@@ -1194,5 +1194,21 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ວິທີໃຊ້: tp rnm <old_name> to <new_name>".into(),
     );
     m.insert("misc.tpb.usage".into(), "ວິທີໃຊ້:".into());
-    m.insert("misc.wi.usage".into(), "ວິທີໃຊ້: wi [path]".into());
+    m.insert("misc.wi.usage".into(), "ການໃຊ້: wi [path] [-c|--cmd <cmd>] [-d|--delay <ວິນາທີ>] [-l|--log]".into());
+
+    m.insert(
+        "misc.ne.legacy_windows_unsupported".into(),
+        "ຕົວແກ້ໄຂບໍ່ຮອງຮັບ Windows 7/8/8.1 ໃຊ້ `serve editor` (ຕົວແກ້ໄຂເວັບ) ຫຼື `serve http-server` ແທນ".into(),
+    );
+
+    m.insert(
+        "misc.nfe.legacy_windows_unsupported".into(),
+        "ຕົວສຳຫຼວດໄຟລ໌ບໍ່ຮອງຮັບ Windows 7/8/8.1 ໃຊ້ `serve editor` ຫຼື `serve http-server` ແທນ".into(),
+    );
+    m.insert("misc.clear.type_help".into(), "ພິມ 'help' ສຳລັບຄຳສັ່ງ, 'exit' ເພື່ອອອກ.\nTAB ວົນ ghost hint ຕໍ່ໄປ, right ເພື່ອຍອມຮັບ\nSHIFT+TAB ກັບຄືນ.".into());
+    m.insert("misc.wi.usage".into(), "ການໃຊ້: wi [path] [-c|--cmd <cmd>] [-d|--delay <ວິນາທີ>] [-l|--log]".into());
+    m.insert("misc.wi.missing_cmd".into(), "wi: -c/--cmd ຕ້ອງການຄຳສັ່ງ".into());
+    m.insert("misc.wi.invalid_delay".into(), "wi: delay ບໍ່ຖືກຕ້ອງ '{}' (ຕ້ອງເປັນຈຳນວນວິນາທີບວກ)".into());
+    m.insert("misc.wi.cmd_forbidden".into(), "wi: ປະຕິເສດການລັນ '{}' (ບໍ່ອະນຸຍາດ wi ເອງ ຫຼື ຄຳສັ່ງ TUI)".into());
+    m.insert("misc.nsheet.legacy_windows_unsupported".into(), "ຕົວເບິ່ງສະເປຣດຊີດໃນເທີມິນັລບໍ່ຮອງຮັບ Windows 7/8/8.1. ໃຊ້ `serve nsheet` (ສະເປຣດຊີດເວັບ) ແທນ.".into());
 }

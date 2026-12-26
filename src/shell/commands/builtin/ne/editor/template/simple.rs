@@ -24,6 +24,7 @@ fn generate_header_template(stem: &str, ext: &str) -> String {
 
 pub fn generate_template(ext: &str) -> &'static str {
     match ext {
+        "ntc" => crate::shell::commands::builtin::scr::script::script_template(),
         "c" => {
             "\
 #include <stdio.h>

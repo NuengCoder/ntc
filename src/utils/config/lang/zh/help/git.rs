@@ -39,4 +39,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.git.title".into(), "GIT 集成命令：".into());
+    m.insert("help.git.note".into(), "不带参数的 git status、git branch 和 git log 使用简洁格式；其余参数会原样传给真正的 git。".into());
+    m.insert("help.git.example4".into(), "git diff ## 显示工作树差异".into());
+    m.insert("help.git.example5".into(), "git log --oneline -5 ## 将标志传递给 git".into());
+    m.insert("help.git.example6".into(), "git stash ## 任何其他 git 子命令都像普通 git 一样运行".into());
 }

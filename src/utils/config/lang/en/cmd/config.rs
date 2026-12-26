@@ -729,4 +729,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.idle".into(),
         " idle|gt [on|off]  Toggle ghost typing on an empty prompt (alias: ghost_typing)".into(),
     );
+    m.insert("cmd.config.backup.usage".into(), "Usage: config backup [-f|--force]".into());
+    m.insert("cmd.config.backup.missing".into(), "Config file not found: {}".into());
+    m.insert("cmd.config.backup.created".into(), "Config backup created: {}".into());
+    m.insert("cmd.config.backup.failed".into(), "Backup failed: {}".into());
+    m.insert("cmd.config.editor.title".into(), "EDITOR CONFIG (editor.toml)".into());
+    m.insert("cmd.config.editor.usage".into(), "Usage: config editor [key [value]] | config editor reset".into());
+    m.insert("cmd.config.editor.path".into(), "File: {}".into());
+    m.insert("cmd.config.editor.current".into(), "Current values:".into());
+    m.insert("cmd.config.editor.unset".into(), "(unset)".into());
+    m.insert("cmd.config.editor.saved".into(), "editor.{} = {}".into());
+    m.insert("cmd.config.editor.reset_done".into(), "Editor config reset to defaults.".into());
+    m.insert("cmd.config.editor.invalid_value".into(), "Invalid value for {}: '{}'".into());
+    m.insert("cmd.config.editor.out_of_range".into(), "{} must be between {} and {}".into());
+    m.insert("cmd.config.editor.unknown_key".into(), "Unknown editor key: {}".into());
 }

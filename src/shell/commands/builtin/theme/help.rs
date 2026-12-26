@@ -22,9 +22,23 @@ pub(crate) fn print_theme_help_section() {
     usage("help.theme.rnm");
     usage("help.theme.reload");
     usage("help.theme.make");
+    usage("help.theme.update");
+    usage("help.theme.check");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.theme.example1");
     example_row("help.theme.example2");
     example_row("help.theme.example3");
     example_row("help.theme.example4");
+    example_row("help.theme.example5");
+    example_row("help.theme.example6");
+    example_row("help.theme.example7");
+    example_row("help.theme.example8");
+    example_row("help.theme.example9");
+    example_row("help.theme.example10");
+    example_row("help.theme.example11");
+    example_row("help.theme.example12");
+    example_row("help.theme.example13");
+    example_row("help.theme.example14");
+    example_row("help.theme.example15");
+    example_row("help.theme.example16");
 }

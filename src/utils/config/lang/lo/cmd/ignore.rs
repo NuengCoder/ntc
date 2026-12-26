@@ -90,4 +90,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.ignore.title".into(),
         "ignore \u{2014} ຈັດການລາຍການທີ່ຖືກບໍ່ສົນໃຈ".into(),
     );
+    m.insert("cmd.ignore.show_desc".into(), "show [dir|ext|file]    ສະແດງລາຍການ ignore (ສ່ວນກາງ ແລະ ໃນເຄື່ອງ)".into());
 }

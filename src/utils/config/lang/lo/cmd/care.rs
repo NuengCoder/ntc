@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.care.title".into(),
         "care \u{2014} ຈັດການລາຍການທີ່ໃສ່ໃຈ (ບໍ່ຖືກ ignore)".into(),
     );
+    m.insert("cmd.care.show_desc".into(), "show [dir|ext|file]    ສະແດງລາຍການ care (ສ່ວນກາງ ແລະ ໃນເຄື່ອງ)".into());
 }

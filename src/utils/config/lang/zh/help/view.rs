@@ -159,4 +159,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.view.ignore_file".into(),
         "view -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
     );
+    m.insert("help.view.example13".into(), "view -ext rs,toml -if \"*.min.js\" ## 仅显示 Rust 和 TOML 源".into());
 }

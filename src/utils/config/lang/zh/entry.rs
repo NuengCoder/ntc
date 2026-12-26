@@ -26,4 +26,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "entry.welcome_fmt".into(),
         " 欢迎使用 ntc {} - 导航, 工具包, 中心 ".into(),
     );
+    m.insert("entry.startup_hint".into(), "输入 'help' 查看可用命令，输入 'exit' 退出。\nTAB 切换到下一个幽灵提示，Right 接受\nSHIFT+TAB 切换到上一个提示。".into());
 }

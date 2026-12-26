@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tutorial.example1".into(),
         "tutorial ## 启动交互式教程".into(),
     );
+    m.insert("help.tutorial.example2".into(), "tutorial list ## 列出每节课及其标记".into());
+    m.insert("help.tutorial.example3".into(), "tutorial <lesson> ## 通过令牌开始一节课".into());
 }

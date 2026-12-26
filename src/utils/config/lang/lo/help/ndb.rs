@@ -62,6 +62,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.example3".into(),
+        "ntc ndb mysql://user:pass@localhost:3306/ ## ເປີດຖານຂໍ້ມູນ MySQL ເທິງ localhost ແບບອ່ານເທົ່ານັ້ນ".into(),
+    );
+
+    m.insert(
+        "help.ndb.example4".into(),
+        "ndb ## ຈາກນັ້ນ: connect postgres://user:pass@localhost:5432/".into(),
+    );
+
+    m.insert(
         "help.ndb.indexes".into(),
         "indexes [table] ## ສະດງດັດຊະນີ (ຢູ່ນ ndb)".into(),
     );
@@ -73,7 +83,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.launch".into(),
-        "ndb ## ເປີດ ndb database shell (.db browser) ໃນໄດເຣັກທຣີປັດຈຸບັນ".into(),
+        "ndb [spec] ## ເປີດ ndb shell; spec ແມ່ນໄຟລ໌ .db ຫຼື URL ເທິງ localhost (mysql://user:pass@localhost:3306/)".into(),
     );
 
     m.insert(
@@ -95,7 +105,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.root_interface".into(),
-        "interface <file.db> ## ປີຖານຂ້ມນ: prompt ກາຍປັນ ndb [file.db]>".into(),
+        "interface <file.db | url> ## ເປີດໄຟລ໌ .db ຫຼືເຊີບເວີ localhost: prompt ກາຍເປັນ ndb [ຊື່]>".into(),
+    );
+
+    m.insert(
+        "help.ndb.connect".into(),
+        "connect <url> ## ເປີດ MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) ຫຼື Db2 (50000) ເທິງ localhost ແບບອ່ານເທົ່ານັ້ນ; ຊື່ຖານຂໍ້ມູນ/ບໍລິການບໍ່ບັງຄັບ (ເຊັ່ນ postgres://user:pass@localhost:5432/)".into(),
     );
 
     m.insert(
@@ -109,4 +124,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ndb.title".into(), "ຄຳສັ່ງ NDB (ຖານຂໍູ້ນ):".into());
+    m.insert("help.ndb.example5".into(), "ntc ndb users.db ## ເປີດໄຟລ໌ SQLite ໂດຍກົງ".into());
+    m.insert("help.ndb.example6".into(), "tables ## ລາຍຊື່ຕາຕະລາງແລະມຸມເບິ່ງ".into());
+    m.insert("help.ndb.example7".into(), "schema users ## ສະແດງ CREATE TABLE SQL ແລະຖັນ".into());
+    m.insert("help.ndb.example8".into(), "tablef users --all ## ສະແດງທຸກແຖວ".into());
+    m.insert("help.ndb.example9".into(), "sql \"SELECT * FROM users\" -l 20 ## ຈຳກັດແຖວ".into());
+    m.insert("help.ndb.example10".into(), "indexes users ## ລາຍຊື່ດັດສະນີໃນຕາຕະລາງຫນຶ່ງ".into());
+    m.insert("help.ndb.example11".into(), "edit on ## ອະນຸຍາດໃຫ້ຂຽນສໍາລັບຊ່ວງເວລານີ້".into());
+    m.insert("help.ndb.example12".into(), "write YES \"UPDATE users SET active=1 WHERE id=5\" ## ແລ່ນຫນຶ່ງຂຽນ".into());
+    m.insert("help.ndb.example13".into(), "dbal add recent \"SELECT * FROM users LIMIT 5\" ## ບັນທຶກການສອບຖາມ".into());
+    m.insert("help.ndb.example14".into(), "dbal run recent ## ດໍາເນີນການສອບຖາມທີ່ບັນທຶກໄວ້".into());
 }

@@ -22,7 +22,8 @@ use crossterm::style::{
 use crossterm::terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen};
 use crossterm::{execute, queue};
 use std::io::{stdout, Write};
-use std::path::PathBuf;
+use std::time::{Duration, Instant};
+use std::path::{Path, PathBuf};
 
 /// Max live rows kept (oldest dropped from the top).
 const MAX_ROWS: usize = 200;
@@ -109,6 +110,14 @@ struct Wi {
     term_h: usize,
     term_w: usize,
     root_display: String,
+    /// `-c/--cmd`: command to run on each change batch.
+    cmd: Option<String>,
+    /// `-d/--delay`: quiet seconds before running (<= 0 = immediate).
+    delay: i64,
+    /// `-l/--log`: append command output to `wi.log` in the watched dir.
+    log: bool,
+    runs: usize,
+    last_status: String,
 }
 
 impl Wi {
@@ -173,14 +182,24 @@ impl Wi {
         } else {
             "LIVE".to_string()
         };
+        let cmd_info = match &self.cmd {
+            Some(c) => format!(
+                "  |  cmd:{} runs:{} {}",
+                truncate_cols(c, 28),
+                self.runs,
+                self.last_status
+            ),
+            None => String::new(),
+        };
         let header = format!(
-            " wi: {}  |  {}  |  C:{} M:{} D:{}  |  filter:{} ",
+            " wi: {}  |  {}  |  C:{} M:{} D:{}  |  filter:{}{} ",
             truncate_cols(&self.root_display, cols.saturating_sub(60).max(10)),
             state,
             self.created,
             self.modified,
             self.deleted,
             self.filter.label(),
+            cmd_info,
         );
         queue!(
             stdout,
@@ -302,6 +321,20 @@ fn terminal_size() -> (usize, usize) {
     (w as usize, h as usize)
 }
 
+/// Watch mode stays on the main screen (no alternate screen) so the terminal
+/// keeps its scrollbar and native mouse-wheel scrolling after quitting.
+struct WatchGuard;
+
+impl Drop for WatchGuard {
+    fn drop(&mut self) {
+        let _ = terminal::disable_raw_mode();
+        let mut out = std::io::stdout();
+        let _ = execute!(out, Show, ResetColor);
+        let _ = out.write_all(b"\r\n");
+        let _ = out.flush();
+    }
+}
+
 struct TerminalGuard;
 
 impl Drop for TerminalGuard {
@@ -316,12 +349,11 @@ impl Drop for TerminalGuard {
     }
 }
 
-fn resolve_root(args: &str, nav: &Navigator) -> Option<PathBuf> {
-    let a = args.trim();
+fn resolve_root_path(arg: &str, nav: &Navigator) -> Option<PathBuf> {
+    let a = arg.trim();
     if a.is_empty() {
         return Some(nav.current_path().to_path_buf());
     }
-    // Strip surrounding quotes if the user quoted a path with spaces.
     let a = a
         .strip_prefix('"')
         .and_then(|s| s.strip_suffix('"'))
@@ -339,14 +371,338 @@ fn resolve_root(args: &str, nav: &Navigator) -> Option<PathBuf> {
     }
 }
 
+#[derive(Default)]
+struct WiOptions {
+    path: String,
+    cmd: Option<String>,
+    delay: i64,
+    log: bool,
+}
+
+fn parse_wi_options(args: &str) -> std::result::Result<WiOptions, String> {
+    let tokens = crate::shell::commands::support::args::tokenize_quoted(args);
+    let mut opts = WiOptions {
+        path: String::new(),
+        cmd: None,
+        delay: -1,
+        log: false,
+    };
+    let mut i = 0;
+    while i < tokens.len() {
+        match tokens[i].as_str() {
+            "-c" | "--cmd" => {
+                i += 1;
+                if i >= tokens.len() {
+                    return Err(t!("misc.wi.missing_cmd"));
+                }
+                // Consume the command words until the next wi flag, so
+                // `wi -c df -h -d 2` means command `df -h` every 2 seconds.
+                let mut words: Vec<String> = Vec::new();
+                while i < tokens.len() {
+                    let tok = tokens[i].as_str();
+                    if matches!(
+                        tok,
+                        "-d" | "--delay" | "-l" | "--log" | "-c" | "--cmd"
+                    ) {
+                        break;
+                    }
+                    words.push(tokens[i].clone());
+                    i += 1;
+                }
+                i -= 1;
+                if words.is_empty() {
+                    return Err(t!("misc.wi.missing_cmd"));
+                }
+                opts.cmd = Some(words.join(" "));
+            }
+            "-d" | "--delay" => {
+                i += 1;
+                let Some(v) = tokens.get(i) else {
+                    return Err(t!("misc.wi.invalid_delay", ""));
+                };
+                match v.parse::<i64>() {
+                    Ok(n) if n >= -1 => opts.delay = n,
+                    _ => return Err(t!("misc.wi.invalid_delay", v)),
+                }
+            }
+            "-l" | "--log" => opts.log = true,
+            tok if tok.starts_with('-') => {
+                return Err(t!("misc.wi.usage"));
+            }
+            tok => {
+                if opts.path.is_empty() {
+                    opts.path = tok.to_string();
+                } else {
+                    return Err(t!("misc.wi.usage"));
+                }
+            }
+        }
+        i += 1;
+    }
+    Ok(opts)
+}
+
+/// Interactive/TUI commands `wi -c` must not launch (they would take over
+/// the terminal or recursively watch it).
+fn is_tui_command(word: &str) -> bool {
+    let w = word
+        .trim_matches(|c| c == '"' || c == '\'')
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(word)
+        .to_ascii_lowercase();
+    let w = w.trim_end_matches(".exe");
+    matches!(
+        w,
+        "wi" | "ne" | "ntceditor" | "nfe" | "nf" | "nsheet" | "deadlock" | "secops" | "tutorial"
+    )
+}
+
+/// True when the command (or any `&&` / `||` / `;` / `|` segment of it)
+/// invokes `wi` itself or another TUI command.
+fn cmd_is_forbidden(cmd: &str) -> bool {
+    for segment in cmd.split(['\n', ';', '|']) {
+        let segment = segment.split("&&").next().unwrap_or(segment);
+        let mut words = segment.split_whitespace().peekable();
+        // Skip leading `VAR=value` environment assignments.
+        while let Some(w) = words.peek() {
+            if w.contains('=') && !w.starts_with('-') {
+                words.next();
+            } else {
+                break;
+            }
+        }
+        let Some(first) = words.next() else {
+            continue;
+        };
+        let first_clean = first.trim_matches(|c| c == '"' || c == '\'');
+        if first_clean.eq_ignore_ascii_case("ntc") || first_clean.eq_ignore_ascii_case("ntc.exe") {
+            if let Some(next) = words.next() {
+                if is_tui_command(next) {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        } else if is_tui_command(first) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Run `cmd` in `root`, optionally appending its output to `wi.log`.
+/// Returns `(status_label, combined_output)`.
+fn run_wi_command(cmd: &str, root: &Path, log: bool) -> (String, String) {
+    let (shell, flag) = if cfg!(windows) {
+        ("cmd", "/C")
+    } else {
+        ("sh", "-c")
+    };
+    let output = std::process::Command::new(shell)
+        .arg(flag)
+        .arg(cmd)
+        .current_dir(root)
+        .output();
+    match output {
+        Ok(o) => {
+            let code = o
+                .status
+                .code()
+                .map(|c| c.to_string())
+                .unwrap_or_else(|| "?".to_string());
+            let mut text = String::from_utf8_lossy(&o.stdout).to_string();
+            text.push_str(&String::from_utf8_lossy(&o.stderr));
+            if log {
+                let stamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
+                let entry = format!("[{}] $ {}\n{}(exit {})\n\n", stamp, cmd, text, code);
+                let path = root.join("wi.log");
+                if let Ok(mut f) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&path)
+                {
+                    let _ = f.write_all(entry.as_bytes());
+                }
+            }
+            (format!("exit {}", code), text)
+        }
+        Err(e) => (format!("error: {}", e), format!("error: {}", e)),
+    }
+}
+
+/// `wi -c <cmd> [-d <seconds>] [-l]`: watch-style periodic command runner.
+/// Like Linux `watch`, it runs `<cmd>` every N seconds (default 2) and shows
+/// the latest output full-screen until `q`/Esc.
+fn run_watch_mode(cmd: &str, root: &Path, interval_secs: u64, log: bool) -> Result<()> {
+    let interval = Duration::from_secs(interval_secs.max(1));
+    let mut stdout = stdout();
+    let _guard = WatchGuard;
+    // Main screen only: no alternate screen, no mouse capture.
+    execute!(stdout, Hide, ResetColor)?;
+    terminal::enable_raw_mode()?;
+
+    let (mut term_w, mut term_h) = terminal_size();
+    let mut lines: Vec<String> = Vec::new();
+    let mut runs: usize = 0;
+    let mut status = String::new();
+    let mut paused = false;
+    let mut scroll: usize = 0; // lines scrolled up from the bottom (0 = follow)
+    let mut next_run = Instant::now();
+
+    loop {
+        if !paused && Instant::now() >= next_run {
+            let (st, out) = run_wi_command(cmd, root, log);
+            status = st;
+            runs += 1;
+            lines = out
+                .replace("\r\n", "\n")
+                .split('\n')
+                .map(|l| l.trim_end_matches('\r').to_string())
+                .collect();
+            while lines.last().map(|l| l.is_empty()).unwrap_or(false) {
+                lines.pop();
+            }
+            if lines.is_empty() {
+                lines.push(String::new());
+            }
+            scroll = 0;
+            next_run = Instant::now() + interval;
+        }
+
+        // ── Render ──
+        let cols = term_w.max(20);
+        let rows = term_h.max(6);
+        let theme = crate::utils::theme::ThemeManager::current();
+        queue!(stdout, terminal::Clear(ClearType::All))?;
+        let state = if paused { "PAUSED" } else { "WATCH" };
+        let header = format!(
+            " wi -c {}  |  {}  |  every {}s  |  runs:{}  |  {} ",
+            truncate_cols(cmd, cols.saturating_sub(60).max(10)),
+            state,
+            interval_secs.max(1),
+            runs,
+            status
+        );
+        queue!(
+            stdout,
+            MoveTo(0, 0),
+            SetForegroundColor(theme.shell.info.to_crossterm()),
+            SetBackgroundColor(theme.editor.status_bg.to_crossterm()),
+            Print(truncate_cols(&header, cols)),
+            ResetColor,
+        )?;
+        let sep = "\u{2500}".repeat(cols);
+        queue!(stdout, MoveTo(0, 1), Print(&sep), ResetColor)?;
+
+        let body_h = rows.saturating_sub(3);
+        let max_scroll = lines.len().saturating_sub(body_h);
+        let view_scroll = scroll.min(max_scroll);
+        let start = lines.len().saturating_sub(body_h + view_scroll);
+        for i in 0..body_h {
+            let idx = start + i;
+            if idx < lines.len() {
+                let line = truncate_cols(&lines[idx], cols);
+                queue!(stdout, MoveTo(0, (2 + i) as u16), Print(line), ResetColor)?;
+            }
+        }
+        let footer = if max_scroll > 0 {
+            format!(
+                " q quit · r refresh · SPACE pause · ↑/↓ scroll {}/{} ",
+                view_scroll, max_scroll
+            )
+        } else {
+            " q quit · r refresh · SPACE pause ".to_string()
+        };
+        queue!(
+            stdout,
+            MoveTo(0, (rows - 1) as u16),
+            Print(truncate_cols(&footer, cols)),
+            ResetColor
+        )?;
+        stdout.flush()?;
+
+        // ── Input / wait ──
+        let wait = next_run
+            .saturating_duration_since(Instant::now())
+            .min(Duration::from_millis(120));
+        if event::poll(wait)? {
+            match event::read()? {
+                Event::Key(ke) => {
+                    if ke.kind != KeyEventKind::Press {
+                        continue;
+                    }
+                    match ke.code {
+                        KeyCode::Esc | KeyCode::Char('q') => break,
+                        KeyCode::Char(' ') => {
+                            paused = !paused;
+                            if !paused {
+                                next_run = Instant::now();
+                            }
+                        }
+                        KeyCode::Char('r') => {
+                            paused = false;
+                            next_run = Instant::now();
+                        }
+                        KeyCode::Up | KeyCode::Char('k') => {
+                            scroll = (scroll + 1).min(max_scroll);
+                        }
+                        KeyCode::Down | KeyCode::Char('j') => {
+                            scroll = scroll.saturating_sub(1);
+                        }
+                        KeyCode::PageUp => {
+                            scroll = (scroll + body_h.max(1)).min(max_scroll);
+                        }
+                        KeyCode::PageDown => {
+                            scroll = scroll.saturating_sub(body_h.max(1));
+                        }
+                        KeyCode::Home => scroll = max_scroll,
+                        KeyCode::End | KeyCode::Char('G') => scroll = 0,
+                        _ => {}
+                    }
+                }
+                Event::Resize(nw, nh) => {
+                    term_w = nw as usize;
+                    term_h = nh as usize;
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn cmd_wi(args: &str, nav: &mut Navigator) -> Result<bool> {
-    let root = match resolve_root(args, nav) {
-        Some(p) => p,
-        None => {
-            print_error(&t!("misc.wi.not_dir", args.trim()));
+    let opts = match parse_wi_options(args) {
+        Ok(o) => o,
+        Err(e) => {
+            print_error(&e);
             return Ok(false);
         }
     };
+    if let Some(ref cmd) = opts.cmd {
+        if cmd.trim().is_empty() {
+            print_error(&t!("misc.wi.missing_cmd"));
+            return Ok(false);
+        }
+        if cmd_is_forbidden(cmd) {
+            print_error(&t!("misc.wi.cmd_forbidden", cmd));
+            return Ok(false);
+        }
+    }
+    let root = match resolve_root_path(&opts.path, nav) {
+        Some(p) => p,
+        None => {
+            print_error(&t!("misc.wi.not_dir", opts.path.trim()));
+            return Ok(false);
+        }
+    };
+
+    if let Some(ref cmd) = opts.cmd {
+        let interval = if opts.delay > 0 { opts.delay as u64 } else { 2 };
+        run_watch_mode(cmd, &root, interval, opts.log)?;
+        return Ok(false);
+    }
 
     let handle: WatcherHandle = match start_watcher(&root) {
         Ok(h) => h,
@@ -375,10 +731,30 @@ pub fn cmd_wi(args: &str, nav: &mut Navigator) -> Result<bool> {
         term_h: h,
         term_w: w,
         root_display: root.to_string_lossy().replace('\\', "/"),
+        cmd: opts.cmd.clone(),
+        delay: opts.delay,
+        log: opts.log,
+        runs: 0,
+        last_status: String::new(),
     };
     wi.render(&mut stdout)?;
+    let mut pending_run: Option<Instant> = None;
 
     loop {
+        // Debounced `-c` command: run once the quiet delay has elapsed.
+        if let Some(deadline) = pending_run {
+            if Instant::now() >= deadline {
+                pending_run = None;
+                if let Some(ref cmd) = wi.cmd.clone() {
+                    wi.last_status = "…".to_string();
+                    wi.render(&mut stdout)?;
+                    let (status, _out) = run_wi_command(cmd, &root, wi.log);
+                    wi.runs += 1;
+                    wi.last_status = status;
+                    wi.render(&mut stdout)?;
+                }
+            }
+        }
         // Watcher batches on a ~400ms debounce; 150ms tick keeps UI snappy.
         if event::poll(std::time::Duration::from_millis(150))? {
             let ev = event::read()?;
@@ -487,6 +863,15 @@ pub fn cmd_wi(args: &str, nav: &mut Navigator) -> Result<bool> {
                         time: now_hms(),
                     });
                 }
+                if let Some(ref cmd) = wi.cmd.clone() {
+                    if wi.delay > 0 {
+                        pending_run = Some(Instant::now() + Duration::from_secs(wi.delay as u64));
+                    } else {
+                        let (status, _out) = run_wi_command(cmd, &root, wi.log);
+                        wi.runs += 1;
+                        wi.last_status = status;
+                    }
+                }
                 wi.render(&mut stdout)?;
             }
         }
@@ -523,6 +908,19 @@ mod tests {
         assert_eq!(f, Filter::Deleted);
         f = f.next();
         assert_eq!(f, Filter::All);
+    }
+
+    #[test]
+    fn parses_watch_command_until_next_flag() {
+        let opts = parse_wi_options("-c df -h -d 2").unwrap();
+        assert_eq!(opts.cmd.as_deref(), Some("df -h"));
+        assert_eq!(opts.delay, 2);
+        let opts = parse_wi_options("-c \"cargo test\" -d 3 -l").unwrap();
+        assert_eq!(opts.cmd.as_deref(), Some("cargo test"));
+        assert_eq!(opts.delay, 3);
+        assert!(opts.log);
+        let opts = parse_wi_options("").unwrap();
+        assert!(opts.cmd.is_none());
     }
 
     #[test]

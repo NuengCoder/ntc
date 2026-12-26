@@ -112,4 +112,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.qel.example8".into(),
         "qel -f report.qel sales.csv ## 把较长的程序放进可复用的文件（BEGIN、规则、函数和 END）".into(),
     );
+    m.insert("help.qel.example9".into(), "qel -F , '{ print $2 }' data.csv ## 自定义字段分隔符".into());
 }

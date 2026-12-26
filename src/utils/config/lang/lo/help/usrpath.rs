@@ -42,4 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.usrpath.example3".into(),
         "usrpath rm 2 ## ລຶບ entry #2 ຈາກ user PATH".into(),
     );
+    m.insert("help.usrpath.example4".into(), "usrpath add --cwd ## ເພີ່ມໂຟນເດີປັດຈຸບັນໃຫ້ກັບຜູ້ໃຊ້ PATH".into());
+    m.insert("help.usrpath.example5".into(), "usrpath move 3 1 ## ຍ້າຍລາຍການທີ 3 ໄປທີ່ຕຳແໜ່ງ 1".into());
 }

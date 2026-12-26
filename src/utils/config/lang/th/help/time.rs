@@ -52,4 +52,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.time.title".into(),
         "คำสั่ง TIME - จับเวลา เปรียบเทียบ และนับถอยหลัง:".into(),
     );
+    m.insert("help.time.example5".into(), "time --bench 3 \"gs TODO | count -l\" ## เปรียบเทียบคำสั่ง Piped ntc".into());
 }

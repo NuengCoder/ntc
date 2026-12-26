@@ -51,4 +51,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tmprt.weather".into(),
         "tmprt weather [city] ## Current weather via OpenWeather API".into(),
     );
+    m.insert("help.tmprt.example5".into(), "tmprt weather ## Weather for the saved default city".into());
+    m.insert("help.tmprt.example6".into(), "tmprt sensors status ## Check the sensor backend".into());
+    m.insert("help.tmprt.example7".into(), "tmprt sensors install ## Install the sensor backend".into());
 }

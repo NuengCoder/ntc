@@ -70,4 +70,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## 跳过匹配的文件和目录子树；-i 仍是旧的翻页别名，请用 --ignore；-c 也会搜索通常被忽略的条目".into(),
     );
 
+    m.insert("help.gs.example8".into(), "gs TODO -p \"src/*.rs\" -s line -l 20 ## 路径全局，按行排序，限制 20".into());
+    m.insert("help.gs.example9".into(), "gs TODO -d 2 -c ## 深度 2，包括通常被忽略的条目".into());
+    m.insert("help.gs.example10".into(), "gs TODO -if \"*.min.js,Makefile\" -ie log -id \"build/\" ## 跳过文件和文件夹".into());
+    m.insert("help.gs.example11".into(), "gs TODO --ignore \"dist/\" ## 一般忽略；尾随 / 标记目录".into());
 }

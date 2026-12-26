@@ -1,0 +1,1875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ntc nppt</title>
+<style>
+:root{
+  --bg:#1b1b1b; --titlebar:#181818; --surface:#242424; --surface2:#2b2b2b; --surface3:#323232;
+  --ribbon:#2b2b2b; --ribbon-hover:#3a3a3a; --text:#e8e8e8; --text2:#a6a6a6; --text3:#7d7d7d;
+  --border:#3f3f3f; --border-soft:#343434; --accent:#e06a45; --accent-strong:#c43e1c;
+  --accent-soft:rgba(224,106,69,.16); --danger:#f1707b; --warn:#f0c36d;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.titlebar{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap;background:var(--titlebar);border-bottom:1px solid #101010}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.2px;margin-right:6px;font-size:.95rem}
+.brand .dot{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e06a45,#b0381b);color:#fff;font-size:13px;font-weight:800}
+.file-name{color:var(--text2);font-size:.86rem;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:4px;border:1px solid rgba(224,106,69,.5);color:#f3a58d;background:rgba(224,106,69,.1)}
+.badge.ro{border-color:rgba(241,112,123,.45);color:#f3a0a8;background:rgba(241,112,123,.08)}
+.badge.fmt{border-color:var(--border);color:var(--text2);background:var(--surface)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 11px;border-radius:4px;border:1px solid transparent;background:transparent;font-weight:500;font-size:.84rem;transition:background .12s,border-color .12s}
+.btn:hover:not(:disabled){background:var(--ribbon-hover)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff;font-weight:600;padding:6px 16px}
+.btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+.btn.active{background:var(--accent-soft);border-color:rgba(224,106,69,.55);color:#fff}
+.ribbon-tabs{display:flex;align-items:center;gap:2px;padding:0 10px;background:var(--titlebar);border-bottom:1px solid var(--border-soft)}
+.ribbon-tab{padding:7px 14px;font-size:.82rem;color:var(--text2);border:none;border-bottom:2px solid transparent;background:transparent;cursor:pointer;user-select:none}
+.ribbon-tab:hover{color:var(--text);background:var(--surface2)}
+.ribbon-tab.active{color:var(--text);border-bottom-color:var(--accent);background:var(--surface2)}
+.ribbon{display:flex;align-items:stretch;gap:0;padding:5px 10px 4px;background:var(--ribbon);border-bottom:1px solid #151515;overflow-x:auto;flex-wrap:wrap;row-gap:4px}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 10px;border-right:1px solid var(--border-soft)}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group.tab-hidden{display:none!important}
+.ribbon-row{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.ribbon-label{font-size:.66rem;color:var(--text3);letter-spacing:.4px;text-transform:uppercase;user-select:none}
+.ribbon input[type="number"]{padding:4px 6px;border-radius:3px;border:1px solid var(--border);background:#1c1c1c;font-size:.78rem;width:58px;text-align:center}
+.ribbon input:disabled{opacity:.4}
+.ribbon .small{font-size:.74rem;color:var(--text2);min-width:38px;text-align:center}
+.main{flex:1;display:flex;min-height:0}
+.sidebar{width:220px;min-width:170px;background:var(--surface);border-right:1px solid #151515;display:flex;flex-direction:column;min-height:0}
+.side-head{padding:9px 12px;font-size:.7rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--text2);border-bottom:1px solid var(--border-soft)}
+.side-list{flex:1;overflow:auto;padding:5px}
+.file-item{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:4px;border:1px solid transparent;cursor:pointer;margin-bottom:2px;width:100%;text-align:left;background:transparent}
+.file-item:hover{background:var(--surface2)}
+.file-item.active{background:var(--accent-soft);border-color:rgba(224,106,69,.5)}
+.file-item .fname{font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .fmeta{font-size:.7rem;color:var(--text2)}
+.side-empty{padding:12px;color:var(--text2);font-size:.82rem;line-height:1.5}
+.side-foot{padding:8px 10px;border-top:1px solid var(--border-soft);font-size:.7rem;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.work{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:#4f4f4f}
+.stage-scroll{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;background:radial-gradient(circle at 50% 35%, #5a5a5a 0%, #474747 70%)}
+.stage-content{margin:auto;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.empty-state{color:#d0d0d0;text-align:center;max-width:420px;line-height:1.6;padding:32px}
+.empty-state h2{margin:0 0 8px;font-size:1.15rem;color:#fff;font-weight:600}
+.empty-state code{background:#2b2b2b;border:1px solid #454545;border-radius:3px;padding:1px 5px;color:#f0c36d;font-size:.84rem}
+.filmstrip{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;background:var(--surface);border-top:1px solid #151515;overflow-x:auto;overflow-y:hidden;min-height:122px;flex:0 0 auto}
+.filmstrip.hidden{display:none}
+.thumb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:1px solid transparent;border-radius:5px;background:transparent;cursor:pointer;user-select:none}
+.thumb:hover{background:var(--surface2)}
+.thumb.active{background:var(--accent-soft);border-color:rgba(224,106,69,.55)}
+.thumb-box{position:relative;overflow:hidden;border-radius:2px;background:#111;box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.thumb-num{font-size:.7rem;color:var(--text2);line-height:1}
+.thumb.active .thumb-num{color:#fff}
+.help-panel{flex:1;overflow:auto;background:var(--surface);color:var(--text);padding:22px 26px;line-height:1.6}
+.help-panel.hidden{display:none}
+.help-panel h2{margin:0 0 10px;font-size:1.15rem}
+.help-panel h3{margin:18px 0 6px;font-size:.92rem;color:#f3a58d;text-transform:uppercase;letter-spacing:.6px}
+.help-panel ul{margin:0;padding-left:20px}
+.help-panel li{margin:3px 0;color:var(--text2)}
+.help-panel kbd{background:#1c1c1c;border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:.78rem;color:#dfe9e2}
+.statusbar{display:flex;align-items:center;gap:14px;padding:5px 12px;background:var(--surface);border-top:1px solid #151515;font-size:.74rem;color:var(--text2);flex-wrap:wrap;flex:0 0 auto}
+.statusbar .ok{color:#7fe0ae}
+.statusbar .err{color:var(--danger)}
+.statusbar .warn{color:var(--warn)}
+.hidden{display:none!important}
+
+/* Slide canvas */
+.slide-frame{position:relative;overflow:hidden;background:#202020;box-shadow:0 10px 34px rgba(0,0,0,.55);flex:0 0 auto}
+.slide-canvas{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-kerning:normal;text-rendering:geometricPrecision;user-select:none}
+.shp{position:absolute;box-sizing:border-box}
+.shp img{display:block;user-select:none;-webkit-user-drag:none}
+.txt{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;box-sizing:border-box;min-width:0}
+.par{flex:0 0 auto;margin:0;padding:0;white-space:inherit}
+.par a{text-decoration:underline}
+.slide-canvas a{cursor:pointer}
+.geom-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.geom-svg line{pointer-events:stroke}
+body.writable .slide-canvas .shp{cursor:move}
+body:not(.writable) .edit-only{display:none!important}
+.badge.rw{border-color:rgba(127,224,174,.55);color:#9af0c0;background:rgba(127,224,174,.08)}
+
+/* Selection overlay */
+.sel-box{position:absolute;z-index:80;pointer-events:none;outline:1.5px solid #e06a45;outline-offset:0;transform-origin:center center}
+.sel-box .sel-handle{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:1.5px solid #e06a45;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:auto;touch-action:none}
+.sel-box .handle-nw{left:-6px;top:-6px;cursor:nwse-resize}
+.sel-box .handle-ne{right:-6px;top:-6px;cursor:nesw-resize}
+.sel-box .handle-sw{left:-6px;bottom:-6px;cursor:nesw-resize}
+.sel-box .handle-se{right:-6px;bottom:-6px;cursor:nwse-resize}
+.sel-box .handle-rot{left:50%;top:-27px;margin-left:-5.5px;cursor:grab;background:#e06a45;border-color:#fff}
+.sel-box .rot-line{position:absolute;left:50%;top:-16px;width:1.5px;height:12px;background:#e06a45;transform:translateX(-50%);pointer-events:none}
+
+/* Inspector */
+.inspector{width:284px;min-width:284px;background:var(--surface);border-left:1px solid #151515;display:flex;flex-direction:column;min-height:0}
+.insp-head{padding:10px 12px;border-bottom:1px solid var(--border-soft);font-size:.75rem;text-transform:uppercase;letter-spacing:1.1px;color:var(--text2);display:flex;justify-content:space-between;gap:8px}
+.insp-head span{color:#f3a58d;font-weight:600;text-transform:none;letter-spacing:0;font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+.insp-body{flex:1;overflow:auto;padding:10px 12px 18px;display:flex;flex-direction:column;gap:12px}
+.insp-section{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-soft);padding-bottom:12px}
+.insp-section h4{margin:0;font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;color:var(--text3)}
+.insp-section label{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--text2)}
+.insp-section label.check{flex-direction:row;align-items:center;gap:6px}
+.insp-section input[type="number"],.insp-section input[type="text"],.insp-section input[type="url"],.insp-section select,.insp-section textarea{width:100%;padding:5px 6px;border-radius:3px;border:1px solid var(--border);background:#1c1c1c;color:var(--text);font-size:.8rem}
+.insp-section input[type="color"]{width:100%;height:28px;padding:1px;border-radius:3px;border:1px solid var(--border);background:#1c1c1c}
+.insp-section textarea{resize:vertical;min-height:80px;font-family:Consolas,monospace;line-height:1.35}
+.insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.insp-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.insp-grid4 label{font-size:.64rem}
+.insp-grid4 input{padding:4px 3px!important;font-size:.74rem!important;text-align:center}
+.insp-btns{display:flex;gap:4px;flex-wrap:wrap}
+.btn.tiny{padding:4px 8px;font-size:.76rem;border:1px solid var(--border);background:#262626;border-radius:3px}
+.btn.tiny:hover{background:var(--ribbon-hover)}
+.btn.tiny.active{background:var(--accent-soft);border-color:rgba(224,106,69,.55);color:#fff}
+.insp-empty{color:var(--text3);font-size:.76rem;line-height:1.5;padding:4px 0}
+
+/* Slideshow overlay */
+.show-overlay{position:fixed;inset:0;z-index:1000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.show-stage{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.show-stage .slide-frame{box-shadow:none}
+.show-hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.6);color:#bdbdbd;font-size:.76rem;transition:opacity .4s;pointer-events:none}
+.show-hint.fade{opacity:0}
+.show-counter{position:fixed;right:18px;bottom:18px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.6);color:#d8d8d8;font-size:.78rem;pointer-events:none}
+
+@media(max-width:820px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="brand"><span class="dot">▤</span> ntc nppt</div>
+  <span class="file-name" id="fileName">No presentation open</span>
+  <span class="badge fmt hidden" id="fmtBadge"></span>
+  <span class="badge ro" id="modeBadge">Read-only viewer</span>
+  <span class="spacer"></span>
+  <button class="btn edit-only" id="btnSave" disabled title="Save changes to the PPTX file (Ctrl+S)">💾 Save</button>
+  <button class="btn primary" id="btnPlayTop" disabled title="Start slideshow (F5)">▶ Slideshow</button>
+</div>
+
+<div class="ribbon-tabs">
+  <button type="button" class="ribbon-tab active" id="tabHome">Home</button>
+  <button type="button" class="ribbon-tab edit-only" id="tabEdit">Edit</button>
+  <button type="button" class="ribbon-tab" id="tabView">View</button>
+  <button type="button" class="ribbon-tab" id="tabHelp">Help</button>
+</div>
+
+<div class="ribbon" id="ribbon">
+  <div class="ribbon-group" data-tab="home">
+    <div class="ribbon-row">
+      <button class="btn" id="btnRefresh" title="Reload file list">↻ Refresh</button>
+    </div>
+    <div class="ribbon-label">Document</div>
+  </div>
+  <div class="ribbon-group" data-tab="home">
+    <div class="ribbon-row">
+      <button class="btn" id="btnPrev" title="Previous slide (←)" disabled>◀</button>
+      <input type="number" id="slideNum" min="1" value="1" title="Slide number" disabled>
+      <span class="small" id="slideTotal">/ 0</span>
+      <button class="btn" id="btnNext" title="Next slide (→)" disabled>▶</button>
+      <button class="btn" id="btnFirst" title="First slide (Home)" disabled>⏮</button>
+      <button class="btn" id="btnLast" title="Last slide (End)" disabled>⏭</button>
+    </div>
+    <div class="ribbon-label">Slides</div>
+  </div>
+  <div class="ribbon-group" data-tab="home">
+    <div class="ribbon-row">
+      <button class="btn" id="btnZoomOut" title="Zoom out">−</button>
+      <span class="small" id="zoomInfo">Fit</span>
+      <button class="btn" id="btnZoomIn" title="Zoom in">+</button>
+      <button class="btn" id="btnFit" title="Fit slide to window">Fit</button>
+      <button class="btn" id="btn100" title="100% zoom">100%</button>
+    </div>
+    <div class="ribbon-label">Zoom</div>
+  </div>
+  <div class="ribbon-group edit-only" data-tab="edit">
+    <div class="ribbon-row">
+      <button class="btn" id="btnInsertText" title="Add a text box">T Text</button>
+      <button class="btn" id="btnInsertRect" title="Add a rectangle">▭</button>
+      <button class="btn" id="btnInsertRound" title="Add a rounded rectangle">▢</button>
+      <button class="btn" id="btnInsertEllipse" title="Add an ellipse">◯</button>
+      <button class="btn" id="btnInsertTriangle" title="Add a triangle">△</button>
+      <button class="btn" id="btnInsertDiamond" title="Add a diamond">◇</button>
+      <button class="btn" id="btnInsertStar" title="Add a star">★</button>
+      <button class="btn" id="btnInsertLine" title="Add a line">╱</button>
+      <button class="btn" id="btnInsertArrow" title="Add an arrow">➜</button>
+      <button class="btn" id="btnInsertImage" title="Insert an image">🖼 Image</button>
+      <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden">
+    </div>
+    <div class="ribbon-label">Insert</div>
+  </div>
+  <div class="ribbon-group edit-only" data-tab="edit">
+    <div class="ribbon-row">
+      <button class="btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+      <button class="btn" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+      <button class="btn" id="btnDup" title="Duplicate shape (Ctrl+D)" disabled>⧉ Duplicate</button>
+      <button class="btn" id="btnDel" title="Delete shape (Del)" disabled>🗑 Delete</button>
+    </div>
+    <div class="ribbon-label">Edit</div>
+  </div>
+  <div class="ribbon-group edit-only" data-tab="edit">
+    <div class="ribbon-row">
+      <button class="btn" id="btnFront" title="Bring to front" disabled>⤒ Front</button>
+      <button class="btn" id="btnForward" title="Bring forward" disabled>↑ Forward</button>
+      <button class="btn" id="btnBackward" title="Send backward" disabled>↓ Backward</button>
+      <button class="btn" id="btnBack" title="Send to back" disabled>⤓ Back</button>
+    </div>
+    <div class="ribbon-label">Arrange</div>
+  </div>
+  <div class="ribbon-group edit-only" data-tab="edit">
+    <div class="ribbon-row">
+      <button class="btn" id="btnAddSlide" title="Add a blank slide">＋ Slide</button>
+      <button class="btn" id="btnDupSlide" title="Duplicate current slide">⧉ Slide</button>
+      <button class="btn" id="btnDelSlide" title="Delete current slide">🗑 Slide</button>
+      <button class="btn" id="btnMoveSlideLeft" title="Move slide left">← Slide</button>
+      <button class="btn" id="btnMoveSlideRight" title="Move slide right">Slide →</button>
+    </div>
+    <div class="ribbon-label">Slides</div>
+  </div>
+  <div class="ribbon-group" data-tab="view">
+    <div class="ribbon-row">
+      <button class="btn" id="btnPlay" title="Start slideshow (F5)" disabled>▶ Slideshow</button>
+      <button class="btn active" id="btnThumbs" title="Show or hide slide thumbnails">▦ Thumbnails</button>
+    </div>
+    <div class="ribbon-label">Presentation</div>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="side-head">Presentations</div>
+    <div class="side-list" id="fileList"><div class="side-empty">Loading…</div></div>
+    <div class="side-foot" id="rootText"></div>
+  </aside>
+  <section class="work">
+    <div class="stage-scroll" id="stageScroll">
+      <div class="stage-content" id="stageContent">
+        <div class="empty-state">
+          <h2>ntc nppt</h2>
+          <p>Pick a PPTX file from <strong>Presentations</strong>, then press <strong>▶ Slideshow</strong> or use the arrow keys to move through slides.</p>
+          <p>Start the service with <code>serve nppt [dir]</code>. Default port: <code>38537</code>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="filmstrip hidden" id="filmstrip"></div>
+    <div class="help-panel hidden" id="helpPanel">
+      <h2>serve nppt — Help</h2>
+      <p>PowerPoint viewer and editor. Open a <code>.pptx</code> presentation from the served folder, view it, or edit it when the service runs with <code>--allow-write</code>.</p>
+      <h3>Opening files</h3>
+      <ul>
+        <li>Click a presentation in the <strong>Presentations</strong> pane to load it.</li>
+        <li>Use <strong>Refresh</strong> after copying new PPTX files into the folder.</li>
+        <li>Call the service with <code>serve nppt [dir] --allow-write</code>. Default port: <code>38537</code>.</li>
+        <li>Without <code>--allow-write</code>, editing controls are hidden and the server rejects save and upload requests.</li>
+      </ul>
+      <h3>Navigation</h3>
+      <ul>
+        <li><kbd>←</kbd> / <kbd>→</kbd> or <kbd>Page Up</kbd> / <kbd>Page Down</kbd>: previous or next slide.</li>
+        <li><kbd>Space</kbd>: next slide. <kbd>Home</kbd> / <kbd>End</kbd>: first or last slide.</li>
+        <li>Click a thumbnail in the bottom filmstrip to jump to that slide.</li>
+        <li><kbd>F5</kbd>: enter slideshow. <kbd>Esc</kbd>: leave slideshow.</li>
+      </ul>
+      <h3>Editing (with --allow-write)</h3>
+      <ul>
+        <li>Open the <strong>Edit</strong> tab to add text boxes, shapes, lines, arrows and images, and to add, duplicate, delete or reorder slides.</li>
+        <li>Click a shape to select it. Drag to move it. Drag the corner handles to resize, or the top handle to rotate.</li>
+        <li>The right <strong>Inspector</strong> edits position, size, rotation, fill, opacity, stroke, corner radius, shape type, links, text, fonts, colors and alignment.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>S</kbd>: save changes back to the PPTX file. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>: undo or redo.</li>
+        <li><kbd>Delete</kbd>: delete the selected shape. <kbd>Ctrl</kbd>+<kbd>D</kbd>: duplicate it. Arrow keys: nudge it (hold <kbd>Shift</kbd> for 10 px).</li>
+        <li><kbd>Enter</kbd> or double-click: edit text of the selected shape. <kbd>Esc</kbd>: deselect.</li>
+      </ul>
+      <h3>Rendering</h3>
+      <ul>
+        <li>The slide canvas uses the presentation's own 16:9 size, shapes, fills, outlines, rounded corners, images, crops, groups and text styles.</li>
+        <li>Fonts are resolved from the file; Microsoft YaHei, DengXian and Consolas must be installed for the closest match.</li>
+        <li>Saving rewrites slide XML from the model. Theme, masters, layouts, fonts and existing media stay in the file.</li>
+      </ul>
+    </div>
+    <div class="statusbar">
+      <span id="statusText">Ready</span>
+      <span id="slideInfo"></span>
+      <span id="slideMeta"></span>
+      <span class="spacer"></span>
+      <span id="zoomStatus"></span>
+    </div>
+  </section>
+  <aside class="inspector edit-only" id="inspector">
+    <div class="insp-head">Inspector <span id="inspTitle">No selection</span></div>
+    <div class="insp-body">
+      <div class="insp-section" id="slideProps">
+        <h4>Slide</h4>
+        <label>Background color <input type="color" id="slideBg" value="#ffffff"></label>
+        <p class="insp-empty">Click a shape to edit it. Drag shapes on the canvas to move them. Use the handles to resize or rotate.</p>
+      </div>
+      <div class="insp-section hidden" id="shapeProps">
+        <h4>Shape</h4>
+        <div class="insp-grid4">
+          <label>X<input type="number" id="shX" step="0.5"></label>
+          <label>Y<input type="number" id="shY" step="0.5"></label>
+          <label>W<input type="number" id="shW" step="0.5" min="1"></label>
+          <label>H<input type="number" id="shH" step="0.5" min="1"></label>
+        </div>
+        <div class="insp-grid">
+          <label>Shape type<select id="shGeom">
+            <option value="rect">Rectangle</option>
+            <option value="roundRect">Rounded rectangle</option>
+            <option value="ellipse">Ellipse</option>
+            <option value="triangle">Triangle</option>
+            <option value="diamond">Diamond</option>
+            <option value="star5">Star</option>
+            <option value="line">Line</option>
+            <option value="rightArrow">Arrow</option>
+            <option value="hexagon">Hexagon</option>
+            <option value="parallelogram">Parallelogram</option>
+            <option value="trapezoid">Trapezoid</option>
+            <option value="pentagon">Pentagon</option>
+          </select></label>
+          <label>Rotation °<input type="number" id="shRot" step="1"></label>
+        </div>
+        <div class="insp-grid">
+          <label>Fill color<input type="color" id="shFill" value="#4472c4"></label>
+          <label>Fill opacity %<input type="number" id="shFillOpacity" min="0" max="100" step="1" value="100"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="shNoFill"> No fill</label>
+        <div class="insp-grid">
+          <label>Stroke color<input type="color" id="shStroke" value="#2f5597"></label>
+          <label>Stroke width<input type="number" id="shStrokeW" min="0" max="100" step="0.5" value="1"></label>
+        </div>
+        <div class="insp-grid">
+          <label>Corner radius<input type="number" id="shRadius" min="0" step="1" value="0"></label>
+          <label>Link URL<input type="url" id="shLink" placeholder="https://..."></label>
+        </div>
+      </div>
+      <div class="insp-section hidden" id="textProps">
+        <h4>Text</h4>
+        <label>Text (one line per paragraph)<textarea id="txText" rows="5"></textarea></label>
+        <div class="insp-grid">
+          <label>Font<select id="txFont">
+            <option value="Microsoft YaHei">Microsoft YaHei</option>
+            <option value="Calibri">Calibri</option>
+            <option value="DengXian">DengXian</option>
+            <option value="Consolas">Consolas</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+          </select></label>
+          <label>Font size px<input type="number" id="txSize" min="4" max="500" step="0.5"></label>
+        </div>
+        <div class="insp-btns">
+          <button type="button" class="btn tiny" id="txBold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" class="btn tiny" id="txItalic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" class="btn tiny" id="txUnderline" title="Underline (Ctrl+U)"><u>U</u></button>
+          <button type="button" class="btn tiny" id="txAlignLeft" title="Align left">Left</button>
+          <button type="button" class="btn tiny" id="txAlignCenter" title="Align center">Center</button>
+          <button type="button" class="btn tiny" id="txAlignRight" title="Align right">Right</button>
+        </div>
+        <div class="insp-grid">
+          <label>Text color<input type="color" id="txColor" value="#ffffff"></label>
+          <label>Line height<input type="number" id="txLine" step="0.5" min="1"></label>
+        </div>
+      </div>
+      <div class="insp-section hidden" id="imageProps">
+        <h4>Image</h4>
+        <div class="insp-btns">
+          <button type="button" class="btn tiny" id="imgReplace">Replace image</button>
+          <button type="button" class="btn tiny" id="imgResetCrop">Reset crop</button>
+        </div>
+        <input type="file" id="imgReplaceInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden">
+      </div>
+      <div class="insp-section">
+        <h4>Actions</h4>
+        <div class="insp-btns">
+          <button type="button" class="btn tiny" id="inspDup">Duplicate</button>
+          <button type="button" class="btn tiny" id="inspDel">Delete shape</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="show-overlay hidden" id="showOverlay">
+  <div class="show-stage" id="showStage"></div>
+  <div class="show-hint" id="showHint">← → Space · Home / End · Esc to exit</div>
+  <div class="show-counter" id="showCounter"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    files: [],
+    root: '',
+    meta: null,
+    pres: null,
+    current: 0,
+    zoomMode: 'fit',
+    zoomCustom: 1,
+    fitScale: 0.75,
+    show: false,
+    showIndex: 0,
+    showTimer: null,
+    rootText: '',
+    writable: false,
+    selected: -1,
+    undoStack: [],
+    redoStack: [],
+    savedSnapshot: '',
+    activeScale: 1,
+    drag: null,
+    fieldUndoPushed: false,
+    thumbTimer: null,
+  };
+
+  function setStatus(msg, cls){
+    const el = $('statusText');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = cls || '';
+  }
+
+  async function api(url, options){
+    const res = await fetch(url, Object.assign({ cache:'no-store' }, options || {}));
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch(e) {}
+    if (!res.ok){
+      const msg = (data && (data.message || data.error)) || text || ('HTTP ' + res.status);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function fmtSize(n){
+    if (!Number.isFinite(n)) return '';
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+
+  function assetUrl(asset){
+    const path = state.meta ? state.meta.path : '';
+    return '/api/asset?path=' + encodeURIComponent(path) + '&id=' + encodeURIComponent(asset);
+  }
+
+  // ── Slide rendering ────────────────────────────────────────────────
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CLIP_PATHS = {
+    triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+    diamond: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+    star5: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+    rightArrow: 'polygon(0% 30%, 60% 30%, 60% 5%, 100% 50%, 60% 95%, 60% 70%, 0% 70%)',
+    hexagon: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+    parallelogram: 'polygon(22% 0%, 100% 0%, 78% 100%, 0% 100%)',
+    trapezoid: 'polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%)',
+    pentagon: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)',
+  };
+
+  function shapeGeom(sh){
+    if (sh.kind === 'image') return (sh.geom || 'rect').toLowerCase();
+    return (sh.geom || 'rect').toLowerCase();
+  }
+
+  function buildShape(sh, opts){
+    const el = document.createElement('div');
+    el.className = 'shp';
+    if (opts && opts.editable && Number.isInteger(opts.shapeIndex)) el.dataset.shapeIndex = String(opts.shapeIndex);
+    el.style.left = sh.x + 'px';
+    el.style.top = sh.y + 'px';
+    el.style.width = Math.max(0, sh.w) + 'px';
+    el.style.height = Math.max(0, sh.h) + 'px';
+    if (sh.rotation) el.style.transform = 'rotate(' + sh.rotation + 'deg)';
+    const geom = shapeGeom(sh);
+    if (sh.radius && sh.radius > 0) el.style.borderRadius = sh.radius + 'px';
+    if (sh.kind === 'image' && sh.image){
+      el.style.overflow = 'hidden';
+      if (geom === 'ellipse') el.style.borderRadius = '50%';
+      const img = document.createElement('img');
+      img.alt = sh.name || '';
+      img.draggable = false;
+      img.style.position = 'absolute';
+      const c = sh.image.crop;
+      if (c && (c.l || c.r || c.t || c.b)){
+        const fw = Math.max(0.001, 1 - c.l - c.r);
+        const fh = Math.max(0.001, 1 - c.t - c.b);
+        img.style.width = (sh.w / fw) + 'px';
+        img.style.height = (sh.h / fh) + 'px';
+        img.style.left = (-(c.l / fw) * sh.w) + 'px';
+        img.style.top = (-(c.t / fh) * sh.h) + 'px';
+      } else {
+        img.style.width = sh.w + 'px';
+        img.style.height = sh.h + 'px';
+        img.style.left = '0px';
+        img.style.top = '0px';
+      }
+      img.src = assetUrl(sh.image.asset);
+      el.appendChild(img);
+      if (sh.stroke && sh.strokeWidth){
+        el.style.border = sh.strokeWidth + 'px solid ' + sh.stroke;
+      }
+    } else if (geom === 'line'){
+      el.style.background = 'transparent';
+      el.style.border = 'none';
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'geom-svg');
+      const vw = Math.max(1, sh.w), vh = Math.max(1, sh.h);
+      svg.setAttribute('width', String(vw));
+      svg.setAttribute('height', String(vh));
+      svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      svg.style.width = vw + 'px';
+      svg.style.height = vh + 'px';
+      const ln = document.createElementNS(SVG_NS, 'line');
+      ln.setAttribute('x1', '0'); ln.setAttribute('y1', '0');
+      ln.setAttribute('x2', String(sh.w)); ln.setAttribute('y2', String(sh.h));
+      ln.setAttribute('stroke', sh.stroke || '#ffffff');
+      ln.setAttribute('stroke-width', String(sh.strokeWidth || 2));
+      ln.setAttribute('stroke-linecap', 'round');
+      ln.style.pointerEvents = 'stroke';
+      svg.appendChild(ln);
+      el.appendChild(svg);
+    } else {
+      if (sh.fill) el.style.background = sh.fill;
+      if (geom === 'ellipse'){
+        el.style.borderRadius = '50%';
+      } else if (geom === 'roundrect'){
+        if (sh.radius === undefined || sh.radius === null) el.style.borderRadius = (Math.min(sh.w, sh.h) * 0.1667) + 'px';
+      } else if (CLIP_PATHS[geom]){
+        el.style.clipPath = CLIP_PATHS[geom];
+      }
+      if (sh.stroke && sh.strokeWidth && geom !== 'line'){
+        el.style.border = sh.strokeWidth + 'px solid ' + sh.stroke;
+      }
+    }
+    if (sh.text){
+      el.appendChild(buildTextBox(sh.text, opts));
+    }
+    return el;
+  }
+
+  const fontMetricCache = {};
+  let fontMetricCtx = null;
+  function fontMetrics(family, size, bold){
+    const key = family + '|' + size + '|' + (bold ? 1 : 0);
+    if (fontMetricCache[key]) return fontMetricCache[key];
+    if (!fontMetricCtx) fontMetricCtx = document.createElement('canvas').getContext('2d');
+    const clean = String(family || 'sans-serif').split(',')[0].replace(/["']/g, '').trim() || 'sans-serif';
+    fontMetricCtx.font = (bold ? '700 ' : '400 ') + size + 'px "' + clean + '"';
+    const m = fontMetricCtx.measureText('Hg');
+    const res = {
+      a: m.fontBoundingBoxAscent || size * 0.8,
+      d: m.fontBoundingBoxDescent || size * 0.2,
+    };
+    fontMetricCache[key] = res;
+    return res;
+  }
+
+  // Consolas advances differ slightly between PowerPoint and Chromium at a
+  // few point sizes. Keep the measured per-character correction.
+  function consolasTracking(family, size){
+    if (!/consolas/i.test(String(family || ''))) return 0;
+    if (size < 20) return 0.065;
+    if (size < 24) return -0.063;
+    if (size < 30) return 0;
+    return -0.024;
+  }
+
+  function buildTextBox(tb, opts){
+    const box = document.createElement('div');
+    box.className = 'txt';
+    box.style.padding = [tb.insetTop || 0, tb.insetRight || 0, tb.insetBottom || 0, tb.insetLeft || 0]
+      .map(v => v + 'px').join(' ');
+    box.style.justifyContent = tb.anchor === 'middle' ? 'center' : (tb.anchor === 'bottom' ? 'flex-end' : 'flex-start');
+    if (!tb.wrap){
+      box.style.whiteSpace = 'pre';
+    } else {
+      box.style.whiteSpace = 'pre-wrap';
+      box.style.overflowWrap = 'break-word';
+      box.style.wordBreak = 'normal';
+    }
+    (tb.paragraphs || []).forEach((par) => {
+      const p = document.createElement('div');
+      p.className = 'par';
+      p.style.textAlign = par.align || 'left';
+      p.style.lineHeight = (par.lineHeight || 0) + 'px';
+      if (par.latinLnBrk){
+        p.style.wordBreak = 'break-all';
+        p.style.marginRight = '0.5px';
+      }
+      if (par.spaceBefore) p.style.marginTop = par.spaceBefore + 'px';
+      if (par.spaceAfter) p.style.marginBottom = par.spaceAfter + 'px';
+      // Match the paragraph strut to the largest run so the line box height
+      // stays exactly at lineHeight (browser inline metrics otherwise differ).
+      const runs = par.runs || [];
+      let baseRun = null;
+      runs.forEach((r) => {
+        const rs = r.size || 0, bs = baseRun ? (baseRun.size || 0) : -1;
+        const blankR = !String(r.text || '').trim(), blankB = baseRun ? !String(baseRun.text || '').trim() : true;
+        if (!baseRun || rs > bs || (rs === bs && blankB && !blankR)) baseRun = r;
+      });
+      if (baseRun){
+        p.style.fontSize = (baseRun.size || 0) + 'px';
+        p.style.fontFamily = (baseRun.font || 'sans-serif') + ', sans-serif';
+        // PowerPoint places the first baseline at a font-specific fraction of
+        // the line box. Shift the paragraph so glyphs match that baseline.
+        const L = par.lineHeight || 0, F = baseRun.size || 0;
+        if (L > 0 && F > 0 && runs.some((r) => String(r.text || '').trim())){
+          const fam = String(baseRun.font || '').split(',')[0].replace(/["']/g, '').trim();
+          const fm = fontMetrics(fam, F, !!baseRun.bold);
+          const chromeBaseline = (L - (fm.a + fm.d)) / 2 + fm.a;
+          const pptBaseline = /consolas/i.test(fam) ? 0.75 * L : 0.088 * F + 0.7215 * L;
+          const delta = pptBaseline - chromeBaseline;
+          if (Math.abs(delta) > 0.05){
+            p.style.position = 'relative';
+            p.style.top = delta.toFixed(2) + 'px';
+          }
+        }
+      }
+      runs.forEach((run) => {
+        let node;
+        const interactiveLink = !!(run.link && opts && opts.interactive && !opts.editable);
+        if (interactiveLink){
+          node = document.createElement('a');
+          node.href = run.link;
+          node.target = '_blank';
+          node.rel = 'noopener noreferrer';
+        } else {
+          node = document.createElement('span');
+        }
+        node.style.fontFamily = (run.font || 'sans-serif') + ', sans-serif';
+        node.style.fontSize = (run.size || 0) + 'px';
+        node.style.fontWeight = run.bold ? '700' : '400';
+        node.style.fontStyle = run.italic ? 'italic' : 'normal';
+        node.style.color = run.color || '#000000';
+        if (run.underline || run.link) node.style.textDecoration = 'underline';
+        const trackFix = consolasTracking(run.font, run.size || 0);
+        if (run.spacing || trackFix) node.style.letterSpacing = ((run.spacing || 0) + trackFix).toFixed(3) + 'px';
+        node.textContent = run.text;
+        p.appendChild(node);
+      });
+      box.appendChild(p);
+    });
+    return box;
+  }
+
+  function buildSlideCanvas(slide, opts){
+    const canvas = document.createElement('div');
+    canvas.className = 'slide-canvas';
+    canvas.style.width = state.pres.width + 'px';
+    canvas.style.height = state.pres.height + 'px';
+    canvas.style.background = slide.background || '#ffffff';
+    (slide.shapes || []).forEach((sh, idx) => canvas.appendChild(buildShape(sh, Object.assign({}, opts || {}, { shapeIndex: idx }))));
+    if (opts && opts.editable){
+      if (state.selected >= 0 && state.selected < (slide.shapes || []).length){
+        const sh = slide.shapes[state.selected];
+        const box = document.createElement('div');
+        box.className = 'sel-box';
+        box.id = 'selBox';
+        box.style.left = sh.x + 'px';
+        box.style.top = sh.y + 'px';
+        box.style.width = Math.max(0, sh.w) + 'px';
+        box.style.height = Math.max(0, sh.h) + 'px';
+        if (sh.rotation) box.style.transform = 'rotate(' + sh.rotation + 'deg)';
+        const line = document.createElement('div');
+        line.className = 'rot-line'; box.appendChild(line);
+        ['nw','ne','sw','se','rot'].forEach((dir) => {
+          const h = document.createElement('div');
+          h.className = 'sel-handle ' + (dir === 'rot' ? 'handle-rot' : ('handle-' + dir));
+          h.dataset.handle = dir;
+          box.appendChild(h);
+        });
+        canvas.appendChild(box);
+      }
+      canvas.addEventListener('pointerdown', onCanvasPointerDown);
+      canvas.addEventListener('dblclick', (ev) => {
+        const t = ev.target;
+        if (t && t.closest && t.closest('.shp')){
+          const idx = Number(t.closest('.shp').dataset.shapeIndex);
+          if (Number.isInteger(idx) && state.selected === idx){
+            const sh = currentShape();
+            if (sh && sh.text){
+              const ta = $('txText');
+              if (ta){ ta.focus(); ta.select(); }
+            }
+          }
+        }
+      });
+    }
+    return canvas;
+  }
+
+  function makeScaledSlide(slide, scale, opts){
+    const frame = document.createElement('div');
+    frame.className = 'slide-frame';
+    frame.style.width = (state.pres.width * scale) + 'px';
+    frame.style.height = (state.pres.height * scale) + 'px';
+    const canvas = buildSlideCanvas(slide, opts);
+    canvas.style.transform = 'scale(' + scale + ')';
+    frame.appendChild(canvas);
+    return frame;
+  }
+
+  function computeFitScale(){
+    const scroll = $('stageScroll');
+    const W = (scroll.clientWidth || 800) - 36;
+    const H = (scroll.clientHeight || 500) - 36;
+    const fitW = W / state.pres.width;
+    const fitH = H / state.pres.height;
+    return Math.max(0.05, Math.min(fitW, fitH));
+  }
+
+  function activeScale(){
+    if (state.zoomMode === 'fit') return state.fitScale;
+    if (state.zoomMode === '100') return 1;
+    return state.zoomCustom;
+  }
+
+  function updateZoomUI(){
+    const scale = activeScale();
+    const pct = Math.round(scale * 100) + '%';
+    $('zoomInfo').textContent = state.zoomMode === 'fit' ? ('Fit ' + pct) : pct;
+    $('zoomStatus').textContent = state.pres ? (pct + ' · ' + Math.round(state.pres.width) + ' × ' + Math.round(state.pres.height)) : '';
+  }
+
+  function renderStage(){
+    const host = $('stageContent');
+    if (!host) return;
+    if (!state.pres || !state.pres.slides || !state.pres.slides.length){
+      $('btnPrev').disabled = true; $('btnNext').disabled = true;
+      $('btnFirst').disabled = true; $('btnLast').disabled = true;
+      $('slideNum').disabled = true;
+      return;
+    }
+    state.fitScale = computeFitScale();
+    if (state.zoomMode === 'fit') state.zoomCustom = state.fitScale;
+    const scale = activeScale();
+    state.activeScale = scale;
+    if (state.selected >= state.pres.slides[state.current].shapes.length) state.selected = -1;
+    const slide = state.pres.slides[state.current];
+    host.innerHTML = '';
+    host.appendChild(makeScaledSlide(slide, scale, { interactive: true, editable: state.writable }));
+    updateZoomUI();
+    updateEditUI();
+  }
+
+  function updateNavUI(){
+    const total = state.pres ? state.pres.slides.length : 0;
+    const cur = total ? state.current + 1 : 0;
+    $('slideInfo').textContent = total ? ('Slide ' + cur + ' / ' + total) : '';
+    $('slideTotal').textContent = '/ ' + total;
+    $('slideNum').value = cur || 1;
+    $('slideNum').max = total || 1;
+    const has = total > 1;
+    $('btnPrev').disabled = !has;
+    $('btnNext').disabled = !has;
+    $('btnFirst').disabled = !has;
+    $('btnLast').disabled = !has;
+    $('slideNum').disabled = !total;
+    $('btnPlay').disabled = !total;
+    $('btnPlayTop').disabled = !total;
+    const slide = (state.pres && total) ? state.pres.slides[state.current] : null;
+    $('slideMeta').textContent = slide ? ((slide.shapes || []).length + ' shapes') : '';
+  }
+
+  function updateThumbActive(){
+    const strip = $('filmstrip');
+    if (!strip) return;
+    Array.from(strip.querySelectorAll('.thumb')).forEach((el) => {
+      const idx = Number(el.dataset.idx);
+      const active = idx === state.current;
+      el.classList.toggle('active', active);
+      if (active && el.scrollIntoView){
+        try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch(e){}
+      }
+    });
+  }
+
+  function selectSlide(index, opts){
+    if (!state.pres || !state.pres.slides.length) return;
+    const n = state.pres.slides.length;
+    const next = Math.max(0, Math.min(n - 1, index));
+    if (next === state.current && !(opts && opts.force)) return;
+    state.current = next;
+    state.selected = -1;
+    state.fieldUndoPushed = false;
+    renderStage();
+    updateNavUI();
+    updateThumbActive();
+    syncInspector();
+    if (state.show) { state.showIndex = next; renderShow(); }
+  }
+
+  function nextSlide(){
+    if (!state.pres) return;
+    const n = state.pres.slides.length;
+    if (n) selectSlide((state.current + 1) % n);
+  }
+  function prevSlide(){
+    if (!state.pres) return;
+    const n = state.pres.slides.length;
+    if (n) selectSlide((state.current - 1 + n) % n);
+  }
+
+  function renderThumbs(){
+    const strip = $('filmstrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+    if (!state.pres || !state.pres.slides || !state.pres.slides.length) return;
+    const scale = 160 / state.pres.width;
+    state.pres.slides.forEach((slide, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'thumb';
+      btn.dataset.idx = String(idx);
+      btn.title = 'Slide ' + (idx + 1);
+      const box = document.createElement('div');
+      box.className = 'thumb-box';
+      box.style.width = Math.round(state.pres.width * scale) + 'px';
+      box.style.height = Math.round(state.pres.height * scale) + 'px';
+      box.appendChild(makeScaledSlide(slide, scale, { interactive: false }));
+      const num = document.createElement('span');
+      num.className = 'thumb-num';
+      num.textContent = String(idx + 1);
+      btn.appendChild(box);
+      btn.appendChild(num);
+      btn.addEventListener('click', () => selectSlide(idx));
+      strip.appendChild(btn);
+    });
+    updateThumbActive();
+  }
+
+  // ── Slideshow ──────────────────────────────────────────────────────
+  function renderShow(){
+    if (!state.show || !state.pres || !state.pres.slides.length) return;
+    state.showIndex = Math.max(0, Math.min(state.pres.slides.length - 1, state.showIndex));
+    const W = window.innerWidth - 24;
+    const H = window.innerHeight - 24;
+    const scale = Math.max(0.05, Math.min(W / state.pres.width, H / state.pres.height));
+    const host = $('showStage');
+    host.innerHTML = '';
+    host.appendChild(makeScaledSlide(state.pres.slides[state.showIndex], scale, { interactive: true }));
+    $('showCounter').textContent = (state.showIndex + 1) + ' / ' + state.pres.slides.length;
+  }
+
+  function enterShow(){
+    if (!state.pres || !state.pres.slides.length) return;
+    state.show = true;
+    state.showIndex = state.current;
+    $('showOverlay').classList.remove('hidden');
+    const hint = $('showHint');
+    hint.classList.remove('fade');
+    if (state.showTimer) clearTimeout(state.showTimer);
+    state.showTimer = setTimeout(() => hint.classList.add('fade'), 2200);
+    const overlay = $('showOverlay');
+    if (overlay.requestFullscreen){
+      try { overlay.requestFullscreen().catch(() => {}); } catch(e){}
+    }
+    renderShow();
+  }
+
+  function exitShow(exitFullscreen){
+    if (!state.show) return;
+    state.show = false;
+    state.current = state.showIndex;
+    $('showOverlay').classList.add('hidden');
+    if (state.showTimer){ clearTimeout(state.showTimer); state.showTimer = null; }
+    if (exitFullscreen !== false && document.fullscreenElement === $('showOverlay')){
+      try { document.exitFullscreen().catch(() => {}); } catch(e){}
+    }
+    renderStage();
+    updateNavUI();
+    updateThumbActive();
+  }
+
+  function showStep(delta){
+    if (!state.pres) return;
+    const n = state.pres.slides.length;
+    if (!n) return;
+    state.showIndex = (state.showIndex + delta + n) % n;
+    renderShow();
+    state.current = state.showIndex;
+    updateNavUI();
+    updateThumbActive();
+  }
+
+  // ── Zoom ───────────────────────────────────────────────────────────
+  function setZoomMode(mode){
+    if (!state.pres) return;
+    if (mode === 'fit'){
+      state.zoomMode = 'fit';
+    } else if (mode === '100'){
+      state.zoomMode = '100';
+    }
+    renderStage();
+  }
+  function zoomStep(dir){
+    if (!state.pres) return;
+    const base = activeScale();
+    const factor = dir > 0 ? 1.15 : 1 / 1.15;
+    const next = Math.max(0.1, Math.min(3, base * factor));
+    state.zoomMode = 'custom';
+    state.zoomCustom = next;
+    renderStage();
+  }
+
+  // ── Editing ────────────────────────────────────────────────────────
+  function currentSlide(){
+    if (!state.pres || !state.pres.slides.length) return null;
+    return state.pres.slides[state.current] || null;
+  }
+  function currentShape(){
+    const sl = currentSlide();
+    if (!sl || state.selected < 0 || state.selected >= sl.shapes.length) return null;
+    return sl.shapes[state.selected];
+  }
+  function snapshot(){ return JSON.stringify(state.pres); }
+  function isDirty(){ return !!state.pres && snapshot() !== state.savedSnapshot; }
+  function newId(){ return 'shp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+
+  function parseColor(color){
+    const s = String(color || '').trim();
+    if (s.startsWith('#')){
+      let h = s.slice(1);
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      if (h.length !== 6 && h.length !== 8) return {r:0,g:0,b:0,a:1,hex:'#000000'};
+      const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      const a = h.length === 8 ? parseInt(h.slice(6,8),16) / 255 : 1;
+      return {r,g,b,a,hex:'#' + h.slice(0,6).toLowerCase()};
+    }
+    const m = s.match(/^rgba?\(([^)]+)\)$/i);
+    if (m){
+      const p = m[1].split(',').map(x => parseFloat(x.trim()));
+      if (p.length >= 3 && p.slice(0,3).every(Number.isFinite)){
+        const r = Math.max(0, Math.min(255, Math.round(p[0])));
+        const g = Math.max(0, Math.min(255, Math.round(p[1])));
+        const b = Math.max(0, Math.min(255, Math.round(p[2])));
+        const a = p.length > 3 && Number.isFinite(p[3]) ? Math.max(0, Math.min(1, p[3])) : 1;
+        const hex = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+        return {r,g,b,a,hex};
+      }
+    }
+    return {r:255,g:255,b:255,a:1,hex:'#ffffff'};
+  }
+  function toHex6(color){ return parseColor(color).hex; }
+  function makeColor(hex, opacityPct){
+    const p = parseColor(hex);
+    const a = Math.max(0, Math.min(1, opacityPct === undefined ? p.a : opacityPct / 100));
+    if (a >= 0.999) return p.hex;
+    return 'rgba(' + p.r + ',' + p.g + ',' + p.b + ',' + Number(a.toFixed(3)) + ')';
+  }
+  function contrastColor(bg){
+    const c = parseColor(bg || '#ffffff');
+    const lum = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+    return lum > 0.55 ? '#1f1f1f' : '#ffffff';
+  }
+  function slideBackdropColor(slide){
+    if (!slide) return '#ffffff';
+    if (slide.background) return slide.background;
+    const W = state.pres ? state.pres.width : 1280;
+    const H = state.pres ? state.pres.height : 720;
+    const shapes = slide.shapes || [];
+    for (let i = shapes.length - 1; i >= 0; i--){
+      const s = shapes[i];
+      if (s.kind === 'shape' && s.fill && !s.text && s.x <= W * 0.05 && s.y <= H * 0.05 && s.w >= W * 0.9 && s.h >= H * 0.9){
+        return s.fill;
+      }
+    }
+    return '#ffffff';
+  }
+
+  function pushUndo(){
+    if (!state.pres) return;
+    state.undoStack.push(snapshot());
+    if (state.undoStack.length > 50) state.undoStack.shift();
+    state.redoStack = [];
+    updateEditUI();
+  }
+  function undo(){
+    if (!state.undoStack.length || !state.pres) return;
+    state.redoStack.push(snapshot());
+    state.pres = JSON.parse(state.undoStack.pop());
+    afterHistory();
+    setStatus('Undo', '');
+  }
+  function redo(){
+    if (!state.redoStack.length || !state.pres) return;
+    state.undoStack.push(snapshot());
+    state.pres = JSON.parse(state.redoStack.pop());
+    afterHistory();
+    setStatus('Redo', '');
+  }
+  function afterHistory(){
+    if (!state.pres || !state.pres.slides.length) return;
+    state.current = Math.max(0, Math.min(state.pres.slides.length - 1, state.current));
+    if (state.selected >= state.pres.slides[state.current].shapes.length) state.selected = -1;
+    renderStage();
+    renderThumbs();
+    updateNavUI();
+    syncInspector();
+    updateEditUI();
+  }
+  function afterChange(opts){
+    if (!state.pres || !state.pres.slides.length) return;
+    state.pres.slides.forEach((s, i) => { s.index = i + 1; });
+    if (state.selected >= state.pres.slides[state.current].shapes.length) state.selected = -1;
+    renderStage();
+    if (!(opts && opts.thumbs === false)) renderThumbs();
+    else {
+      if (state.thumbTimer) clearTimeout(state.thumbTimer);
+      state.thumbTimer = setTimeout(() => { state.thumbTimer = null; renderThumbs(); }, 350);
+    }
+    updateNavUI();
+    syncInspector();
+    updateEditUI();
+    updateDirtyUI();
+  }
+  function mutate(fn, opts){
+    if (!state.writable || !state.pres) return;
+    pushUndo();
+    fn();
+    afterChange(opts);
+  }
+  function updateDirtyUI(){
+    const dirty = isDirty();
+    const name = state.meta ? state.meta.name : 'ntc nppt';
+    document.title = name + (dirty ? ' *' : '') + ' — ntc nppt';
+    const save = $('btnSave');
+    if (save) save.disabled = !(state.writable && state.pres);
+  }
+  function updateEditUI(){
+    if (!state.writable) return;
+    const sh = currentShape();
+    const slide = currentSlide();
+    if ($('btnUndo')) $('btnUndo').disabled = !state.undoStack.length;
+    if ($('btnRedo')) $('btnRedo').disabled = !state.redoStack.length;
+    const has = !!sh;
+    ['btnDup','btnDel','btnFront','btnForward','btnBackward','btnBack','inspDup','inspDel'].forEach((id) => {
+      const el = $(id);
+      if (el) el.disabled = !has;
+    });
+    if ($('btnDelSlide')) $('btnDelSlide').disabled = !(slide && state.pres && state.pres.slides.length > 1);
+    if ($('btnMoveSlideLeft')) $('btnMoveSlideLeft').disabled = state.current <= 0;
+    if ($('btnMoveSlideRight')) $('btnMoveSlideRight').disabled = !state.pres || state.current >= state.pres.slides.length - 1;
+    updateDirtyUI();
+  }
+
+  function selectShape(idx){
+    if (!state.pres) return;
+    state.selected = idx;
+    state.fieldUndoPushed = false;
+    renderStage();
+    syncInspector();
+    updateEditUI();
+  }
+  function syncInspector(){
+    if (!state.writable) return;
+    const slide = currentSlide();
+    const sh = currentShape();
+    if ($('slideBg')) $('slideBg').value = slide ? toHex6(slide.background || '#ffffff') : '#ffffff';
+    const shapeProps = $('shapeProps'), textProps = $('textProps'), imageProps = $('imageProps'), slideProps = $('slideProps');
+    if (!shapeProps) return;
+    shapeProps.classList.toggle('hidden', !sh);
+    slideProps.classList.toggle('hidden', !!sh);
+    textProps.classList.toggle('hidden', !(sh && sh.text));
+    imageProps.classList.toggle('hidden', !(sh && sh.kind === 'image'));
+    $('inspTitle').textContent = sh ? (sh.name || (sh.kind === 'image' ? 'Image' : (sh.geom || 'Shape'))) : (slide ? ('Slide ' + (state.current + 1)) : 'No selection');
+    if (!sh) return;
+    $('shX').value = Number(sh.x.toFixed(2));
+    $('shY').value = Number(sh.y.toFixed(2));
+    $('shW').value = Number(sh.w.toFixed(2));
+    $('shH').value = Number(sh.h.toFixed(2));
+    $('shRot').value = Number((sh.rotation || 0).toFixed(1));
+    $('shGeom').value = (sh.geom || 'rect');
+    if ($('shGeom').selectedIndex < 0) $('shGeom').value = 'rect';
+    const fill = parseColor(sh.fill || '#4472c4');
+    $('shFill').value = fill.hex;
+    $('shFillOpacity').value = Math.round(fill.a * 100);
+    $('shFillOpacity').disabled = !sh.fill;
+    $('shNoFill').checked = !sh.fill;
+    const stroke = parseColor(sh.stroke || '#2f5597');
+    $('shStroke').value = stroke.hex;
+    $('shStrokeW').value = sh.strokeWidth === undefined || sh.strokeWidth === null ? 0 : Number(sh.strokeWidth.toFixed(2));
+    $('shRadius').value = Math.round(sh.radius || 0);
+    $('shLink').value = sh.link || '';
+    if (sh.text){
+      const pars = sh.text.paragraphs || [];
+      $('txText').value = pars.map(p => (p.runs || []).map(r => r.text || '').join('')).join('\n');
+      const p0 = pars[0];
+      const r0 = (p0 && p0.runs && p0.runs[0]) || {font:'Microsoft YaHei', size:24, color:'#ffffff'};
+      const fam = String(r0.font || 'Microsoft YaHei').split(',')[0].replace(/["']/g, '').trim();
+      const fontSel = $('txFont');
+      if (!Array.from(fontSel.options).some(o => o.value === fam)){
+        const opt = document.createElement('option'); opt.value = fam; opt.textContent = fam; fontSel.appendChild(opt);
+      }
+      fontSel.value = fam;
+      $('txSize').value = Number((r0.size || 24).toFixed(2));
+      $('txColor').value = toHex6(r0.color || '#ffffff');
+      $('txBold').classList.toggle('active', !!r0.bold);
+      $('txItalic').classList.toggle('active', !!r0.italic);
+      $('txUnderline').classList.toggle('active', !!r0.underline);
+      const align = (p0 && p0.align) || 'left';
+      $('txAlignLeft').classList.toggle('active', align === 'left');
+      $('txAlignCenter').classList.toggle('active', align === 'center');
+      $('txAlignRight').classList.toggle('active', align === 'right');
+      $('txLine').value = Number((p0 && p0.lineHeight ? p0.lineHeight : (r0.size || 24) * 1.2).toFixed(2));
+    }
+  }
+
+  function addTextShape(){
+    const slide = currentSlide();
+    const w = 360, h = 96;
+    const x = Math.round((state.pres.width - w) / 2 + (slide.shapes.length % 5) * 14);
+    const y = Math.round((state.pres.height - h) / 2 + (slide.shapes.length % 5) * 14);
+    const color = contrastColor(slideBackdropColor(slide));
+    const sh = {
+      id: newId(), name: 'TextBox', kind: 'shape', geom: 'rect', x, y, w, h, rotation: 0,
+      radius: null, fill: null, stroke: null, strokeWidth: null, link: null, image: null,
+      text: {
+        insetLeft: 4, insetTop: 2, insetRight: 4, insetBottom: 2, wrap: true, anchor: 'top',
+        paragraphs: [{
+          align: 'left', lineHeight: 38.4, latinLnBrk: false,
+          runs: [{ text: 'Text', font: 'Microsoft YaHei', size: 32, bold: false, italic: false, underline: false, color }],
+        }],
+      },
+    };
+    mutate(() => { slide.shapes.push(sh); state.selected = slide.shapes.length - 1; });
+  }
+
+  function addShapeGeom(geom){
+    const slide = currentSlide();
+    let w = 180, h = 120, x = Math.round((state.pres.width - w) / 2), y = Math.round((state.pres.height - h) / 2);
+    if (geom === 'line'){ w = 220; h = 0; }
+    if (geom === 'rightArrow'){ w = 200; h = 96; }
+    x += (slide.shapes.length % 5) * 14;
+    y += (slide.shapes.length % 5) * 14;
+    const sh = {
+      id: newId(), name: ({ rightArrow:'Arrow', roundRect:'Rounded Rectangle', star5:'Star' })[geom] || (geom.charAt(0).toUpperCase() + geom.slice(1)),
+      kind: 'shape', geom, x, y, w, h, rotation: 0,
+      radius: geom === 'roundRect' ? 14 : null,
+      fill: geom === 'line' ? null : '#4472c4',
+      stroke: geom === 'line' ? '#e06a45' : '#2f5597',
+      strokeWidth: geom === 'line' ? 3 : 1,
+      link: null, image: null, text: null,
+    };
+    mutate(() => { slide.shapes.push(sh); state.selected = slide.shapes.length - 1; });
+  }
+
+  function duplicateSelectedShape(){
+    const slide = currentSlide(), sh = currentShape();
+    if (!slide || !sh) return;
+    const copy = JSON.parse(JSON.stringify(sh));
+    copy.id = newId();
+    copy.name = (copy.name || 'Shape') + ' copy';
+    copy.x = copy.x + 18; copy.y = copy.y + 18;
+    mutate(() => { slide.shapes.splice(state.selected + 1, 0, copy); state.selected += 1; });
+  }
+  function deleteSelectedShape(){
+    const slide = currentSlide();
+    if (!slide || state.selected < 0) return;
+    mutate(() => { slide.shapes.splice(state.selected, 1); state.selected = Math.min(state.selected, slide.shapes.length - 1); });
+  }
+  function arrangeSelected(mode){
+    const slide = currentSlide();
+    if (!slide || state.selected < 0) return;
+    const i = state.selected, n = slide.shapes.length;
+    let j = i;
+    if (mode === 'front') j = n - 1;
+    else if (mode === 'back') j = 0;
+    else if (mode === 'forward') j = Math.min(n - 1, i + 1);
+    else if (mode === 'backward') j = Math.max(0, i - 1);
+    if (j === i) return;
+    mutate(() => {
+      const [item] = slide.shapes.splice(i, 1);
+      slide.shapes.splice(j, 0, item);
+      state.selected = j;
+    });
+  }
+
+  function addBlankSlide(){
+    if (!state.pres) return;
+    mutate(() => {
+      const cur = state.pres.slides[state.current];
+      const bg = slideBackdropColor(cur);
+      const idx = state.current + 1;
+      state.pres.slides.splice(idx, 0, { index: idx + 1, background: bg, shapes: [] });
+      state.current = idx; state.selected = -1;
+    });
+  }
+  function duplicateSlide(){
+    if (!state.pres) return;
+    mutate(() => {
+      const cur = state.pres.slides[state.current];
+      const copy = JSON.parse(JSON.stringify(cur));
+      const idx = state.current + 1;
+      state.pres.slides.splice(idx, 0, copy);
+      state.current = idx; state.selected = -1;
+    });
+  }
+  function deleteSlide(){
+    if (!state.pres) return;
+    if (state.pres.slides.length <= 1){ setStatus('A presentation needs at least one slide', 'warn'); return; }
+    mutate(() => {
+      state.pres.slides.splice(state.current, 1);
+      state.current = Math.max(0, Math.min(state.pres.slides.length - 1, state.current));
+      state.selected = -1;
+    });
+  }
+  function moveSlide(dir){
+    if (!state.pres) return;
+    const to = state.current + dir;
+    if (to < 0 || to >= state.pres.slides.length) return;
+    mutate(() => {
+      const arr = state.pres.slides;
+      const [item] = arr.splice(state.current, 1);
+      arr.splice(to, 0, item);
+      state.current = to; state.selected = -1;
+    });
+  }
+
+  function applyTextEdit(value){
+    const sh = currentShape();
+    if (!sh || !sh.text) return;
+    const tb = sh.text;
+    const oldPars = tb.paragraphs || [];
+    const basePar = oldPars[0] || { align:'left', lineHeight:24*1.2, runs:[] };
+    const baseRun = (basePar.runs && basePar.runs[0]) || { font:'Microsoft YaHei', size:24, bold:false, italic:false, underline:false, color:'#ffffff' };
+    const lines = String(value).split(/\r?\n/);
+    tb.paragraphs = lines.map((line, i) => {
+      const src = oldPars[i] || basePar;
+      const runSrc = (src.runs && src.runs[0]) || baseRun;
+      return {
+        align: src.align || basePar.align || 'left',
+        lineHeight: src.lineHeight || basePar.lineHeight || ((baseRun.size || 24) * 1.2),
+        spaceBefore: src.spaceBefore || 0,
+        spaceAfter: src.spaceAfter || 0,
+        latinLnBrk: !!src.latinLnBrk,
+        runs: [Object.assign({}, runSrc, {
+          text: line === '' ? ' ' : line,
+          bold: !!runSrc.bold, italic: !!runSrc.italic, underline: !!runSrc.underline,
+        })],
+      };
+    });
+  }
+  function styleAllTextRuns(sh, fn){
+    if (!sh || !sh.text) return;
+    (sh.text.paragraphs || []).forEach((p) => (p.runs || []).forEach((r) => fn(r, p)));
+  }
+
+  async function uploadImageFile(file, replace){
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase().replace('jpeg','jpg');
+    if (!['png','jpg','gif','webp'].includes(ext)){
+      setStatus('Use PNG, JPG, GIF or WebP images', 'err');
+      return;
+    }
+    setStatus('Uploading image…');
+    try {
+      const data = await api('/api/upload?path=' + encodeURIComponent(state.meta.path) + '&ext=' + encodeURIComponent(ext), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      });
+      const asset = data.id;
+      const dims = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve({ w: im.naturalWidth || 400, h: im.naturalHeight || 300 });
+        im.onerror = () => resolve({ w: 400, h: 300 });
+        im.src = assetUrl(asset);
+      });
+      const sh = currentShape();
+      if (replace && sh && sh.kind === 'image'){
+        mutate(() => { sh.image.asset = asset; sh.image.crop = null; });
+      } else {
+        const slide = currentSlide();
+        const maxW = state.pres.width * 0.5, maxH = state.pres.height * 0.5;
+        const k = Math.min(1, maxW / dims.w, maxH / dims.h);
+        const w = Math.max(20, Math.round(dims.w * k)), h = Math.max(20, Math.round(dims.h * k));
+        const item = {
+          id: newId(), name: file.name || 'Image', kind: 'image', geom: 'rect',
+          x: Math.round((state.pres.width - w) / 2), y: Math.round((state.pres.height - h) / 2),
+          w, h, rotation: 0, radius: null, fill: null, stroke: null, strokeWidth: null, link: null,
+          image: { asset, crop: null }, text: null,
+        };
+        mutate(() => { slide.shapes.push(item); state.selected = slide.shapes.length - 1; });
+      }
+      setStatus('Image inserted', 'ok');
+    } catch(e){
+      setStatus('Image upload failed: ' + e.message, 'err');
+    }
+  }
+
+  async function savePresentation(){
+    if (!state.writable || !state.pres || !state.meta) return;
+    if (state.show) exitShow(false);
+    setStatus('Saving ' + state.meta.name + '…');
+    try {
+      await api('/api/save?path=' + encodeURIComponent(state.meta.path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ presentation: state.pres }),
+      });
+      const savedPath = state.meta.path;
+      const cur = state.current;
+      await loadPresentation(savedPath);
+      selectSlide(Math.min(cur, state.pres.slides.length - 1), { force: true });
+      setStatus('Saved ' + savedPath, 'ok');
+      await loadFiles();
+      renderFileList();
+    } catch(e){
+      setStatus('Save failed: ' + e.message, 'err');
+    }
+  }
+
+  function nudgeSelected(dx, dy){
+    const sh = currentShape();
+    if (!sh || !state.writable) return;
+    mutate(() => {
+      sh.x = Math.round((sh.x + dx) * 10) / 10;
+      sh.y = Math.round((sh.y + dy) * 10) / 10;
+    }, { thumbs: false });
+  }
+
+  function beginFieldUndo(){
+    if (!state.fieldUndoPushed){ pushUndo(); state.fieldUndoPushed = true; }
+  }
+  function resetFieldUndo(){ state.fieldUndoPushed = false; }
+
+  function setShapeField(id, fn){
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      const sh = currentShape();
+      if (!sh) return;
+      mutate(() => fn(sh, el));
+    });
+  }
+
+  function applyShapeInspectorBindings(){
+    setShapeField('shX', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)) sh.x = v; });
+    setShapeField('shY', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)) sh.y = v; });
+    setShapeField('shW', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v) && v >= 1) sh.w = v; });
+    setShapeField('shH', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)) sh.h = Math.max(sh.geom === 'line' ? 0 : 1, v); });
+    setShapeField('shRot', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)) sh.rotation = v; });
+    setShapeField('shGeom', (sh, el) => { sh.geom = el.value || 'rect'; if (sh.geom === 'roundRect' && !(sh.radius > 0)) sh.radius = 14; });
+    setShapeField('shFill', (sh, el) => { const op = parseFloat($('shFillOpacity').value); sh.fill = makeColor(el.value, Number.isFinite(op) ? op : 100); });
+    setShapeField('shFillOpacity', (sh, el) => { if (!sh.fill) return; const v = Math.max(0, Math.min(100, parseFloat(el.value) || 0)); sh.fill = makeColor(toHex6(sh.fill), v); });
+    setShapeField('shNoFill', (sh, el) => { if (el.checked) sh.fill = null; else if (!sh.fill) sh.fill = makeColor($('shFill').value, 100); });
+    setShapeField('shStroke', (sh, el) => { sh.stroke = el.value; if (!(sh.strokeWidth > 0)) sh.strokeWidth = 1; });
+    setShapeField('shStrokeW', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)){ sh.strokeWidth = Math.max(0, v); if (sh.strokeWidth > 0 && !sh.stroke) sh.stroke = $('shStroke').value; } });
+    setShapeField('shRadius', (sh, el) => { const v = parseFloat(el.value); if (Number.isFinite(v)) sh.radius = Math.max(0, v); });
+    setShapeField('shLink', (sh, el) => { const v = el.value.trim(); sh.link = v || null; });
+    $('slideBg').addEventListener('change', (ev) => {
+      const sl = currentSlide();
+      if (!sl) return;
+      mutate(() => { sl.background = ev.target.value; });
+    });
+
+    const textArea = $('txText');
+    textArea.addEventListener('focus', beginFieldUndo);
+    textArea.addEventListener('blur', () => { resetFieldUndo(); renderThumbs(); });
+    textArea.addEventListener('input', () => {
+      if (!currentShape() || !currentShape().text) return;
+      if (!state.fieldUndoPushed) beginFieldUndo();
+      applyTextEdit(textArea.value);
+      renderStage();
+      updateDirtyUI();
+      if (state.thumbTimer) clearTimeout(state.thumbTimer);
+      state.thumbTimer = setTimeout(() => { state.thumbTimer = null; renderThumbs(); }, 350);
+    });
+    $('txFont').addEventListener('change', (ev) => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      mutate(() => styleAllTextRuns(sh, (r) => { r.font = ev.target.value; }));
+    });
+    $('txSize').addEventListener('change', (ev) => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      const v = parseFloat(ev.target.value); if (!Number.isFinite(v) || v < 1) return;
+      mutate(() => {
+        (sh.text.paragraphs || []).forEach((p) => {
+          const oldMax = Math.max(1, ...(p.runs || []).map(r => r.size || 0));
+          p.lineHeight = (p.lineHeight || oldMax * 1.2) * (v / oldMax);
+          (p.runs || []).forEach((r) => { r.size = v; });
+        });
+      });
+    });
+    $('txColor').addEventListener('change', (ev) => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      mutate(() => styleAllTextRuns(sh, (r) => { r.color = ev.target.value; }));
+    });
+    $('txLine').addEventListener('change', (ev) => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      const v = parseFloat(ev.target.value); if (!Number.isFinite(v) || v < 1) return;
+      mutate(() => { (sh.text.paragraphs || []).forEach((p) => { p.lineHeight = v; }); });
+    });
+    $('txBold').addEventListener('click', () => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      const first = sh.text.paragraphs[0]?.runs?.[0];
+      const next = !(first && first.bold);
+      mutate(() => styleAllTextRuns(sh, (r) => { r.bold = next; }));
+    });
+    $('txItalic').addEventListener('click', () => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      const first = sh.text.paragraphs[0]?.runs?.[0];
+      const next = !(first && first.italic);
+      mutate(() => styleAllTextRuns(sh, (r) => { r.italic = next; }));
+    });
+    $('txUnderline').addEventListener('click', () => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      const first = sh.text.paragraphs[0]?.runs?.[0];
+      const next = !(first && first.underline);
+      mutate(() => styleAllTextRuns(sh, (r) => { r.underline = next; }));
+    });
+    const setAlign = (align) => {
+      const sh = currentShape(); if (!sh || !sh.text) return;
+      mutate(() => { (sh.text.paragraphs || []).forEach((p) => { p.align = align; }); });
+    };
+    $('txAlignLeft').addEventListener('click', () => setAlign('left'));
+    $('txAlignCenter').addEventListener('click', () => setAlign('center'));
+    $('txAlignRight').addEventListener('click', () => setAlign('right'));
+    $('imgReplace').addEventListener('click', () => $('imgReplaceInput').click());
+    $('imgReplaceInput').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      uploadImageFile(f, true).finally(() => { ev.target.value = ''; });
+    });
+    $('imgResetCrop').addEventListener('click', () => {
+      const sh = currentShape(); if (!sh || sh.kind !== 'image' || !sh.image) return;
+      mutate(() => { sh.image.crop = null; });
+    });
+    $('inspDup').addEventListener('click', duplicateSelectedShape);
+    $('inspDel').addEventListener('click', deleteSelectedShape);
+  }
+
+  function onCanvasPointerDown(ev){
+    if (!state.writable || !state.pres || state.show || ev.button !== 0) return;
+    const canvas = ev.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const scale = rect.width / (state.pres.width || 1280) || 1;
+    const handleEl = ev.target && ev.target.closest ? ev.target.closest('.sel-handle') : null;
+    const shapeEl = ev.target && ev.target.closest ? ev.target.closest('.shp[data-shape-index]') : null;
+    if (handleEl && state.selected >= 0){
+      ev.preventDefault(); ev.stopPropagation();
+      const sh = currentShape();
+      if (sh) startDrag(handleEl.dataset.handle, sh, ev, rect, scale);
+      return;
+    }
+    if (shapeEl){
+      const idx = Number(shapeEl.dataset.shapeIndex);
+      if (!Number.isInteger(idx)) return;
+      ev.preventDefault();
+      if (state.selected !== idx){
+        state.selected = idx;
+        state.fieldUndoPushed = false;
+        renderStage();
+        syncInspector();
+        updateEditUI();
+      }
+      const sh = currentShape();
+      if (sh) startDrag('move', sh, ev, rect, scale);
+      return;
+    }
+    if (state.selected !== -1){
+      state.selected = -1;
+      state.fieldUndoPushed = false;
+      renderStage();
+      syncInspector();
+      updateEditUI();
+    }
+  }
+
+  function startDrag(kind, sh, ev, canvasRect, scale){
+    const idx = state.selected;
+    const start = {
+      idx, kind, scale, rect: canvasRect, pushed: false,
+      clientX: ev.clientX, clientY: ev.clientY,
+      x: sh.x, y: sh.y, w: sh.w, h: sh.h, rotation: sh.rotation || 0,
+    };
+    const onMove = (e) => {
+      const dx = (e.clientX - start.clientX) / scale;
+      const dy = (e.clientY - start.clientY) / scale;
+      if (!start.pushed){
+        if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) return;
+        pushUndo(); start.pushed = true;
+      }
+      const s = currentSlide() && currentSlide().shapes[start.idx];
+      if (!s) return;
+      if (kind === 'move'){
+        s.x = Math.round((start.x + dx) * 10) / 10;
+        s.y = Math.round((start.y + dy) * 10) / 10;
+      } else if (kind === 'rot'){
+        const cx = start.x + start.w / 2, cy = start.y + start.h / 2;
+        const mx = (e.clientX - start.rect.left) / scale;
+        const my = (e.clientY - start.rect.top) / scale;
+        let ang = Math.atan2(my - cy, mx - cx) * 180 / Math.PI + 90;
+        ang = ((ang + 180) % 360 + 360) % 360 - 180;
+        s.rotation = Math.round(ang * 10) / 10;
+      } else {
+        let nx = start.x, ny = start.y, nw = start.w, nh = start.h;
+        if (kind.includes('e')) nw = Math.max(8, start.w + dx);
+        if (kind.includes('s')) nh = Math.max(s.geom === 'line' ? 0 : 8, start.h + dy);
+        if (kind.includes('w')){ const v = Math.max(8, start.w - dx); nx = start.x + (start.w - v); nw = v; }
+        if (kind.includes('n')){ const v = Math.max(s.geom === 'line' ? 0 : 8, start.h - dy); ny = start.y + (start.h - v); nh = v; }
+        s.x = Math.round(nx * 10) / 10; s.y = Math.round(ny * 10) / 10;
+        s.w = Math.round(nw * 10) / 10; s.h = Math.round(nh * 10) / 10;
+      }
+      renderStage();
+      syncInspector();
+      updateDirtyUI();
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      state.drag = null;
+      if (start.pushed){
+        renderStage();
+        renderThumbs();
+        syncInspector();
+        updateEditUI();
+        updateDirtyUI();
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  // ── Files & loading ────────────────────────────────────────────────
+  function renderFileList(){
+    const list = $('fileList');
+    list.innerHTML = '';
+    if (!state.files.length){
+      const empty = document.createElement('div');
+      empty.className = 'side-empty';
+      empty.textContent = 'No PPTX files in this folder.';
+      list.appendChild(empty);
+      return;
+    }
+    state.files.forEach((f) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'file-item' + (state.meta && state.meta.path === f.path ? ' active' : '');
+      const name = document.createElement('span');
+      name.className = 'fname';
+      name.textContent = f.name;
+      const meta = document.createElement('span');
+      meta.className = 'fmeta';
+      meta.textContent = (f.format || 'pptx').toUpperCase() + ' · ' + (f.editable ? 'editable' : 'read-only') + (f.size ? ' · ' + fmtSize(f.size) : '');
+      item.appendChild(name);
+      item.appendChild(meta);
+      item.addEventListener('click', () => {
+        if (state.meta && state.meta.path === f.path) return;
+        if (isDirty() && !confirm('Discard unsaved changes to ' + (state.meta ? state.meta.name : 'this file') + '?')) return;
+        loadPresentation(f.path);
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function showEmpty(message){
+    const host = $('stageContent');
+    host.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'empty-state';
+    const h = document.createElement('h2');
+    h.textContent = 'ntc nppt';
+    const p = document.createElement('p');
+    p.textContent = message;
+    box.appendChild(h);
+    box.appendChild(p);
+    host.appendChild(box);
+    $('filmstrip').innerHTML = '';
+    $('filmstrip').classList.add('hidden');
+    $('slideInfo').textContent = '';
+    $('slideMeta').textContent = '';
+    $('zoomStatus').textContent = '';
+  }
+
+  function applyWritableUI(){
+    document.body.classList.toggle('writable', !!state.writable);
+    const b = $('modeBadge');
+    if (b){
+      b.textContent = state.writable ? 'Editing enabled' : 'Read-only viewer';
+      b.classList.toggle('rw', !!state.writable);
+      b.classList.toggle('ro', !state.writable);
+    }
+    if (!state.writable){
+      state.selected = -1;
+      if ($('tabEdit') && $('tabEdit').classList.contains('active')) showHome();
+    }
+  }
+
+  async function loadFiles(){
+    try {
+      const data = await api('/api/files');
+      state.files = data.files || [];
+      state.root = data.root || '';
+      state.writable = !!data.writable;
+      applyWritableUI();
+      $('rootText').textContent = state.root;
+      renderFileList();
+      return true;
+    } catch(e){
+      $('fileList').innerHTML = '<div class="side-empty">Cannot list files: ' + escapeHtml(e.message) + '</div>';
+      setStatus('Cannot list files: ' + e.message, 'err');
+      return false;
+    }
+  }
+
+  async function loadPresentation(path){
+    setStatus('Loading ' + path + '…');
+    try {
+      const data = await api('/api/presentation?path=' + encodeURIComponent(path));
+      state.meta = { path: data.path, name: data.name, format: data.format };
+      state.pres = data.presentation;
+      state.current = 0;
+      state.zoomMode = 'fit';
+      state.selected = -1;
+      state.undoStack = [];
+      state.redoStack = [];
+      state.fieldUndoPushed = false;
+      state.savedSnapshot = snapshot();
+      $('fileName').textContent = data.name || path;
+      $('fmtBadge').textContent = (data.format || 'pptx').toUpperCase();
+      $('fmtBadge').classList.remove('hidden');
+      document.title = (data.name || 'ntc nppt') + ' — ntc nppt';
+      try { history.replaceState(null, '', '?path=' + encodeURIComponent(path)); } catch(e){}
+      renderFileList();
+      renderThumbs();
+      $('filmstrip').classList.toggle('hidden', !(state.pres.slides.length && $('btnThumbs').classList.contains('active')));
+      renderStage();
+      updateNavUI();
+      updateThumbActive();
+      syncInspector();
+      updateEditUI();
+      updateDirtyUI();
+      setStatus('Loaded ' + (data.name || path), 'ok');
+    } catch(e){
+      state.pres = null;
+      state.meta = null;
+      $('fileName').textContent = 'No presentation open';
+      $('fmtBadge').classList.add('hidden');
+      showEmpty('Cannot open this presentation: ' + e.message);
+      updateNavUI();
+      setStatus('Load failed: ' + e.message, 'err');
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ── Tabs / help ────────────────────────────────────────────────────
+  function setRibbonTab(name){
+    document.querySelectorAll('.ribbon-group').forEach((g) => {
+      g.classList.toggle('tab-hidden', g.dataset.tab !== name);
+    });
+    [['tabHome','home'],['tabEdit','edit'],['tabView','view']].forEach(([id, tab]) => {
+      const el = $(id);
+      if (el) el.classList.toggle('active', tab === name);
+    });
+  }
+  function leaveHelp(){
+    $('ribbon').classList.remove('hidden');
+    $('helpPanel').classList.add('hidden');
+    $('stageScroll').classList.remove('hidden');
+    if (!$('filmstrip').classList.contains('hidden')) $('filmstrip').classList.remove('hidden');
+  }
+  function showHome(){
+    leaveHelp();
+    setRibbonTab('home');
+  }
+  function showEdit(){
+    if (!state.writable) return;
+    leaveHelp();
+    setRibbonTab('edit');
+  }
+  function showView(){
+    leaveHelp();
+    setRibbonTab('view');
+  }
+  function showHelp(){
+    leaveHelp();
+    $('tabHome').classList.remove('active');
+    $('tabEdit').classList.remove('active');
+    $('tabView').classList.remove('active');
+    $('tabHelp').classList.add('active');
+    $('ribbon').classList.add('hidden');
+    $('stageScroll').classList.add('hidden');
+    $('filmstrip').classList.add('hidden');
+    $('helpPanel').classList.remove('hidden');
+  }
+
+  // ── Events ─────────────────────────────────────────────────────────
+  function installEvents(){
+    $('tabHome').addEventListener('click', showHome);
+    $('tabEdit').addEventListener('click', showEdit);
+    $('tabView').addEventListener('click', showView);
+    $('tabHelp').addEventListener('click', showHelp);
+
+    $('btnSave').addEventListener('click', savePresentation);
+    $('btnUndo').addEventListener('click', undo);
+    $('btnRedo').addEventListener('click', redo);
+    $('btnInsertText').addEventListener('click', addTextShape);
+    $('btnInsertRect').addEventListener('click', () => addShapeGeom('rect'));
+    $('btnInsertRound').addEventListener('click', () => addShapeGeom('roundRect'));
+    $('btnInsertEllipse').addEventListener('click', () => addShapeGeom('ellipse'));
+    $('btnInsertTriangle').addEventListener('click', () => addShapeGeom('triangle'));
+    $('btnInsertDiamond').addEventListener('click', () => addShapeGeom('diamond'));
+    $('btnInsertStar').addEventListener('click', () => addShapeGeom('star5'));
+    $('btnInsertLine').addEventListener('click', () => addShapeGeom('line'));
+    $('btnInsertArrow').addEventListener('click', () => addShapeGeom('rightArrow'));
+    $('btnInsertImage').addEventListener('click', () => $('imgFileInput').click());
+    $('imgFileInput').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      uploadImageFile(f, false).finally(() => { ev.target.value = ''; });
+    });
+    $('btnDup').addEventListener('click', duplicateSelectedShape);
+    $('btnDel').addEventListener('click', deleteSelectedShape);
+    $('btnFront').addEventListener('click', () => arrangeSelected('front'));
+    $('btnForward').addEventListener('click', () => arrangeSelected('forward'));
+    $('btnBackward').addEventListener('click', () => arrangeSelected('backward'));
+    $('btnBack').addEventListener('click', () => arrangeSelected('back'));
+    $('btnAddSlide').addEventListener('click', addBlankSlide);
+    $('btnDupSlide').addEventListener('click', duplicateSlide);
+    $('btnDelSlide').addEventListener('click', deleteSlide);
+    $('btnMoveSlideLeft').addEventListener('click', () => moveSlide(-1));
+    $('btnMoveSlideRight').addEventListener('click', () => moveSlide(1));
+    applyShapeInspectorBindings();
+
+    $('btnRefresh').addEventListener('click', async () => {
+      await loadFiles();
+      setStatus('File list refreshed', 'ok');
+    });
+    $('btnPrev').addEventListener('click', prevSlide);
+    $('btnNext').addEventListener('click', nextSlide);
+    $('btnFirst').addEventListener('click', () => selectSlide(0));
+    $('btnLast').addEventListener('click', () => { if (state.pres) selectSlide(state.pres.slides.length - 1); });
+    $('slideNum').addEventListener('change', (ev) => {
+      const n = parseInt(ev.target.value, 10);
+      if (!Number.isFinite(n)) { updateNavUI(); return; }
+      selectSlide(n - 1);
+    });
+    $('btnZoomIn').addEventListener('click', () => zoomStep(1));
+    $('btnZoomOut').addEventListener('click', () => zoomStep(-1));
+    $('btnFit').addEventListener('click', () => setZoomMode('fit'));
+    $('btn100').addEventListener('click', () => setZoomMode('100'));
+    $('btnPlay').addEventListener('click', enterShow);
+    $('btnPlayTop').addEventListener('click', enterShow);
+    $('btnThumbs').addEventListener('click', () => {
+      const btn = $('btnThumbs');
+      btn.classList.toggle('active');
+      const show = btn.classList.contains('active') && state.pres;
+      $('filmstrip').classList.toggle('hidden', !show);
+      if (state.pres && show) updateThumbActive();
+    });
+
+    $('showOverlay').addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+      showStep(1);
+    });
+    $('showStage').addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+      showStep(1);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (state.show && !document.fullscreenElement) exitShow(false);
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      const t = ev.target;
+      const tag = t && t.tagName ? t.tagName : '';
+      const inField = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+      const ctrl = ev.ctrlKey || ev.metaKey;
+      if (ctrl && (ev.key === 's' || ev.key === 'S')){
+        ev.preventDefault();
+        if (state.writable) savePresentation();
+        return;
+      }
+      if (inField) return;
+      if (ev.key === 'F5'){ ev.preventDefault(); enterShow(); return; }
+      if (ev.key === 'Escape'){
+        if (state.show){ ev.preventDefault(); exitShow(true); return; }
+        if (state.writable && state.selected >= 0){ ev.preventDefault(); selectShape(-1); return; }
+      }
+      if (state.show){
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ' || ev.key === 'Enter'){
+          ev.preventDefault(); showStep(1); return;
+        }
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' || ev.key === 'PageUp' || ev.key === 'Backspace'){
+          ev.preventDefault(); showStep(-1); return;
+        }
+        if (ev.key === 'Home'){ ev.preventDefault(); state.showIndex = 0; state.current = 0; renderShow(); updateNavUI(); updateThumbActive(); return; }
+        if (ev.key === 'End'){ ev.preventDefault(); const n = state.pres.slides.length; state.showIndex = n - 1; state.current = n - 1; renderShow(); updateNavUI(); updateThumbActive(); return; }
+        return;
+      }
+      if (!state.pres) return;
+      if (state.writable && ctrl && (ev.key === 'z' || ev.key === 'Z')){
+        ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return;
+      }
+      if (state.writable && ctrl && (ev.key === 'y' || ev.key === 'Y')){
+        ev.preventDefault(); redo(); return;
+      }
+      if (state.writable && ctrl && (ev.key === 'd' || ev.key === 'D')){
+        ev.preventDefault(); duplicateSelectedShape(); return;
+      }
+      if (state.writable && state.selected >= 0 && ev.key === 'Enter'){
+        const sh = currentShape();
+        if (sh && sh.text){ ev.preventDefault(); const ta = $('txText'); if (ta){ ta.focus(); ta.select(); } return; }
+      }
+      if (state.writable && state.selected >= 0 && (ev.key === 'Delete' || ev.key === 'Backspace')){
+        ev.preventDefault(); deleteSelectedShape(); return;
+      }
+      if (state.writable && state.selected >= 0 && ['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(ev.key)){
+        ev.preventDefault();
+        const step = ev.shiftKey ? 10 : 1;
+        if (ev.key === 'ArrowRight') nudgeSelected(step, 0);
+        else if (ev.key === 'ArrowLeft') nudgeSelected(-step, 0);
+        else if (ev.key === 'ArrowUp') nudgeSelected(0, -step);
+        else nudgeSelected(0, step);
+        return;
+      }
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' '){
+        ev.preventDefault(); nextSlide(); return;
+      }
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' || ev.key === 'PageUp'){
+        ev.preventDefault(); prevSlide(); return;
+      }
+      if (ev.key === 'Home'){ ev.preventDefault(); selectSlide(0); return; }
+      if (ev.key === 'End'){ ev.preventDefault(); selectSlide(state.pres.slides.length - 1); return; }
+    });
+
+    window.addEventListener('beforeunload', (ev) => {
+      if (isDirty()){ ev.preventDefault(); ev.returnValue = ''; }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.show){ renderShow(); return; }
+        if (state.pres && state.zoomMode === 'fit') renderStage();
+      }, 80);
+    });
+  }
+
+  async function boot(){
+    installEvents();
+    const ok = await loadFiles();
+    if (!ok) return;
+    const params = new URLSearchParams(location.search);
+    const wanted = params.get('path');
+    let pick = null;
+    if (wanted && state.files.some(f => f.path === wanted)) pick = wanted;
+    else if (state.files.length) pick = state.files[0].path;
+    if (pick) await loadPresentation(pick);
+    else {
+      showEmpty('No PPTX files in this folder. Add a .pptx file, then press Refresh.');
+      setStatus('Ready', '');
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

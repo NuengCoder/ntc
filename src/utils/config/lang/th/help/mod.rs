@@ -69,8 +69,8 @@ pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
 pub(crate) mod plugin;
-pub(crate) mod py_activate;
-pub(crate) mod py_deactivate;
+pub(crate) mod py_venv;
+pub(crate) mod py_devenv;
 pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
@@ -214,4 +214,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.expansion.example7".into(),
         "say nice: $(spec | enhash sha256) ## nice: <แฮชของตาราง spec>".into(),
     );
+    m.insert("help.expansion.hints".into(), "บนพรอมป์ว่าง [TAB] วนไป ghost hint ถัดไป และ [SHIFT+TAB] ย้อนกลับ; Right / End / Ctrl+E ยอมรับ hint".into());
 }

@@ -27,4 +27,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.txtf.example4".into(),
         "txtf src ## เลือกไฟล์ที่รองรับจากไดเรกทอรี src เพื่อแสดง".into(),
     );
+    m.insert("help.txtf.example5".into(), "txtf main.rs --no-line ## แสดงไฟล์โดยไม่มีหมายเลขบรรทัด".into());
 }

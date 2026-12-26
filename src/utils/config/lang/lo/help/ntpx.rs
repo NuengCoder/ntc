@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ntpx.example1".into(),
         "ntpx node npm init ## ເຮັດວຽກ npm ຜ່ານ ntpx".into(),
     );
+    m.insert("help.ntpx.example2".into(), "ntpx node --version ## ແລ່ນໄບນາຣີຂອງແພັກເກັດດ້ວຍ args".into());
+    m.insert("help.ntpx.example3".into(), "ntpx python pip list ## ແລ່ນໄບນາຣີອື່ນຈາກແພັກເກັດ".into());
 }

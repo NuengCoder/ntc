@@ -17,4 +17,9 @@ pub(crate) fn print_nsheet_help_section() {
     example_row("help.nsheet.example1");
     example_row("help.nsheet.example2");
     example_row("help.nsheet.example3");
+    example_row("help.nsheet.example4");
+    example_row("help.nsheet.example5");
+    example_row("help.nsheet.example6");
+    example_row("help.nsheet.example7");
+    example_row("help.nsheet.example8");
 }

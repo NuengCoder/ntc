@@ -42,4 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.usrpath.example3".into(),
         "usrpath rm 2 ## ลบรายการ #2 จาก PATH ของผู้ใช้".into(),
     );
+    m.insert("help.usrpath.example4".into(), "usrpath add --cwd ## เพิ่มโฟลเดอร์ปัจจุบันให้กับผู้ใช้ PATH".into());
+    m.insert("help.usrpath.example5".into(), "usrpath move 3 1 ## ย้ายรายการ 3 ไปยังตำแหน่ง 1".into());
 }

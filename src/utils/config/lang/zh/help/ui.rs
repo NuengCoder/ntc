@@ -18,4 +18,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ui.example2".into(),
         "ui modern ## 切换到完整制表符 UI".into(),
     );
+    m.insert("help.ui.example3".into(), "ui ## 显示当前UI模式".into());
 }

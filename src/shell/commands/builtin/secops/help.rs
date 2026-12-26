@@ -22,11 +22,23 @@ pub(crate) fn print_secops_help_section() {
             "help.secops.clear",
             "help.secops.exit",
         ],
-        &["help.secops.note"],
+        &[
+            "help.secops.note",
+            "help.secops.note2",
+        ],
         &[
             "help.secops.example1",
             "help.secops.example2",
             "help.secops.example3",
+            "help.secops.example4",
+            "help.secops.example5",
+            "help.secops.example6",
+            "help.secops.example7",
+            "help.secops.example8",
+            "help.secops.example9",
+            "help.secops.example10",
+            "help.secops.example11",
+            "help.secops.example12",
         ],
     );
 }
@@ -52,6 +64,5 @@ pub(crate) fn print_shell_help() {
     ] {
         usage(key);
     }
-    outln!();
     outln!("{}", t!("help.secops.note").dimmed());
 }

@@ -21,6 +21,7 @@ use crate::config::{Config, ServeService};
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info};
 use crate::shell::commands::builtin::ndb::ndb::db::{self, Database, QueryResult};
+use crate::shell::commands::builtin::ndb::ndb::remote::{self, RemoteSpec};
 use crate::shell::commands::builtin::ndb::ndb::er;
 use crate::shell::commands::support::args::is_help_request;
 use crate::shell::commands::support::net::http::{
@@ -58,14 +59,18 @@ struct App {
     writable: bool,
     /// `<db path>` -> `<name>.bak.<stamp>` taken before its first write.
     backups: Mutex<HashMap<PathBuf, String>>,
+    /// Remote loopback connections passed with `--connect` or added via
+    /// `POST /api/connect`.
+    remotes: Mutex<Vec<RemoteSpec>>,
 }
 
 impl App {
-    fn new(cwd: PathBuf, writable: bool) -> Self {
+    fn new(cwd: PathBuf, writable: bool, remotes: Vec<RemoteSpec>) -> Self {
         Self {
             cwd,
             writable,
             backups: Mutex::new(HashMap::new()),
+            remotes: Mutex::new(remotes),
         }
     }
 }
@@ -89,6 +94,7 @@ pub fn cmd_serve_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
     let mut no_qr = false;
     let mut want_qr = false;
     let mut writable = false;
+    let mut remotes: Vec<RemoteSpec> = Vec::new();
 
     let mut i = 0;
     while i < tokens.len() {
@@ -109,6 +115,13 @@ pub fn cmd_serve_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
                     .clone();
             }
             "-t" | "--tunnel" => use_tunnel = true,
+            "-c" | "--connect" | "--db" => {
+                i += 1;
+                let value = tokens.get(i).ok_or_else(|| {
+                    anyhow::anyhow!("--connect needs a URL like mysql://root:123456@localhost:3306/")
+                })?;
+                remotes.push(remote::parse_spec(value)?);
+            }
             "--write" => writable = true,
             "--share" => {
                 share_mode = true;
@@ -149,7 +162,7 @@ pub fn cmd_serve_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
         .into_iter()
         .filter(|f| f.is_database())
         .collect();
-    if files.is_empty() {
+    if files.is_empty() && remotes.is_empty() {
         anyhow::bail!(t!("cmd.serve.ndb_no_db", display_path(&cwd)));
     }
 
@@ -171,6 +184,9 @@ pub fn cmd_serve_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
     } else {
         print_info(&t!("cmd.serve.ndb_readonly"));
     }
+    for spec in &remotes {
+        print_info(&format!("Remote: {}", spec.id()));
+    }
     if let Some((ref user, _)) = auth {
         print_info(&t!("cmd.serve.auth_on", user));
     }
@@ -189,7 +205,7 @@ pub fn cmd_serve_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
     crate::shell::commands::register_shutdown_flag(shutdown.clone());
     listener.set_nonblocking(true)?;
 
-    let app = Arc::new(App::new(cwd, writable));
+    let app = Arc::new(App::new(cwd, writable, remotes));
     let auth = auth.map(|(u, p)| Arc::new((u, p)));
     while !shutdown.load(Ordering::Relaxed) {
         match listener.accept() {
@@ -291,6 +307,7 @@ fn route(stream: &mut TcpStream, method: &str, path: &str, query: &str, body: &[
         ("GET", "/api/rows") => api_rows(stream, query, app),
         ("GET", "/api/er") => api_er(stream, query, app),
         ("POST", "/api/query") => api_query(stream, body, app),
+        ("POST", "/api/connect") => api_connect(stream, body, app),
         ("GET", "/api/export") => api_export(stream, query, app),
         // A known route with the wrong method is a 405; anything else is a
         // genuine 404 (so a typo in the client is not misreported).
@@ -312,6 +329,7 @@ fn is_known_route(path: &str) -> bool {
             | "/api/rows"
             | "/api/er"
             | "/api/query"
+            | "/api/connect"
             | "/api/export"
     )
 }
@@ -355,11 +373,31 @@ fn resolve_db(cwd: &Path, name: &str) -> Result<PathBuf> {
     Ok(canon)
 }
 
-fn require_db(stream: &mut TcpStream, query: &str, app: &App) -> Option<PathBuf> {
+/// A local `.db` file or a configured remote loopback connection.
+#[derive(Clone)]
+enum DbTarget {
+    Local(PathBuf),
+    Remote(RemoteSpec),
+}
+
+fn resolve_target(app: &App, name: &str) -> Result<DbTarget> {
+    let name = name.trim();
+    let remotes = app
+        .remotes
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(spec) = remotes.iter().find(|s| s.id().eq_ignore_ascii_case(name)) {
+        return Ok(DbTarget::Remote(spec.clone()));
+    }
+    drop(remotes);
+    resolve_db(&app.cwd, name).map(DbTarget::Local)
+}
+
+fn require_db(stream: &mut TcpStream, query: &str, app: &App) -> Option<DbTarget> {
     let name = query_param(query, "db");
     match name {
-        Some(name) => match resolve_db(&app.cwd, &name) {
-            Ok(path) => Some(path),
+        Some(name) => match resolve_target(app, &name) {
+            Ok(target) => Some(target),
             Err(e) => {
                 json_resp(stream, 400, json!({ "error": e.to_string() }));
                 None
@@ -372,8 +410,12 @@ fn require_db(stream: &mut TcpStream, query: &str, app: &App) -> Option<PathBuf>
     }
 }
 
-fn open_checked(stream: &mut TcpStream, path: &Path) -> Option<Database> {
-    match Database::open(path) {
+fn open_checked(stream: &mut TcpStream, target: &DbTarget) -> Option<Database> {
+    let opened = match target {
+        DbTarget::Local(path) => Database::open(path),
+        DbTarget::Remote(spec) => Database::open_remote(spec.clone()),
+    };
+    match opened {
         Ok(db) => Some(db),
         Err(e) => {
             json_resp(stream, 400, json!({ "error": e.to_string() }));
@@ -420,6 +462,23 @@ fn api_files(stream: &mut TcpStream, app: &App) {
                 .unwrap_or(0),
         }));
     }
+    let remotes = app
+        .remotes
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone();
+    for spec in &remotes {
+        list.push(json!({
+            "name": spec.id(),
+            "size": 0,
+            "tables": 0,
+            "modified": 0,
+            "remote": true,
+            "engine": spec.engine.label(),
+            "host": spec.display_host(),
+            "database": spec.database,
+        }));
+    }
     json_resp(
         stream,
         200,
@@ -431,24 +490,58 @@ fn api_files(stream: &mut TcpStream, app: &App) {
     );
 }
 
+/// Add a remote loopback connection at runtime (loopback hosts only, see
+/// [`remote::parse_spec`]). The password is kept in memory only.
+fn api_connect(stream: &mut TcpStream, body: &[u8], app: &App) {
+    let value: Value = match serde_json::from_slice(body) {
+        Ok(v) => v,
+        Err(_) => return json_resp(stream, 400, json!({ "error": "invalid JSON body" })),
+    };
+    let Some(raw) = value.get("spec").and_then(Value::as_str) else {
+        return json_resp(stream, 400, json!({ "error": "missing spec" }));
+    };
+    let spec = match remote::parse_spec(raw) {
+        Ok(s) => s,
+        Err(e) => return json_resp(stream, 400, json!({ "error": e.to_string() })),
+    };
+    let id = spec.id();
+    let mut remotes = app
+        .remotes
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if !remotes.iter().any(|s| s.id() == id) {
+        remotes.push(spec);
+    }
+    json_resp(stream, 200, json!({ "ok": true, "name": id }))
+}
+
 fn api_info(stream: &mut TcpStream, query: &str, app: &App) {
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     let info = db.info();
-    let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    let size = match &target {
+        DbTarget::Local(path) => std::fs::metadata(path).map(|m| m.len()).unwrap_or(0),
+        DbTarget::Remote(_) => 0,
+    };
+    let (file, path) = match &target {
+        DbTarget::Local(path) => (file_name(path), display_path(path)),
+        DbTarget::Remote(spec) => (spec.id(), spec.display_host()),
+    };
     json_resp(
         stream,
         200,
         json!({
-            "file": file_name(&path),
-            "path": display_path(&path),
+            "file": file,
+            "path": path,
             "dir": display_path(&app.cwd),
             "size": size,
-            "writable": app.writable,
+            "writable": app.writable && !db.is_remote(),
+            "remote": db.is_remote(),
+            "engine": db.engine_label(),
             "sqlite_version": info.sqlite_version,
             "page_size": info.page_size,
             "page_count": info.page_count,
@@ -461,10 +554,10 @@ fn api_info(stream: &mut TcpStream, query: &str, app: &App) {
 }
 
 fn api_tables(stream: &mut TcpStream, query: &str, app: &App) {
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     match db.tables() {
@@ -490,10 +583,10 @@ fn api_schema(stream: &mut TcpStream, query: &str, app: &App) {
     let Some(table) = query_param(query, "table").filter(|t| !t.is_empty()) else {
         return json_resp(stream, 400, json!({ "error": "missing table" }));
     };
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     let Some(create_sql) = db.create_sql(&table) else {
@@ -546,10 +639,10 @@ fn api_rows(stream: &mut TcpStream, query: &str, app: &App) {
     };
     let limit = parse_limit(query_param(query, "limit"), DEFAULT_LIMIT, MAX_ROW_LIMIT);
     let offset = parse_offset(query_param(query, "offset"));
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     if db.create_sql(&table).is_none() {
@@ -557,7 +650,7 @@ fn api_rows(stream: &mut TcpStream, query: &str, app: &App) {
     }
     let sql = format!(
         "SELECT * FROM {} LIMIT {} OFFSET {}",
-        db::quote_ident(&table),
+        db.quote_ident(&table),
         limit + 1,
         offset
     );
@@ -583,10 +676,10 @@ fn api_rows(stream: &mut TcpStream, query: &str, app: &App) {
 /// `<db>.er.html` file: the page is produced in memory and embedded by the
 /// web UI (or opened directly in a tab).
 fn api_er(stream: &mut TcpStream, query: &str, app: &App) {
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     // `embed=1` is used by the in-page iframe and drops the duplicate title;
@@ -647,17 +740,31 @@ fn api_query(stream: &mut TcpStream, body: &[u8], app: &App) {
     if let Err(message) = check_query(sql, wants_write, app.writable) {
         return json_resp(stream, 400, json!({ "error": message }));
     }
-    let path = match resolve_db(&app.cwd, raw_db) {
-        Ok(p) => p,
+    let target = match resolve_target(app, raw_db) {
+        Ok(t) => t,
         Err(e) => return json_resp(stream, 400, json!({ "error": e.to_string() })),
     };
-    let mut db = match Database::open(&path) {
-        Ok(db) => db,
-        Err(e) => return json_resp(stream, 400, json!({ "error": e.to_string() })),
+    let mut db = match open_checked(stream, &target) {
+        Some(db) => db,
+        None => return,
     };
 
     if wants_write {
-        let backup = match ensure_backup(app, &path) {
+        if db.is_remote() {
+            return json_resp(
+                stream,
+                400,
+                json!({ "error": "remote databases are read-only" }),
+            );
+        }
+        let DbTarget::Local(path) = &target else {
+            return json_resp(
+                stream,
+                400,
+                json!({ "error": "remote databases are read-only" }),
+            );
+        };
+        let backup = match ensure_backup(app, path) {
             Ok(name) => name,
             Err(e) => return json_resp(stream, 400, json!({ "error": e.to_string() })),
         };
@@ -700,10 +807,10 @@ fn api_export(stream: &mut TcpStream, query: &str, app: &App) {
     if fmt != "csv" && fmt != "json" {
         return json_resp(stream, 400, json!({ "error": "fmt must be csv or json" }));
     }
-    let Some(path) = require_db(stream, query, app) else {
+    let Some(target) = require_db(stream, query, app) else {
         return;
     };
-    let Some(db) = open_checked(stream, &path) else {
+    let Some(db) = open_checked(stream, &target) else {
         return;
     };
     if db.create_sql(&table).is_none() {
@@ -711,7 +818,7 @@ fn api_export(stream: &mut TcpStream, query: &str, app: &App) {
     }
     let sql = format!(
         "SELECT * FROM {} LIMIT {}",
-        db::quote_ident(&table),
+        db.quote_ident(&table),
         MAX_EXPORT_ROWS + 1
     );
     let res = match db.query(&sql, MAX_EXPORT_ROWS) {
@@ -925,6 +1032,7 @@ fn print_ndb_help() {
     );
     println!("  {}", t!("cmd.serve.help_auth_http"));
     println!("  {}", t!("cmd.serve.ndb_help_write"));
+    println!("  {}", t!("cmd.serve.ndb_help_connect"));
     println!("  {}", t!("cmd.serve.help_tunnel"));
     println!("  {}", t!("cmd.serve.help_share"));
     println!("  {}", t!("cmd.serve.help_qr"));
@@ -935,6 +1043,7 @@ fn print_ndb_help() {
     println!();
     println!("{}", t!("cmd.serve.examples_title").cyan().bold());
     println!("  {}", t!("cmd.serve.ndb_example"));
+    println!("  {}", t!("cmd.serve.ndb_example_connect"));
     println!();
     println!(
         "  {}",
@@ -1037,7 +1146,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let cwd = tmp.path().canonicalize().unwrap();
         let path = make_db(&cwd, "app.db");
-        let app = App::new(cwd.clone(), true);
+        let app = App::new(cwd.clone(), true, Vec::new());
 
         let first = ensure_backup(&app, &path).unwrap();
         assert!(first.starts_with("app.db.bak."));
@@ -1114,6 +1223,16 @@ mod tests {
     }
 
     #[test]
+    fn page_connect_form_database_is_optional() {
+        let db_input = PAGE
+            .lines()
+            .find(|line| line.contains("id=\"c-db\""))
+            .expect("connect form should have a database/service input");
+        assert!(db_input.contains("placeholder=\"database / service (optional)\""));
+        assert!(!db_input.contains("required"));
+    }
+
+    #[test]
     fn page_has_an_inline_er_panel() {
         assert!(PAGE.contains("id=\"er-panel\""));
         assert!(PAGE.contains("id=\"er-open\""));
@@ -1136,7 +1255,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let cwd = tmp.path().canonicalize().unwrap();
         make_db(&cwd, "app.db");
-        let app = App::new(cwd.clone(), false);
+        let app = App::new(cwd.clone(), false, Vec::new());
 
         let request = |target: &str| {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();

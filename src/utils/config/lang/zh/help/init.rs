@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.init.usage".into(),
-        "init [all|ran|local|opencode|project] [-f|--force] ## 初始化项目文件（NTCRANFILE、ntconfig.toml、.opencode/、项目脚手架）".into(),
+        "init [ran|local|opencode|project] [-f|--force] ## 初始化项目文件（NTCRANFILE、ntconfig.toml、.opencode/、项目骨架）".into(),
     );
 
     m.insert(
@@ -18,4 +18,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "init project my-app --no lc,oc,docker ## 不生成 LICENSE、OpenCode、Docker 的项目脚手架"
             .into(),
     );
+    m.insert("help.init.example3".into(), "init local ## 创建ntconfig.toml".into());
+    m.insert("help.init.example4".into(), "init opencode ## 生成 .opencode/ 骨架".into());
+    m.insert("help.init.example5".into(), "init project my-app --lang rust --license MIT --no docker,oc ## 完整的项目选项".into());
 }

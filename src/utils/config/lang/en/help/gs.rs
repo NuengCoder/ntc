@@ -71,4 +71,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gs.example7".into(),
         "gs -z Main -h ## Case-sensitive: lines starting with 'Main'".into(),
     );
+    m.insert("help.gs.example8".into(), "gs TODO -p \"src/*.rs\" -s line -l 20 ## Path glob, sort by line, limit 20".into());
+    m.insert("help.gs.example9".into(), "gs TODO -d 2 -c ## Depth 2, including normally ignored entries".into());
+    m.insert("help.gs.example10".into(), "gs TODO -if \"*.min.js,Makefile\" -ie log -id \"build/\" ## Skip files and folders".into());
+    m.insert("help.gs.example11".into(), "gs TODO --ignore \"dist/\" ## Generic ignore; trailing / marks a directory".into());
 }

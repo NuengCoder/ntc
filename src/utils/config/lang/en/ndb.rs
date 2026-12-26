@@ -61,7 +61,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.interface_usage".into(),
-        "Usage: interface <file.db>  (or 'view' to list databases)".into(),
+        "Usage: interface <file.db | url>  (or 'view' to list databases)".into(),
     );
 
     m.insert(
@@ -105,7 +105,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.no_args".into(),
-        "Usage: ndb   (opens the ndb database shell)".into(),
+        "Usage: ndb [spec]   (spec: .db file or localhost URL; opens the ndb shell)".into(),
     );
 
     m.insert("ndb.null".into(), "NULL".into());
@@ -161,7 +161,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_root_interface".into(),
-        "interface <file.db>       Open a database (prompt becomes ndb [file.db]>)".into(),
+        "interface <file.db | url> Open a .db file or a localhost server (read-only; prompt becomes ndb [name]>)".into(),
     );
 
     m.insert(
@@ -256,7 +256,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_db_interface".into(),
-        "interface <file.db>       Switch to another database".into(),
+        "interface <file.db | url> Switch to another .db file or localhost server".into(),
     );
 
     m.insert("ndb.info_title".into(), "Database info: {}".into());
@@ -270,6 +270,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.info_size".into(), "Size".into());
 
     m.insert("ndb.info_sqlite".into(), "SQLite".into());
+
+    m.insert("ndb.info_engine".into(), "Engine".into());
+
+    m.insert(
+        "ndb.help_connect".into(),
+        "connect <url>             Open localhost MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) or Db2 (50000); database/service optional".into(),
+    );
 
     m.insert("ndb.info_page".into(), "Page size".into());
 
@@ -479,7 +486,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_note".into(),
-        "Every database is opened read-only; ndb never modifies your files.".into(),
+        "Local databases open read-only (edit on enables writes); remote connections are always read-only.".into(),
     );
 
     m.insert(

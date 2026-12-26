@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.where.example2".into(),
         "where git ## 显示 PATH 中的第一个 git（-a 列出全部）".into(),
     );
+    m.insert("help.where.example3".into(), "where ## 显示ntc可执行文件路径".into());
+    m.insert("help.where.example4".into(), "where -a git ## 显示 PATH 上的每个 git 匹配".into());
 }

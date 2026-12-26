@@ -183,22 +183,31 @@ pub fn parse_json(text: &str, source: String) -> Result<Sheet, String> {
         return Err("empty file".to_string());
     }
     let mut objects: Vec<serde_json::Value> = Vec::new();
-    if text.starts_with('[') {
-        let v: serde_json::Value =
-            serde_json::from_str(text).map_err(|e| format!("invalid JSON: {}", e))?;
-        match v {
-            serde_json::Value::Array(items) => objects = items,
-            _ => return Err("top-level JSON must be an array or object-per-line".to_string()),
+    match serde_json::from_str::<serde_json::Value>(text) {
+        Ok(serde_json::Value::Array(items)) => objects = items,
+        // A single top-level JSON object (pretty-printed or compact) becomes
+        // one data row whose columns are its keys.
+        Ok(v @ serde_json::Value::Object(_)) => objects.push(v),
+        Ok(_) => {
+            return Err("top-level JSON must be an array or object".to_string());
         }
-    } else {
-        for (idx, line) in text.lines().enumerate() {
-            let line = line.trim();
-            if line.is_empty() {
-                continue;
+        Err(whole_err) => {
+            // JSONL / NDJSON fallback: one JSON value per line.
+            if text.starts_with('[') {
+                return Err(format!("invalid JSON: {}", whole_err));
             }
-            let v: serde_json::Value =
-                serde_json::from_str(line).map_err(|e| format!("line {}: {}", idx + 1, e))?;
-            objects.push(v);
+            for (idx, line) in text.lines().enumerate() {
+                let line = line.trim();
+                if line.is_empty() {
+                    continue;
+                }
+                let v: serde_json::Value = serde_json::from_str(line)
+                    .map_err(|e| format!("line {}: {}", idx + 1, e))?;
+                objects.push(v);
+            }
+            if objects.is_empty() {
+                return Err(format!("invalid JSON: {}", whole_err));
+            }
         }
     }
     if objects.is_empty() {

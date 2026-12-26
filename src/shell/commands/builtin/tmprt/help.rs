@@ -17,4 +17,7 @@ pub(crate) fn print_tmprt_help_section() {
     example_row("help.tmprt.example2");
     example_row("help.tmprt.example3");
     example_row("help.tmprt.example4");
+    example_row("help.tmprt.example5");
+    example_row("help.tmprt.example6");
+    example_row("help.tmprt.example7");
 }

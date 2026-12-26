@@ -57,4 +57,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nprintf.example5".into(),
         r#"nprintf "no newline" ## ຢູ່ໃນແຖວເດີມ"#.into(),
     );
+    m.insert("help.nprintf.example6".into(), "nprintf \"%c\\n\" \"hello\" ## ລັກສະນະທໍາອິດ".into());
+    m.insert("help.nprintf.example7".into(), "nprintf \"%q\\n\" \"two words\" ## ຜົນຜະລິດ Shell-quoted".into());
+    m.insert("help.nprintf.example8".into(), "nprintf \"%*s|\\n\" 5 hi ## ຄວາມກວ້າງຈາກການໂຕ້ຖຽງ".into());
 }

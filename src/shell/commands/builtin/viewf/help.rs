@@ -23,6 +23,7 @@ pub(crate) fn print_viewf_help_section() {
             "help.viewf.example2",
             "help.viewf.example3",
             "help.viewf.example4",
+            "help.viewf.example5",
         ],
     );
 }

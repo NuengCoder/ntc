@@ -52,4 +52,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.time.title".into(),
         "TIME 命令 - 计时、比较与倒计时:".into(),
     );
+    m.insert("help.time.example5".into(), "time --bench 3 \"gs TODO | count -l\" ## 对管道 ntc 命令进行基准测试".into());
 }

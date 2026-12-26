@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.locate.example1".into(),
         "locate README ## ค้นหาไฟล์และไดเรกทอรีสำหรับ 'README'".into(),
     );
+    m.insert("help.locate.example2".into(), "locate main -d 5 ## ค้นหาได้ลึกถึง 5 ระดับ".into());
+    m.insert("help.locate.example3".into(), "locate main --no-fuzzy ## แน่นอน/บางส่วนเท่านั้น".into());
 }

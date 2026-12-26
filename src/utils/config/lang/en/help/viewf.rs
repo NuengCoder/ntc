@@ -76,4 +76,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewf.example4".into(),
         "viewf @docs/readme.md --head 20 ## Display a teleport file".into(),
     );
+    m.insert("help.viewf.example5".into(), "viewf -ie log,tmp ## Hide two extensions".into());
 }

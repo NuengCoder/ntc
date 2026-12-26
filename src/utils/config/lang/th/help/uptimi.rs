@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.uptimi.example1".into(),
         "uptimi ## แสดงระยะเวลาที่ระบบทำงานมา".into(),
     );
+    m.insert("help.uptimi.note".into(), "ตั้งชื่อว่า uptimi เพื่อไม่ให้ชนกับคำสั่ง uptime ของระบบ".into());
 }

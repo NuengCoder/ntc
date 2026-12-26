@@ -42,4 +42,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.qr.title".into(), "QR码命令：".into());
+    m.insert("help.qr.note".into(), "qr encode <text> 显示或保存文本；qr encode <image> 存储图片 URI；qr decode 读取 QR 图片。".into());
 }

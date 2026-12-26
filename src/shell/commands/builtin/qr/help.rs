@@ -11,6 +11,7 @@ pub(crate) fn print_qr_help_section() {
     usage("help.qr.save");
     usage("help.qr.image");
     usage("help.qr.decode");
+    usable_note("help.qr.note");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.qr.example1");
     example_row("help.qr.example2");

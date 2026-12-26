@@ -27,4 +27,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.txtf.example4".into(),
         "txtf src ## 从 src 目录中选择一个支持的文件显示".into(),
     );
+    m.insert("help.txtf.example5".into(), "txtf main.rs --no-line ## 显示不带行号的文件".into());
 }

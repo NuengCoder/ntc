@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.where.example2".into(),
         "where git ## Show the first git on PATH (-a lists every match)".into(),
     );
+    m.insert("help.where.example3".into(), "where ## Show the ntc executable path".into());
+    m.insert("help.where.example4".into(), "where -a git ## Show every git match on PATH".into());
 }

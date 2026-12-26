@@ -17,4 +17,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.betw.example2".into(),
         "betw f:10p app.log ## 从首行到文件 10% 处".into(),
     );
+    m.insert("help.betw.example3".into(), "betw 10 app.log ## 仅打印第 10 行".into());
+    m.insert("help.betw.example4".into(), "betw 25p:75p app.log ## 文件的中半部分".into());
+    m.insert("help.betw.example5".into(), "betw m:l app.log ## 最后一行的中点".into());
+    m.insert("help.betw.example6".into(), "gs error | betw 1:5 ## 管道的前 5 行".into());
 }

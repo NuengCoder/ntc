@@ -114,4 +114,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scan.waep_recursive".into(),
         "scan waep <target> [-r] [-d 1-4] [-c 1-64] [--timeout <ms>] [-H 'Name: value'] [-A <ua>] [-o <file>] [-q] ## Recursion, speed, headers, output".into(),
     );
+    m.insert("help.scan.example11".into(), "scan port 192.168.1.1 --ports 22,80,443 --json ## Scan chosen ports, JSON".into());
+    m.insert("help.scan.example12".into(), "scan pid --filter chrome --min-memory 100MB ## Filter processes".into());
+    m.insert("help.scan.example13".into(), "scan ext rs c -d 2 -s --care ## Deeper scan including ignored files".into());
 }

@@ -235,12 +235,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.compact.py_activate".into(),
+        "help.compact.py_venv".into(),
         "ເປີດໃຊ້ Python virtual environment".into(),
     );
 
     m.insert(
-        "help.compact.py_deactivate".into(),
+        "help.compact.py_devenv".into(),
         "ປິດໃຊ້ງານ virtual environment ປັດຈຸບັນ".into(),
     );
     m.insert(

@@ -44,4 +44,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "sys -ld 5 ## Same as 'sys -l -d 5': -l/--log switches logging on, -d/--delay takes the seconds"
             .into(),
     );
+    m.insert("help.sys.example4".into(), "sys --no-tui ## Print CPU%, MEM%, SWAP% and disk usage once".into());
+    m.insert("help.sys.example5".into(), "sys --no-tui --json ## Print the same report as JSON".into());
 }

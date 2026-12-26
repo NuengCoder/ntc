@@ -43,4 +43,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.igcared.local_config".into(),
         "   ການຕັ້ງຄ່າທ້ອງຖິ່ນ: {}".into(),
     );
+    m.insert("cmd.igcare.show_usage".into(), "ການໃຊ້: ignore|care show [dir|ext|file]".into());
 }

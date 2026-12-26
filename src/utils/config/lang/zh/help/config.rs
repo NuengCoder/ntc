@@ -189,4 +189,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.example4".into(),
         "config threads 8 ## 设置线程数为 8".into(),
     );
+    m.insert("help.config.datetime".into(), "config datetime|dt [ON|OFF] ## 显示或隐藏提示符首行的 [YYYY-MM-DD HH:MM] 时间戳".into());
+    m.insert("help.config.editor".into(), "config editor|ed [键 [值]|reset] ## 查看/修改 ntcEditor 的 editor.toml 设置".into());
+    m.insert("help.config.backup".into(), "config backup|bk [-f|--force] ## 将 config.toml 复制为 config.toml.bak（或 config_N.toml.bak）".into());
+    m.insert("help.config.show".into(), "config show ## 显示当前配置（等同 showcg）".into());
+    m.insert("help.config.open".into(), "config open ## 在编辑器中打开 config.toml（等同 opencg）".into());
+    m.insert("help.config.reset".into(), "config reset ## 将 config.toml 重置为默认值（等同原 resetcg）".into());
+    m.insert("help.config.restore".into(), "config restore ## 从备份恢复 config.toml（等同原 restorecg）".into());
+    m.insert("help.config.curzor_symbol".into(), "config curzor_symbol|cs [1-6] ## 提示符光标符号（1=> 2=$ 3=% 4=# 5=:! 6=@）".into());
+    m.insert("help.config.note".into(), "不带值的 config <sub> 会显示支持的当前值。环境变量存储：default、-g 全局、-l 本地、-os 会话。".into());
+    m.insert("help.config.example5".into(), "config env API_URL https://example.com ## 设置 NTC 环境变量（默认存储）".into());
+    m.insert("help.config.example6".into(), "config env API_URL https://example.com -l ## 设置在本地ntconfig.toml".into());
+    m.insert("help.config.example7".into(), "config env API_URL -os ## 仅为本次会话设置".into());
+    m.insert("help.config.example8".into(), "config rmenv API_URL -l ## 删除本地环境变量".into());
+    m.insert("help.config.example9".into(), "config serve files --port-default 8080 --bind-default 0.0.0.0 ## 服务默认值".into());
+    m.insert("help.config.example10".into(), "config nfe layout wide thumb 32 ## nfe 浏览器默认设置".into());
+    m.insert("help.config.example11".into(), "config todo format md ## 在 Markdown 中存储任务".into());
+    m.insert("help.config.example12".into(), "config backup ## 将 config.toml 复制到备份".into());
+    m.insert("help.config.example13".into(), "config reset ## 将 config.toml 重置为默认值".into());
 }

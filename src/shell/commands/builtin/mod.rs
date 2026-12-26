@@ -68,8 +68,8 @@ pub(crate) mod opencg;
 pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod plugin;
-pub(crate) mod py_activate;
-pub(crate) mod py_deactivate;
+pub(crate) mod py_venv;
+pub(crate) mod py_devenv;
 pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
@@ -156,8 +156,8 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &cp::SPEC,
     &size::SPEC,
     &ne::SPEC,
-    &py_activate::SPEC,
-    &py_deactivate::SPEC,
+    &py_venv::SPEC,
+    &py_devenv::SPEC,
     &showenv::SPEC,
     &say::SPEC,
     &ui::SPEC,
@@ -202,8 +202,6 @@ pub(crate) static BUILTIN_SPECS: &[&CommandSpec] = &[
     &deadlock::SPEC,
     &showcg::SPEC,
     &opencg::SPEC,
-    &resetcg::SPEC,
-    &restorecg::SPEC,
     &local::SPEC,
     &init::SPEC,
     &deinit::SPEC,
@@ -589,14 +587,14 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         render: plugin::help::print_plugin_help_section,
     },
     HelpTopic {
-        topic: "py_activate",
+        topic: "py_venv",
         aliases: &[],
-        render: py_activate::help::print_py_activate_help_section,
+        render: py_venv::help::print_py_venv_help_section,
     },
     HelpTopic {
-        topic: "py_deactivate",
+        topic: "py_devenv",
         aliases: &[],
-        render: py_deactivate::help::print_py_deactivate_help_section,
+        render: py_devenv::help::print_py_devenv_help_section,
     },
     HelpTopic {
         topic: "qel",
@@ -632,16 +630,6 @@ pub(crate) static HELP_TOPICS: &[HelpTopic] = &[
         topic: "report",
         aliases: &[],
         render: report::help::print_report_help_section,
-    },
-    HelpTopic {
-        topic: "resetcg",
-        aliases: &["reset-config"],
-        render: resetcg::help::print_resetcg_help_section,
-    },
-    HelpTopic {
-        topic: "restorecg",
-        aliases: &["restore-config"],
-        render: restorecg::help::print_restorecg_help_section,
     },
     HelpTopic {
         topic: "rev",
@@ -942,8 +930,8 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "ping",
     "pipe",
     "plugin",
-    "py_activate",
-    "py_deactivate",
+    "py_venv",
+    "py_devenv",
     "qel",
     "qr",
     "qsc",
@@ -951,8 +939,6 @@ pub(crate) static HELP_ORDER: &[&str] = &[
     "ral",
     "ran",
     "report",
-    "resetcg",
-    "restorecg",
     "rev",
     "rmd",
     "rmf",
@@ -1068,11 +1054,11 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("ping", "ping", "help.compact.ping"),
     ("pipe", "pipe", "help.compact.pipe"),
     ("plugin", "plugin", "help.compact.plugin"),
-    ("py_activate", "py_activate", "help.compact.py_activate"),
+    ("py_venv", "py_venv", "help.compact.py_venv"),
     (
-        "py_deactivate",
-        "py_deactivate",
-        "help.compact.py_deactivate",
+        "py_devenv",
+        "py_devenv",
+        "help.compact.py_devenv",
     ),
     ("qel", "qel", "help.compact.qel"),
     ("qr", "qr", "help.compact.qr"),
@@ -1081,8 +1067,6 @@ pub(crate) static COMPACT_HELP: &[CompactEntry] = &[
     ("ral", "ral", "help.compact.ral"),
     ("ran", "ran", "help.compact.ran"),
     ("report", "report", "help.compact.report"),
-    ("resetcg", "resetcg", "help.compact.resetcg"),
-    ("restorecg", "restorecg", "help.compact.restorecg"),
     ("rev", "rev", "help.compact.rev"),
     ("rmd", "rmd", "help.compact.rmd"),
     ("rmf", "rmf", "help.compact.rmf"),
@@ -1172,14 +1156,14 @@ pub(crate) static HELP_CATEGORIES: &[HelpCategory] = &[
         key: "help.category.project",
         commands: &[
             "ral", "ran", "run", "backup", "git", "init", "local", "deinit", "scr", "todo",
-            "tutorial", "doctor", "skill", "plugin", "ne", "py_activate", "py_deactivate",
+            "tutorial", "doctor", "skill", "plugin", "ne", "py_venv", "py_devenv",
         ],
     },
     HelpCategory {
         key: "help.category.system",
         commands: &[
-            "usrpath", "syspath", "autoup", "config", "qsc", "showenv", "showcg", "resetcg",
-            "restorecg", "opencg", "spec", "version", "mode", "theme", "sys", "uptimi", "wi",
+            "usrpath", "syspath", "autoup", "config", "qsc", "showenv", "showcg", "opencg",
+            "spec", "version", "mode", "theme", "sys", "uptimi", "wi",
         ],
     },
     HelpCategory {

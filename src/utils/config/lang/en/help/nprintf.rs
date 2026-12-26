@@ -65,4 +65,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nprintf.example5".into(),
         r#"nprintf "no newline" ## Stays on the same line"#.into(),
     );
+    m.insert("help.nprintf.example6".into(), "nprintf \"%c\\n\" \"hello\" ## First character".into());
+    m.insert("help.nprintf.example7".into(), "nprintf \"%q\\n\" \"two words\" ## Shell-quoted output".into());
+    m.insert("help.nprintf.example8".into(), "nprintf \"%*s|\\n\" 5 hi ## Width from an argument".into());
 }

@@ -122,4 +122,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ral.install".into(),
         "ral install ## ติดตั้ง run aliases จากแคตตาล็อก GitHub ของ ntc".into(),
     );
+    m.insert("help.ral.example7".into(), "ral edit build \"cargo build --release\" ## อัปเดตนามแฝง".into());
+    m.insert("help.ral.example8".into(), "ral rnm build to b ## เปลี่ยนชื่อนามแฝง".into());
+    m.insert("help.ral.example9".into(), "ral rm build,test ## ลบสองนามแฝง".into());
+    m.insert("help.ral.example10".into(), "ral info build ## แสดงรายละเอียด".into());
+    m.insert("help.ral.example11".into(), "ral import team.ntc.ral ## นำเข้านามแฝง".into());
+    m.insert("help.ral.example12".into(), "ral make deploy ## สร้างเทมเพลตนามแฝง".into());
+    m.insert("help.ral.example13".into(), "ral install ## ติดตั้งนามแฝงจากแค็ตตาล็อก".into());
+    m.insert("help.ral.example14".into(), "ral hintn add port [8080,5050] ## รายการที่มีชื่อสำหรับ --hint-n".into());
 }

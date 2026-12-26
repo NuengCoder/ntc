@@ -42,4 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.syspath.example3".into(),
         "syspath move 3 1 ## ຍ້າຍ entry ໄປຕຳແໜ່ງ 1".into(),
     );
+    m.insert("help.syspath.example4".into(), "syspath add --cwd ## ເພີ່ມໂຟນເດີປັດຈຸບັນໃສ່ລະບົບ PATH".into());
+    m.insert("help.syspath.example5".into(), "syspath rm 2 ## ເອົາລະບົບ PATH ເຂົ້າ 2".into());
 }

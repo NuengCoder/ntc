@@ -48,4 +48,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.image.title".into(), "คำสั่งภาพ (IMAGE):".into());
+    m.insert("help.image.example3".into(), "image ## เลือกรูปภาพในโฟลเดอร์ปัจจุบันแล้วแสดง".into());
+    m.insert("help.image.example4".into(), "image add *.png ## คัดลอกภาพที่ตรงกันที่นี่".into());
+    m.insert("help.image.example5".into(), "image add @web/logo.png ## คัดลอกจากจุดบันทึก".into());
 }

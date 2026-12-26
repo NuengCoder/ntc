@@ -110,4 +110,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skill.title".into(),
         "skill - 把 AI 技能 (SKILL.md) 安装到 AI harness 目录".into(),
     );
+    m.insert("help.skill.example11".into(), "skill delete old-skill ## 从库中删除下载的技能".into());
+    m.insert("help.skill.example12".into(), "skill edit superpowers ## 在编辑器中打开SKILL.md".into());
+    m.insert("help.skill.example13".into(), "skill list --all ## 每个已安装的技能，而不仅仅是捆绑包".into());
 }

@@ -31,4 +31,14 @@ pub(crate) fn print_fake_help_section() {
     example_row("help.fake.example2");
     example_row("help.fake.example3");
     example_row("help.fake.example4");
+    example_row("help.fake.example5");
+    example_row("help.fake.example6");
+    example_row("help.fake.example7");
+    example_row("help.fake.example8");
+    example_row("help.fake.example9");
+    example_row("help.fake.example10");
+    example_row("help.fake.example11");
+    example_row("help.fake.example12");
+    example_row("help.fake.example13");
+    example_row("help.fake.example14");
 }

@@ -32,4 +32,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.clip.example2".into(),
         "clip select 1 ## ສຳເນົາ entry #1 ກັບໃສ່ clipboard".into(),
     );
+    m.insert("help.clip.note".into(), "clip select N ສຳເນົາລາຍການທີ N ກັບໄປຫາ clipboard.".into());
+    m.insert("help.clip.example3".into(), "clip list ## ສະແດງປະຫວັດ clipboard".into());
+    m.insert("help.clip.example4".into(), "clip clear ## ລຶບປະຫວັດຄລິບບອດ".into());
 }

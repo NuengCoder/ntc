@@ -40,4 +40,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.sys.example3".into(),
         "sys -ld 5 ## 等同 'sys -l -d 5'：-l/--log 打开日志，-d/--delay 指定秒数".into(),
     );
+    m.insert("help.sys.example4".into(), "sys --no-tui ## 打印一次 CPU%、MEM%、SWAP% 和磁盘使用情况".into());
+    m.insert("help.sys.example5".into(), "sys --no-tui --json ## 打印与JSON相同的报告".into());
 }

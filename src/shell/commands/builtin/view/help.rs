@@ -41,6 +41,7 @@ pub(crate) fn print_view_help_section() {
             "help.view.example10",
             "help.view.example11",
             "help.view.example12",
+            "help.view.example13",
         ],
     );
 }

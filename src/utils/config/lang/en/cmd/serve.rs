@@ -256,6 +256,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.serve.services_row_xo".into(),
+        "  xo            Space-themed XO (tic-tac-toe): Simple/Complex/SComplex, bots, 2-4 player online rooms".into(),
+    );
+
+    m.insert(
         "cmd.serve.services_row_git".into(),
         "  git           Git GUI: status, diff, stage, commit, branches, tags, stash, push/pull"
             .into(),
@@ -298,7 +303,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_example_ndb".into(),
-        "  serve ndb --write".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/".into(),
     );
 
     m.insert(
@@ -379,6 +384,38 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.example_chess_online".into(),
         "  serve chess --online -b 0.0.0.0 --share  Online chess over LAN with QR".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_no_auth".into(),
+        "`serve xo` takes no --auth (game server has no login)".into(),
+    );
+
+    m.insert("cmd.serve.xo_serving".into(), "XO server on".into());
+
+    m.insert(
+        "cmd.serve.xo_title".into(),
+        "XO (Simple / Complex / SComplex)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_usage".into(),
+        "serve xo [--port 8000] [--online] [options]".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_default".into(),
+        "  serve xo              XO on the xo default port".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_port".into(),
+        "  serve xo --port 9000  XO on port 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_online".into(),
+        "  serve xo --online -b 0.0.0.0 --share  LAN online XO with QR code".into(),
     );
 
     m.insert(
@@ -494,14 +531,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_row_ndb".into(),
-        "  ndb           SQLite browser: pick a database in the folder, browse it, optional --write".into(),
+        "  ndb           SQLite and localhost database browser: browse this folder and --connect remotes, optional --write".into(),
     );
 
     m.insert("cmd.serve.ndb_title".into(), "Database browser".into());
 
     m.insert(
         "cmd.serve.ndb_usage".into(),
-        "serve ndb [--port 8000] [--bind addr] [--auth user:pass] [--write]".into(),
+        "serve ndb [--port 8000] [--bind addr] [--auth user:pass] [--write] [--connect <url>]".into(),
     );
 
     m.insert(
@@ -517,6 +554,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_help_write".into(),
         "  --write               Allow INSERT/UPDATE/DELETE/REPLACE; a <name>.bak.<stamp> copy is made before the first write".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_help_connect".into(),
+        "  --connect <url>       Add a read-only localhost database: mysql://root:123456@localhost:3306/ (ports 3306/1433/1521/5432/50000; database/service optional; repeatable)".into(),
     );
 
     m.insert(
@@ -541,7 +583,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.ndb_no_db".into(),
-        "No readable SQLite database found in {} - copy a .db, .sqlite or .sqlite3 file there"
+        "No readable SQLite database found in {} - copy a .db, .sqlite or .sqlite3 file there, or add a remote with --connect"
             .into(),
     );
 
@@ -559,6 +601,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_example".into(),
         "  serve ndb --port 9000  List this folder's databases on port 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_example_connect".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/  Add a read-only local MySQL database".into(),
     );
 
     m.insert(
@@ -1387,4 +1434,189 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.tutorial_shell_kept".into(),
         "`{}` would end the lab shell; open another lesson instead".into(),
     );
+
+    m.insert(
+        "cmd.serve.services_row_editor".into(),
+        "  editor        Web editor: nfe explorer, tabs, terminal, Monaco and every editor mode".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_title".into(),
+        "Web editor (React + Monaco + terminal)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_usage".into(),
+        "serve editor [workspace] [--port 48765] [--bind 127.0.0.1] [--auth user:pass]".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_port".into(),
+        "  --port, -p <port>     Port to listen on (default: 48765)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_bind".into(),
+        "  --bind, -b <addr>     Bind address (default: 127.0.0.1)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_auth".into(),
+        "  --auth <user:pass>    Require login (HTTP Basic + session cookie)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_example".into(),
+        "  serve editor            Open the web editor on the current folder".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_serving".into(),
+        "Web editor on {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_off".into(),
+        "Bound to a non-loopback address: file writes, terminal and command execution are disabled".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_only".into(),
+        "Refused: this action requires a loopback bind".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_auth_invalid".into(),
+        "Invalid --auth value; expected user:pass".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_origin".into(),
+        "Cross-origin request refused".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_not_found".into(),
+        "Not found".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_request".into(),
+        "Invalid request: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_path_outside".into(),
+        "Path is outside the workspace root".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_too_large".into(),
+        "File is too large for the web editor".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_write_failed".into(),
+        "Write failed: {}".into(),
+    );
+    m.insert("cmd.serve.services_row_nsheet".into(), "  nsheet        Spreadsheet web UI: open/create CSV/TSV/JSON/XLSX/XLS (editing needs --allow-write)".into());
+    m.insert("cmd.serve.nsheet_no_auth".into(), "`serve nsheet` takes no --auth".into());
+    m.insert("cmd.serve.nsheet_serving".into(), "Spreadsheet server on {} ({})".into());
+    m.insert("cmd.serve.nsheet_title".into(), "Spreadsheet (web UI)".into());
+    m.insert("cmd.serve.nsheet_usage".into(), "serve nsheet [dir] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.nsheet_no_dir".into(), "Directory '{}' not found".into());
+    m.insert("cmd.serve.example_nsheet_default".into(), "  serve nsheet              Spreadsheet UI on the nsheet default port".into());
+    m.insert("cmd.serve.example_nsheet_port".into(), "  serve nsheet --port 9000  Spreadsheet UI on port 9000".into());
+    m.insert("cmd.serve.example_nsheet_dir".into(), "  serve nsheet ./data       Open sheets from ./data".into());
+    m.insert("cmd.serve.nsheet_help_allow_write".into(), "  --allow-write         Allow creating, editing and saving CSV/TSV/JSON/XLSX/XLS files (off by default)".into());
+    m.insert("cmd.serve.example_nsheet_write".into(), "  serve nsheet --allow-write  Allow creating/editing and saving CSV, TSV, JSON, XLSX and XLS".into());
+    m.insert("cmd.serve.services_row_ndoc".into(), "  ndoc          Document web UI: open/create DOCX/DOC/HTML/Markdown/TXT, edit and save (editing needs --allow-write)".into());
+    m.insert("cmd.serve.services_row_nppt".into(), "  nppt          PowerPoint viewer web UI: open PPTX files, thumbnails and slideshow (read-only)".into());
+    m.insert("cmd.serve.ndoc_no_auth".into(), "`serve ndoc` takes no --auth".into());
+    m.insert("cmd.serve.ndoc_serving".into(), "Document server on {}".into());
+    m.insert("cmd.serve.ndoc_title".into(), "Document editor (web UI)".into());
+    m.insert("cmd.serve.ndoc_usage".into(), "serve ndoc [dir] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.ndoc_no_dir".into(), "Directory '{}' not found".into());
+    m.insert("cmd.serve.example_ndoc_default".into(), "  serve ndoc              Document editor on the ndoc default port".into());
+    m.insert("cmd.serve.example_ndoc_port".into(), "  serve ndoc --port 9000  Document editor on port 9000".into());
+    m.insert("cmd.serve.example_ndoc_dir".into(), "  serve ndoc ./docs        Open documents from ./docs".into());
+    m.insert("cmd.serve.nppt_no_auth".into(), "`serve nppt` takes no --auth".into());
+    m.insert("cmd.serve.nppt_help_allow_write".into(), "  --allow-write         Allow editing slides and saving back to the PPTX file (off by default)".into());
+    m.insert("cmd.serve.nppt_serving".into(), "Presentation server on {}".into());
+    m.insert("cmd.serve.nppt_title".into(), "Presentation viewer (web UI)".into());
+    m.insert("cmd.serve.nppt_usage".into(), "serve nppt [dir] [--port 8000] [options]".into());
+    m.insert("cmd.serve.nppt_no_dir".into(), "Directory '{}' not found".into());
+    m.insert("cmd.serve.example_nppt_default".into(), "  serve nppt              Presentation viewer on the nppt default port".into());
+    m.insert("cmd.serve.example_nppt_port".into(), "  serve nppt --port 9000  Presentation viewer on port 9000".into());
+    m.insert("cmd.serve.example_nppt_dir".into(), "  serve nppt ./slides      Open presentations from ./slides".into());
+    m.insert("cmd.serve.ndoc_help_allow_write".into(), "  --allow-write         Allow creating, editing and saving DOCX/HTML/Markdown/TXT files (off by default)".into());
+    m.insert("cmd.serve.example_ndoc_write".into(), "  serve ndoc --allow-write  Allow creating/editing and saving DOCX, HTML, Markdown and TXT".into());
+    m.insert("cmd.serve.ndoc_msg_path_required".into(), "path is required".into());
+    m.insert("cmd.serve.ndoc_msg_path_not_allowed".into(), "That path is not allowed".into());
+    m.insert("cmd.serve.ndoc_msg_not_found".into(), "That file is not in the served folder".into());
+    m.insert("cmd.serve.ndoc_msg_open_only".into(), "Open DOCX, DOC, HTML, Markdown or TXT files only".into());
+    m.insert("cmd.serve.ndoc_msg_create_disabled".into(), "Creating files is disabled. Restart `serve ndoc` with --allow-write to create documents".into());
+    m.insert("cmd.serve.ndoc_msg_bad_json".into(), "Invalid JSON body".into());
+    m.insert("cmd.serve.ndoc_msg_name_required".into(), "A file name is required".into());
+    m.insert("cmd.serve.ndoc_msg_name_not_allowed".into(), "That file name is not allowed".into());
+    m.insert("cmd.serve.ndoc_msg_create_only".into(), "Create DOCX, DOC, HTML, Markdown or TXT files only".into());
+    m.insert("cmd.serve.ndoc_msg_exists".into(), "A file with that name already exists".into());
+    m.insert("cmd.serve.ndoc_msg_save_disabled".into(), "Saving is disabled. Restart `serve ndoc` with --allow-write to save changes".into());
+    m.insert("cmd.serve.ndoc_msg_save_only".into(), "Only DOCX, HTML, Markdown and TXT files can be saved".into());
+    m.insert("cmd.serve.ndoc_msg_doc_required".into(), "doc is required".into());
+    m.insert("cmd.serve.ndoc_msg_invalid_doc".into(), "Invalid document data".into());
+    m.insert("cmd.serve.ndoc_msg_payload_too_large".into(), "Payload Too Large".into());
+    m.insert("cmd.serve.ndoc_msg_bad_request".into(), "Bad Request".into());
+    m.insert("cmd.serve.ndoc_msg_unknown_endpoint".into(), "Unknown ndoc endpoint".into());
+    m.insert("cmd.serve.ndoc_msg_write_failed".into(), "Write failed: {}".into());
+    m.insert("cmd.serve.ndoc_msg_read_failed".into(), "Failed to read file: {}".into());
+    m.insert("cmd.serve.ndoc_msg_asset_unsupported".into(), "Image '{}' has an unsupported type '{}'. Use PNG, JPEG or GIF images only".into());
+    m.insert("cmd.serve.ndoc_msg_asset_no_data".into(), "Image '{}' has no image data".into());
+    m.insert("cmd.serve.ndoc_msg_asset_too_large".into(), "Image '{}' is larger than 10 MB".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_base64".into(), "Image '{}' has invalid base64 data".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_data".into(), "Image '{}' is not valid PNG, JPEG or GIF data".into());
+    m.insert("cmd.serve.ndoc_msg_assets_total".into(), "The document images exceed the 64 MB total limit".into());
+    m.insert("cmd.serve.ndoc_msg_docx_open_failed".into(), "Failed to open DOCX: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_invalid".into(), "Invalid DOCX file: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_document".into(), "Invalid DOCX file: missing word/document.xml".into());
+    m.insert("cmd.serve.ndoc_msg_docx_bad_xml".into(), "Invalid DOCX document XML".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_body".into(), "Invalid DOCX file: missing document body".into());
+    m.insert("cmd.serve.ndoc_msg_docx_xml_parse".into(), "XML parse error: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_write".into(), "ZIP write failed: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_finish".into(), "ZIP finish failed: {}".into());
+    m.insert("cmd.serve.ndoc_warn_image_format".into(), "Image '{}' is not a supported format (use PNG, JPEG or GIF) and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_image_size".into(), "Image '{}' is larger than 10 MB and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_image_invalid".into(), "Image '{}' is not valid PNG, JPEG or GIF data and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_docx_features".into(), "Some Word features (headers, footers, comments, tracked changes, fields or objects) are not shown and are dropped on save".into());
+    m.insert("cmd.serve.ndoc_warn_image_no_asset".into(), "Image '{}' has no usable asset data and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_html_missing_image".into(), "Image '{}' is missing and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_html_invalid_image".into(), "An embedded image is invalid, larger than 10 MB or not PNG/JPEG/GIF and was skipped".into());
+    m.insert("cmd.serve.ndoc_warn_external_image".into(), "External image URLs are not loaded; only embedded data images are supported".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_family".into(), "Markdown drops font family; it is not saved".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_size".into(), "Markdown drops font size; it is not saved".into());
+    m.insert("cmd.serve.ndoc_warn_md_color".into(), "Markdown drops text color and highlight; they are not saved".into());
+    m.insert("cmd.serve.ndoc_warn_md_underline".into(), "Markdown drops underline/strikethrough formatting".into());
+    m.insert("cmd.serve.ndoc_warn_md_align".into(), "Markdown drops paragraph alignment; it is not saved".into());
+    m.insert("cmd.serve.ndoc_warn_md_images".into(), "Markdown drops images; add them again after saving to DOCX or HTML".into());
+    m.insert("cmd.serve.ndoc_warn_md_external_image".into(), "Markdown images need embedded data URLs; external image links are not loaded".into());
+    m.insert("cmd.serve.ndoc_warn_txt_plain".into(), "TXT saves plain text only; rich formatting, lists, tables and images are simplified or dropped".into());
+    m.insert("cmd.serve.ndoc_ui_loading".into(), "Loading {}…".into());
+    m.insert("cmd.serve.ndoc_ui_loaded".into(), "Loaded {}".into());
+    m.insert("cmd.serve.ndoc_ui_load_failed".into(), "Load failed: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving".into(), "Saving…".into());
+    m.insert("cmd.serve.ndoc_ui_saved".into(), "Saved {}".into());
+    m.insert("cmd.serve.ndoc_ui_save_failed".into(), "Save failed: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving_needs_write".into(), "Saving needs --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_created".into(), "Created {}".into());
+    m.insert("cmd.serve.ndoc_ui_create_failed".into(), "Create failed: {}".into());
+    m.insert("cmd.serve.ndoc_ui_read_only_new".into(), "Read-only: restart serve ndoc with --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_name_required".into(), "Enter a file name first".into());
+    m.insert("cmd.serve.ndoc_ui_no_files".into(), "No DOCX, DOC, HTML, Markdown or TXT files in this folder.".into());
+    m.insert("cmd.serve.ndoc_ui_list_failed".into(), "Cannot list files: {}".into());
+    m.insert("cmd.serve.ndoc_ui_folder".into(), "Folder: {}".into());
+    m.insert("cmd.serve.ndoc_ui_image_type_only".into(), "Use PNG, JPEG or GIF images only".into());
+    m.insert("cmd.serve.ndoc_ui_image_too_large".into(), "Image is larger than 10 MB".into());
+    m.insert("cmd.serve.ndoc_ui_images_total_limit".into(), "Document images would exceed the 64 MB total limit".into());
+    m.insert("cmd.serve.ndoc_ui_image_read_failed".into(), "Could not read image".into());
+    m.insert("cmd.serve.ndoc_ui_image_invalid".into(), "Not a valid PNG, JPEG or GIF image".into());
+    m.insert("cmd.serve.ndoc_ui_image_load_failed".into(), "Could not load image".into());
+    m.insert("cmd.serve.ndoc_ui_image_file_read_failed".into(), "Could not read image file".into());
+    m.insert("cmd.serve.ndoc_ui_image_inserted".into(), "Inserted image".into());
+    m.insert("cmd.serve.ndoc_ui_image_replaced".into(), "Replaced image".into());
+    m.insert("cmd.serve.ndoc_ui_image_updated".into(), "Image updated".into());
+    m.insert("cmd.serve.ndoc_ui_unsaved_confirm".into(), "You have unsaved changes. Open another document?".into());
+    m.insert("cmd.serve.ndoc_ui_click_in_document".into(), "Click in the document first".into());
+    m.insert("cmd.serve.ndoc_ui_place_cursor".into(), "Place the cursor in a paragraph first".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_undo".into(), "Nothing to undo".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_redo".into(), "Nothing to redo".into());
+    m.insert("cmd.serve.ndoc_ui_undo".into(), "Undo".into());
+    m.insert("cmd.serve.ndoc_ui_redo".into(), "Redo".into());
+    m.insert("cmd.serve.ndoc_ui_page_layout_updated".into(), "Page layout updated".into());
+    m.insert("cmd.serve.ndoc_ui_column_width_updated".into(), "Column width updated".into());
+    m.insert("cmd.serve.ndoc_warn_doc_legacy".into(), "Legacy .doc: only text and basic formatting are read; complex Word features are dropped".into());
+    m.insert("cmd.serve.ndoc_warn_doc_images".into(), "Legacy .doc save drops embedded images".into());
 }

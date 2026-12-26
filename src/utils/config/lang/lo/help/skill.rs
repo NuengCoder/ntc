@@ -111,4 +111,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skill.title".into(),
         "skill - ຕິດຕັ້ງ skill AI (SKILL.md) ເຂົ້າໂຟນເດີ AI harness".into(),
     );
+    m.insert("help.skill.example11".into(), "skill delete old-skill ## ເອົາທັກສະທີ່ດາວໂຫລດມາຈາກຫ້ອງສະຫມຸດ".into());
+    m.insert("help.skill.example12".into(), "skill edit superpowers ## ເປີດ SKILL.md ໃນບັນນາທິການ".into());
+    m.insert("help.skill.example13".into(), "skill list --all ## ທຸກໆທັກສະທີ່ຕິດຕັ້ງ, ບໍ່ພຽງແຕ່ມັດ".into());
 }

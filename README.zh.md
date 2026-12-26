@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
+  <img src="https://img.shields.io/badge/version-2.5.3-blue.svg" alt="Version 2.5.3"/>
 </p>
 
-<h1 align="center">ntc 2.5.2</h1>
+<h1 align="center">ntc 2.5.3</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -30,7 +30,7 @@
 
 ## 什么是 ntc？
 
-将多种 CLI 工具集于一身，并配有便捷的导航命令。
+**ntc** 是面向整个工作区的单二进制 shell 与工具集——*Navigate、Toolkit、Center*。它把智能 shell 与传送保存点、文件浏览器和目录视图、内置编辑器、带参数的别名与任务运行器、`.ntc` 脚本、包管理器、系统信息与监控，以及一组本地浏览器服务（文件、编辑器、电子表格、XO 与国际象棋、网络实验台、密码库等）集于一身。支持 Windows、Linux、macOS 与 Termux，提供四种语言，完全离线。
 
 | 命令 | 功能 |
 | ---- | ---- |
@@ -52,6 +52,10 @@
 | `serve deadlock` | 加密密码库，用主密码解锁 |
 | `serve tutorial` | 浏览器中的引导课程；`--full` 打开一个真实终端来完成步骤 |
 | `serve network` | 网络实验台：HTTP、DNS、端口与网页扫描、ping/trace、传输、邮件、外部工具 |
+| `serve editor` | 网页编辑器：资源管理器、标签页、Monaco、终端与编辑器的全部模式 |
+| `serve xo` | 太空主题 XO 游戏：Simple / Complex / SComplex、机器人、2–4 人在线房间 |
+| `serve nsheet` | 电子表格网页界面（Office 风格深色主题）：打开 CSV/TSV/JSON/XLSX/XLS，排序、筛选、导出；保存需 `--allow-write` |
+| `serve ndoc` | 文档编辑器网页界面（Office 风格深色主题）：打开/新建 DOCX/DOC/HTML/Markdown/TXT，设置字体、列表、表格和图片；保存需 `--allow-write` |
 
 ……以及更多。
 
@@ -92,52 +96,51 @@ Windows PowerShell 会把未加引号的括号组当作 ScriptBlock 编码后传
 
 ## 最新变化
 
-- `open <路径>` 会在文件管理器中打开目录，把网页、图片、视频、文档、压缩包和程序
-  交给系统默认程序；其他文件（文本、源码或未知扩展名）都用 ntc 自带的编辑器打开，
-  `open -e`（`--edit`）可强制用编辑器打开任何文件。
-  直接输入 `index.html`、`src/` 或 `"my notes.md"` 也可以。
-  在 Windows 上，安装程序会把 ntc 加入资源管理器的**打开方式**列表。
-- `ran` 目标支持 `os = ["windows"]` 和 `os = ["linux@arch"]`：一个 `NTCRANFILE`
-  就能在任意平台驱动发布。不属于当前平台的目标会被拒绝，不适用的依赖会连同其子树跳过，
-  `ran check` 会报告拼错的平台或发行版。
-- `rmf *` 需要两次确认：先确认删除列出的匹配文件，再确认“真的确定吗”。
-  指定单个文件仍然不询问直接删除。
-- `rnmf` 和 `rnmd` 支持带空格的文件名：两个操作数都可以使用多个 `*` 和
-  `{mp3,mp4}` 扩展名集合，`rnmf -s " " -rp "_" -e "{mp3,mp4}"` 可原地改写文件名。
-- `ndb er` 会在数据库旁生成自包含的 `<db>.er.html` ER 图（卡片可拖动、外键高亮），
-  `serve ndb` 则直接在浏览器中展示同一张图，无需写出文件。
-- 每个 `serve` 服务都有**自己的默认端口**并绑定 `127.0.0.1`
-  （files 5555、http-server 5080、git 7124、igcare 9730 …）；
-  只有传入 `--bind` 才会暴露到局域网。
-- `serve files` 为每次传输和文件操作打印含客户端 IP 的日志；
-  `--quiet` / `--no-log` 可将其关闭。
-- `serve <service> help` 显示该服务的全部旗标和示例，hinter 也会在每个服务名后补全 `help`。
-- `ntpkg` 以 `docker` 安装 **Docker Desktop**（原独立 CLI 包改名为 `docker-cli`），
-  并新增 `postman`。
-- `git` 的 hinter 会补全 `branch`、`switch`、`log`、`reset` 和 `remote` 的旗标，
-  `git log <flags>` 现在会调用真正的 git。
-- `serve` 新增了多个服务：`mycom`（机器仪表盘）、`network`（Postman 风格实验台）、
-  `tutorial --full`（页面里的真实终端）、`deadlock`（浏览器密码库）、
-  `igcare`（忽略/关照列表编辑器）和 `calmath`（计算与格式转换）。
-- `ran add <target> -c "cmd"` 创建任务，只更新传入的标志（`-d`、`-os`、`-g`、`-b`）；
-  `ran edit <target>` 对已有任务做同样的事。TOML ranfile 中的注释会保留。
-- `todo append <n> "text"` 在任务 N 末尾追加文本；末尾的 `!` 或 `!!`
-  会设置任务优先级。
-- `enhash` 新增 `crc`（CRC-32，8 位十六进制）和 `ck`（POSIX `cksum`），
-  `fake` 新增 `hash_ck` 类型。
-- 在 ntc shell 之外，`ntc tp` 只输出所选路径，`ntc gos` / `ntc gosc` 则在
-  菜单之后输出所选路径且不显示目录树；因此 `cd "$(ntc tp work)"` 可用。
-  剪贴板不可用时，`ntc pathcp` 会输出路径。
-- 配置保存更安全：写入失败不会截断 `config.toml`，损坏的文件会保留为
-  `config.toml.corrupt-<stamp>`，损坏的 `ntconfig.toml` 不会被替换。
-- `help --category`（`help -c`）按类别分组显示命令——网络、导航、文件、
-  运行/别名、路径/配置、搜索、文本等；单独的 `help` 仍是紧凑列表，
-  `help --all` 仍是完整参考。类别标题已翻译为四种语言。
-- `txtf`、`txtc`、`view` 和 `viewf` 接受 `--betw A[:B]`，支持与 `betw`
-  相同的写法（单行、`f/s/h`、`l/g/e`、`m`、`fm/mf`、`ml/lm`、`10p` …），
-  `txtc` 还接受 `--head` 和 `--tail`。
-- `ui normal|modern` 切换界面字符：`ui normal`（默认）使用简易 ASCII
-  （`|--`、`+`、`=`、`|`、spinner `|/-\`），`ui modern` 使用完整的制表符字符。
+- `clear` 现在支持 Windows 7/8/8.1：旧版控制台改用 Win32 控制台 API 清屏
+  （用空格填充屏幕缓冲区并把光标移回原点，等同于 `cls`），不再发送旧版
+  conhost 无法处理的 VT 转义序列。Windows 10/11 及其他平台仍沿用 ANSI 方式。
+- `serve editor` 把编辑器 TUI 搬到浏览器：`ntceditor` 的 Web 界面，包含资源管理器
+  侧栏、Monaco 标签页、运行内嵌 ntc shell 的 xterm.js 终端，以及
+  Normal/Insert/Visual/Query/Command 模式，并使用当前 ntc 主题配色。
+  默认绑定 `127.0.0.1:48765`；绑定到非回环地址时拒绝写入、终端和命令执行，
+  并支持 `--auth user:pass`。在无法打开 TUI 编辑器的 Windows 7/8/8.1 上，
+  `ne`/`nfe` 会提示改用 `serve editor` 或 `serve http-server`。
+- `serve xo` 新增太空主题 XO 游戏服务：Simple XO（3×3，三子连线）、
+  Complex XO（5×5，边缘落子会向外扩张，五子连线）和 SComplex XO
+  （带 3–5 层色彩的行星和按种子生成的黑洞，二者都是障碍：不能落子，并会截断连线）。支持本地双人、
+  机器人（Easy/Medium/Hard、Bot vs Bot）、2–4 人在线房间（O/X/W/Z，
+  Simple 2P=3；Complex/SComplex 2P=5、3P=4、4P=3）、`xo.db` 设置，
+  以及 `fill.wav` / `win.wav` / `lose.wav` 音效。
+- `serve nsheet` 新增 Word/Excel 风格深色电子表格网页界面：可打开、新建并保存
+  CSV/TSV/JSON/XLSX/XLS，采用 Excel 风格白色网格（第 1 行为表头，预显示 1..20 行和
+  A..J 列，仅保留 Home/Help 标签），支持排序、搜索、增删行列、导出 CSV/JSON/Markdown；
+  默认只读，`--allow-write` 才允许新建工作簿并原地保存全部五种格式（输出真正的
+  XLSX/XLS）；终端版 `nsheet` 在 Windows 7/8/8.1 上拒绝打开并推荐 `serve nsheet`。
+- `serve nsheet --allow-write` 新增 Excel 风格编辑：点击、Shift+点击或拖动选择区域，
+  带清晰的选区边框和绿色填充柄；拖动填充数字、日期、文本+数字和字母序列
+  （`a, b` → `c, d … x, y, z`）；向下/向右填充（`Ctrl+D`/`Ctrl+R`）；复制/剪切/粘贴
+  并自动调整公式引用；撤销/重做；公式自动重算（`SUM`、`AVERAGE`、`COUNTIF`、
+  `SUMIF`、`IF`、`IFERROR`、`ROUND`、文本和数学函数、`Σ Sum` 与
+  `ƒx Function…`）；字号、粗体/斜体/下划线、文字/填充颜色、对齐、Format as Table、
+  网格线开关和选区统计（Sum/Avg/Min/Max/Count）。XLSX 保存公式和单元格样式；
+  CSV、TSV 和 JSON 保存公式，在 nsheet 中重新打开时会重算。
+- `serve ndoc` 新增 Word 风格深色文档编辑器网页界面（默认端口 38536）：可打开、新建并保存 DOCX/DOC（旧版 Word 二进制/RTF）/HTML/Markdown/TXT，支持字体、字号、粗体/斜体/下划线/删除线、文字颜色与高亮、对齐、段落样式、项目符号/编号列表与缩进、表格（增删行列、切换表头）、嵌入 PNG/JPEG/GIF 图片（调整大小、替代文字、对齐）、撤销/重做、分页符和 A4/Letter 页面布局。默认只读，`--allow-write` 才允许新建和原地保存。DOCX 与 HTML 保留富文本格式，Markdown 与 TXT 会提示被丢弃的功能。旧版二进制 `.doc` 可按 Word 样式还原：样式继承（字体、小数号字号、RGB 颜色、标题级别）、段落间距与缩进、带样式的表格、按 PICF 尺寸显示的图片、目录/超链接/页码域、分节与页眉页脚、页码以及自动分页为独立纸张。
+- 新的两行提示符：第一行 `ntc [dir ~ (git)] [YYYY-MM-DD HH:MM]`，第二行为可配置的
+  光标符号（默认 `> `）；`config datetime ON|OFF` 开关时间戳（默认开），
+  `config curzor_symbol <1-6>` 选择符号（`1=>` `2=$` `3=%` `4=#` `5=:!` `6=@`）。
+  `mode highperformance` 在运行时隐藏 git 与 datetime，不修改 `config.toml`；
+  `mode normal` 清除该覆盖。
+- 配置管理：`config reset` / `config restore` 取代 `resetcg` / `restorecg`；
+  `config backup [-f|--force]` 生成 `config.toml.bak`（或 `config_N.toml.bak`）；
+  `config editor [key [value]|reset]` 查看/修改 `editor.toml`；`config open`、
+  `config show` 分别等同 `opencg`、`showcg`；`help config` 已列出全部新命令并带
+  `config` 前缀。
+- 命令更新：`ne --init|--super file.ntc` 模板；`scr` 通过 bash/zsh 运行 `.sh`/`.zsh`，
+  在 Windows 上通过 cmd/PowerShell 运行 `.cmd`/`.ps1`，其他非 `.ntc` 文件会被拒绝；
+  `arc zip` / `arc unzip` 别名；`ignore show` / `care show`；`py_activate` 更名为
+  `py_venv`、`py_deactivate` 更名为 `py_devenv`；`wi -c <cmd> [-d <秒>] [-l]`
+  类似 `watch`（每 N 秒运行命令，默认 2 秒，`-l` 写入 `wi.log`，退出后保留终端滚动条），普通 `wi` 仍监视文件；
+  启动提示改为三行并说明 `TAB` / `SHIFT+TAB` 幽灵提示切换。
 
 ---
 
@@ -175,8 +178,8 @@ Windows PowerShell 会把未加引号的括号组当作 ScriptBlock 编码后传
 
 <p align="center">
   <img src="assets/serve_chess.png" alt="serve chess" width="32%">
-  <img src="assets/serve_git.png" alt="serve git" width="32%">
-  <img src="assets/serve_arc.png" alt="serve arc" width="32%">
+  <img src="assets/serve_editor.png" alt="serve editor" width="32%">
+  <img src="assets/serve_xo.png" alt="serve xo" width="32%">
 </p>
 
 <p align="center">
@@ -243,10 +246,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. 验证来源
 cosign verify-blob \
-  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.3-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.2-linux-x86_64.tar.gz
+  ntc-v2.5.3-linux-x86_64.tar.gz
 ```
 
 **macOS：** Mach-O 未签名，因为没有免费的 Apple Developer ID 或公证服务。通过 npm/curl 下载不会设置 quarantine 属性，大多数用户不会遇到 Gatekeeper。浏览器下载请使用 **系统设置 → 隐私与安全性 → 仍要打开**（macOS 15+ 已移除右键打开绕过方式）。

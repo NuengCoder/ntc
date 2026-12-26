@@ -82,4 +82,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.backup.undo_force".into(),
         "backup undo --force ## 清除撤销历史（无需确认）".into(),
     );
+    m.insert("help.backup.note".into(), "未给出编号时，restore [num] 使用最新备份；undo 逐步撤销恢复操作；--force 跳过确认；recreate 从干净状态重新开始。".into());
+    m.insert("help.backup.example5".into(), "backup restore --choose ## 从菜单中选择备份".into());
+    m.insert("help.backup.example6".into(), "backup restore --deleted ## 仅恢复已删除的文件".into());
+    m.insert("help.backup.example7".into(), "backup undo ## 撤消上次恢复".into());
+    m.insert("help.backup.example8".into(), "backup undo --cls ## 清除撤消历史记录（要求确认）".into());
+    m.insert("help.backup.example9".into(), "backup clear --force ## 不询问就删除所有备份".into());
+    m.insert("help.backup.example10".into(), "backup recreate ## 清除备份、清除撤消、创建新备份".into());
 }

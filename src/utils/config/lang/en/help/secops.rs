@@ -83,4 +83,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Security operations shell: firewall, hardening, ports, users, scan, report"
             .into(),
     );
+    m.insert("help.secops.note2".into(), "Firewall changes need admin/root; Linux picks ufw first on Ubuntu and firewalld first on other distros.".into());
+    m.insert("help.secops.example4".into(), "secops > overview ## System security overview".into());
+    m.insert("help.secops.example5".into(), "secops > hardening ## OS hardening checks".into());
+    m.insert("help.secops.example6".into(), "secops > ports ## Local listening ports".into());
+    m.insert("help.secops.example7".into(), "secops > users ## Account and privilege audit".into());
+    m.insert("help.secops.example8".into(), "secops > firewall status ## Firewall status".into());
+    m.insert("help.secops.example9".into(), "secops > firewall rules ## List firewall rules".into());
+    m.insert("help.secops.example10".into(), "secops > audit 20 ## Show the last 20 audit entries".into());
+    m.insert("help.secops.example11".into(), "secops > report markdown ## Write a Markdown report here".into());
+    m.insert("help.secops.example12".into(), "secops > scan 192.168.1.1 --top 100 ## Host scan".into());
 }

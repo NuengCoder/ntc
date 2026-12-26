@@ -50,4 +50,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.mode.windows_only".into(),
         "mode is a Windows-only feature.".into(),
     );
+    m.insert("cmd.mode.hp_enabled".into(), "High-performance mode enabled (git integration and prompt datetime are suppressed at runtime; config.toml is unchanged).".into());
 }

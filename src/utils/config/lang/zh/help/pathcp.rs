@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.pathcp.example1".into(),
         "pathcp ## 复制当前目录路径".into(),
     );
+    m.insert("help.pathcp.note".into(), "将当前绝对目录路径复制为文本。".into());
 }

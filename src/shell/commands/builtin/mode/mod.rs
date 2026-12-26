@@ -43,6 +43,8 @@ fn enable_high_performance(nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
     Config::global_set_high_performance_mode(true);
+    // High-performance mode suppresses git integration and the prompt
+    // timestamp at runtime (like idle hints); config.toml is not changed.
     // Erase a teaching hint that may already be animating.
     crate::shell::idle::stop();
     print_success(&t!("cmd.mode.hp_enabled"));
@@ -55,6 +57,8 @@ fn disable_high_performance(nav: &mut Navigator) -> Result<bool> {
     #[allow(unused_variables)]
     let was_enabled = Config::global_get_high_performance_mode();
     Config::global_set_high_performance_mode(false);
+    // Leaving high-performance mode just clears the runtime override; the
+    // stored git/datetime settings take effect again.
     crate::shell::idle::stop();
 
     #[cfg(windows)]

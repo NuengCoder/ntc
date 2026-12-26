@@ -17,6 +17,8 @@ pub(crate) fn print_syspath_help_section() {
             "help.syspath.example1",
             "help.syspath.example2",
             "help.syspath.example3",
+            "help.syspath.example4",
+            "help.syspath.example5",
         ],
     );
 }

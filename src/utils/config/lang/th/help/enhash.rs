@@ -28,4 +28,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.enhash.example2".into(),
         "gs error | enhash md5 ## แฮชข้อมูลจากไปป์".into(),
     );
+    m.insert("help.enhash.example3".into(), "enhash md5 \"hello\" ## MD5 ของข้อความดิบ".into());
+    m.insert("help.enhash.example4".into(), "gs error | enhash sha512 ## แฮชอินพุตจากไปป์".into());
+    m.insert("help.enhash.example5".into(), "enhash sha3-256 notes.txt -o notes.sha3 ## บันทึกข้อมูลสรุป".into());
+    m.insert("help.enhash.example6".into(), "enhash ck archive.tar ## CRC + จำนวนไบต์".into());
 }

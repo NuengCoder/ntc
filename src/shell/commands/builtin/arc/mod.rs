@@ -493,7 +493,7 @@ pub fn cmd_arc(args: &str, nav: &mut Navigator) -> Result<bool> {
     let sub = tokens[0].to_lowercase();
     let rest = &tokens[1..];
     match sub.as_str() {
-        "create" | "c" | "mk" => cmd_create(rest, nav),
+        "create" | "c" | "mk" | "zip" => cmd_create(rest, nav),
         "extract" | "x" | "unzip" => cmd_extract(rest, nav),
         "list" | "ls" | "l" => cmd_list(rest, nav),
         "help" | "-h" | "--help" => {

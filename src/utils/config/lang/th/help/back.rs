@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.back.example1".into(),
         "back ## กลับไปยังไดเรกทอรีหลัก".into(),
     );
+    m.insert("help.back.usage_n".into(), "back <n> ## ขึ้นไป n ระดับไดเร็กทอรี".into());
+    m.insert("help.back.note".into(), "back ย้ายไปยังโฟลเดอร์แม่ของระบบไฟล์; tpb กลับไปยังตำแหน่ง teleport ก่อนหน้า".into());
+    m.insert("help.back.example2".into(), "back 2 ## ขึ้นไปสองระดับไดเรกทอรี".into());
 }

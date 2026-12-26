@@ -190,4 +190,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.example4".into(),
         "config threads 8 ## ຕັ້ງຈຳນວນ threads ເປັນ 8".into(),
     );
+    m.insert("help.config.datetime".into(), "config datetime|dt [ON|OFF] ## ສະແດງ/ຊ່ອນເວລາ [YYYY-MM-DD HH:MM] ໃນແຖວທຳອິດຂອງ prompt".into());
+    m.insert("help.config.editor".into(), "config editor|ed [key [value]|reset] ## ເບິ່ງ/ແກ້ໄຂການຕັ້ງຄ່າ editor.toml ຂອງ ntcEditor".into());
+    m.insert("help.config.backup".into(), "config backup|bk [-f|--force] ## ສຳຮອງ config.toml ເປັນ config.toml.bak (ຫຼື config_N.toml.bak)".into());
+    m.insert("help.config.show".into(), "config show ## ສະແດງການຕັ້ງຄ່າປັດຈຸບັນ (ເໝືອນ showcg)".into());
+    m.insert("help.config.open".into(), "config open ## ເປີດ config.toml ໃນແອດິໂຕຣ (ເໝືອນ opencg)".into());
+    m.insert("help.config.reset".into(), "config reset ## ຣີເຊັດ config.toml ເປັນຄ່າເລີ່ມຕົ້ນ (ເໝືອນ resetcg ເກົ່າ)".into());
+    m.insert("help.config.restore".into(), "config restore ## ກູ້ config.toml ຈາກສຳຮອງ (ເໝືອນ restorecg ເກົ່າ)".into());
+    m.insert("help.config.curzor_symbol".into(), "config curzor_symbol|cs [1-6] ## ສັນຍາລັກ cursor ຂອງ prompt (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
+    m.insert("help.config.note".into(), "config <sub> ທີ່ບໍ່ມີຄ່າຈະສະແດງຄ່າປະຈຸບັນເມື່ອຮອງຮັບ. ບ່ອນເກັບ env: default, -g ທົ່ວໂລກ, -l ທ້ອງຖິ່ນ, -os ເຊສຊັນ.".into());
+    m.insert("help.config.example5".into(), "config env API_URL https://example.com ## ຕັ້ງຄ່າ NTC env var (ຮ້ານເລີ່ມຕົ້ນ)".into());
+    m.insert("help.config.example6".into(), "config env API_URL https://example.com -l ## ຕັ້ງຢູ່ໃນທ້ອງຖິ່ນ ntconfig.toml".into());
+    m.insert("help.config.example7".into(), "config env API_URL -os ## ກໍານົດສໍາລັບເຊດຊັນນີ້ເທົ່ານັ້ນ".into());
+    m.insert("help.config.example8".into(), "config rmenv API_URL -l ## ເອົາ env var ທ້ອງຖິ່ນ".into());
+    m.insert("help.config.example9".into(), "config serve files --port-default 8080 --bind-default 0.0.0.0 ## ໃຫ້ບໍລິການມາດຕະຖານ".into());
+    m.insert("help.config.example10".into(), "config nfe layout wide thumb 32 ## nfe browser ເລີ່ມຕົ້ນ".into());
+    m.insert("help.config.example11".into(), "config todo format md ## ເກັບຮັກສາວຽກງານໃນ Markdown".into());
+    m.insert("help.config.example12".into(), "config backup ## ສຳເນົາ config.toml ໄປໃສ່ຂໍ້ມູນສຳຮອງ".into());
+    m.insert("help.config.example13".into(), "config reset ## ຣີເຊັດ config.toml ເປັນຄ່າເລີ່ມຕົ້ນ".into());
 }

@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.pathcp.example1".into(),
         "pathcp ## ສຳເນົາ path ໄດເຣັກທໍຣີປັດຈຸບັນ".into(),
     );
+    m.insert("help.pathcp.note".into(), "ສຳເນົາເສັ້ນທາງໄດເຣັກທໍຣີຢ່າງແທ້ຈິງໃນປັດຈຸບັນເປັນຂໍ້ຄວາມ.".into());
 }

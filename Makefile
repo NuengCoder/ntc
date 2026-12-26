@@ -18,10 +18,11 @@ check-deps:
 			missing=1; \
 		fi; \
 	done; \
-	if [ ! -f ntc_web/dist/index.html ] || [ ! -f ntc_chess_web/dist/index.html ]; then \
+	if [ ! -f ntc_web/dist/index.html ] || [ ! -f ntc_chess_web/dist/index.html ] || [ ! -f ntc_editor_web/dist/index.html ]; then \
 		echo "error: frontend dist missing. Build it first:" >&2; \
 		echo "  cd ntc_web && npm ci && npm run build" >&2; \
 		echo "  cd ntc_chess_web && npm ci && npm run build" >&2; \
+		echo "  cd ntc_editor_web && npm ci && npm run build" >&2; \
 		missing=1; \
 	fi; \
 	if [ "$(UNAME_S)" = "Linux" ]; then \

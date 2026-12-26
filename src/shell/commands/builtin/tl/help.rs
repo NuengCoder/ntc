@@ -16,4 +16,6 @@ pub(crate) fn print_tl_help_section() {
     example_row("help.tl.example2");
     example_row("help.tl.example3");
     example_row("help.tl.example4");
+    example_row("help.tl.example5");
+    example_row("help.tl.example6");
 }

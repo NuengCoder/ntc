@@ -69,8 +69,8 @@ pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
 pub(crate) mod plugin;
-pub(crate) mod py_activate;
-pub(crate) mod py_deactivate;
+pub(crate) mod py_venv;
+pub(crate) mod py_devenv;
 pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
@@ -214,4 +214,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.expansion.example7".into(),
         "say nice: $(spec | enhash sha256) ## nice: <spec 表的哈希>".into(),
     );
+    m.insert("help.expansion.hints".into(), "空提示符下，[TAB] 切换到下一个幽灵提示，[SHIFT+TAB] 切换到上一个提示；Right / End / Ctrl+E 接受提示。".into());
 }

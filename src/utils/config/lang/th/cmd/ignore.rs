@@ -90,4 +90,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.ignore.title".into(),
         "ignore \u{2014} จัดการรายการที่ถูกละเว้น".into(),
     );
+    m.insert("cmd.ignore.show_desc".into(), "show [dir|ext|file]    แสดงรายการ ignore (ส่วนกลางและในเครื่อง)".into());
 }

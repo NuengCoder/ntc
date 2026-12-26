@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gosc.example1".into(),
         "gosc ## ເບິ່ງໄດເຣັກທໍຣີຍ່ອຍຕໍ່ເນື່ອງ".into(),
     );
+    m.insert("help.gosc.note".into(), "ປຸ່ມ: -1, -2 ຫຼື n ເລື່ອນກັບ/ຕໍ່ໄປ, v/s/vs ສະຫຼັບມຸມມອງ, 0 ອອກ.".into());
 }

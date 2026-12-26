@@ -32,4 +32,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.clip.example2".into(),
         "clip select 1 ## Copy entry #1 back to clipboard".into(),
     );
+    m.insert("help.clip.note".into(), "clip select N copies entry N back to the clipboard.".into());
+    m.insert("help.clip.example3".into(), "clip list ## Show clipboard history".into());
+    m.insert("help.clip.example4".into(), "clip clear ## Clear clipboard history".into());
 }

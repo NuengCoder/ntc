@@ -47,4 +47,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nsheet.view".into(),
         "nsheet view <file> [options] ## Print sheet as a table (default 50 rows)".into(),
     );
+    m.insert("help.nsheet.example4".into(), "nsheet open data.tsv -d \";\" --header ## Open a semicolon TSV".into());
+    m.insert("help.nsheet.example5".into(), "nsheet view users.csv --limit 20 ## Print only 20 rows".into());
+    m.insert("help.nsheet.example6".into(), "nsheet view users.csv --sort age --desc ## Sort from old to young".into());
+    m.insert("help.nsheet.example7".into(), "nsheet view users.csv --filter \"city~york\" ## Substring filter".into());
+    m.insert("help.nsheet.example8".into(), "nsheet view users.csv --export json -o users.json ## Export JSON".into());
 }

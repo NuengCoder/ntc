@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tutorial.example1".into(),
         "tutorial ## เริ่มบทเรียนแบบโต้ตอบ".into(),
     );
+    m.insert("help.tutorial.example2".into(), "tutorial list ## แสดงรายการทุกบทเรียนและโทเค็นของบทเรียน".into());
+    m.insert("help.tutorial.example3".into(), "tutorial <lesson> ## เริ่มหนึ่งบทเรียนด้วยโทเค็น".into());
 }

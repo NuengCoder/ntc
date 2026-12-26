@@ -48,4 +48,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nsheet.view".into(),
         "nsheet view <ໄຟລ໌> [ຕົວເລືອກ] ## ພິມຕາຕະລາງ (ເລີ່ມຕົ້ນ 50 ແຖວ)".into(),
     );
+    m.insert("help.nsheet.example4".into(), "nsheet open data.tsv -d \";\" --header ## ເປີດເຄື່ອງໝາຍຈຸດ TSV".into());
+    m.insert("help.nsheet.example5".into(), "nsheet view users.csv --limit 20 ## ພິມພຽງແຕ່ 20 ແຖວ".into());
+    m.insert("help.nsheet.example6".into(), "nsheet view users.csv --sort age --desc ## ຄັດຈາກອາຍຸກັບໄວຫນຸ່ມ".into());
+    m.insert("help.nsheet.example7".into(), "nsheet view users.csv --filter \"city~york\" ## ຕົວກອງຍ່ອຍ".into());
+    m.insert("help.nsheet.example8".into(), "nsheet view users.csv --export json -o users.json ## ສົ່ງອອກ JSON".into());
 }

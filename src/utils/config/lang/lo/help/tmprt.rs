@@ -51,4 +51,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tmprt.weather".into(),
         "tmprt weather [city] ## ສະພາບອາກາດປັດຈຸບັນຜ່ານ OpenWeather API".into(),
     );
+    m.insert("help.tmprt.example5".into(), "tmprt weather ## ສະພາບອາກາດສໍາລັບເມືອງເລີ່ມຕົ້ນທີ່ບັນທຶກໄວ້".into());
+    m.insert("help.tmprt.example6".into(), "tmprt sensors status ## ກວດເບິ່ງເຊັນເຊີ backend".into());
+    m.insert("help.tmprt.example7".into(), "tmprt sensors install ## ຕິດຕັ້ງເຊັນເຊີ backend".into());
 }

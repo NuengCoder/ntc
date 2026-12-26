@@ -111,4 +111,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skill.title".into(),
         "skill - ติดตั้งสกิล AI (SKILL.md) เข้าโฟลเดอร์ AI harness".into(),
     );
+    m.insert("help.skill.example11".into(), "skill delete old-skill ## ลบทักษะที่ดาวน์โหลดออกจากห้องสมุด".into());
+    m.insert("help.skill.example12".into(), "skill edit superpowers ## เปิด SKILL.md ในตัวแก้ไข".into());
+    m.insert("help.skill.example13".into(), "skill list --all ## ทุกทักษะที่ติดตั้ง ไม่ใช่แค่ชุดรวม".into());
 }

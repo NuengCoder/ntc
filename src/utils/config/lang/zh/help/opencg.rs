@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.opencg.example1".into(),
         "opencg ## 在编辑器中编辑 config.toml".into(),
     );
+    m.insert("help.opencg.note".into(), "与 config open 相同。".into());
 }

@@ -29,6 +29,7 @@ pub(crate) const ROOT_COMMANDS: &[&str] = &[
     "ls",
     "list",
     "interface",
+    "connect",
     "use",
     "open",
     "in",
@@ -81,6 +82,7 @@ pub(crate) const DB_COMMANDS: &[&str] = &[
     "generate",
     "dbal",
     "interface",
+    "connect",
     "use",
     "open",
     "in",
@@ -112,7 +114,7 @@ const TABLE_ARG_COMMANDS: &[&str] = &[
 const SQL_TABLE_KEYWORDS: &[&str] = &["from", "join"];
 
 /// Commands whose first argument is a database file.
-const OPEN_COMMANDS: &[&str] = &["interface", "use", "open", "in", "i"];
+const OPEN_COMMANDS: &[&str] = &["interface", "connect", "use", "open", "in", "i"];
 
 /// Identifiers that ask for help - ghost text is suppressed for them.
 fn is_help_token(tok: &str) -> bool {

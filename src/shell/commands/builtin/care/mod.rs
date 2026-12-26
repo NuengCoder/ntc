@@ -42,11 +42,15 @@ pub fn cmd_care(args: &str, _nav: &mut Navigator) -> Result<bool> {
             "Extra supported files:",
             scope,
         ),
+        "show" => {
+            crate::shell::commands::support::igcare::show_igcare(true, subargs)
+        }
         _ => {
             println!("{}", t!("cmd.care.title").cyan().bold());
             println!("  {}", t!("cmd.care.dir_desc"));
             println!("  {}", t!("cmd.care.ext_desc"));
             println!("  {}", t!("cmd.care.file_desc"));
+            println!("  {}", t!("cmd.care.show_desc"));
             println!();
             println!("{}", t!("cmd.care.scope_help").green());
             println!();

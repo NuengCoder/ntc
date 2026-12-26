@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.pathcp.example1".into(),
         "pathcp ## คัดลอกเส้นทางไดเรกทอรีปัจจุบัน".into(),
     );
+    m.insert("help.pathcp.note".into(), "คัดลอกเส้นทางไดเร็กทอรีสัมบูรณ์ปัจจุบันเป็นข้อความ".into());
 }

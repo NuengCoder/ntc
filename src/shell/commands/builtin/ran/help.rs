@@ -28,4 +28,11 @@ pub(crate) fn print_ran_help_section() {
     example_row("help.ran.example1");
     example_row("help.ran.example2");
     example_row("help.ran.example3");
+    example_row("help.ran.example4");
+    example_row("help.ran.example5");
+    example_row("help.ran.example6");
+    example_row("help.ran.example7");
+    example_row("help.ran.example8");
+    example_row("help.ran.example9");
+    example_row("help.ran.example10");
 }

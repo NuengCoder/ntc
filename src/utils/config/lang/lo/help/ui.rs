@@ -18,4 +18,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ui.example2".into(),
         "ui modern ## ປ່ຽນເປັນ UI ແບບວາດກອບເຕັມຮູບແບບ".into(),
     );
+    m.insert("help.ui.example3".into(), "ui ## ສະແດງຮູບແບບ UI ໃນປັດຈຸບັນ".into());
 }

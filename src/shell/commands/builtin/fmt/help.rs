@@ -18,4 +18,6 @@ pub(crate) fn print_fmt_help_section() {
     example_row("fmt.help_example8");
     example_row("fmt.help_example9");
     example_row("fmt.help_example10");
+    example_row("fmt.help_example11");
+    example_row("fmt.help_example12");
 }

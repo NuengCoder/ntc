@@ -33,14 +33,23 @@ pub(crate) fn print_section(
     }
 }
 
-pub(crate) fn section_header(key: &str) {
+/// Separate two help sections without changing row spacing inside either one.
+pub(crate) fn section_gap() {
     outln!();
+    outln!();
+}
+
+pub(crate) fn section_header(key: &str) {
     let theme = crate::utils::theme::ThemeManager::current();
+    let title = t!(key);
+    // Section headings are single layout rows. A translated title with a
+    // trailing line break must not create an extra blank row.
+    let title = title.trim_end_matches(['\r', '\n']);
     outln!(
         "{}",
         theme
             .shell
-            .paint_bold(crate::utils::theme::ShellRole::HelpHeader, &t!(key))
+            .paint_bold(crate::utils::theme::ShellRole::HelpHeader, title)
     );
 }
 
@@ -110,8 +119,7 @@ pub(crate) fn example_row(key: &str) {
 pub(crate) fn usable_note(key: &str) {
     let val = t!(key);
     let mut lines = val.lines();
-    let Some(first) = lines.next() else {
-        outln!();
+    let Some(first) = lines.find(|line| !line.trim().is_empty()) else {
         return;
     };
     let rest: Vec<&str> = lines.collect();
@@ -128,12 +136,24 @@ pub(crate) fn usable_note(key: &str) {
     }
     for line in rest {
         if line.trim().is_empty() {
-            outln!();
             continue;
         }
         for row in wrap(line.trim(), BODY_WIDTH, "    ") {
             outln!("{}", row.dimmed());
         }
+    }
+}
+
+/// Print a translated note one existing line at a time, skipping blank lines.
+///
+/// For custom sections that print prose verbatim rather than through
+/// [`usable_note`]'s wrapping and subheading rules.
+pub(crate) fn note_lines(key: &str) {
+    for line in t!(key).lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        outln!("{}", line.dimmed());
     }
 }
 

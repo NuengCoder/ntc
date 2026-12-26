@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
+  <img src="https://img.shields.io/badge/version-2.5.3-blue.svg" alt="Version 2.5.3"/>
 </p>
 
-<h1 align="center">ntc 2.5.2</h1>
+<h1 align="center">ntc 2.5.3</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -30,7 +30,7 @@
 
 ## ntc ແມ່ນຫຍັງ?
 
-ເຄື່ອງມື CLI ຫຼາຍຢ່າງລວມຢູ່ໃນ CLI ດຽວ ພ້ອມຄຳສັ່ງນຳທາງທີ່ໃຊ້ງ່າຍ
+**ntc** ແມ່ນເຊລ ແລະ ຊຸດເຄື່ອງມືແບບໄບນາຣີດຽວສຳລັບທັງ workspace — *Navigate, Toolkit, Center* ລວມເຊລອັດສະລິຍະພ້ອມຈຸດເທເລພອດ, ຕົວສຳຫຼວດໄຟລ໌ ແລະ ມຸມມອງໄດເຣກທໍຣີ, ແອດິໂຕຣໃນຕົວ, ອາລິອາດມີພາຣາມິເຕີ ແລະ ຕົວຮັນງານ, ສະຄຣິບ `.ntc`, ຕົວຈັດການແພັກເກັດ, ຂໍ້ມູນ ແລະ ມອນິເຕີລະບົບ, ແລະ ບໍລິການເວັບໃນເຄື່ອງ (ໄຟລ໌, ແອດິໂຕຣ, ສະເປຣດຊີດ, XO ແລະ ໝາກຮຸກ, ສະໜາມທົດສອບເຄືອຂ່າຍ, ຕູ້ລະຫັດຜ່ານ ແລະ ອື່ນໆ) ຮອງຮັບ Windows, Linux, macOS ແລະ Termux ສີ່ພາສາ ເຮັດວຽກອອຟລາຍໄດ້ເຕັມທີ່
 
 | ຄຳສັ່ງ | ໜ້າທີ່ |
 | ------- | ------- |
@@ -52,6 +52,10 @@
 | `serve deadlock` | ຕູ້ລະຫັດຜ່ານແບບເຂົ້າລະຫັດ ປົດລັອກດ້ວຍລະຫັດຫຼັກ |
 | `serve tutorial` | ບົດຮຽນແບບແນະນຳໃນເບົາຣ໌ເຊີ; `--full` ລັນແຕ່ລະຂັ້ນໃນ lab ເທິງໜ້າເວັບ |
 | `serve network` | ຕົວສ້າງຄຳຮ້ອງ: HTTP, ຄົ້ນຫາ DNS ແລະ ສະແກນພອດໃນເບົາຣ໌ເຊີ |
+| `serve editor` | ເວັບແອດິໂຕຣ: ຕົວສຳຫຼວດ, ແທັບ, Monaco, ເທີມິນັລ ແລະ ທຸກໂໝດຂອງແອດິໂຕຣ |
+| `serve xo` | ເກມ XO ຫົວຂໍ້ອະວະກາດ: Simple / Complex / SComplex, bot, ຫ້ອງອອນລາຍ 2–4 ຄົນ |
+| `serve nsheet` | ເວັບສະເປຣດຊີດ (ທີມມືດແບບ Office): ເປີດ CSV/TSV/JSON/XLSX/XLS, ຈັດລຳດັບ, ກອງ, ສົ່ງອອກ; ບັນທຶກຕ້ອງໃຊ້ `--allow-write` |
+| `serve ndoc` | ເວັບຕົວແກ້ໄຂເອກະສານ (ທີມມືດແບບ Office): ເປີດ/ສ້າງ DOCX/DOC/HTML/Markdown/TXT, ຈັດຮູບແບບຂໍ້ຄວາມ, ລາຍການ, ຕາຕະລາງ ແລະ ຮູບພາບ; ບັນທຶກຕ້ອງໃຊ້ `--allow-write` |
 
 …ແລະ ອື່ນໆ
 
@@ -93,59 +97,53 @@ cp report.{md,pdf} backup/    # ສອງຄຳສັ່ງ cp, ໜຶ່ງໄ�
 
 ## ມີຫຍັງໃໝ່
 
-- `open <path>` ເປີດໂຟນເດີໃນ file manager, ເປີດໜ້າເວັບ, ຮູບ, ວິດີໂອ, ເອກະສານ,
-  ໄຟລ໌ບີບອັດ ແລະ ໂປຣແກຣມດ້ວຍໂປຣແກຣມເລີ່ມຕົ້ນຂອງລະບົບ, ແລະ ເປີດໄຟລ໌ອື່ນໝົດ ທັງໄຟລ໌ຂໍ້ຄວາມ,
-  source ຫຼື ນາມສະກຸນທີ່ບໍ່ຮູ້ຈັກ ດ້ວຍ editor ຂອງ ntc, ແລະ `open -e` (`--edit`)
-  ບັງຄັບໃຫ້ເປີດທຸກໄຟລ໌ດ້ວຍ editor; ພິມ `index.html`, `src/`
-  ຫຼື `"my notes.md"` ໄດ້ເລີຍ ໃນ Windows ຕົວຕິດຕັ້ງຈະເພີ່ມ ntc ໃນລາຍການ
-  **Open with** ຂອງ Explorer
-- target ຂອງ `ran` ກຳນົດ `os = ["windows"]` ຫຼື `os = ["linux@arch"]` ໄດ້
-  ດັ່ງນັ້ນ `NTCRANFILE` ໄຟລ໌ດຽວປ່ອຍງານໄດ້ທຸກແພລດຟອມ target ທີ່ບໍ່ກົງກັບເຄື່ອງນີ້
-  ຈະຖືກປະຕິເສດ, dependency ທີ່ບໍ່ກ່ຽວຈະຖືກຂ້າມທັງ subtree, ແລະ `ran check`
-  ລາຍງານຊື່ແພລດຟອມ ຫຼື ດິສໂຕຣທີ່ພິມຜິດ
-- `rmf *` ຖາມສອງເທື່ອ: ຢືນຢັນການລຶບໄຟລ໌ທີ່ສະແດງ ແລ້ວຖາມອີກຄັ້ງວ່າ "ແນ່ໃຈບໍ"
-  ສ່ວນການລະບຸໄຟລ໌ດຽວຍັງລຶບໄດ້ໂດຍບໍ່ຖາມ
-- `rnmf` ແລະ `rnmd` ຮອງຮັບຊື່ທີ່ມີຊ່ອງວ່າງ: ໃຊ້ `*` ຫຼາຍຕົວ ແລະ ຊຸດນາມສະກຸນ
-  `{mp3,mp4}` ໄດ້ທັງສອງຝັ່ງ ແລະ `rnmf -s " " -rp "_" -e "{mp3,mp4}"`
-  ຂຽນຊື່ໃໝ່ໃນບ່ອນໄດ້ເລີຍ
-- `ndb er` ສ້າງ ER diagram ເປັນໄຟລ໌ດຽວ `<db>.er.html` ໄວ້ຂ້າງຖານຂໍ້ມູນ
-  (ລາກກາດໄດ້, ໄຮໄລທ໌ foreign key) ສ່ວນ `serve ndb` ສະແດງ diagram ດຽວກັນ
-  ໃນເບົາຣ໌ເຊີໂດຍບໍ່ຕ້ອງຂຽນໄຟລ໌
-- `serve` ແຕ່ລະບໍລິການມີ**ພອດເລີ່ມຕົ້ນຂອງຕົວເອງ** ແລະ ຜູກກັບ `127.0.0.1`
-  (files 5555, http-server 5080, git 7124, igcare 9730, …)
-  ຈະເຂົ້າເຖິງຈາກ LAN ໄດ້ກໍ່ຕໍ່ເມື່ອໃສ່ `--bind`
-- `serve files` ພິມ log ພ້ອມ IP ຂອງ client ທຸກຄັ້ງທີ່ຖ່າຍໂອນ ຫຼື ຈັດການໄຟລ໌
-  `--quiet` / `--no-log` ປິດໄດ້
-- `serve <service> help` ສະແດງ flag ແລະ ຕົວຢ່າງຂອງບໍລິການນັ້ນ ແລະ hinter ເຕີມ
-  `help` ຫຼັງຊື່ບໍລິການທຸກອັນ
-- `ntpkg` ຕິດຕັ້ງ **Docker Desktop** ເປັນ `docker` (ແພັກເກັດ CLI ເດີມກາຍເປັນ
-  `docker-cli`) ແລະ ເພີ່ມ `postman` ເຂົ້າໃນລາຍການ
-- hinter ຂອງ `git` ເຕີມ flag ໃຫ້ `branch`, `switch`, `log`, `reset` ແລະ `remote`
-  ແລະ `git log <flags>` ເອີ້ນ git ຕົວຈິງແລ້ວ
-- `serve` ມີບໍລິການໃໝ່ຫຼາຍອັນ: `mycom` (ແດັສບອດເຄື່ອງ), `network` (ສະໜາມທົດສອບແບບ
-  Postman), `tutorial --full` (terminal ຕົວຈິງໃນໜ້າເວັບ), `deadlock` (ຕູ້ລະຫັດຜ່ານ
-  ໃນເບົາຣ໌ເຊີ), `igcare` (ຕົວແກ້ໄຂລາຍການ ignore/care) ແລະ `calmath` (ຄິດໄລ່ ແລະ ແປງຮູບແບບ)
-- `ran add <target> -c "cmd"` ສ້າງ target ແລະ ອັບເດດສະເພາະ flag ທີ່ສົ່ງມາ
-  (`-d`, `-os`, `-g`, `-b`), ແລະ `ran edit <target>` ເຮັດແບບດຽວກັນກັບ target
-  ທີ່ມີຢູ່ແລ້ວ; ຄຳເຫັນໃນ ranfile ແບບ TOML ຍັງຢູ່
-- `todo append <n> "text"` ຕື່ມຂໍ້ຄວາມຕໍ່ທ້າຍໜ້າວຽກ N ແລະ `!` ຫຼື `!!`
-  ທ້າຍຂໍ້ຄວາມຈະຕັ້ງລຳດັບຄວາມສຳຄັນ
-- `enhash` ເພີ່ມ `crc` (CRC-32 ເປັນ hex 8 ຕົວ) ແລະ `ck` (POSIX `cksum`)
-  ສ່ວນ `fake` ເພີ່ມຊະນິດ `hash_ck`
-- ນອກ ntc shell, `ntc tp` ພິມສະເພາະ path ທີ່ເລືອກ ສ່ວນ `ntc gos` / `ntc gosc`
-  ພິມ path ຫຼັງເມນູ ແລະ ບໍ່ສະແດງ tree ດັ່ງນັ້ນ `cd "$(ntc tp work)"` ໃຊ້ໄດ້
-  ເມື່ອ clipboard ໃຊ້ບໍ່ໄດ້ `ntc pathcp` ຈະພິມ path
-- ການບັນທຶກ config ປອດໄພຂຶ້ນ: ຂຽນລົ້ມເຫຼວບໍ່ເຮັດໃຫ້ `config.toml` ຂາດ
-  ໄຟລ໌ທີ່ເສຍຖືກເກັບເປັນ `config.toml.corrupt-<stamp>` ແລະ `ntconfig.toml`
-  ທີ່ເສຍຈະບໍ່ຖືກແທນ
-- `help --category` (`help -c`) ຈັດກຸ່ມຄຳສັ່ງຕາມໝວດ — ເຄືອຂ່າຍ, ການນຳທາງ,
-  ໄຟລ໌, ຮັນ/alias, path/config, ຄົ້ນຫາ, ຂໍ້ຄວາມ ແລະ ອື່ນໆ — ສ່ວນ `help` ຍັງເປັນ
-  ລາຍການສັ້ນ ແລະ `help --all` ຍັງເປັນຄູ່ມືເຕັມ ຫົວຂໍ້ໝວດແປຄົບທັງສີ່ພາສາ
-- `txtf`, `txtc`, `view` ແລະ `viewf` ຮັບ `--betw A[:B]` ດ້ວຍຮູບແບບດຽວກັບ
-  `betw` (ແຖວດຽວ, `f/s/h`, `l/g/e`, `m`, `fm/mf`, `ml/lm`, `10p`, …)
-  ແລະ `txtc` ຮັບ `--head` ກັບ `--tail` ນຳ
-- `ui normal|modern` ສະຫຼັບອັກສອນ UI: `ui normal` (ເລີ່ມຕົ້ນ) ໃຊ້ ASCII ງ່າຍໆ
-  (`|--`, `+`, `=`, `|`, spinner `|/-\`) ສ່ວນ `ui modern` ໃຊ້ອັກສອນວາດກອບເຕັມຮູບແບບ
+- `clear` ໃຊ້ໄດ້ແລ້ວໃນ Windows 7/8/8.1: console ລຸ້ນເກົ່າຖືກລຶບດ້ວຍ Win32 console API
+  (ເຕີມຊ່ອງວ່າງໃສ່ screen buffer ແລ້ວຍ້າຍ cursor ກັບໄປຈຸດເລີ່ມຕົ້ນ ຄືກັບ `cls`)
+  ແທນ VT escape sequence ທີ່ conhost ລຸ້ນເກົ່າບໍ່ສາມາດປະມວນຜົນໄດ້ ສ່ວນ Windows 10/11
+  ແລະ ແພລດຟອມອື່ນຍັງໃຊ້ ANSI ຄືເກົ່າ
+- `serve editor` ເປີດ editor TUI ໃນເບົາຣ໌ເຊີ: `ntceditor` ແບບ web UI
+  ພ້ອມ explorer sidebar, ແທັບ Monaco, terminal xterm.js ທີ່ລັນ ntc shell
+  ຝັງຕົວ ແລະ ໂໝດ Normal/Insert/Visual/Query/Command ໃຊ້ທີມ ntc ທີ່ເປີດຢູ່
+  ຜູກກັບ `127.0.0.1:48765` ໂດຍເລີ່ມຕົ້ນ ປະຕິເສດການຂຽນ terminal ແລະ ການລັນຄຳສັ່ງ
+  ເມື່ອຜູກກັບທີ່ຢູ່ທີ່ບໍ່ແມ່ນ loopback ແລະ ຮັບ `--auth user:pass` ໃນ Windows 7/8/8.1
+  ທີ່ເປີດ editor TUI ບໍ່ໄດ້ `ne`/`nfe` ຈະແນະນຳໃຫ້ໃຊ້ `serve editor` ຫຼື `serve http-server`
+- `serve xo` ເພີ່ມບໍລິການເກມ XO ຫົວຂໍ້ອະວະກາດ: Simple XO (3×3, 3 ຮຽງຕິດ),
+  Complex XO (ກະດານ 5×5 ທີ່ຂະຫຍາຍເມື່ອວາງຊ່ອງຂອບ, 5 ຮຽງຕິດ) ແລະ SComplex XO
+  (ມີດາວເຄາະ 3–5 ຊັ້ນສີ ແລະ ຂຸມດຳທີ່ສ້າງຈາກ seed ເປັນອຸປະສັກ ວາງໝາກບໍ່ໄດ້ ແລະ ຕັດແນວຮຽງ) ຮອງຮັບ PvP ໃນເຄື່ອງ,
+  bot (Easy/Medium/Hard, Bot vs Bot), ຫ້ອງອອນລາຍ 2–4 ຄົນ (O/X/W/Z:
+  Simple 2P=3; Complex/SComplex 2P=5, 3P=4, 4P=3), ຕັ້ງຄ່າໃນ `xo.db`
+  ແລະ ສຽງ `fill.wav` / `win.wav` / `lose.wav`
+- `serve nsheet` ເປີດ, ສ້າງ ແລະ ບັນທຶກ CSV/TSV/JSON/XLSX/XLS ໃນເວັບສະເປຣດຊີດ
+  ທີມມືດແບບ Word/Excel ພ້ອມຕາຕະລາງສີຂາວສະຕາຍ Excel (ແຖວ 1 ເປັນຫົວຕາຕະລາງ, ສະແດງ
+  ແຖວ 1..20 ແລະ ຖັນ A..J ລ່ວງໜ້າ, ແທັບ Home/Help ເທົ່ານັ້ນ; ຈັດລຳດັບ, ຄົ້ນຫາ,
+  ເພີ່ມ/ລຶບແຖວ ແລະ ຖັນ, ສົ່ງອອກ CSV/JSON/Markdown); ຄ່າເລີ່ມຕົ້ນອ່ານຢ່າງດຽວ ຕ້ອງໃສ່ `--allow-write` ເພື່ອສ້າງ
+  ເວີກບຸ໊ກ ແລະ ບັນທຶກທັງຫ້າຮູບແບບກັບບ່ອນເດີມ (ໄດ້ໄຟລ໌ XLSX/XLS ແທ້); `nsheet` ໃນ
+  ເທີມິນັລຈະປະຕິເສດໃນ Windows 7/8/8.1 ແລະ ແນະນຳ `serve nsheet`
+- `serve nsheet --allow-write` ເພີ່ມການແກ້ໄຂແບບ Excel: ເລືອກຊ່ວງດ້ວຍຄລິກ,
+  Shift+ຄລິກ ຫຼື ລາກ ພ້ອມຂອບຊ່ວງທີ່ຊັດເຈນ ແລະ ຈຸດລາກສີຂຽວ; ລາກເຕີມຊຸດຕົວເລກ, ວັນທີ,
+  ຂໍ້ຄວາມ+ຕົວເລກ ແລະ ຕົວອັກສອນ (`a, b` → `c, d … x, y, z`); ເຕີມລົງ/ຂວາ
+  (`Ctrl+D`/`Ctrl+R`); ຄັດລອກ/ຕັດ/ວາງ ພ້ອມປັບອ້າງອີງ formula; undo/redo; formula
+  ຄິດໄລ່ອັດຕະໂນມັດ (`SUM`, `AVERAGE`, `COUNTIF`, `SUMIF`, `IF`, `IFERROR`, `ROUND`,
+  ຟັງຊັນຂໍ້ຄວາມ ແລະ ຄະນິດສາດ, `Σ Sum` ແລະ `ƒx Function…`); ຂະໜາດຟອນ,
+  ຕົວໜາ/ອຽງ/ຂີດກົ້ນ, ສີຂໍ້ຄວາມ/ສີພື້ນ, ຈັດວາງ, Format as Table, ສະຫຼັບ gridlines
+  ແລະ ສະຖິຕິການເລືອກ (Sum/Avg/Min/Max/Count). XLSX ບັນທຶກ formula ແລະ ຮູບແບບເຊນ;
+  CSV, TSV ແລະ JSON ບັນທຶກ formula ທີ່ຄິດໄລ່ໃນ nsheet.
+- `serve ndoc` ເພີ່ມເວັບຕົວແກ້ໄຂເອກະສານທີມມືດແບບ Word (ພອດເລີ່ມຕົ້ນ 38536): ເປີດ, ສ້າງ ແລະ ບັນທຶກ DOCX/DOC (Word ແບບເກົ່າ/RTF)/HTML/Markdown/TXT ພ້ອມຟອນ, ຂະໜາດຟອນ, ຕົວໜາ/ອຽງ/ຂີດກົ້ນ/ຂີດຂ້າ, ສີຂໍ້ຄວາມ ແລະ ໄຮລາຍ, ການຈັດວາງ, ຮູບແບບຫຍໍ້ໜ້າ, ລາຍການຈຸດ/ຕົວເລກພ້ອມການຍ່ອງ, ຕາຕະລາງ (ເພີ່ມ/ລຶບແຖວ ແລະ ຖັນ, ສະຫຼັບຫົວຕາຕະລາງ), ຮູບພາບ PNG/JPEG/GIF ຝັງໃນເອກະສານ (ປັບຂະໜາດ, ຂໍ້ຄວາມແທນ ແລະ ການຈັດວາງ), undo/redo, ຕົວແບ່ງໜ້າ ແລະ ການຈັດໜ້າກະດາດ A4/Letter. ຄ່າເລີ່ມຕົ້ນອ່ານຢ່າງດຽວ; `--allow-write` ເປີດໃຫ້ສ້າງ ແລະ ບັນທຶກກັບບ່ອນເດີມ. DOCX ແລະ HTML ຮັກສາຮູບແບບຄົບ, ສ່ວນ Markdown ແລະ TXT ຈະແຈ້ງຄຸນສົມບັດທີ່ຖືກຕັດຖິ້ມ. ໄຟລ໌ `.doc` ແບບໄບນາຣີເກົ່າສະແດງຜົນຄືກັບ Word: ການສືບທອດສະໄຕລ໌ຊີດ (ຟອນ, ຂະໜາດຟອນທົດສະນິຍົມ, ສີ RGB, ລະດັບຫົວຂໍ້), ໄລຍະຫ່າງ ແລະ ການຍ່ອງຫຍໍ້ໜ້າ, ຕາຕະລາງມີຮູບແບບ, ຮູບພາບຕາມຂະໜາດ PICF, ຟິນສາລະບານ/ໄຮເປີລິງກ໌/PAGEREF, ພາກ ແລະ ຫົວ/ທ້າຍໜ້າ, ເລກໜ້າ ແລະ ການແບ່ງໜ້າອັດຕະໂນມັດເປັນແຜ່ນແຍກ.
+- prompt ສອງແຖວໃໝ່: `ntc [dir ~ (git)] [YYYY-MM-DD HH:MM]` ແລ້ວສັນຍາລັກ cursor
+  ທີ່ຕັ້ງໄດ້ (ຄ່າເລີ່ມຕົ້ນ `> `); `config datetime ON|OFF` ເປີດ/ປິດເວລາ (ເລີ່ມຕົ້ນເປີດ)
+  ແລະ `config curzor_symbol <1-6>` (`1=>` `2=$` `3=%` `4=#` `5=:!` `6=@`)
+  `mode highperformance` ລະງັບ git ແລະ datetime ຊົ່ວຄາວໂດຍບໍ່ແກ້ `config.toml`;
+  `mode normal` ລຶບການລະງັບ
+- ຈັດການ config: `config reset` / `config restore` ແທນ `resetcg` / `restorecg`;
+  `config backup [-f|--force]` ສ້າງ `config.toml.bak` (ຫຼື `config_N.toml.bak`);
+  `config editor [key [value]|reset]` ເບິ່ງ/ແກ້ `editor.toml`; `config open` ແລະ
+  `config show` ເໝືອນ `opencg` / `showcg`; `help config` ສະແດງຄົບພ້ອມ prefix `config`
+- ອັບເດດຄຳສັ່ງ: ແມ່ແບບ `ne --init|--super file.ntc`; `scr` ລັນ `.sh`/`.zsh` ຜ່ານ
+  bash/zsh ແລະ `.cmd`/`.ps1` ໃນ Windows ຜ່ານ cmd/PowerShell ພ້ອມປະຕິເສດໄຟລ໌ອື່ນທີ່ບໍ່ແມ່ນ
+  `.ntc`; `arc zip` / `arc unzip`; `ignore show` / `care show`; ປ່ຽນຊື່
+  `py_activate` → `py_venv`, `py_deactivate` → `py_devenv`; `wi -c <cmd> [-d <ວິນາທີ>] [-l]`
+  ເຮັດວຽກຄື `watch` (ລັນທຸກ N ວິນາທີ, ຄ່າເລີ່ມຕົ້ນ 2, `-l` ຂຽນ `wi.log`, ຮັກສາ
+  ແຖບເລື່ອນຂອງເທີມິນັລຫຼັງອອກ) ສ່ວນ `wi` ປົກກະຕິຍັງເຝົ້າໄຟລ໌; ຄຳແນະນຳເລີ່ມຕົ້ນເປັນສາມແຖວ ແລະ ອະທິບາຍ `TAB` / `SHIFT+TAB`
 
 ---
 
@@ -183,8 +181,8 @@ cp report.{md,pdf} backup/    # ສອງຄຳສັ່ງ cp, ໜຶ່ງໄ�
 
 <p align="center">
   <img src="assets/serve_chess.png" alt="serve chess" width="32%">
-  <img src="assets/serve_git.png" alt="serve git" width="32%">
-  <img src="assets/serve_arc.png" alt="serve arc" width="32%">
+  <img src="assets/serve_editor.png" alt="serve editor" width="32%">
+  <img src="assets/serve_xo.png" alt="serve xo" width="32%">
 </p>
 
 <p align="center">
@@ -251,10 +249,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. ກວດແຫຼ່ງທີ່ມາ
 cosign verify-blob \
-  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.3-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.2-linux-x86_64.tar.gz
+  ntc-v2.5.3-linux-x86_64.tar.gz
 ```
 
 **macOS:** ໄຟລ໌ Mach-O ບໍ່ໄດ້ລົງນາມ ເພາະບໍ່ມີ Apple Developer ID ຫຼື notarization ແບບຟຣີ. ການດາວໂຫຼດຜ່ານ npm ແລະ curl ບໍ່ຕັ້ງ quarantine ຜູ້ໃຊ້ສ່ວນໃຫຍ່ຈຶ່ງບໍ່ເຫັນ Gatekeeper. ສຳລັບດາວໂຫຼດຜ່ານ browser ໃຫ້ໃຊ້ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ໄດ້ຍົກເລີກວິທີຄລິກຂວາແລ້ວ).

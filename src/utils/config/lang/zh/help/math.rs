@@ -23,12 +23,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.math.example4".into(),
-        "math fun add myfn \"x+1\" ## 添加自定义函数".into(),
+        "math fun add myfn(x) = x+1 ## 定义函数（必须包含 '='）".into(),
     );
 
     m.insert(
         "help.math.example5".into(),
-        "math fun ls ## 列出自定义函数".into(),
+        "math fun ls ## List custom functions".into(),
     );
 
     m.insert(
@@ -52,4 +52,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.math.title".into(), "数学命令：".into());
+    m.insert("help.math.check".into(), "math check [file] ## 验证数学文件".into());
+    m.insert("help.math.example7".into(), "math timer ## 圈数计时器（无秒）".into());
+    m.insert("help.math.example8".into(), "math fun edit myfn = x+2 ## 更新一个函数".into());
+    m.insert("help.math.example9".into(), "math fun info myfn ## 显示一项功能".into());
+    m.insert("help.math.example10".into(), "math fun rm myfn ## 删除一个函数".into());
+    m.insert("help.math.example11".into(), "math check calc.ntc.math ## 验证数学文件".into());
 }

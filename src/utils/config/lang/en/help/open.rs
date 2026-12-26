@@ -59,4 +59,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.open.example4".into(),
         "open -e index.html ## Edit the page in the ntc editor".into(),
     );
+    m.insert("help.open.example5".into(), "open report.pdf ## Open with the OS default program".into());
+    m.insert("help.open.example6".into(), "open data.bin ## Binary file opens with the OS program".into());
+    m.insert("help.open.example7".into(), "index.html ## Bare paths work without 'open'".into());
 }

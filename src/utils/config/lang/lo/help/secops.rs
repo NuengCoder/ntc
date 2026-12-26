@@ -79,4 +79,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.compact.secops".into(),
         "ເຊລວຽກຄວາມປອດໄພ: firewall, hardening, ພອດ, ຜູ້ໃຊ້, ສະແກນ, ລາຍງານ".into(),
     );
+    m.insert("help.secops.note2".into(), "ການປ່ຽນແປງ firewall ຕ້ອງການ admin/root; Linux ເລືອກ ufw ກ່ອນເທິງ Ubuntu ແລະເລືອກ firewalld ກ່ອນເທິງ distro ອື່ນໆ.".into());
+    m.insert("help.secops.example4".into(), "secops > overview ## ພາບລວມຄວາມປອດໄພຂອງລະບົບ".into());
+    m.insert("help.secops.example5".into(), "secops > hardening ## ການກວດສອບຄວາມແຂງຂອງ OS".into());
+    m.insert("help.secops.example6".into(), "secops > ports ## ພອດຟັງທ້ອງຖິ່ນ".into());
+    m.insert("help.secops.example7".into(), "secops > users ## ການກວດສອບບັນຊີ ແລະສິດທິພິເສດ".into());
+    m.insert("help.secops.example8".into(), "secops > firewall status ## ສະຖານະ Firewall".into());
+    m.insert("help.secops.example9".into(), "secops > firewall rules ## ບອກກົດລະບຽບ firewall".into());
+    m.insert("help.secops.example10".into(), "secops > audit 20 ## ສະແດງ 20 ລາຍການກວດສອບຫຼ້າສຸດ".into());
+    m.insert("help.secops.example11".into(), "secops > report markdown ## ຂຽນບົດລາຍງານ Markdown ທີ່ນີ້".into());
+    m.insert("help.secops.example12".into(), "secops > scan 192.168.1.1 --top 100 ## ເຈົ້າພາບສະແກນ".into());
 }

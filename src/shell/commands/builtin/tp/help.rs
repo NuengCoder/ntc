@@ -28,6 +28,9 @@ pub(crate) fn print_tp_help_section() {
             "help.tp.example3",
             "help.tp.example4",
             "help.tp.example5",
+            "help.tp.example6",
+            "help.tp.example7",
+            "help.tp.example8",
         ],
     );
 }

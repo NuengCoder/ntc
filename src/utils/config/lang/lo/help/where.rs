@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.where.example2".into(),
         "where git ## ສະແດງ git ທຳອິດໃນ PATH (-a ສະແດງທັງໝົດ)".into(),
     );
+    m.insert("help.where.example3".into(), "where ## ສະແດງເສັ້ນທາງທີ່ສາມາດປະຕິບັດໄດ້ ntc".into());
+    m.insert("help.where.example4".into(), "where -a git ## ສະແດງທຸກການແຂ່ງຂັນ git ໃນ PATH".into());
 }

@@ -52,4 +52,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.autoup.title".into(), "ตัวจัดการเริ่มต้น (Windows):".into());
+    m.insert("help.autoup.note".into(), "list แสดงแหล่งที่มา CU (HKCU), LM (HKLM) และ SF (โฟลเดอร์เริ่มต้น); disable ใช้ StartupApproved; add เขียนไปยัง HKCU.".into());
+    m.insert("help.autoup.example5".into(), "autoup enable ntc ## เปิดใช้งานรายการที่ปิดใช้งานอีกครั้ง".into());
 }

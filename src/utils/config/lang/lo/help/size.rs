@@ -62,4 +62,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.size.ignore_file".into(),
         "size -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
     );
+    m.insert("help.size.example5".into(), "size -ie log,tmp -id node_modules,build/ ## ເຊື່ອງສ່ວນຂະຫຍາຍ ແລະໂຟນເດີ".into());
 }

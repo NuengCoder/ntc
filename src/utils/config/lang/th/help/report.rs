@@ -19,4 +19,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.report.example2".into(), "report clip 1".into());
+    m.insert("help.report.note".into(), "รูปแบบ: txt, json, md, html, pdf, docx, xlsx; รองรับแฟล็กละเว้น (-if/-ie/-id/-i)".into());
+    m.insert("help.report.example3".into(), "report project json . --name docs/project ## รายงาน JSON".into());
+    m.insert("help.report.example4".into(), "report project md src --name reports/src ## รายงานมาร์กดาวน์".into());
+    m.insert("help.report.example5".into(), "report clip 2 ## แสดงรายการคลิปบอร์ด 2 แบบเต็ม".into());
 }

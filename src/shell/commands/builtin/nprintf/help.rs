@@ -5,7 +5,9 @@ use crate::shell::help::format::print_section;
 pub(crate) fn print_nprintf_help_section() {
     print_section(
         "help.nprintf.title",
-        &["help.nprintf.usage"],
+        &[
+            "help.nprintf.usage",
+        ],
         &[
             "help.nprintf.conversions",
             "help.nprintf.specs",
@@ -26,6 +28,9 @@ pub(crate) fn print_nprintf_help_section() {
             "help.nprintf.example3",
             "help.nprintf.example4",
             "help.nprintf.example5",
+            "help.nprintf.example6",
+            "help.nprintf.example7",
+            "help.nprintf.example8",
         ],
     );
 }

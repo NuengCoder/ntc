@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.igcared.local_config".into(),
         "   การกำหนดค่าในเครื่อง: {}".into(),
     );
+    m.insert("cmd.igcare.show_usage".into(), "วิธีใช้: ignore|care show [dir|ext|file]".into());
 }

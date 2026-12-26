@@ -27,4 +27,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.mode.title".into(), "ໂໝດ:".into());
+    m.insert("help.mode.note".into(), "hp ໃຊ້ໄດ້ສະເພາະຕອນລັນ; ການຕັ້ງຄ່າ git/datetime ທີ່ບັນທຶກໄວ້ຈະກັບຄືນມາເມື່ອໃຊ້ normal. admin ຈະເປີດ ntc ໃໝ່ດ້ວຍສິດຜູ້ດູແລລະບົບເທິງ Windows.".into());
+    m.insert("help.mode.example3".into(), "mode normal ## ກັບຄືນສູ່ໂໝດປົກກະຕິ".into());
 }

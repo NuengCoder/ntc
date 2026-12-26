@@ -13,4 +13,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fsc.example1".into(),
         "fsc config ## ຄົ້ນຫາໄຟລ໌ທີ່ກົງແລ້ວສະແດງ".into(),
     );
+    m.insert("help.fsc.example2".into(), "fsc main.rs -d 3 ## ຄົ້ນຫາແລະສະແດງຜົນການແຂ່ງຂັນ".into());
+    m.insert("help.fsc.example3".into(), "fsc main --no-fuzzy ## ສະເພາະ/ບາງສ່ວນເທົ່ານັ້ນ".into());
 }

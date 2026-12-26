@@ -11,6 +11,7 @@ cd to <tp-alias>
 dir
 ext
 file
+show
 === ignore dir ===
 ignore dir <name|pattern>
 === ignore dir foo ===
@@ -37,9 +38,11 @@ tp jump <tp-alias>
 create
 extract
 list
+zip
+unzip
 help
 === arc create ===
-arc create <out.zip|tar.gz|tgz|tar> <files...>
+arc create|zip <out.zip|tar.gz|tgz|tar> <files...>
   e.g. arc create backup.zip src Cargo.toml
 === scan ===
 ext

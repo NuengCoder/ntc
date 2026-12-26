@@ -24,6 +24,10 @@ use std::time::{Duration, Instant};
 
 /// Run the NTC File Explorer TUI starting at the given optional path.
 pub fn run_explorer(path: Option<&Path>) -> Result<()> {
+    if crate::utils::terminal::legacy_windows_os() {
+        crate::output::print_error(&crate::t!("misc.nfe.legacy_windows_unsupported"));
+        return Ok(());
+    }
     let mut stdout = stdout();
 
     enter_tui(&mut stdout)?;

@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ntpx.example1".into(),
         "ntpx node npm init ## Run npm via ntpx".into(),
     );
+    m.insert("help.ntpx.example2".into(), "ntpx node --version ## Run the package's own binary with args".into());
+    m.insert("help.ntpx.example3".into(), "ntpx python pip list ## Run another binary from the package".into());
 }

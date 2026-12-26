@@ -27,4 +27,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.mode.title".into(), "模式：".into());
+    m.insert("help.mode.note".into(), "hp 仅在运行时有效；保存的 git/datetime 设置在 normal 时恢复。admin 在 Windows 上以管理员权限重新启动 ntc。".into());
+    m.insert("help.mode.example3".into(), "mode normal ## 返回正常模式".into());
 }

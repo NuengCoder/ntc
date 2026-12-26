@@ -43,4 +43,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.http.example5".into(),
         "http GET https://api.example.com/users -s | qur -s name ## ສົ່ງ body ດິບໄປຍັງຄຳສັ່ງອື່ນ".into(),
     );
+    m.insert("help.http.example6".into(), "http PUT https://api.example.com/users/1 --json '{\"name\":\"ada\"}' ## ສົ່ງ JSON ດ້ວຍ PUT".into());
+    m.insert("help.http.example7".into(), "http DELETE https://api.example.com/users/1 -a user:pass ## DELETE ກັບ auth".into());
+    m.insert("help.http.example8".into(), "http GET https://api.example.com/users --json-out ## ຜົນຜະລິດທີ່ເຄື່ອງສາມາດອ່ານໄດ້".into());
 }

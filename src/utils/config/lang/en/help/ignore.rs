@@ -32,4 +32,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ignore.example3".into(),
         "ignore dir .release* ## Keep ignoring new .release* dirs".into(),
     );
+    m.insert("help.ignore.show".into(), "ignore show [dir|ext|file] ## Show only the ignore lists (global and local)".into());
+    m.insert("help.ignore.example4".into(), "ignore show ## Show both ignore lists".into());
+    m.insert("help.ignore.example5".into(), "ignore file Makefile,*.bak ## Ignore two file patterns".into());
 }

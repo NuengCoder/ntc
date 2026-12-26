@@ -78,4 +78,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.todo.undo".into(),
         "todo undo <N> ## ເປີດວຽກ N ໃໝ່".into(),
     );
+    m.insert("help.todo.note".into(), "ບັນທຶກໄວ້ໃນ future_todo.<fmt> ໃນໄດເຣັກທໍຣີປະຈຸບັນ; ຮູບແບບມາຈາກ config todo format.".into());
+    m.insert("help.todo.example6".into(), "todo info 2 ## ສະແດງລາຍລະອຽດຂອງໜ້າວຽກ 2".into());
+    m.insert("help.todo.example7".into(), "todo done 2 ## ໝາຍໜ້າວຽກ 2 ແລ້ວ".into());
+    m.insert("help.todo.example8".into(), "todo undo 2 ## ເປີດໜ້າວຽກຄືນໃໝ່ 2".into());
+    m.insert("help.todo.example9".into(), "todo edit 3 \"New name\" ## ປ່ຽນຊື່ໜ້າວຽກ".into());
+    m.insert("help.todo.example10".into(), "todo append 1 \"with a note\" ## ເພີ່ມຂໍ້ຄວາມໃສ່ໜ້າວຽກທີ່ມີຢູ່ແລ້ວ".into());
 }

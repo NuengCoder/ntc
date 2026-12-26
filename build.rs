@@ -25,6 +25,17 @@ fn build_frontend() {
     println!("cargo:rerun-if-changed=ntc_chess_web/index.html");
     println!("cargo:rerun-if-changed=ntc_chess_web/package.json");
     println!("cargo:rerun-if-changed=ntc_chess_web/vite.config.ts");
+    let editor_dir = Path::new("ntc_editor_web").join("dist");
+    if !editor_dir.join("index.html").exists() {
+        panic!(
+            "ntc_editor_web/dist/index.html not found. Run 'cd ntc_editor_web && npm run build' first."
+        );
+    }
+    println!("cargo:rerun-if-changed=ntc_editor_web/src");
+    println!("cargo:rerun-if-changed=ntc_editor_web/public");
+    println!("cargo:rerun-if-changed=ntc_editor_web/index.html");
+    println!("cargo:rerun-if-changed=ntc_editor_web/package.json");
+    println!("cargo:rerun-if-changed=ntc_editor_web/vite.config.ts");
 }
 
 /// Stamp the git short hash into `BUILD_GIT_HASH` so `--version`

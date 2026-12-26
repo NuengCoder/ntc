@@ -55,4 +55,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.autoup.title".into(),
         "ການຈັດການ STARTUP (Windows):".into(),
     );
+    m.insert("help.autoup.note".into(), "list ສະແດງແຫຼ່ງ CU (HKCU), LM (HKLM) ແລະ SF (ໂຟນເດີເລີ່ມຕົ້ນ); disable ໃຊ້ StartupApproved; add ຂຽນໃສ່ HKCU.".into());
+    m.insert("help.autoup.example5".into(), "autoup enable ntc ## ເປີດໃຊ້ການເຂົ້າທີ່ຖືກປິດການນຳໃຊ້ຄືນໃໝ່".into());
 }

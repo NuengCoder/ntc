@@ -14,6 +14,9 @@ pub fn edit_file_with_session(
     path: &Path,
     restored: Option<EditorSession>,
 ) -> Result<(bool, Option<EditorSession>)> {
+    if crate::shell::commands::builtin::ne::refuse_legacy_editor() {
+        return Ok((false, None));
+    }
     if let Some(data) =
         crate::shell::commands::builtin::ne::editor::recovery::RecoveryData::check_recovery(path)
     {

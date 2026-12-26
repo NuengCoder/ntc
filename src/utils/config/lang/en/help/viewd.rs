@@ -66,4 +66,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewd.example4".into(),
         "viewd @docs/ ## Show a teleport savepoint's directories".into(),
     );
+    m.insert("help.viewd.example5".into(), "viewd -id node_modules,build/ ## Hide two directory names".into());
 }

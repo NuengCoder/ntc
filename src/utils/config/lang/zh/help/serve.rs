@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.xo".into(),
+        "serve xo [--online] ## 太空主题 XO：Simple/Complex/SComplex、机器人、2-4 人在线房间".into(),
+    );
+
+    m.insert(
         "help.serve.git".into(),
         "serve git [目录] ## Git 图形界面：状态、diff、暂存、提交、分支、标签、stash、push/pull"
             .into(),
@@ -31,7 +36,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## 浏览 SQLite：选择此文件夹中的数据库、查看结构/数据、ER 图，可选 --write"
+        "serve ndb ## 浏览 SQLite 和本机数据库：选择此文件夹中的数据库或用 --connect 连接远程、查看结构/数据、ER 图，可选 --write"
             .into(),
     );
 
@@ -112,6 +117,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.editor".into(),
+        "serve editor [dir] ## 网页编辑器：nfe 资源管理器、标签页、终端、Monaco 与全部模式".into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
         "serve files --share ## 在 files 默认端口启动文件网盘并显示局域网二维码".into(),
     );
@@ -130,4 +140,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.serve.example4".into(),
         "serve config ## 设置与各服务的端口/绑定".into(),
     );
+    m.insert("help.serve.nsheet".into(), "serve nsheet [目录] [--allow-write] ## 电子表格网页界面：打开/新建 CSV/TSV/JSON/XLSX/XLS，编辑/排序/筛选/导出（编辑需 --allow-write）".into());
+    m.insert("help.serve.ndoc".into(), "serve ndoc [目录] [--allow-write] ## 文档编辑器网页界面：打开/新建 DOCX/DOC/HTML/Markdown/TXT，设置字体、列表、表格和图片（编辑需 --allow-write）".into());
+    m.insert("help.serve.nppt".into(), "serve nppt [目录] ## 演示查看器网页界面：打开 PPTX，显示缩略图、缩放和幻灯片放映（只读）".into());
+    m.insert("help.serve.example5".into(), "serve http-server ./dist ## dist 的静态文件服务器".into());
+    m.insert("help.serve.example6".into(), "serve nsheet . --allow-write ## 可编辑电子表格 UI".into());
+    m.insert("help.serve.example7".into(), "serve ndoc . --allow-write ## 文档编辑器UI".into());
+    m.insert("help.serve.example8".into(), "serve ndb --write ## 带写入功能的数据库浏览器".into());
+    m.insert("help.serve.example9".into(), "serve editor . ## 此文件夹的 Web 编辑器".into());
+    m.insert("help.serve.example10".into(), "serve mdview docs ## Markdown 查看器".into());
+    m.insert("help.serve.example11".into(), "serve theme ## 主题预览和编辑器".into());
+    m.insert("help.serve.example12".into(), "serve arc ## 存档浏览器".into());
+    m.insert("help.serve.example13".into(), "serve nppt . ## 演示查看器".into());
+    m.insert("help.serve.example14".into(), "serve <service> help ## 一项服务的完整标志和示例".into());
 }

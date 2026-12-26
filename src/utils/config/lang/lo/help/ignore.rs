@@ -32,4 +32,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ignore.example3".into(),
         "ignore dir .release* ## ຍັງຂ້າມໂຟນເດີ .release* ໃໝ່".into(),
     );
+    m.insert("help.ignore.show".into(), "ignore show [dir|ext|file] ## ສະແດງສະເພາະລາຍການ ignore (ສ່ວນກາງ ແລະ ໃນເຄື່ອງ)".into());
+    m.insert("help.ignore.example4".into(), "ignore show ## ສະແດງທັງສອງລາຍການບໍ່ສົນໃຈ".into());
+    m.insert("help.ignore.example5".into(), "ignore file Makefile,*.bak ## ບໍ່ສົນໃຈສອງຮູບແບບໄຟລ໌".into());
 }

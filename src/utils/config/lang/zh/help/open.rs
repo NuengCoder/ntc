@@ -57,4 +57,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.open.example4".into(),
         "open -e index.html ## 在 ntc 编辑器中编辑该页面".into(),
     );
+    m.insert("help.open.example5".into(), "open report.pdf ## 使用OS默认程序打开".into());
+    m.insert("help.open.example6".into(), "open data.bin ## 使用 OS 程序打开二进制文件".into());
+    m.insert("help.open.example7".into(), "index.html ## 裸路径无需“开放”即可工作".into());
 }

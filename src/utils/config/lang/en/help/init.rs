@@ -5,7 +5,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.init.usage".into(),
-        "init [all|ran|local|opencode|project] [-f|--force] ## Initialize project files (NTCRANFILE, ntconfig.toml, .opencode/, project scaffold)".into(),
+        "init [ran|local|opencode|project] [-f|--force] ## Initialize project files (NTCRANFILE, ntconfig.toml, .opencode/, project scaffold)".into(),
     );
 
     m.insert(
@@ -18,4 +18,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "init project my-app --no lc,oc,docker ## Scaffold without LICENSE, OpenCode, Docker"
             .into(),
     );
+    m.insert("help.init.example3".into(), "init local ## Create ntconfig.toml".into());
+    m.insert("help.init.example4".into(), "init opencode ## Scaffold .opencode/".into());
+    m.insert("help.init.example5".into(), "init project my-app --lang rust --license MIT --no docker,oc ## Full project options".into());
 }

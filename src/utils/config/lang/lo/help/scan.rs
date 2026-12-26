@@ -118,4 +118,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## ສະແດງລາຍການໂປຣເຊສຂອງເຄື່ອງນີ້".into(),
     );
 
+    m.insert("help.scan.example11".into(), "scan port 192.168.1.1 --ports 22,80,443 --json ## ສະແກນພອດທີ່ເລືອກ, JSON".into());
+    m.insert("help.scan.example12".into(), "scan pid --filter chrome --min-memory 100MB ## ຂະບວນການກັ່ນຕອງ".into());
+    m.insert("help.scan.example13".into(), "scan ext rs c -d 2 -s --care ## ສະແກນເລິກກວ່າລວມທັງໄຟລ໌ທີ່ຖືກລະເລີຍ".into());
 }

@@ -62,6 +62,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.example3".into(),
+        "ntc ndb mysql://user:pass@localhost:3306/ ## เปิดฐานข้อมูล MySQL บน localhost แบบอ่านอย่างเดียว".into(),
+    );
+
+    m.insert(
+        "help.ndb.example4".into(),
+        "ndb ## จากนั้น: connect postgres://user:pass@localhost:5432/".into(),
+    );
+
+    m.insert(
         "help.ndb.indexes".into(),
         "indexes [table] ## แสดงดัชนี (ภายใน ndb)".into(),
     );
@@ -73,7 +83,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.launch".into(),
-        "ndb ## เปิด ndb database shell (.db browser) ในไดเรกทอรีปัจจุบัน".into(),
+        "ndb [spec] ## เปิด ndb shell; spec คือไฟล์ .db หรือ URL บน localhost (mysql://user:pass@localhost:3306/)".into(),
     );
 
     m.insert(
@@ -98,7 +108,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.root_interface".into(),
-        "interface <file.db> ## เปิดฐานข้อมูล: พรอมป์กลายเป็น ndb [file.db]>".into(),
+        "interface <file.db | url> ## เปิดไฟล์ .db หรือเซิร์ฟเวอร์ localhost: พรอมป์กลายเป็น ndb [ชื่อ]>".into(),
+    );
+
+    m.insert(
+        "help.ndb.connect".into(),
+        "connect <url> ## เปิด MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) หรือ Db2 (50000) บน localhost แบบอ่านอย่างเดียว; ชื่อฐานข้อมูล/บริการไม่บังคับ (เช่น postgres://user:pass@localhost:5432/)".into(),
     );
 
     m.insert(
@@ -112,4 +127,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ndb.title".into(), "คำสั่ง NDB (ฐานข้อมูล):".into());
+    m.insert("help.ndb.example5".into(), "ntc ndb users.db ## เปิดไฟล์ SQLite โดยตรง".into());
+    m.insert("help.ndb.example6".into(), "tables ## แสดงรายการตารางและมุมมอง".into());
+    m.insert("help.ndb.example7".into(), "schema users ## แสดง CREATE TABLE SQL และคอลัมน์".into());
+    m.insert("help.ndb.example8".into(), "tablef users --all ## แสดงทุกแถว".into());
+    m.insert("help.ndb.example9".into(), "sql \"SELECT * FROM users\" -l 20 ## จำกัดแถว".into());
+    m.insert("help.ndb.example10".into(), "indexes users ## แสดงรายการดัชนีในตารางเดียว".into());
+    m.insert("help.ndb.example11".into(), "edit on ## อนุญาตให้เขียนสำหรับเซสชันนี้".into());
+    m.insert("help.ndb.example12".into(), "write YES \"UPDATE users SET active=1 WHERE id=5\" ## เรียกใช้หนึ่งเขียน".into());
+    m.insert("help.ndb.example13".into(), "dbal add recent \"SELECT * FROM users LIMIT 5\" ## บันทึกแบบสอบถาม".into());
+    m.insert("help.ndb.example14".into(), "dbal run recent ## เรียกใช้แบบสอบถามที่บันทึกไว้".into());
 }

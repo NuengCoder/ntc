@@ -55,4 +55,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.time.title".into(),
         "TIME COMMAND - timing, comparison and countdowns:".into(),
     );
+    m.insert("help.time.example5".into(), "time --bench 3 \"gs TODO | count -l\" ## Benchmark a piped ntc command".into());
 }

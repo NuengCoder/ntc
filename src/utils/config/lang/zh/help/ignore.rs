@@ -33,4 +33,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ignore dir .release* ## 继续忽略新的 .release* 目录".into(),
     );
 
+    m.insert("help.ignore.show".into(), "ignore show [dir|ext|file] ## 仅显示忽略列表（全局与本地）".into());
+    m.insert("help.ignore.example4".into(), "ignore show ## 显示两个忽略列表".into());
+    m.insert("help.ignore.example5".into(), "ignore file Makefile,*.bak ## 忽略两个文件模式".into());
 }

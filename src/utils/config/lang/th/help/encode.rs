@@ -52,4 +52,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.encode.example2".into(),
         "encode hex file.bin ## เข้ารหัสไฟล์ด้วย Hex".into(),
     );
+    m.insert("help.encode.note".into(), "หากเป้าหมายตั้งชื่อไฟล์ที่มีอยู่ ไบต์ของไฟล์นั้นจะถูกเข้ารหัส มิฉะนั้นข้อความจะถูกเข้ารหัส -o เขียนเอาต์พุตไปยังไฟล์".into());
+    m.insert("help.encode.example3".into(), "encode url \"foo bar\" ## เข้ารหัสเปอร์เซ็นต์ URL".into());
+    m.insert("help.encode.example4".into(), "encode b2 \"AB\" ## ไบต์เข้ารหัสไบนารี".into());
+    m.insert("help.encode.example5".into(), "encode b10 \"AB\" ## ไบต์เข้ารหัสทศนิยม".into());
+    m.insert("help.encode.example6".into(), "encode utf8 \"café\" ## ไบต์ที่ escape แบบ UTF-8".into());
+    m.insert("help.encode.example7".into(), "encode utf16 \"hi\" ## ยูนิโค้ดหลบหนี".into());
+    m.insert("help.encode.example8".into(), "encode ascii \"plain\" ## ข้อความ ASCII".into());
+    m.insert("help.encode.example9".into(), "echo hello | encode b64 ## เข้ารหัสอินพุตไปป์".into());
+    m.insert("help.encode.example10".into(), "encode b64 file.bin -o file.b64 ## เขียนเอาต์พุตไปยังไฟล์".into());
 }

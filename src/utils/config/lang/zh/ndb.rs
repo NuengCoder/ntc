@@ -49,7 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.interface_usage".into(),
-        "用法：interface <文件.db>（或用 'view' 列出数据库）".into(),
+        "用法：interface <文件.db | url>（或用 'view' 列出数据库）".into(),
     );
 
     m.insert(
@@ -90,7 +90,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.no_args".into(),
-        "用法：ndb（打开 ndb 数据库外壳）".into(),
+        "用法：ndb [spec]（spec 为 .db 文件或本机 URL；打开 ndb 外壳）".into(),
     );
 
     m.insert("ndb.null".into(), "NULL".into());
@@ -143,7 +143,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_root_interface".into(),
-        "interface <文件.db>      打开数据库（提示符变为 ndb [文件.db]>）".into(),
+        "interface <文件.db | url> 打开 .db 文件或本机服务器（只读；提示符变为 ndb [名称]>）".into(),
     );
 
     m.insert(
@@ -238,7 +238,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_db_interface".into(),
-        "interface <文件.db>      切换到另一个数据库".into(),
+        "interface <文件.db | url> 切换到另一个 .db 文件或本机服务器".into(),
     );
 
     m.insert("ndb.info_title".into(), "数据库信息：{}".into());
@@ -252,6 +252,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.info_size".into(), "大小".into());
 
     m.insert("ndb.info_sqlite".into(), "SQLite".into());
+
+    m.insert("ndb.info_engine".into(), "引擎".into());
+
+    m.insert(
+        "ndb.help_connect".into(),
+        "connect <url>             连接本机 MySQL (3306)、SQL Server (1433)、Oracle (1521)、PostgreSQL (5432) 或 Db2 (50000)；数据库/服务名可选".into(),
+    );
 
     m.insert("ndb.info_page".into(), "页大小".into());
 
@@ -458,7 +465,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_note".into(),
-        "所有数据库都以只读方式打开；ndb 绝不会修改你的文件。".into(),
+        "本地数据库以只读方式打开（edit on 可开启写入）；远程连接始终只读。".into(),
     );
 
     m.insert(

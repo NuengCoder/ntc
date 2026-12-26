@@ -13,4 +13,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ds.example1".into(),
         "ds src ## ค้นหาไดเรกทอรีชื่อ 'src'".into(),
     );
+    m.insert("help.ds.example2".into(), "ds src -d 3 ## ค้นหาได้ลึกถึง 3 ระดับ".into());
+    m.insert("help.ds.example3".into(), "ds test ## การจับคู่บางส่วน: test_utils ฯลฯ".into());
+    m.insert("help.ds.example4".into(), "ds test --no-fuzzy ## แน่นอน/บางส่วนเท่านั้น".into());
 }

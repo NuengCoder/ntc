@@ -18,4 +18,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.rnmd.example2".into(),
         "rnmd *.old *.new ## ປ່ຽນຊື່ຫຼາຍໄດເຣັກທໍຣີດ້ວຍຮູບແບບ".into(),
     );
+    m.insert("help.rnmd.usage_flags".into(), "rnmd -s <text> -rp <text> [-f] ## ແທນທີ່ຂໍ້ຄວາມໃນຊື່ໂຟນເດີທີ່ກົງກັນ".into());
+    m.insert("help.rnmd.note".into(), "-s ແມ່ນຂໍ້ຄວາມຄົ້ນຫາ, -rp ແທນທີ່, -f overwrites. ການປ່ຽນຊື່ຮູບແບບຕ້ອງການ '*' ໃນຊື່ໃໝ່.".into());
+    m.insert("help.rnmd.example3".into(), "rnmd *.old *.new -f ## ປ່ຽນຊື່ເປັນຊຸດ ແລະຂຽນທັບເປົ້າໝາຍ".into());
+    m.insert("help.rnmd.example4".into(), "rnmd -s \" \" -rp \"_\" ## ແທນທີ່ຍະຫວ່າງໃນຊື່ໂຟນເດີ".into());
+    m.insert("help.rnmd.example5".into(), "rnmd @web/build @web/dist ## ປ່ຽນຊື່ໂຟນເດີໃນຈຸດບັນທຶກ".into());
 }

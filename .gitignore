@@ -3,6 +3,7 @@
 /test
 /tests
 /installer
+docs/final
 
 # Temporary files
 ntc_history.txt
@@ -53,3 +54,4 @@ packaging/tools/
 ntc_smtp.json
  
 warning.txt
+showcase/

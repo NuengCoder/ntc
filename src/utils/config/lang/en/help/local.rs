@@ -22,4 +22,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.local.example1".into(),
         "local init ## Create an ntconfig.toml template here".into(),
     );
+    m.insert("help.local.note".into(), "A local ntconfig.toml overrides global settings for the current folder.".into());
+    m.insert("help.local.example2".into(), "local help ## Show local command usage".into());
+    m.insert("help.local.example3".into(), "local deinit ## Remove ntconfig.toml".into());
 }

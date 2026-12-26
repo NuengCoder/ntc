@@ -28,4 +28,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "care dir .release4 ## แทนที่รูปแบบการเพิกเฉยสำหรับชื่อเดียว".into(),
     );
 
+    m.insert("help.care.show".into(), "care show [dir|ext|file] ## แสดงเฉพาะรายการ care (ส่วนกลางและในเครื่อง)".into());
+    m.insert("help.care.example3".into(), "care show ## แสดงรายการดูแลทั้งสองรายการ".into());
+    m.insert("help.care.example4".into(), "care ext log,tmp ## ถือว่า .log และ .tmp ได้รับการสนับสนุน".into());
+    m.insert("help.care.example5".into(), "care file Makefile ## รวม Makefile เสมอ".into());
 }

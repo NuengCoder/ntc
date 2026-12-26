@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("cmd.igcared.scope_help".into(), "Local entries take priority; global entries keep working and the global config is never changed.".into());
+    m.insert("cmd.igcare.show_usage".into(), "Usage: ignore|care show [dir|ext|file]".into());
 }

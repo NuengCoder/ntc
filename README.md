@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
+  <img src="https://img.shields.io/badge/version-2.5.3-blue.svg" alt="Version 2.5.3"/>
 </p>
 
-<h1 align="center">ntc 2.5.2</h1>
+<h1 align="center">ntc 2.5.3</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -30,7 +30,7 @@
 
 ## What is ntc?
 
-A multi CLI tool gathered in one CLI tool, with nice navigation commands.
+**ntc** is a single-binary shell and toolkit for your whole workspace — *Navigate, Toolkit, Center*. It combines a smart shell with teleport savepoints, a file explorer and directory views, a built-in editor, parameterized aliases and a task runner, `.ntc` scripts, a package manager, system info and monitoring, and a family of local browser services (files, editor, spreadsheet, XO and chess, network bench, password vault and more). Windows, Linux, macOS and Termux, four languages, fully offline.
 
 | Command | What it does |
 | ------- | ------------ |
@@ -52,6 +52,10 @@ A multi CLI tool gathered in one CLI tool, with nice navigation commands.
 | `serve deadlock` | Encrypted password vault, unlocked with the master password |
 | `serve tutorial` | Guided lessons in the browser; `--full` opens a real shell for the steps |
 | `serve network` | Network bench: HTTP, DNS, port and web scans, ping/trace, transfer, mail, external tools |
+| `serve editor` | Web editor: explorer, tabs, Monaco, terminal, all editor modes |
+| `serve xo` | Space-themed XO game: Simple / Complex / SComplex, bots, 2–4 player online rooms |
+| `serve nsheet` | Spreadsheet web UI (Office-style dark theme): open CSV/TSV/JSON/XLSX/XLS, sort, filter, export; saving needs `--allow-write` |
+| `serve ndoc` | Document editor web UI (Office-style dark theme): open/create DOCX/DOC/HTML/Markdown/TXT, format text, lists, tables and images; saving needs `--allow-write` |
 
 …and more.
 
@@ -110,67 +114,58 @@ the command line is never eaten).
 
 ## What's new
 
-- `open <path>` opens a directory in **nfe**, ntc's own file explorer (the OS
-  file manager when there is no terminal), and a web page, image, video,
-  document, archive or program in the OS default program. Every other
-  file — text, source or an unknown extension — opens in ntc's own editor, and
-  `open -e` (`--edit`) forces the editor for any file. A bare `index.html`,
-  `src/` or `"my notes.md"` works too; on Windows the installer adds ntc to
-  Explorer's **Open with** list.
-- `ran` targets take `os = ["windows"]` or `os = ["linux@arch"]`, so one
-  `NTCRANFILE` can drive a release everywhere. A target for another platform is
-  refused, a dependency that does not apply is skipped with its subtree, and
-  `ran check` reports a misspelled platform or distro.
-- `rmf *` asks twice: first to delete the listed matches, then "are you sure".
-  A single named file still deletes without a prompt.
-- `rnmf` and `rnmd` handle names with spaces: several `*` and `{mp3,mp4}`
-  extension sets work in both operands, and `rnmf -s " " -rp "_" -e "{mp3,mp4}"`
-  rewrites names in place.
-- `ndb er` writes a self-contained `<db>.er.html` ER diagram next to the
-  database (draggable cards, highlighted foreign keys), and `serve ndb` frames
-  the same diagram in the browser without writing a file.
-- Every `serve` service has its **own default port** and binds `127.0.0.1`
-  (files 5555, http-server 5080, git 7124, igcare 9730, …); nothing is
-  reachable on the LAN until you pass `--bind`.
-- `serve files` logs every transfer and file operation with the client IP;
-  `--quiet` / `--no-log` silence it.
-- `serve <service> help` prints any service's flags and examples, and the
-  hinter suggests `help` after every service name.
-- `ntpkg` installs **Docker Desktop** as `docker` (the static CLI package is now
-  `docker-cli`), and `postman` joins the package list.
-- The `git` hinter completes the flags of `branch`, `switch`, `log`, `reset` and
-  `remote`, and `git log <flags>` now runs real git.
-- `serve` gained new services: `mycom` (machine dashboard), `network`
-  (Postman-style bench), `tutorial --full` (a real shell in the page),
-  `deadlock` (browser password vault), `igcare` (ignore/care editor) and
-  `calmath` (calculator and format conversion).
-- `ran add <target> -c "cmd"` creates a target and updates only the flags you
-  pass (`-d`, `-os`, `-g`, `-b`, `-m "note"`); `ran edit <target>` does the
-  same for a target that already exists, and both complete the target name and
-  the flags. `-m` / `--comment` stores a free-text note that `ran list` and
-  `ran info` print, and it travels through TOML, JSON and YAML. Comments in a
-  TOML ranfile survive.
-- `todo append <n> "text"` adds text to the end of task N; a trailing `!` or
-  `!!` sets the task priority.
-- `enhash` gains `crc` (CRC-32 as 8 hex digits) and `ck` (POSIX `cksum`), and
-  `fake` gains the `hash_ck` type.
-- Outside the ntc shell, `ntc tp` prints only the chosen path, and `ntc gos`
-  / `ntc gosc` print it after their menu with no tree; so
-  `cd "$(ntc tp work)"` works. `ntc pathcp` prints the path when the
-  clipboard is not available.
-- Config saves are safer: a failed write cannot truncate `config.toml`, a
-  broken file is kept as `config.toml.corrupt-<stamp>`, and a broken
-  `ntconfig.toml` is never replaced.
-- `help --category` (`help -c`) groups the commands by area — network,
-  navigation, files, run/aliases, paths/config, search, text and more —
-  while plain `help` stays the compact list and `help --all` stays the full
-  reference. Group headings are translated in all four languages.
-- `txtf`, `txtc`, `view` and `viewf` take `--betw A[:B]` with the same forms
-  as `betw` (one line, `f/s/h`, `l/g/e`, `m`, `fm/mf`, `ml/lm`, `10p`, …),
-  and `txtc` also takes `--head` and `--tail`.
-- `ui normal|modern` switches the UI characters: `ui normal` (the default)
-  uses simple ASCII (`|--`, `+`, `=`, `|`, spinner `|/-\`), and
-  `ui modern` uses the full box-drawing characters.
+- `clear` now works on Windows 7/8/8.1: the legacy console is wiped with the
+  Win32 console API (fill the screen buffer with spaces and home the cursor,
+  like `cls`) instead of VT escape sequences the old conhost cannot process.
+  Windows 10/11 and other platforms keep the ANSI path unchanged.
+- `serve editor` brings the editor TUI to the browser: `ntceditor` as a web UI
+  with an explorer sidebar, Monaco tabs, an xterm.js terminal running the
+  embedded ntc shell, and Normal/Insert/Visual/Query/Command modes, styled
+  with the active ntc theme. It binds `127.0.0.1:48765` by default, refuses
+  writes, terminal and command execution on a non-loopback bind, and accepts
+  `--auth user:pass`. On Windows 7/8/8.1, where the TUI editor cannot open,
+  `ne`/`nfe` point you to `serve editor` or `serve http-server`.
+- `serve xo` adds a space-themed XO game service: Simple XO (3×3, 3 in a row),
+  Complex XO (5×5 grid that grows on edge play, 5 in a row) and SComplex XO
+  (planets with 3–5 color layers and seeded black holes; both planets and black holes are obstacles — no mark can be placed on them and they break lines). Local PvP, bots
+  (Easy/Medium/Hard, Bot vs Bot), online rooms for 2–4 players with marks
+  O/X/W/Z (simple 2P=3; complex/scomplex 2P=5, 3P=4, 4P=3), settings in
+  `xo.db`, and `fill.wav` / `win.wav` / `lose.wav` sound cues.
+- `serve nsheet` opens, creates and saves CSV/TSV/JSON/XLSX/XLS in a Word/Excel-style
+  dark spreadsheet web UI with an Excel-style white grid (row 1 header, 1..20 and
+  A..J pre-rendered, Home/Help tabs only; sort, search, add/delete rows and columns,
+  export CSV/JSON/Markdown); it is read-only by default and `--allow-write` enables creating
+  workbooks and in-place saving of all five formats (real XLSX/XLS output); the
+  terminal `nsheet` refuses Windows 7/8/8.1 and points to `serve nsheet`.
+- `serve nsheet --allow-write` adds Excel-style editing: range selection by
+  click, Shift+click or drag with a clear range border and green fill handle;
+  drag-fill for number, date, text+number and letter series (`a, b` →
+  `c, d … x, y, z`); fill down/right (`Ctrl+D`/`Ctrl+R`); copy/cut/paste with
+  formula reference adjustment; undo/redo; formulas with auto recalculation
+  (`SUM`, `AVERAGE`, `COUNTIF`, `SUMIF`, `IF`, `IFERROR`, `ROUND`, text and
+  math functions, `Σ Sum` and `ƒx Function…`); font size, bold/italic/underline,
+  text/fill colors, alignment, Format as Table, gridlines toggle and selection
+  stats (Sum/Avg/Min/Max/Count). XLSX saves formulas and cell styles; CSV, TSV
+  and JSON save formulas that recalculate inside nsheet.
+- `serve ndoc` opens, creates and saves DOCX, DOC (legacy Word binary/RTF), HTML, Markdown and TXT in a Word-style dark document editor web UI (default port 38536): font family, font size, bold/italic/underline/strikethrough, text color and highlight, alignment, paragraph styles, bullet/numbered lists with indent, tables (add/delete rows and columns, header toggle), embedded PNG/JPEG/GIF images with resize, alt text and alignment, undo/redo, page break and A4/Letter layout. It is read-only by default; `--allow-write` enables creating and in-place saving. DOCX and HTML keep rich formatting, while Markdown and TXT report dropped features. Legacy binary `.doc` files render like Word: stylesheet inheritance (fonts, fractional sizes, RGB colors, headings), paragraph spacing/indents, styled tables, PICF-sized images, TOC/HYPERLINK/PAGEREF fields, sections with headers/footers, page numbers and automatic pagination into separate sheets.
+- New two-line prompt: `ntc [dir ~ (git)] [YYYY-MM-DD HH:MM]` then a configurable
+  cursor symbol (`> ` default), with `config datetime ON|OFF` (default ON) and
+  `config curzor_symbol <1-6>` (`1=>` `2=$` `3=%` `4=#` `5=:!` `6=@`).
+  `mode highperformance` suppresses git and datetime at runtime without changing
+  `config.toml`; `mode normal` clears the override.
+- Config management: `config reset` / `config restore` replace `resetcg` /
+  `restorecg`; `config backup [-f|--force]` writes `config.toml.bak` (or
+  `config_N.toml.bak`); `config editor [key [value]|reset]` shows/edits
+  `editor.toml`; `config open` and `config show` mirror `opencg` / `showcg`;
+  `help config` lists all of them with the `config` prefix.
+- Command updates: `ne --init|--super file.ntc` templates; `scr` runs `.sh`/`.zsh`
+  via bash/zsh and `.cmd`/`.ps1` on Windows via cmd/PowerShell while refusing other
+  non-`.ntc` files; `arc zip` / `arc unzip` aliases; `ignore show` / `care show`;
+  `py_activate` → `py_venv` and `py_deactivate` → `py_devenv`; `wi -c <cmd>
+  [-d <seconds>] [-l]` works like `watch` (runs the command every N seconds,
+  default 2, logs to `wi.log` with `-l`, keeps the terminal scrollbar after quit)
+  while plain `wi` keeps the file feed; the
+  startup hint is three lines and explains `TAB` / `SHIFT+TAB` ghost-hint cycling.
 
 ---
 
@@ -208,8 +203,8 @@ the command line is never eaten).
 
 <p align="center">
   <img src="assets/serve_chess.png" alt="serve chess" width="32%">
-  <img src="assets/serve_git.png" alt="serve git" width="32%">
-  <img src="assets/serve_arc.png" alt="serve arc" width="32%">
+  <img src="assets/serve_editor.png" alt="serve editor" width="32%">
+  <img src="assets/serve_xo.png" alt="serve xo" width="32%">
 </p>
 
 <p align="center">
@@ -276,10 +271,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. provenance
 cosign verify-blob \
-  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.3-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.2-linux-x86_64.tar.gz
+  ntc-v2.5.3-linux-x86_64.tar.gz
 ```
 
 **macOS:** the Mach-O is unsigned because there is no free Apple Developer ID or notarization. npm and curl downloads do not set the quarantine attribute, so most users never see Gatekeeper. For a browser download, use **System Settings → Privacy & Security → Open Anyway** (macOS 15+ removed the right-click bypass).

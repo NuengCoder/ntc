@@ -41,4 +41,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.mode.windows_only".into(),
         "mode 是仅限 Windows 的功能。".into(),
     );
+    m.insert("cmd.mode.hp_enabled".into(), "已启用高性能模式（运行时隐藏 git 集成与提示符日期时间，不修改 config.toml）。".into());
 }

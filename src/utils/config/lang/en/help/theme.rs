@@ -102,4 +102,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.theme.where".into(),
         "theme where ## Show theme directory location".into(),
     );
+    m.insert("help.theme.check".into(), "theme check <file> ## Validate a .ntc_theme file".into());
+    m.insert("help.theme.example5".into(), "theme info aura ## Show metadata and color counts".into());
+    m.insert("help.theme.example6".into(), "theme where ## Show the theme folder".into());
+    m.insert("help.theme.example7".into(), "theme make mytheme ## Create a theme template here".into());
+    m.insert("help.theme.example8".into(), "theme edit aura ## Edit an existing theme".into());
+    m.insert("help.theme.example9".into(), "theme export aura ## Export as .ntc_theme".into());
+    m.insert("help.theme.example10".into(), "theme import aura.ntc_theme ## Import a theme file".into());
+    m.insert("help.theme.example11".into(), "theme install ## Install a theme from the catalog".into());
+    m.insert("help.theme.example12".into(), "theme rnm aura to aurora ## Rename a theme".into());
+    m.insert("help.theme.example13".into(), "theme rm oldtheme -f ## Remove without confirmation".into());
+    m.insert("help.theme.example14".into(), "theme reload ## Reload themes from disk".into());
+    m.insert("help.theme.example15".into(), "theme update aura ## Add fields missing from an existing theme".into());
+    m.insert("help.theme.example16".into(), "theme check mytheme.ntc_theme ## Validate a theme file".into());
 }

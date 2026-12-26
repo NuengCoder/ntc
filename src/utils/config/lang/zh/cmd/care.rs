@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.care.scope_help".into(),
         "使用 '-g' / '--global' 写入全局配置（仅在含 ntconfig.toml 的目录中）。".into(),
     );
+    m.insert("cmd.care.show_desc".into(), "show [dir|ext|file]    显示关照列表（全局与本地）".into());
 }

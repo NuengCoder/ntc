@@ -93,7 +93,7 @@ fn render_igcare_section(sets: &crate::config::IgcareSets, with_cared: bool) -> 
 }
 
 /// Render one ignore/care row: label + one item per line.
-fn render_igcare_row(
+pub(crate) fn render_igcare_row(
     label: &str,
     values: &std::collections::HashSet<String>,
     dotted: bool,

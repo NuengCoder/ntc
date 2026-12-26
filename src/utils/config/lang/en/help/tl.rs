@@ -42,4 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tl.title".into(), "TOTAL LINE COMMANDS:".into());
+    m.insert("help.tl.example5".into(), "tl ext .rs -s -l ## List .rs files sorted small to large".into());
+    m.insert("help.tl.example6".into(), "tl dir src -s -r ## Sort folders large to small".into());
 }

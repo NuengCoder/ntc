@@ -91,4 +91,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("cmd.ignore.scope_target".into(), "Target: {}".into());
+    m.insert("cmd.ignore.show_desc".into(), "show [dir|ext|file]    Show the ignore lists (global and local)".into());
 }

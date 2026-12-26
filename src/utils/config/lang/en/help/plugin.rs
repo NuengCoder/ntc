@@ -65,4 +65,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.plugin.example4".into(),
         "gs TODO | plugin com.example.hello filter ## Plugin commands read piped text".into(),
     );
+    m.insert("help.plugin.example5".into(), "plugin list ## Show installed plugins and state".into());
+    m.insert("help.plugin.example6".into(), "plugin info com.example.hello ## Show manifest, path and trust state".into());
+    m.insert("help.plugin.example7".into(), "plugin install https://example.com/plugin.git --sha256 <hash> ## Verify hash".into());
+    m.insert("help.plugin.example8".into(), "plugin enable com.example.hello ## Enable a trusted plugin".into());
+    m.insert("help.plugin.example9".into(), "plugin disable com.example.hello ## Disable without forgetting trust".into());
+    m.insert("help.plugin.example10".into(), "plugin untrust com.example.hello ## Forget trust and disable".into());
+    m.insert("help.plugin.example11".into(), "plugin remove com.example.hello ## Delete the plugin and trust record".into());
 }

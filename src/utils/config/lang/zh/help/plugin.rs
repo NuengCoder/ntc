@@ -65,4 +65,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.plugin.example4".into(),
         "gs TODO | plugin com.example.hello filter ## 插件命令可读取管道文本".into(),
     );
+    m.insert("help.plugin.example5".into(), "plugin list ## 显示已安装的插件和状态".into());
+    m.insert("help.plugin.example6".into(), "plugin info com.example.hello ## 显示清单、路径和信任状态".into());
+    m.insert("help.plugin.example7".into(), "plugin install https://example.com/plugin.git --sha256 <hash> ## 验证哈希值".into());
+    m.insert("help.plugin.example8".into(), "plugin enable com.example.hello ## 启用受信任的插件".into());
+    m.insert("help.plugin.example9".into(), "plugin disable com.example.hello ## 禁用而不忘记信任".into());
+    m.insert("help.plugin.example10".into(), "plugin untrust com.example.hello ## 忘记信任并禁用".into());
+    m.insert("help.plugin.example11".into(), "plugin remove com.example.hello ## 删除插件和信任记录".into());
 }

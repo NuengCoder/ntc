@@ -50,4 +50,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nprintf.example5".into(),
         r#"nprintf "no newline" ## อยู่ในบรรทัดเดิม"#.into(),
     );
+    m.insert("help.nprintf.example6".into(), "nprintf \"%c\\n\" \"hello\" ## ตัวละครตัวแรก".into());
+    m.insert("help.nprintf.example7".into(), "nprintf \"%q\\n\" \"two words\" ## เอาต์พุตที่เสนอราคาเชลล์".into());
+    m.insert("help.nprintf.example8".into(), "nprintf \"%*s|\\n\" 5 hi ## ความกว้างจากการโต้แย้ง".into());
 }

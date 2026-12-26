@@ -8,9 +8,23 @@ use crate::shell::help::print_cr;
 pub(crate) fn print_cd_help_section() {
     print_section(
         "help.cd.title",
-        &["help.cd.usage", "help.cd.cd_tp"],
-        &[],
-        &["help.cd.example1", "help.cd.example2"],
+        &[
+            "help.cd.usage",
+            "help.cd.cd_tp",
+            "help.cd.usage_home",
+            "help.cd.usage_prev",
+        ],
+        &[
+            "help.cd.note",
+        ],
+        &[
+            "help.cd.example1",
+            "help.cd.example2",
+            "help.cd.example3",
+            "help.cd.example4",
+            "help.cd.example5",
+            "help.cd.example6",
+        ],
     );
 }
 

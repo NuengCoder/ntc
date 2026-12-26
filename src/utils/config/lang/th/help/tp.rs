@@ -67,4 +67,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tp.example5".into(), "@web ## ทางลัดเทเลพอร์ตเร็ว".into());
+    m.insert("help.tp.example6".into(), "tp info web ## แสดงรายละเอียดจุดบันทึก".into());
+    m.insert("help.tp.example7".into(), "tp rm web ## ลบหนึ่งจุดบันทึก".into());
+    m.insert("help.tp.example8".into(), "tp rnm web to site ## เปลี่ยนชื่อจุดบันทึก".into());
 }

@@ -20,6 +20,9 @@ pub(crate) fn print_open_help_section() {
             "help.open.example2",
             "help.open.example3",
             "help.open.example4",
+            "help.open.example5",
+            "help.open.example6",
+            "help.open.example7",
         ],
     );
 }

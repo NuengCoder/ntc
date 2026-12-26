@@ -26,4 +26,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "entry.welcome_fmt".into(),
         " Welcome to ntc {} - Navigate, Toolkit, Center ".into(),
     );
+    m.insert("entry.startup_hint".into(), "Type 'help' for available commands, 'exit' to quit.\nTAB cycles ghost hints forward, right to accept\nSHIFT+TAB cycles them back.".into());
 }

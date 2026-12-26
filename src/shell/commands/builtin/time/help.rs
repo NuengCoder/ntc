@@ -15,12 +15,15 @@ pub(crate) fn print_time_help_section() {
             "help.time.count",
             "help.time.help",
         ],
-        &["help.time.note"],
+        &[
+            "help.time.note",
+        ],
         &[
             "help.time.example1",
             "help.time.example2",
             "help.time.example3",
             "help.time.example4",
+            "help.time.example5",
         ],
     );
 }

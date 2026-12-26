@@ -117,4 +117,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fake.types_search".into(),
         "fake types -s <ຮູບແບບ> ## ຄົ້ນຫາຊະນິດແບບ fuzzy".into(),
     );
+    m.insert("help.fake.example5".into(), "fake types ## ລາຍຊື່ທຸກປະເພດທີ່ຮອງຮັບ".into());
+    m.insert("help.fake.example6".into(), "fake types -s date ## Fuzzy-ຊອກຫາປະເພດຊື່".into());
+    m.insert("help.fake.example7".into(), "fake locales ## ບອກລະຫັດທ້ອງຖິ່ນ".into());
+    m.insert("help.fake.example8".into(), "fake gen name,email,city -l th_TH -n 3 ## ໃຊ້ສະລອຍນ້ຳທ້ອງຖິ່ນ".into());
+    m.insert("help.fake.example9".into(), "fake gen name,email -u -n 5 ## ແຖວທີ່ເປັນເອກະລັກ".into());
+    m.insert("help.fake.example10".into(), "fake group ls u* ## ລາຍຊື່ກຸ່ມຕາມທົ່ວໂລກ".into());
+    m.insert("help.fake.example11".into(), "fake group info users ## ສະແດງຖັນຂອງກຸ່ມ".into());
+    m.insert("help.fake.example12".into(), "fake group export --all -o team.ntc_fake ## ສົ່ງອອກທຸກກຸ່ມ".into());
+    m.insert("help.fake.example13".into(), "fake group import team.ntc_fake ## ນໍາເຂົ້າກຸ່ມຢູ່ໃນເຄື່ອງອື່ນ".into());
+    m.insert("help.fake.example14".into(), "fake group rm old_group ## ລຶບກຸ່ມ".into());
 }

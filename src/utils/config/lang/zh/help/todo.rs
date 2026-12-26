@@ -81,4 +81,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.todo.undo".into(),
         "todo undo <N> ## 重新打开任务 N".into(),
     );
+    m.insert("help.todo.note".into(), "保存在当前目录的 future_todo.<fmt> 中；格式由 config todo format 决定。".into());
+    m.insert("help.todo.example6".into(), "todo info 2 ## 显示任务 2 的详细信息".into());
+    m.insert("help.todo.example7".into(), "todo done 2 ## 将任务 2 标记为已完成".into());
+    m.insert("help.todo.example8".into(), "todo undo 2 ## 重新打开任务 2".into());
+    m.insert("help.todo.example9".into(), "todo edit 3 \"New name\" ## 重命名任务".into());
+    m.insert("help.todo.example10".into(), "todo append 1 \"with a note\" ## 将文本添加到现有任务".into());
 }

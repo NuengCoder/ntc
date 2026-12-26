@@ -82,4 +82,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.backup.undo_force".into(),
         "backup undo --force ## ລຶບ undo history (ບໍ່ຢືນຢັນ)".into(),
     );
+    m.insert("help.backup.note".into(), "restore [num] ໃຊ້ການສຳຮອງຫຼ້າສຸດເມື່ອບໍ່ມີຕົວເລກ; undo ຍ້ອນກັບຜ່ານການຟື້ນຟູ; --force ຂ້າມການຢືນຢັນ; recreate ເລີ່ມຕົ້ນໃໝ່ແບບສະອາດ.".into());
+    m.insert("help.backup.example5".into(), "backup restore --choose ## ເລືອກຂໍ້ມູນສຳຮອງຈາກເມນູ".into());
+    m.insert("help.backup.example6".into(), "backup restore --deleted ## ຟື້ນຟູພຽງແຕ່ໄຟລ໌ທີ່ຖືກລົບ".into());
+    m.insert("help.backup.example7".into(), "backup undo ## ຍົກເລີກການກູ້ຂໍ້ມູນຫຼ້າສຸດ".into());
+    m.insert("help.backup.example8".into(), "backup undo --cls ## ລຶບປະຫວັດການຍົກເລີກ (ຖາມການຢືນຢັນ)".into());
+    m.insert("help.backup.example9".into(), "backup clear --force ## ລົບການສໍາຮອງຂໍ້ມູນທັງຫມົດໂດຍບໍ່ມີການຮ້ອງຂໍ".into());
+    m.insert("help.backup.example10".into(), "backup recreate ## ລຶບການສຳຮອງຂໍ້ມູນ, ລຶບລ້າງການຍົກເລີກ, ສ້າງການສຳຮອງຂໍ້ມູນໃໝ່".into());
 }

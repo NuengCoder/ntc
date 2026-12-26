@@ -61,4 +61,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tp.example5".into(), "@web ## 快速传送快捷方式".into());
+    m.insert("help.tp.example6".into(), "tp info web ## 显示保存点详细信息".into());
+    m.insert("help.tp.example7".into(), "tp rm web ## 删除一个保存点".into());
+    m.insert("help.tp.example8".into(), "tp rnm web to site ## 重命名保存点".into());
 }

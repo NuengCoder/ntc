@@ -49,4 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.qsc.stop".into(), "qsc stop ## หยุดเดม่อน QSC".into());
 
     m.insert("help.qsc.title".into(), "คำสั่ง QSC (ปุ่มลัด):\n".into());
+    m.insert("help.qsc.note".into(), "ตั้งค่าปุ่มลัดด้วย config qsc".into());
+    m.insert("help.qsc.example4".into(), "qsc stop ## หยุด QSC daemon".into());
+    m.insert("help.qsc.example5".into(), "qsc startup on ## ลงทะเบียนเป็นแอปเริ่มต้น".into());
 }

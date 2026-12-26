@@ -23,12 +23,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.math.example4".into(),
-        "math fun add myfn \"x+1\" ## ເພີ່ມ custom function".into(),
+        "math fun add myfn(x) = x+1 ## ກຳນົດຟັງຊັນ (ຕ້ອງມີ '=')".into(),
     );
 
     m.insert(
         "help.math.example5".into(),
-        "math fun ls ## ລາຍຊື່ custom functions".into(),
+        "math fun ls ## List custom functions".into(),
     );
 
     m.insert(
@@ -52,4 +52,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.math.title".into(), "ຄຳສັ່ງ MATH:".into());
+    m.insert("help.math.check".into(), "math check [file] ## ກວດສອບໄຟລ໌ຄະນິດສາດ".into());
+    m.insert("help.math.example7".into(), "math timer ## ເຄື່ອງຈັບເວລາຮອບ (ບໍ່ມີວິນາທີ)".into());
+    m.insert("help.math.example8".into(), "math fun edit myfn = x+2 ## ອັບເດດຟັງຊັນ".into());
+    m.insert("help.math.example9".into(), "math fun info myfn ## ສະແດງຫນຶ່ງຟັງຊັນ".into());
+    m.insert("help.math.example10".into(), "math fun rm myfn ## ເອົາຟັງຊັນໃດໜຶ່ງອອກ".into());
+    m.insert("help.math.example11".into(), "math check calc.ntc.math ## ກວດສອບໄຟລ໌ຄະນິດສາດ".into());
 }

@@ -111,4 +111,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skill.title".into(),
         "skill - Install AI skills (SKILL.md) into AI harness folders".into(),
     );
+    m.insert("help.skill.example11".into(), "skill delete old-skill ## Remove a downloaded skill from the library".into());
+    m.insert("help.skill.example12".into(), "skill edit superpowers ## Open SKILL.md in the editor".into());
+    m.insert("help.skill.example13".into(), "skill list --all ## Every installed skill, not only bundles".into());
 }

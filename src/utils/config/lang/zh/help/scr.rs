@@ -44,4 +44,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.scr.title".into(), "SCR / 自动化脚本命令：".into());
+    m.insert("help.scr.check".into(), "scr check <file.ntc> ## 验证脚本而不运行它".into());
+    m.insert("help.scr.example4".into(), "scr init deploy ## 创建部署脚本模板".into());
+    m.insert("help.scr.example5".into(), "scr ls ## 列出当前文件夹中的脚本".into());
+    m.insert("help.scr.example6".into(), "scr check deploy.ntc ## 验证deploy.ntc".into());
 }

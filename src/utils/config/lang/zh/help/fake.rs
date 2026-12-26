@@ -117,4 +117,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fake.types_search".into(),
         "fake types -s <模式> ## 模糊搜索类型".into(),
     );
+    m.insert("help.fake.example5".into(), "fake types ## 列出每个支持的类型".into());
+    m.insert("help.fake.example6".into(), "fake types -s date ## 模糊搜索类型名称".into());
+    m.insert("help.fake.example7".into(), "fake locales ## 列出区域设置代码".into());
+    m.insert("help.fake.example8".into(), "fake gen name,email,city -l th_TH -n 3 ## 使用区域设置池".into());
+    m.insert("help.fake.example9".into(), "fake gen name,email -u -n 5 ## 独特的行".into());
+    m.insert("help.fake.example10".into(), "fake group ls u* ## 按 glob 列出组".into());
+    m.insert("help.fake.example11".into(), "fake group info users ## 显示组的列".into());
+    m.insert("help.fake.example12".into(), "fake group export --all -o team.ntc_fake ## 导出所有组".into());
+    m.insert("help.fake.example13".into(), "fake group import team.ntc_fake ## 在另一台机器上导入组".into());
+    m.insert("help.fake.example14".into(), "fake group rm old_group ## 删除群组".into());
 }

@@ -308,6 +308,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.showcg.label_serve_http".into(), "Serve http:".into());
 
     m.insert("msg.showcg.label_serve_chess".into(), "Serve chess:".into());
+    m.insert("msg.showcg.label_serve_xo".into(), "เสิร์ฟ xo:".into());
+    m.insert("msg.showcg.label_serve_ndoc".into(), "เสิร์ฟ ndoc:".into());
+    m.insert("msg.showcg.label_serve_nppt".into(), "เสิร์ฟ nppt:".into());
 
     m.insert("msg.showcg.label_serve_git".into(), "Serve git:".into());
 
@@ -611,6 +614,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Serve network:".into(),
     );
 
+    m.insert(
+        "msg.showcg.label_serve_editor".into(),
+        "Serve editor:".into(),
+    );
+
     m.insert("msg.setCT.off".into(), "เครื่องมือเขียนโค้ด: ปิด".into());
     m.insert("msg.setCT.on".into(), "เครื่องมือเขียนโค้ด: เปิด".into());
     m.insert("msg.setIS.off".into(), "เชลล์ผสาน: ปิด".into());
@@ -661,4 +669,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.showcg.label_serve_tutorial".into(),
         "เสิร์ฟ tutorial:".into(),
     );
+    m.insert("msg.setDT.status".into(), "วันที่เวลาในพรอมป์คือ: {}".into());
+    m.insert("msg.setDT.on".into(), "เปิดใช้วันที่เวลาในพรอมป์แล้ว".into());
+    m.insert("msg.setDT.off".into(), "ปิดวันที่เวลาในพรอมป์แล้ว".into());
+    m.insert("msg.setDT.error".into(), "วิธีใช้: config datetime ON|OFF".into());
+    m.insert("msg.setCS.status".into(), "สัญลักษณ์เคอร์เซอร์พรอมป์: {} ({})".into());
+    m.insert("msg.setCS.set".into(), "ตั้งสัญลักษณ์เคอร์เซอร์พรอมป์แล้ว: {} ({})".into());
+    m.insert("msg.setCS.error".into(), "วิธีใช้: config curzor_symbol <1-6> (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
 }

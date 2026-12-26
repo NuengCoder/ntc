@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.pathcp.example1".into(),
         "pathcp ## Copy current directory path".into(),
     );
+    m.insert("help.pathcp.note".into(), "Copies the current absolute directory path as text.".into());
 }

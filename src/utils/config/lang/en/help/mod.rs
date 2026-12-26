@@ -69,8 +69,8 @@ pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
 pub(crate) mod plugin;
-pub(crate) mod py_activate;
-pub(crate) mod py_deactivate;
+pub(crate) mod py_venv;
+pub(crate) mod py_devenv;
 pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
@@ -211,4 +211,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.unknown_topic".into(),
         "Unknown help topic: '{}'. Run 'help' for all topics.".into(),
     );
+    m.insert("help.expansion.hints".into(), "On an empty prompt, [TAB] cycles to the next ghost hint and [SHIFT+TAB] cycles to the previous hint; Right / End / Ctrl+E accept the hint.".into());
 }

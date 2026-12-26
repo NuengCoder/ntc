@@ -1,5 +1,5 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                    ntc 2.5.2 - Command groups                    ║
+║                    ntc 2.5.3 - Command groups                    ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 NETWORK & WEB:
@@ -104,8 +104,8 @@ PROJECT & DEVTOOLS:
   - skill          Install AI skills
   - plugin         Install, trust and run plugins
   - ne             Open the built-in editor
-  - py_activate    Activate a Python venv
-  - py_deactivate  Deactivate the Python venv
+  - py_venv        Activate a Python venv
+  - py_devenv      Deactivate the Python venv
 
 SYSTEM & CONFIG:
   - usrpath        Manage the user PATH
@@ -115,8 +115,6 @@ SYSTEM & CONFIG:
   - qsc            Quick command listener
   - showenv        Show environment and PATH
   - showcg         Show the current configuration
-  - resetcg        Reset config to defaults
-  - restorecg      Restore config from backup
   - opencg         Open config.toml in the editor
   - spec           Show computer specifications
   - version        Show version

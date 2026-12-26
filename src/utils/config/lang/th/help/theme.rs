@@ -99,4 +99,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.theme.install".into(),
         "theme install ## ติดตั้งธีมจากแคตตาล็อก GitHub ของ ntc".into(),
     );
+    m.insert("help.theme.check".into(), "theme check <file> ## ตรวจสอบไฟล์ .ntc_theme".into());
+    m.insert("help.theme.example5".into(), "theme info aura ## แสดงข้อมูลเมตาและจำนวนสี".into());
+    m.insert("help.theme.example6".into(), "theme where ## แสดงโฟลเดอร์ธีม".into());
+    m.insert("help.theme.example7".into(), "theme make mytheme ## สร้างเทมเพลตธีมที่นี่".into());
+    m.insert("help.theme.example8".into(), "theme edit aura ## แก้ไขธีมที่มีอยู่".into());
+    m.insert("help.theme.example9".into(), "theme export aura ## ส่งออกเป็น .ntc_theme".into());
+    m.insert("help.theme.example10".into(), "theme import aura.ntc_theme ## นำเข้าไฟล์ธีม".into());
+    m.insert("help.theme.example11".into(), "theme install ## ติดตั้งธีมจากแค็ตตาล็อก".into());
+    m.insert("help.theme.example12".into(), "theme rnm aura to aurora ## เปลี่ยนชื่อธีม".into());
+    m.insert("help.theme.example13".into(), "theme rm oldtheme -f ## ลบโดยไม่มีการยืนยัน".into());
+    m.insert("help.theme.example14".into(), "theme reload ## โหลดธีมจากดิสก์อีกครั้ง".into());
+    m.insert("help.theme.example15".into(), "theme update aura ## เพิ่มฟิลด์ที่ขาดหายไปจากธีมที่มีอยู่".into());
+    m.insert("help.theme.example16".into(), "theme check mytheme.ntc_theme ## ตรวจสอบไฟล์ธีม".into());
 }

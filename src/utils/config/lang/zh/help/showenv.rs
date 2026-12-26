@@ -22,4 +22,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.showenv.example1".into(),
         "showenv --all ## 显示所有 PATH 条目".into(),
     );
+    m.insert("help.showenv.example2".into(), "showenv ## 显示前 5 个 PATH 条目".into());
+    m.insert("help.showenv.example3".into(), "showenv -d 3 ## 显示前 3 个 PATH 条目".into());
 }

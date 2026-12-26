@@ -16,4 +16,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.tpb.clear".into(), "tpb clear ## 清除传送历史".into());
 
     m.insert("help.tpb.example1".into(), "tpb ## 返回上一个位置".into());
+    m.insert("help.tpb.note".into(), "tp jump、cd to 和 @name 跳转都会添加到此历史记录中。".into());
+    m.insert("help.tpb.example2".into(), "tpb history ## 显示传送导航历史记录".into());
+    m.insert("help.tpb.example3".into(), "tpb clear ## 清除传送历史记录".into());
 }

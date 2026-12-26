@@ -102,4 +102,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.context.qel.run".into(),
         "qel: ເພີ່ມໄຟລ໌ອິນພຸດ ຫຼືສົ່ງຂໍ້ຄວາມຜ່ານໄພປ໌; ໃຊ້ --help ສຳລັບຄູ່ມືເຕັມ.".into(),
     );
+    m.insert("help.qel.example9".into(), "qel -F , '{ print $2 }' data.csv ## ຕົວແຍກຊ່ອງຂໍ້ມູນແບບກຳນົດເອງ".into());
 }

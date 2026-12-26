@@ -223,7 +223,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.wi.start_error".into(), "wi：无法监视：{}".into());
 
-    m.insert("misc.wi.usage".into(), "用法：wi [路径]".into());
+    m.insert("misc.wi.usage".into(), "用法：wi [路径] [-c|--cmd <命令>] [-d|--delay <秒>] [-l|--log]".into());
 
     m.insert(
         "misc.locate.example1".into(),
@@ -1057,4 +1057,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "misc.rmf.deadlock_vault_admin_only".into(),
         "rmf：“{}”是 deadlock 保险库，只能由 root/管理员删除".into(),
     );
+
+    m.insert(
+        "misc.ne.legacy_windows_unsupported".into(),
+        "Windows 7/8/8.1 不支持编辑器。请改用 `serve editor`（网页编辑器）或 `serve http-server`。".into(),
+    );
+
+    m.insert(
+        "misc.nfe.legacy_windows_unsupported".into(),
+        "Windows 7/8/8.1 不支持文件资源管理器。请改用 `serve editor` 或 `serve http-server`。".into(),
+    );
+    m.insert("misc.clear.type_help".into(), "输入 'help' 查看可用命令，输入 'exit' 退出。\nTAB 切换到下一个幽灵提示，Right 接受\nSHIFT+TAB 切换到上一个提示。".into());
+    m.insert("misc.wi.usage".into(), "用法：wi [路径] [-c|--cmd <命令>] [-d|--delay <秒>] [-l|--log]".into());
+    m.insert("misc.wi.missing_cmd".into(), "wi: -c/--cmd 需要一个命令".into());
+    m.insert("misc.wi.invalid_delay".into(), "wi: 无效延迟 '{}'（应为正秒数）".into());
+    m.insert("misc.wi.cmd_forbidden".into(), "wi: 拒绝运行 '{}'（不允许运行 wi 本身或 TUI 命令）".into());
+    m.insert("misc.nsheet.legacy_windows_unsupported".into(), "Windows 7/8/8.1 不支持终端电子表格查看器。请改用 `serve nsheet`（网页电子表格）。".into());
 }

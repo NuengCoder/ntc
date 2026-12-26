@@ -26,6 +26,9 @@ pub(crate) fn print_ntpkg_help_section() {
             "help.ntpkg.example6",
             "help.ntpkg.example7",
             "help.ntpkg.example8",
+            "help.ntpkg.example9",
+            "help.ntpkg.example10",
+            "help.ntpkg.example11",
         ],
     );
 }

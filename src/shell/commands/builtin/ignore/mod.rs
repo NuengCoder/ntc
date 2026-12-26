@@ -41,11 +41,15 @@ pub fn cmd_ignore(args: &str, _nav: &mut Navigator) -> Result<bool> {
             "Ignored files:",
             scope,
         ),
+        "show" => {
+            crate::shell::commands::support::igcare::show_igcare(false, subargs)
+        }
         _ => {
             println!("{}", t!("cmd.ignore.title").cyan().bold());
             println!("  {}", t!("cmd.ignore.dir_desc"));
             println!("  {}", t!("cmd.ignore.ext_desc"));
             println!("  {}", t!("cmd.ignore.file_desc"));
+            println!("  {}", t!("cmd.ignore.show_desc"));
             println!();
             println!("{}", t!("cmd.ignore.scope_help").green());
             println!();

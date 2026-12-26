@@ -43,4 +43,9 @@ pub(crate) fn fill(m: &mut HashMap<String, String>) {
         "user supow <username> on|off ## 添加或移除管理员组成员身份".into(),
     );
     m.insert("help.user.title".into(), "USER:".into());
+    m.insert("help.user.example3".into(), "user login alice ## 使用 OS 验证密码".into());
+    m.insert("help.user.example4".into(), "user delete alice --purge ## 删除帐户和主文件夹".into());
+    m.insert("help.user.example5".into(), "user supow alice on ## 添加 Alice 为管理员".into());
+    m.insert("help.user.example6".into(), "user lock alice on ## 禁用 Alice 的登录".into());
+    m.insert("help.user.example7".into(), "user migrate --dry-run ## 预览从 users.toml 的迁移".into());
 }

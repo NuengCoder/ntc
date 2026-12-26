@@ -287,6 +287,52 @@ pub(super) fn config_code_tools(args: &str) -> Result<bool> {
     Ok(false)
 }
 
+/// `config datetime [on|off]`: show the `[YYYY-MM-DD HH:MM]` timestamp on the
+/// first prompt line.
+pub(super) fn config_datetime(args: &str) -> Result<bool> {
+    if args.trim().is_empty() {
+        println!(
+            "{}",
+            t!(
+                "msg.setDT.status",
+                on_off(Config::global_get_datetime_enabled())
+            )
+        );
+    } else {
+        match Config::parse_on_off(args.trim()) {
+            Some(state) => {
+                Config::global_set_datetime_enabled(state);
+                if state {
+                    print_success(&t!("msg.setDT.on"));
+                } else {
+                    print_warning(&t!("msg.setDT.off"));
+                }
+            }
+            None => print_error(&t!("msg.setDT.error", args)),
+        }
+    }
+    Ok(false)
+}
+
+pub(super) fn config_curzor_symbol(args: &str) -> Result<bool> {
+    let args = args.trim();
+    if args.is_empty() {
+        let n = Config::global_get_curzor_symbol();
+        let sym = Config::curzor_symbol_char(n).unwrap_or(">");
+        println!("{}", t!("msg.setCS.status", n, sym));
+        return Ok(false);
+    }
+    match args.parse::<u8>() {
+        Ok(n) if (1..=6).contains(&n) => {
+            Config::global_set_curzor_symbol(n);
+            let sym = Config::curzor_symbol_char(n).unwrap_or(">");
+            print_success(&t!("msg.setCS.set", n, sym));
+        }
+        _ => print_error(&t!("msg.setCS.error", args)),
+    }
+    Ok(false)
+}
+
 pub(super) fn config_git(args: &str) -> Result<bool> {
     if args.is_empty() {
         let state = if Config::global_get_git_integration_enabled() {

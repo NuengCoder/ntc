@@ -82,4 +82,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.compact.secops".into(),
         "เชลล์งานความปลอดภัย: ไฟร์วอลล์, ฮาร์ดเดนนิ่ง, พอร์ต, ผู้ใช้, สแกน, รายงาน".into(),
     );
+    m.insert("help.secops.note2".into(), "การเปลี่ยนไฟร์วอลล์ต้องใช้สิทธิ์ admin/root; Linux เลือก ufw ก่อนบน Ubuntu และเลือก firewalld ก่อนบนดิสโทรอื่น ๆ".into());
+    m.insert("help.secops.example4".into(), "secops > overview ## ภาพรวมความปลอดภัยของระบบ".into());
+    m.insert("help.secops.example5".into(), "secops > hardening ## การตรวจสอบการชุบแข็ง OS".into());
+    m.insert("help.secops.example6".into(), "secops > ports ## พอร์ตการฟังท้องถิ่น".into());
+    m.insert("help.secops.example7".into(), "secops > users ## การตรวจสอบบัญชีและสิทธิพิเศษ".into());
+    m.insert("help.secops.example8".into(), "secops > firewall status ## สถานะไฟร์วอลล์".into());
+    m.insert("help.secops.example9".into(), "secops > firewall rules ## แสดงรายการกฎไฟร์วอลล์".into());
+    m.insert("help.secops.example10".into(), "secops > audit 20 ## แสดงรายการตรวจสอบ 20 รายการล่าสุด".into());
+    m.insert("help.secops.example11".into(), "secops > report markdown ## เขียนรายงาน Markdown ที่นี่".into());
+    m.insert("help.secops.example12".into(), "secops > scan 192.168.1.1 --top 100 ## การสแกนโฮสต์".into());
 }

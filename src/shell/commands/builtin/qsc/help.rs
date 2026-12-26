@@ -14,8 +14,11 @@ pub(crate) fn print_qsc_help_section() {
     usage("help.qsc.stop");
     usage("help.qsc.status");
     usage("help.qsc.startup");
+    usable_note("help.qsc.note");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.qsc.example1");
     example_row("help.qsc.example2");
     example_row("help.qsc.example3");
+    example_row("help.qsc.example4");
+    example_row("help.qsc.example5");
 }

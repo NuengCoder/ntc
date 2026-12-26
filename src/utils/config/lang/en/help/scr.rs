@@ -47,4 +47,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scr.title".into(),
         "SCR / AUTOMATION SCRIPT COMMANDS:".into(),
     );
+    m.insert("help.scr.check".into(), "scr check <file.ntc> ## Validate a script without running it".into());
+    m.insert("help.scr.example4".into(), "scr init deploy ## Create a deploy script template".into());
+    m.insert("help.scr.example5".into(), "scr ls ## List scripts in the current folder".into());
+    m.insert("help.scr.example6".into(), "scr check deploy.ntc ## Validate deploy.ntc".into());
 }

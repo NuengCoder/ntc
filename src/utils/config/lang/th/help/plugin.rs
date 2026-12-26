@@ -65,4 +65,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.plugin.example4".into(),
         "gs TODO | plugin com.example.hello filter ## คำสั่งปลั๊กอินอ่านข้อความจากท่อได้".into(),
     );
+    m.insert("help.plugin.example5".into(), "plugin list ## แสดงปลั๊กอินและสถานะที่ติดตั้ง".into());
+    m.insert("help.plugin.example6".into(), "plugin info com.example.hello ## แสดงสถานะรายการ เส้นทาง และความน่าเชื่อถือ".into());
+    m.insert("help.plugin.example7".into(), "plugin install https://example.com/plugin.git --sha256 <hash> ## ตรวจสอบแฮช".into());
+    m.insert("help.plugin.example8".into(), "plugin enable com.example.hello ## เปิดใช้งานปลั๊กอินที่เชื่อถือได้".into());
+    m.insert("help.plugin.example9".into(), "plugin disable com.example.hello ## ปิดการใช้งานโดยไม่ลืมความไว้วางใจ".into());
+    m.insert("help.plugin.example10".into(), "plugin untrust com.example.hello ## ลืมความไว้วางใจและปิดการใช้งาน".into());
+    m.insert("help.plugin.example11".into(), "plugin remove com.example.hello ## ลบปลั๊กอินและบันทึกความน่าเชื่อถือ".into());
 }

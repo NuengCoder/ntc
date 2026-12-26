@@ -47,4 +47,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ne.example4".into(),
         "ne --hyper myproject --lang c ## 创建 C 语言 hyper 项目".into(),
     );
+    m.insert("help.ne.note".into(), "-I <file> 打开创建的模板之一。".into());
+    m.insert("help.ne.example5".into(), "ne ## 打开欢迎屏幕".into());
 }

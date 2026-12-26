@@ -325,7 +325,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.python".into(),
-        "ລອງ: showenv   (ຕົວແປສະພາບແວດລ້ອມ) · py_activate ເປີດ venv".into(),
+        "ລອງ: showenv   (ຕົວແປສະພາບແວດລ້ອມ) · py_venv ເປີດ venv".into(),
     );
 
     m.insert(

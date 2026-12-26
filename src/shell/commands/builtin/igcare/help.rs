@@ -12,6 +12,12 @@ pub(crate) fn print_igcare_help_section() {
             "help.igcare.make",
         ],
         &[],
-        &["help.igcare.example1"],
+        &[
+            "help.igcare.example1",
+            "help.igcare.example2",
+            "help.igcare.example3",
+            "help.igcare.example4",
+            "help.igcare.example5",
+        ],
     );
 }

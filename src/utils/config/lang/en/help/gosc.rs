@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gosc.example1".into(),
         "gosc ## Navigate subdirectories continuously".into(),
     );
+    m.insert("help.gosc.note".into(), "Keys: -1, -2 or n move back/next, v/s/vs switch view, 0 exits.".into());
 }

@@ -120,4 +120,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fake.types_search".into(),
         "fake types -s <pattern> ## Fuzzy-search types".into(),
     );
+    m.insert("help.fake.example5".into(), "fake types ## List every supported type".into());
+    m.insert("help.fake.example6".into(), "fake types -s date ## Fuzzy-search type names".into());
+    m.insert("help.fake.example7".into(), "fake locales ## List locale codes".into());
+    m.insert("help.fake.example8".into(), "fake gen name,email,city -l th_TH -n 3 ## Use a locale pool".into());
+    m.insert("help.fake.example9".into(), "fake gen name,email -u -n 5 ## Unique rows".into());
+    m.insert("help.fake.example10".into(), "fake group ls u* ## List groups by glob".into());
+    m.insert("help.fake.example11".into(), "fake group info users ## Show a group's columns".into());
+    m.insert("help.fake.example12".into(), "fake group export --all -o team.ntc_fake ## Export all groups".into());
+    m.insert("help.fake.example13".into(), "fake group import team.ntc_fake ## Import groups on another machine".into());
+    m.insert("help.fake.example14".into(), "fake group rm old_group ## Delete a group".into());
 }

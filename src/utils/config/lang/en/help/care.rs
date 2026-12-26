@@ -27,4 +27,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.care.example2".into(),
         "care dir .release4 ## Override an ignore pattern for one name".into(),
     );
+    m.insert("help.care.show".into(), "care show [dir|ext|file] ## Show only the care lists (global and local)".into());
+    m.insert("help.care.example3".into(), "care show ## Show both care lists".into());
+    m.insert("help.care.example4".into(), "care ext log,tmp ## Treat .log and .tmp as supported".into());
+    m.insert("help.care.example5".into(), "care file Makefile ## Always include Makefile".into());
 }

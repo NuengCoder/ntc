@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.showcg.example1".into(),
         "showcg ## แสดงภาพรวมการกำหนดค่าปัจจุบัน".into(),
     );
+    m.insert("help.showcg.note".into(), "เหมือนกับ config show".into());
 }

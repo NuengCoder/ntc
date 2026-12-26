@@ -49,4 +49,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("help.qsc.stop".into(), "qsc stop ## ຢຸດ QSC daemon".into());
 
     m.insert("help.qsc.title".into(), "ຄຳສັ່ງ QSC (GLOBAL HOTKEY):".into());
+    m.insert("help.qsc.note".into(), "ຕັ້ງຄ່າປຸ່ມລັດດ້ວຍ config qsc.".into());
+    m.insert("help.qsc.example4".into(), "qsc stop ## ຢຸດ daemon QSC".into());
+    m.insert("help.qsc.example5".into(), "qsc startup on ## ລົງທະບຽນເປັນແອັບຯເລີ່ມຕົ້ນ".into());
 }

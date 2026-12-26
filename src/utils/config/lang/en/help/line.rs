@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.line.example1".into(),
         "gs main | line -A 'line' -B ':' ## Prefix every line with line1: ...".into(),
     );
+    m.insert("help.line.example2".into(), "line notes.txt ## Number with the default '1: line'".into());
+    m.insert("help.line.example3".into(), "line -A \"line\" -B \":\" notes.txt ## 'line1: first line'".into());
+    m.insert("help.line.example4".into(), "gs main | line -A \"L\" -B \")\" ## Prefix each piped match".into());
 }

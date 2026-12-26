@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.igcared.example1".into(),
         "igcared ## Show all ignore/care settings".into(),
     );
+    m.insert("help.igcared.note".into(), "Shows both ignore and care lists; use ignore show or care show for one list.".into());
 }

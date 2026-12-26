@@ -442,7 +442,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.wi.start_error".into(), "wi: เฝ้าดูไม่ได้: {}".into());
 
-    m.insert("misc.wi.usage".into(), "การใช้งาน: wi [path]".into());
+    m.insert("misc.wi.usage".into(), "วิธีใช้: wi [พาธ] [-c|--cmd <คำสั่ง>] [-d|--delay <วินาที>] [-l|--log]".into());
 
     m.insert(
         "misc.locate.example1".into(),
@@ -1142,4 +1142,20 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ซ้อน shell ของ ntc ภายใน ntceditor ไม่ได้ - เทอร์มินัลนี้รัน ntc อยู่แล้ว".into(),
     );
     m.insert("misc.ne.already_in_editor".into(), "คุณอยู่ในตัวแก้ไขแล้ว".into());
+
+    m.insert(
+        "misc.ne.legacy_windows_unsupported".into(),
+        "ตัวแก้ไขไม่รองรับบน Windows 7/8/8.1 ใช้ `serve editor` (ตัวแก้ไขเว็บ) หรือ `serve http-server` แทน".into(),
+    );
+
+    m.insert(
+        "misc.nfe.legacy_windows_unsupported".into(),
+        "ตัวสำรวจไฟล์ไม่รองรับบน Windows 7/8/8.1 ใช้ `serve editor` หรือ `serve http-server` แทน".into(),
+    );
+    m.insert("misc.clear.type_help".into(), "พิมพ์ 'help' สำหรับคำสั่งที่มี 'exit' เพื่อออก\nTAB วน ghost hint ถัดไป, right เพื่อยอมรับ\nSHIFT+TAB ย้อนกลับ".into());
+    m.insert("misc.wi.usage".into(), "วิธีใช้: wi [พาธ] [-c|--cmd <คำสั่ง>] [-d|--delay <วินาที>] [-l|--log]".into());
+    m.insert("misc.wi.missing_cmd".into(), "wi: -c/--cmd ต้องระบุคำสั่ง".into());
+    m.insert("misc.wi.invalid_delay".into(), "wi: ค่า delay ไม่ถูกต้อง '{}' (ต้องเป็นจำนวนวินาทีบวก)".into());
+    m.insert("misc.wi.cmd_forbidden".into(), "wi: ปฏิเสธการรัน '{}' (ไม่อนุญาตให้รัน wi เองหรือคำสั่ง TUI)".into());
+    m.insert("misc.nsheet.legacy_windows_unsupported".into(), "ตัวดูสเปรดชีตในเทอร์มินัลไม่รองรับ Windows 7/8/8.1 ใช้ `serve nsheet` (สเปรดชีตบนเว็บ) แทน".into());
 }

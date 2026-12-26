@@ -143,6 +143,15 @@ fn cmd_scr_run(
         return Ok(());
     }
 
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if ext != "ntc" {
+        return run_foreign_script(&path, &ext, script_args, nav);
+    }
+
     let depth = DEPTH.with(|d| d.get());
     if depth >= MAX_SCRIPT_DEPTH {
         print_error(&t!("scr.nested_too_deep", MAX_SCRIPT_DEPTH));
@@ -186,6 +195,92 @@ fn cmd_scr_run(
         &mut read_line,
     )
     .map(|_| ())
+}
+
+/// Run a non-`.ntc` script through its real interpreter. Only a small
+/// allow-list is accepted: `.cmd` / `.ps1` (Windows only), `.sh` (bash, or
+/// zsh as a fallback) and `.zsh` (zsh). Everything else is refused so `scr`
+/// never tries to interpret an unknown file itself.
+fn run_foreign_script(
+    path: &Path,
+    ext: &str,
+    script_args: &[String],
+    nav: &mut Navigator,
+) -> Result<()> {
+    let cwd = nav.current_path().to_path_buf();
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| path.display().to_string());
+    match ext {
+        "cmd" | "ps1" => {
+            if !cfg!(windows) {
+                print_error(&t!("scr.unsupported_platform", file_name));
+                return Ok(());
+            }
+            let (interp, prefix): (&str, &[&str]) = if ext == "cmd" {
+                ("cmd", &["/C"])
+            } else {
+                (
+                    "powershell",
+                    &["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"],
+                )
+            };
+            run_with_interpreter(interp, prefix, path, &file_name, script_args, &cwd);
+        }
+        "sh" => {
+            // Prefer bash; fall back to zsh when bash is not installed.
+            if !run_with_interpreter("bash", &[], path, &file_name, script_args, &cwd) {
+                run_with_interpreter("zsh", &[], path, &file_name, script_args, &cwd);
+            }
+        }
+        "zsh" => {
+            run_with_interpreter("zsh", &[], path, &file_name, script_args, &cwd);
+        }
+        _ => {
+            print_error(&t!("scr.unsupported_type", path.display()));
+        }
+    }
+    Ok(())
+}
+
+/// Spawn `interp [prefix...] <path> [args...]`. Returns `false` when the
+/// interpreter itself could not be started (e.g. not installed).
+fn run_with_interpreter(
+    interp: &str,
+    prefix: &[&str],
+    path: &Path,
+    file_name: &str,
+    script_args: &[String],
+    cwd: &Path,
+) -> bool {
+    print_info(&t!("scr.exec_interp", interp, file_name));
+    let mut cmd = std::process::Command::new(interp);
+    cmd.args(prefix);
+    cmd.arg(path);
+    cmd.args(script_args);
+    cmd.current_dir(cwd);
+    match cmd.status() {
+        Ok(status) => {
+            if !status.success() {
+                let code = status
+                    .code()
+                    .map(|c| c.to_string())
+                    .unwrap_or_else(|| "?".to_string());
+                print_warning(&t!("scr.exec_exit", interp, code));
+            }
+            true
+        }
+        Err(e) => {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                print_error(&t!("scr.interpreter_missing", interp));
+                false
+            } else {
+                print_error(&format!("{}", e));
+                true
+            }
+        }
+    }
 }
 
 /// Read one line for the script `input` statement.

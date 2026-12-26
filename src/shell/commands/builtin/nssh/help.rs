@@ -17,4 +17,11 @@ pub(crate) fn print_nssh_help_section() {
     example_row("help.nssh.example1");
     example_row("help.nssh.example2");
     example_row("help.nssh.example3");
+    example_row("help.nssh.example4");
+    example_row("help.nssh.example5");
+    example_row("help.nssh.example6");
+    example_row("help.nssh.example7");
+    example_row("help.nssh.example8");
+    example_row("help.nssh.example9");
+    example_row("help.nssh.example10");
 }

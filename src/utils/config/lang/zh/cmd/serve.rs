@@ -251,6 +251,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.serve.services_row_xo".into(),
+        "  xo            太空主题 XO（井字棋）：Simple/Complex/SComplex、机器人、2-4 人在线房间".into(),
+    );
+
+    m.insert(
         "cmd.serve.services_row_git".into(),
         "  git           Git 图形界面：状态、diff、暂存、提交、分支、标签、stash、push/pull".into(),
     );
@@ -292,7 +297,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_example_ndb".into(),
-        "  serve ndb --write".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/".into(),
     );
 
     m.insert(
@@ -366,6 +371,38 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.example_chess_online".into(),
         "  serve chess --online -b 0.0.0.0 --share  局域网在线象棋并显示二维码".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_no_auth".into(),
+        "`serve xo` 不支持 --auth（游戏服务器无需登录）".into(),
+    );
+
+    m.insert("cmd.serve.xo_serving".into(), "XO 服务器运行于".into());
+
+    m.insert(
+        "cmd.serve.xo_title".into(),
+        "XO（Simple / Complex / SComplex）".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_usage".into(),
+        "serve xo [--port 8000] [--online] [选项]".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_default".into(),
+        "  serve xo              在 xo 默认端口运行 XO".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_port".into(),
+        "  serve xo --port 9000  在 9000 上运行 XO".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_online".into(),
+        "  serve xo --online -b 0.0.0.0 --share  局域网在线 XO 并显示二维码".into(),
     );
 
     m.insert(
@@ -475,14 +512,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_row_ndb".into(),
-        "  ndb           浏览 SQLite：选择文件夹中的数据库、查看结构，可选 --write".into(),
+        "  ndb           浏览 SQLite 和本机数据库：查看此文件夹并用 --connect 连接远程，可选 --write".into(),
     );
 
     m.insert("cmd.serve.ndb_title".into(), "数据库浏览器".into());
 
     m.insert(
         "cmd.serve.ndb_usage".into(),
-        "serve ndb [--port 8000] [--bind 地址] [--auth user:pass] [--write]".into(),
+        "serve ndb [--port 8000] [--bind 地址] [--auth user:pass] [--write] [--connect <url>]".into(),
     );
 
     m.insert(
@@ -498,6 +535,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_help_write".into(),
         "  --write              允许 INSERT/UPDATE/DELETE/REPLACE；首次写入前会生成 <名称>.bak.<时间戳> 副本".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_help_connect".into(),
+        "  --connect <url>      添加只读本机数据库：mysql://root:123456@localhost:3306/（端口 3306/1433/1521/5432/50000；数据库/服务名可选；可重复）".into(),
     );
 
     m.insert(
@@ -523,7 +565,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.ndb_no_db".into(),
-        "在 {} 中未找到可读取的 SQLite 数据库 - 请将 .db、.sqlite 或 .sqlite3 文件复制到那里"
+        "在 {} 中未找到可读取的 SQLite 数据库 - 请将 .db、.sqlite 或 .sqlite3 文件复制到那里，或用 --connect 添加远程连接"
             .into(),
     );
 
@@ -540,6 +582,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_example".into(),
         "  serve ndb --port 9000  在 9000 端口列出此文件夹的数据库".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_example_connect".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/  添加只读本机 MySQL 数据库".into(),
     );
 
     m.insert(
@@ -1443,4 +1490,189 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.services_row_ran".into(),
         "  ran           任务仪表盘：查看 NTCRANFILE 目标、依赖和 dry-run 计划".into(),
     );
+
+    m.insert(
+        "cmd.serve.services_row_editor".into(),
+        "  editor        网页编辑器：nfe 资源管理器、标签页、终端、Monaco 与全部模式".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_title".into(),
+        "网页编辑器（React + Monaco + 终端）".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_usage".into(),
+        "serve editor [workspace] [--port 48765] [--bind 127.0.0.1] [--auth user:pass]".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_port".into(),
+        "  --port, -p <port>     监听端口（默认：48765）".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_bind".into(),
+        "  --bind, -b <addr>     绑定地址（默认：127.0.0.1）".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_auth".into(),
+        "  --auth <user:pass>    需要登录（HTTP Basic + 会话 Cookie）".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_example".into(),
+        "  serve editor            在当前文件夹打开网页编辑器".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_serving".into(),
+        "网页编辑器运行于 {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_off".into(),
+        "绑定到非回环地址：已禁用文件写入、终端和命令执行".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_only".into(),
+        "已拒绝：此操作仅允许回环绑定".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_auth_invalid".into(),
+        "--auth 值无效，应为 user:pass".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_origin".into(),
+        "已拒绝跨源请求".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_not_found".into(),
+        "未找到".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_request".into(),
+        "无效请求：{}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_path_outside".into(),
+        "路径在工作区根目录之外".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_too_large".into(),
+        "文件过大，网页编辑器无法打开".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_write_failed".into(),
+        "写入失败：{}".into(),
+    );
+    m.insert("cmd.serve.services_row_nsheet".into(), "  nsheet        电子表格网页界面：打开/新建 CSV/TSV/JSON/XLSX/XLS（编辑需 --allow-write）".into());
+    m.insert("cmd.serve.nsheet_no_auth".into(), "`serve nsheet` 不支持 --auth".into());
+    m.insert("cmd.serve.nsheet_serving".into(), "电子表格服务器运行于 {}（{}）".into());
+    m.insert("cmd.serve.nsheet_title".into(), "电子表格（网页界面）".into());
+    m.insert("cmd.serve.nsheet_usage".into(), "serve nsheet [目录] [--port 8000] [--allow-write] [选项]".into());
+    m.insert("cmd.serve.nsheet_no_dir".into(), "未找到目录 '{}'".into());
+    m.insert("cmd.serve.example_nsheet_default".into(), "  serve nsheet              在 nsheet 默认端口启动电子表格界面".into());
+    m.insert("cmd.serve.example_nsheet_port".into(), "  serve nsheet --port 9000  在 9000 端口启动电子表格界面".into());
+    m.insert("cmd.serve.example_nsheet_dir".into(), "  serve nsheet ./data       打开 ./data 中的表格".into());
+    m.insert("cmd.serve.nsheet_help_allow_write".into(), "  --allow-write         允许新建、编辑并保存 CSV/TSV/JSON/XLSX/XLS 文件（默认关闭）".into());
+    m.insert("cmd.serve.example_nsheet_write".into(), "  serve nsheet --allow-write  允许新建/编辑并保存 CSV、TSV、JSON、XLSX 和 XLS".into());
+    m.insert("cmd.serve.services_row_ndoc".into(), "  ndoc          文档网页界面：打开/新建 DOCX/DOC/HTML/Markdown/TXT，编辑并保存（编辑需 --allow-write）".into());
+    m.insert("cmd.serve.services_row_nppt".into(), "  nppt          PowerPoint 演示查看器网页界面：打开 PPTX、缩略图和幻灯片放映（只读）".into());
+    m.insert("cmd.serve.ndoc_no_auth".into(), "`serve ndoc` 不支持 --auth".into());
+    m.insert("cmd.serve.ndoc_serving".into(), "文档服务器运行于 {}".into());
+    m.insert("cmd.serve.ndoc_title".into(), "文档编辑器（网页界面）".into());
+    m.insert("cmd.serve.ndoc_usage".into(), "serve ndoc [目录] [--port 8000] [--allow-write] [选项]".into());
+    m.insert("cmd.serve.ndoc_no_dir".into(), "未找到目录 '{}'".into());
+    m.insert("cmd.serve.example_ndoc_default".into(), "  serve ndoc              在 ndoc 默认端口启动文档编辑器".into());
+    m.insert("cmd.serve.example_ndoc_port".into(), "  serve ndoc --port 9000  在 9000 端口启动文档编辑器".into());
+    m.insert("cmd.serve.example_ndoc_dir".into(), "  serve ndoc ./docs        打开 ./docs 中的文档".into());
+    m.insert("cmd.serve.nppt_no_auth".into(), "`serve nppt` 不支持 --auth".into());
+    m.insert("cmd.serve.nppt_help_allow_write".into(), "  --allow-write         允许编辑幻灯片并保存回 PPTX 文件（默认关闭）".into());
+    m.insert("cmd.serve.nppt_serving".into(), "演示服务器运行于 {}".into());
+    m.insert("cmd.serve.nppt_title".into(), "演示查看器（网页界面）".into());
+    m.insert("cmd.serve.nppt_usage".into(), "serve nppt [目录] [--port 8000] [选项]".into());
+    m.insert("cmd.serve.nppt_no_dir".into(), "未找到目录 '{}'".into());
+    m.insert("cmd.serve.example_nppt_default".into(), "  serve nppt              在 nppt 默认端口启动演示查看器".into());
+    m.insert("cmd.serve.example_nppt_port".into(), "  serve nppt --port 9000  在 9000 端口启动演示查看器".into());
+    m.insert("cmd.serve.example_nppt_dir".into(), "  serve nppt ./slides      打开 ./slides 中的演示文稿".into());
+    m.insert("cmd.serve.ndoc_help_allow_write".into(), "  --allow-write         允许新建、编辑并保存 DOCX/HTML/Markdown/TXT 文件（默认关闭）".into());
+    m.insert("cmd.serve.example_ndoc_write".into(), "  serve ndoc --allow-write  允许新建/编辑并保存 DOCX、HTML、Markdown 和 TXT".into());
+    m.insert("cmd.serve.ndoc_msg_path_required".into(), "需要提供路径".into());
+    m.insert("cmd.serve.ndoc_msg_path_not_allowed".into(), "不允许该路径".into());
+    m.insert("cmd.serve.ndoc_msg_not_found".into(), "该文件不在所服务的文件夹中".into());
+    m.insert("cmd.serve.ndoc_msg_open_only".into(), "只能打开 DOCX、DOC、HTML、Markdown 或 TXT 文件".into());
+    m.insert("cmd.serve.ndoc_msg_create_disabled".into(), "已禁用创建文件。请使用 --allow-write 重新启动 `serve ndoc` 以创建文档".into());
+    m.insert("cmd.serve.ndoc_msg_bad_json".into(), "JSON 请求内容无效".into());
+    m.insert("cmd.serve.ndoc_msg_name_required".into(), "需要提供文件名".into());
+    m.insert("cmd.serve.ndoc_msg_name_not_allowed".into(), "不允许该文件名".into());
+    m.insert("cmd.serve.ndoc_msg_create_only".into(), "只能创建 DOCX、DOC、HTML、Markdown 或 TXT 文件".into());
+    m.insert("cmd.serve.ndoc_msg_exists".into(), "已存在同名文件".into());
+    m.insert("cmd.serve.ndoc_msg_save_disabled".into(), "已禁用保存。请使用 --allow-write 重新启动 `serve ndoc` 以保存更改".into());
+    m.insert("cmd.serve.ndoc_msg_save_only".into(), "只能保存 DOCX、HTML、Markdown 和 TXT 文件".into());
+    m.insert("cmd.serve.ndoc_msg_doc_required".into(), "需要提供 doc".into());
+    m.insert("cmd.serve.ndoc_msg_invalid_doc".into(), "文档数据无效".into());
+    m.insert("cmd.serve.ndoc_msg_payload_too_large".into(), "请求内容过大".into());
+    m.insert("cmd.serve.ndoc_msg_bad_request".into(), "请求无效".into());
+    m.insert("cmd.serve.ndoc_msg_unknown_endpoint".into(), "未知的 ndoc 端点".into());
+    m.insert("cmd.serve.ndoc_msg_write_failed".into(), "写入失败：{}".into());
+    m.insert("cmd.serve.ndoc_msg_read_failed".into(), "读取文件失败：{}".into());
+    m.insert("cmd.serve.ndoc_msg_asset_unsupported".into(), "图片 '{}' 的类型 '{}' 不受支持。仅支持 PNG、JPEG 或 GIF 图片".into());
+    m.insert("cmd.serve.ndoc_msg_asset_no_data".into(), "图片 '{}' 没有图像数据".into());
+    m.insert("cmd.serve.ndoc_msg_asset_too_large".into(), "图片 '{}' 大于 10 MB".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_base64".into(), "图片 '{}' 的 base64 数据无效".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_data".into(), "图片 '{}' 不是有效的 PNG、JPEG 或 GIF 数据".into());
+    m.insert("cmd.serve.ndoc_msg_assets_total".into(), "文档图片超过 64 MB 总限制".into());
+    m.insert("cmd.serve.ndoc_msg_docx_open_failed".into(), "打开 DOCX 失败：{}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_invalid".into(), "DOCX 文件无效：{}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_document".into(), "DOCX 文件无效：缺少 word/document.xml".into());
+    m.insert("cmd.serve.ndoc_msg_docx_bad_xml".into(), "DOCX 文档 XML 无效".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_body".into(), "DOCX 文件无效：缺少文档正文".into());
+    m.insert("cmd.serve.ndoc_msg_docx_xml_parse".into(), "XML 解析错误：{}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_write".into(), "ZIP 写入失败：{}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_finish".into(), "ZIP 完成失败：{}".into());
+    m.insert("cmd.serve.ndoc_warn_image_format".into(), "图片 '{}' 的格式不受支持（请使用 PNG、JPEG 或 GIF），已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_image_size".into(), "图片 '{}' 大于 10 MB，已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_image_invalid".into(), "图片 '{}' 不是有效的 PNG、JPEG 或 GIF 数据，已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_docx_features".into(), "某些 Word 功能（页眉、页脚、批注、修订、域或对象）不会显示，并会在保存时丢弃".into());
+    m.insert("cmd.serve.ndoc_warn_image_no_asset".into(), "图片 '{}' 没有可用的资源数据，已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_html_missing_image".into(), "缺少图片 '{}'，已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_html_invalid_image".into(), "嵌入的图片无效、大于 10 MB 或不是 PNG/JPEG/GIF，已跳过".into());
+    m.insert("cmd.serve.ndoc_warn_external_image".into(), "不加载外部图片 URL；仅支持嵌入的数据图片".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_family".into(), "Markdown 会丢弃字体，不会保存".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_size".into(), "Markdown 会丢弃字号，不会保存".into());
+    m.insert("cmd.serve.ndoc_warn_md_color".into(), "Markdown 会丢弃文字颜色和高亮，不会保存".into());
+    m.insert("cmd.serve.ndoc_warn_md_underline".into(), "Markdown 会丢弃下划线/删除线格式".into());
+    m.insert("cmd.serve.ndoc_warn_md_align".into(), "Markdown 会丢弃段落对齐，不会保存".into());
+    m.insert("cmd.serve.ndoc_warn_md_images".into(), "Markdown 会丢弃图片；保存为 DOCX 或 HTML 后请重新添加".into());
+    m.insert("cmd.serve.ndoc_warn_md_external_image".into(), "Markdown 图片需要嵌入的 data URL；不加载外部图片链接".into());
+    m.insert("cmd.serve.ndoc_warn_txt_plain".into(), "TXT 仅保存纯文本；富格式、列表、表格和图片会被简化或丢弃".into());
+    m.insert("cmd.serve.ndoc_ui_loading".into(), "正在加载 {}…".into());
+    m.insert("cmd.serve.ndoc_ui_loaded".into(), "已加载 {}".into());
+    m.insert("cmd.serve.ndoc_ui_load_failed".into(), "加载失败：{}".into());
+    m.insert("cmd.serve.ndoc_ui_saving".into(), "正在保存…".into());
+    m.insert("cmd.serve.ndoc_ui_saved".into(), "已保存 {}".into());
+    m.insert("cmd.serve.ndoc_ui_save_failed".into(), "保存失败：{}".into());
+    m.insert("cmd.serve.ndoc_ui_saving_needs_write".into(), "保存需要 --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_created".into(), "已创建 {}".into());
+    m.insert("cmd.serve.ndoc_ui_create_failed".into(), "创建失败：{}".into());
+    m.insert("cmd.serve.ndoc_ui_read_only_new".into(), "只读：请使用 --allow-write 重新启动 serve ndoc".into());
+    m.insert("cmd.serve.ndoc_ui_name_required".into(), "请先输入文件名".into());
+    m.insert("cmd.serve.ndoc_ui_no_files".into(), "此文件夹中没有 DOCX、DOC、HTML、Markdown 或 TXT 文件。".into());
+    m.insert("cmd.serve.ndoc_ui_list_failed".into(), "无法列出文件：{}".into());
+    m.insert("cmd.serve.ndoc_ui_folder".into(), "文件夹：{}".into());
+    m.insert("cmd.serve.ndoc_ui_image_type_only".into(), "仅支持 PNG、JPEG 或 GIF 图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_too_large".into(), "图片大于 10 MB".into());
+    m.insert("cmd.serve.ndoc_ui_images_total_limit".into(), "文档图片将超过 64 MB 总限制".into());
+    m.insert("cmd.serve.ndoc_ui_image_read_failed".into(), "无法读取图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_invalid".into(), "不是有效的 PNG、JPEG 或 GIF 图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_load_failed".into(), "无法加载图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_file_read_failed".into(), "无法读取图片文件".into());
+    m.insert("cmd.serve.ndoc_ui_image_inserted".into(), "已插入图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_replaced".into(), "已替换图片".into());
+    m.insert("cmd.serve.ndoc_ui_image_updated".into(), "已更新图片".into());
+    m.insert("cmd.serve.ndoc_ui_unsaved_confirm".into(), "有未保存的更改。要打开其他文档吗？".into());
+    m.insert("cmd.serve.ndoc_ui_click_in_document".into(), "请先在文档中单击".into());
+    m.insert("cmd.serve.ndoc_ui_place_cursor".into(), "请先将光标放在段落中".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_undo".into(), "没有可撤销的操作".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_redo".into(), "没有可重做的操作".into());
+    m.insert("cmd.serve.ndoc_ui_undo".into(), "撤销".into());
+    m.insert("cmd.serve.ndoc_ui_redo".into(), "重做".into());
+    m.insert("cmd.serve.ndoc_ui_page_layout_updated".into(), "页面布局已更新".into());
+    m.insert("cmd.serve.ndoc_ui_column_width_updated".into(), "列宽已更新".into());
+    m.insert("cmd.serve.ndoc_warn_doc_legacy".into(), "旧版 .doc：仅读取文本和基本格式，复杂 Word 特性会被丢弃".into());
+    m.insert("cmd.serve.ndoc_warn_doc_images".into(), "旧版 .doc 保存时会丢弃嵌入图片".into());
 }

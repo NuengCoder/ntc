@@ -47,4 +47,9 @@ pub(crate) fn fill(m: &mut HashMap<String, String>) {
         "user supow <username> on|off ## เพิ่มหรือถอดสมาชิกกลุ่มผู้ดูแลระบบ".into(),
     );
     m.insert("help.user.title".into(), "ผู้ใช้:".into());
+    m.insert("help.user.example3".into(), "user login alice ## ตรวจสอบรหัสผ่านด้วย OS".into());
+    m.insert("help.user.example4".into(), "user delete alice --purge ## ลบบัญชีและโฮมโฟลเดอร์".into());
+    m.insert("help.user.example5".into(), "user supow alice on ## เพิ่มอลิซให้กับผู้ดูแลระบบ".into());
+    m.insert("help.user.example6".into(), "user lock alice on ## ปิดการใช้งานการเข้าสู่ระบบสำหรับอลิซ".into());
+    m.insert("help.user.example7".into(), "user migrate --dry-run ## ดูตัวอย่างการย้ายจาก users.toml".into());
 }

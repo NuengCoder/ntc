@@ -120,6 +120,7 @@ So the order is always: frontend, then Rust.
 ```bash
 cd ntc_web        && npm ci && npm run build && cd ..
 cd ntc_chess_web  && npm ci && npm run build && cd ..
+cd ntc_editor_web && npm ci && npm run build && cd ..
 
 cargo build            # debug
 cargo build --release  # release
@@ -204,6 +205,7 @@ docs/              user and developer documentation
 packaging/         npm, PyPI, Inno Setup, Win7 build scripts
 ntc_web/           React frontend embedded into `serve files`
 ntc_chess_web/     React frontend embedded into `serve chess`
+ntc_editor_web/    React/Monaco/xterm.js frontend embedded into `serve editor`
 patches/termios/   vendored crate patch (Android support)
 ```
 

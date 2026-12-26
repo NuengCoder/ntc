@@ -72,4 +72,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewf.ignore_file".into(),
         "viewf -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
     );
+    m.insert("help.viewf.example5".into(), "viewf -ie log,tmp ## 隐藏两个扩展名".into());
 }

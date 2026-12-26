@@ -39,6 +39,11 @@ pub enum ServeService {
     Deadlock,
     Tutorial,
     Network,
+    Editor,
+    Xo,
+    Nsheet,
+    Ndoc,
+    Nppt,
 }
 
 impl ServeService {
@@ -48,6 +53,10 @@ impl ServeService {
             "files" => Some(ServeService::Files),
             "http-server" | "http" => Some(ServeService::Http),
             "chess" => Some(ServeService::Chess),
+            "xo" => Some(ServeService::Xo),
+            "nsheet" => Some(ServeService::Nsheet),
+            "ndoc" => Some(ServeService::Ndoc),
+            "nppt" => Some(ServeService::Nppt),
             "git" => Some(ServeService::Git),
             "arc" => Some(ServeService::Arc),
             "theme" => Some(ServeService::Theme),
@@ -64,6 +73,7 @@ impl ServeService {
             "deadlock" => Some(ServeService::Deadlock),
             "tutorial" => Some(ServeService::Tutorial),
             "network" => Some(ServeService::Network),
+            "editor" => Some(ServeService::Editor),
             _ => None,
         }
     }
@@ -73,6 +83,10 @@ impl ServeService {
             ServeService::Files => "files",
             ServeService::Http => "http-server",
             ServeService::Chess => "chess",
+            ServeService::Xo => "xo",
+            ServeService::Nsheet => "nsheet",
+            ServeService::Ndoc => "ndoc",
+            ServeService::Nppt => "nppt",
             ServeService::Git => "git",
             ServeService::Arc => "arc",
             ServeService::Theme => "theme",
@@ -89,6 +103,7 @@ impl ServeService {
             ServeService::Deadlock => "deadlock",
             ServeService::Tutorial => "tutorial",
             ServeService::Network => "network",
+        ServeService::Editor => "editor",
         }
     }
 }
@@ -113,6 +128,20 @@ pub struct ServeConfig {
     pub http_server: ServeServiceConfig,
     #[serde(default = "default_serve_chess")]
     pub chess: ServeServiceConfig,
+    /// `serve xo` is a local game server like chess; loopback by default.
+    #[serde(default = "default_serve_xo")]
+    pub xo: ServeServiceConfig,
+    /// `serve nsheet` can save edited CSV/TSV/JSON files, so it starts on
+    /// loopback unless the user opts into the LAN.
+    #[serde(default = "default_serve_nsheet")]
+    pub nsheet: ServeServiceConfig,
+    /// `serve ndoc` edits DOCX/HTML/Markdown/TXT files, so it starts on
+    /// loopback unless the user opts into the LAN.
+    #[serde(default = "default_serve_ndoc")]
+    pub ndoc: ServeServiceConfig,
+    /// `serve nppt` is a read-only PowerPoint viewer web UI.
+    #[serde(default = "default_serve_nppt")]
+    pub nppt: ServeServiceConfig,
     #[serde(default = "default_serve_git")]
     pub git: ServeServiceConfig,
     #[serde(default = "default_serve_arc")]
@@ -166,6 +195,10 @@ pub struct ServeConfig {
     /// loopback: a shared bind would turn it into an open proxy.
     #[serde(default = "default_serve_network")]
     pub network: ServeServiceConfig,
+    /// `serve editor` reads, writes and runs a terminal in the workspace, so
+    /// it starts on loopback; a non-loopback bind refuses writes/terminal/exec.
+    #[serde(default = "default_serve_editor")]
+    pub editor: ServeServiceConfig,
 }
 
 /// One column of a `fake` group: the output column name (`alias`) plus the
@@ -202,6 +235,10 @@ impl ServeConfig {
             ServeService::Files => &self.files,
             ServeService::Http => &self.http_server,
             ServeService::Chess => &self.chess,
+            ServeService::Xo => &self.xo,
+            ServeService::Nsheet => &self.nsheet,
+            ServeService::Ndoc => &self.ndoc,
+            ServeService::Nppt => &self.nppt,
             ServeService::Git => &self.git,
             ServeService::Arc => &self.arc,
             ServeService::Theme => &self.theme,
@@ -218,6 +255,7 @@ impl ServeConfig {
             ServeService::Deadlock => &self.deadlock,
             ServeService::Tutorial => &self.tutorial,
             ServeService::Network => &self.network,
+            ServeService::Editor => &self.editor,
         }
     }
 
@@ -226,6 +264,10 @@ impl ServeConfig {
             ServeService::Files => &mut self.files,
             ServeService::Http => &mut self.http_server,
             ServeService::Chess => &mut self.chess,
+            ServeService::Xo => &mut self.xo,
+            ServeService::Nsheet => &mut self.nsheet,
+            ServeService::Ndoc => &mut self.ndoc,
+            ServeService::Nppt => &mut self.nppt,
             ServeService::Git => &mut self.git,
             ServeService::Arc => &mut self.arc,
             ServeService::Theme => &mut self.theme,
@@ -242,6 +284,7 @@ impl ServeConfig {
             ServeService::Deadlock => &mut self.deadlock,
             ServeService::Tutorial => &mut self.tutorial,
             ServeService::Network => &mut self.network,
+            ServeService::Editor => &mut self.editor,
         }
     }
 }
@@ -400,6 +443,16 @@ pub struct Config {
     /// Whether git integration (prompt branch, browser symbols) is enabled
     #[serde(default = "default_git_integration_enabled")]
     pub git_integration_enabled: bool,
+
+    /// Whether the shell prompt shows the `[YYYY-MM-DD HH:MM]` timestamp
+    /// line. Set with `config datetime ON|OFF`; default ON.
+    #[serde(default = "default_datetime_enabled")]
+    pub datetime_enabled: bool,
+
+    /// Prompt symbol selector: 1=>`>`, 2=>`$`, 3=>`%`, 4=>`#`, 5=>`:!`, 6=>`@`.
+    /// Set with `config curzor_symbol <1-6>`; default 1.
+    #[serde(default = "default_curzor_symbol")]
+    pub curzor_symbol: u8,
 
     /// Print per-phase tree-render timings to stderr (`config debug ON`).
     #[serde(default)]
@@ -604,6 +657,14 @@ fn default_git_integration_enabled() -> bool {
     false
 }
 
+fn default_datetime_enabled() -> bool {
+    true
+}
+
+fn default_curzor_symbol() -> u8 {
+    2
+}
+
 fn default_integration_shell_enabled() -> bool {
     false
 }
@@ -747,6 +808,10 @@ serve_service_defaults! {
     default_serve_files => 5555,
     default_serve_http => 5080,
     default_serve_chess => 38533,
+    default_serve_xo => 38534,
+    default_serve_nsheet => 38535,
+    default_serve_ndoc => 38536,
+    default_serve_nppt => 38537,
     default_serve_git => 7124,
     default_serve_arc => 10103,
     default_serve_theme => 24855,
@@ -763,6 +828,7 @@ serve_service_defaults! {
     default_serve_deadlock => 44444,
     default_serve_tutorial => 12345,
     default_serve_network => 45559,
+    default_serve_editor => 48765,
 }
 
 fn default_serve_config() -> ServeConfig {
@@ -770,6 +836,10 @@ fn default_serve_config() -> ServeConfig {
         files: default_serve_files(),
         http_server: default_serve_http(),
         chess: default_serve_chess(),
+        xo: default_serve_xo(),
+        nsheet: default_serve_nsheet(),
+        ndoc: default_serve_ndoc(),
+        nppt: default_serve_nppt(),
         git: default_serve_git(),
         arc: default_serve_arc(),
         theme: default_serve_theme(),
@@ -786,6 +856,7 @@ fn default_serve_config() -> ServeConfig {
         deadlock: default_serve_deadlock(),
         tutorial: default_serve_tutorial(),
         network: default_serve_network(),
+        editor: default_serve_editor(),
     }
 }
 
@@ -868,6 +939,8 @@ impl Config {
             autosuggest_enabled: default_autosuggest_enabled(),
             idle_hint_enabled: default_idle_hint_enabled(),
             git_integration_enabled: default_git_integration_enabled(),
+            datetime_enabled: default_datetime_enabled(),
+            curzor_symbol: default_curzor_symbol(),
             debug_enabled: false,
             exec_info_enabled: default_exec_info_enabled(),
             integration_shell_enabled: default_integration_shell_enabled(),
@@ -1714,7 +1787,7 @@ mod tests {
         ] {
             assert!(!validate_alias_name(name), "'{name}' must stay reserved");
         }
-        // The 2.5.2 plugin namespace is reserved before the command exists,
+        // The 2.5.3 plugin namespace is reserved before the command exists,
         // in any case, so an alias can never shadow it.
         for name in ["plugin", "PLUGIN", "Plugin"] {
             assert!(!validate_alias_name(name), "'{name}' must be reserved");
@@ -1827,6 +1900,10 @@ mod tests {
         assert_eq!(ServeService::parse("config"), Some(ServeService::Config));
         assert_eq!(ServeService::parse("ral"), Some(ServeService::Ral));
         assert_eq!(ServeService::parse("RAN"), Some(ServeService::Ran));
+        assert_eq!(ServeService::parse("ndoc"), Some(ServeService::Ndoc));
+        assert_eq!(ServeService::parse("NDOC"), Some(ServeService::Ndoc));
+        assert_eq!(ServeService::parse("nppt"), Some(ServeService::Nppt));
+        assert_eq!(ServeService::parse("NPPT"), Some(ServeService::Nppt));
         assert_eq!(ServeService::parse("nope"), None);
         assert_eq!(ServeService::parse(""), None);
         assert_eq!(ServeService::Files.name(), "files");
@@ -1839,6 +1916,8 @@ mod tests {
         assert_eq!(ServeService::Config.name(), "config");
         assert_eq!(ServeService::Ral.name(), "ral");
         assert_eq!(ServeService::Ran.name(), "ran");
+        assert_eq!(ServeService::Ndoc.name(), "ndoc");
+        assert_eq!(ServeService::Nppt.name(), "nppt");
     }
 
     #[test]
@@ -1849,6 +1928,10 @@ mod tests {
             (ServeService::Files, 5555),
             (ServeService::Http, 5080),
             (ServeService::Chess, 38533),
+            (ServeService::Xo, 38534),
+            (ServeService::Nsheet, 38535),
+            (ServeService::Ndoc, 38536),
+            (ServeService::Nppt, 38537),
             (ServeService::Git, 7124),
             (ServeService::Arc, 10103),
             (ServeService::Theme, 24855),
@@ -1865,6 +1948,7 @@ mod tests {
             (ServeService::Deadlock, 44444),
             (ServeService::Tutorial, 12345),
             (ServeService::Network, 45559),
+            (ServeService::Editor, 48765),
         ];
         for (svc, port) in expected {
             let row = cfg.serve.for_service(svc);
@@ -1880,6 +1964,40 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn curzor_symbol_maps_and_defaults_to_prompt() {
+        assert_eq!(Config::curzor_symbol_char(1), Some(">"));
+        assert_eq!(Config::curzor_symbol_char(2), Some("$"));
+        assert_eq!(Config::curzor_symbol_char(3), Some("%"));
+        assert_eq!(Config::curzor_symbol_char(4), Some("#"));
+        assert_eq!(Config::curzor_symbol_char(5), Some(":!"));
+        assert_eq!(Config::curzor_symbol_char(6), Some("@"));
+        assert_eq!(Config::curzor_symbol_char(0), None);
+        assert_eq!(Config::curzor_symbol_char(7), None);
+        let cfg = Config::new();
+        assert_eq!(cfg.curzor_symbol, 1);
+        assert_eq!(Config::curzor_symbol_char(cfg.curzor_symbol), Some(">"));
+    }
+
+    #[test]
+    fn high_performance_suppresses_git_and_datetime_without_editing_config() {
+        let mut cfg = Config::new();
+        cfg.git_integration_enabled = true;
+        cfg.datetime_enabled = true;
+        cfg.high_performance_mode = true;
+        Config::with_test_config(cfg, || {
+            assert!(!Config::global_get_git_integration_enabled());
+            assert!(!Config::global_get_datetime_enabled());
+        });
+        let mut cfg2 = Config::new();
+        cfg2.git_integration_enabled = true;
+        cfg2.datetime_enabled = true;
+        Config::with_test_config(cfg2, || {
+            assert!(Config::global_get_git_integration_enabled());
+            assert!(Config::global_get_datetime_enabled());
+        });
+    }
+
     fn test_high_performance_mode_defaults_off_and_round_trips() {
         let cfg: Config = toml::from_str("max_depth = 3\n").unwrap();
         assert!(!cfg.high_performance_mode);

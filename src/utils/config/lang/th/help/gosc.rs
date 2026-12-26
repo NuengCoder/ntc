@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gosc.example1".into(),
         "gosc ## ไล่ดูไดเรกทอรีย่อยต่อเนื่อง".into(),
     );
+    m.insert("help.gosc.note".into(), "ปุ่ม: -1, -2 หรือ n เลื่อนกลับ/ถัดไป, v/s/vs สลับมุมมอง, 0 ออก".into());
 }

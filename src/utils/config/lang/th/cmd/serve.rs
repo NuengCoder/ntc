@@ -248,6 +248,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.serve.services_row_xo".into(),
+        "  xo            XO ธีมอวกาศ (ติ๊กแต๊กโท): Simple/Complex/SComplex, บอท, ห้องออนไลน์ 2-4 คน".into(),
+    );
+
+    m.insert(
         "cmd.serve.services_row_git".into(),
         "  git           Git GUI: สถานะ, diff, stage, commit, branch, tag, stash, push/pull".into(),
     );
@@ -289,7 +294,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_example_ndb".into(),
-        "  serve ndb --write".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/".into(),
     );
 
     m.insert(
@@ -366,6 +371,38 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.example_chess_online".into(),
         "  serve chess --online -b 0.0.0.0 --share  หมากรุกออนไลน์ผ่าน LAN พร้อม QR".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_no_auth".into(),
+        "`serve xo` ไม่รับ --auth (เซิร์ฟเวอร์เกมไม่มีการล็อกอิน)".into(),
+    );
+
+    m.insert("cmd.serve.xo_serving".into(), "เซิร์ฟเวอร์ XO ที่".into());
+
+    m.insert(
+        "cmd.serve.xo_title".into(),
+        "XO (Simple / Complex / SComplex)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_usage".into(),
+        "serve xo [--port 8000] [--online] [options]".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_default".into(),
+        "  serve xo              XO บนพอร์ตเริ่มต้นของ xo".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_port".into(),
+        "  serve xo --port 9000  XO พอร์ต 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_online".into(),
+        "  serve xo --online -b 0.0.0.0 --share  XO ออนไลน์ผ่าน LAN พร้อม QR".into(),
     );
 
     m.insert(
@@ -484,14 +521,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_row_ndb".into(),
-        "  ndb           เรียกดู SQLite: เลือกฐานข้อมูลในโฟลเดอร์, ดูโครงสร้าง, เลือกใช้ --write".into(),
+        "  ndb           เรียกดู SQLite และฐานข้อมูล localhost: ดูโฟลเดอร์นี้และเชื่อมต่อด้วย --connect, เลือกใช้ --write".into(),
     );
 
     m.insert("cmd.serve.ndb_title".into(), "เบราว์เซอร์ฐานข้อมูล".into());
 
     m.insert(
         "cmd.serve.ndb_usage".into(),
-        "serve ndb [--port 8000] [--bind ที่อยู่] [--auth user:pass] [--write]".into(),
+        "serve ndb [--port 8000] [--bind ที่อยู่] [--auth user:pass] [--write] [--connect <url>]".into(),
     );
 
     m.insert(
@@ -507,6 +544,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_help_write".into(),
         "  --write              อนุญาต INSERT/UPDATE/DELETE/REPLACE; จะสร้างสำเนา <ชื่อ>.bak.<เวลา> ก่อนการเขียนครั้งแรก".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_help_connect".into(),
+        "  --connect <url>      เพิ่มฐานข้อมูล localhost แบบอ่านอย่างเดียว: mysql://root:123456@localhost:3306/ (พอร์ต 3306/1433/1521/5432/50000; ชื่อฐานข้อมูล/บริการไม่บังคับ; ใช้ซ้ำได้)".into(),
     );
 
     m.insert(
@@ -531,7 +573,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.ndb_no_db".into(),
-        "ไม่พบฐานข้อมูล SQLite ที่อ่านได้ใน {} - คัดลอกไฟล์ .db, .sqlite หรือ .sqlite3 ไปไว้ที่นั่น".into(),
+        "ไม่พบฐานข้อมูล SQLite ที่อ่านได้ใน {} - คัดลอกไฟล์ .db, .sqlite หรือ .sqlite3 ไปไว้ที่นั่น หรือเพิ่มระยะไกลด้วย --connect".into(),
     );
 
     m.insert(
@@ -547,6 +589,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_example".into(),
         "  serve ndb --port 9000  แสดงฐานข้อมูลในโฟลเดอร์นี้ที่พอร์ต 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_example_connect".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/  เพิ่มฐานข้อมูล MySQL บน localhost แบบอ่านอย่างเดียว".into(),
     );
 
     m.insert(
@@ -1450,4 +1497,189 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.services_row_ran".into(),
         "  ran           แดชบอร์ดงาน: ดูเป้าหมาย NTCRANFILE, การพึ่งพา และแผน dry-run".into(),
     );
+
+    m.insert(
+        "cmd.serve.services_row_editor".into(),
+        "  editor        เว็บเอดิเตอร์: ตัวสำรวจ nfe, แท็บ, เทอร์มินัล, Monaco และทุกโหมด".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_title".into(),
+        "เว็บเอดิเตอร์ (React + Monaco + เทอร์มินัล)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_usage".into(),
+        "serve editor [workspace] [--port 48765] [--bind 127.0.0.1] [--auth user:pass]".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_port".into(),
+        "  --port, -p <port>     พอร์ตที่ใช้ฟัง (ค่าเริ่มต้น: 48765)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_bind".into(),
+        "  --bind, -b <addr>     ที่อยู่ที่ผูก (ค่าเริ่มต้น: 127.0.0.1)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_auth".into(),
+        "  --auth <user:pass>    ต้องเข้าสู่ระบบ (Basic + คุกกี้เซสชัน)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_example".into(),
+        "  serve editor            เปิดเว็บเอดิเตอร์บนโฟลเดอร์ปัจจุบัน".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_serving".into(),
+        "เว็บเอดิเตอร์ที่ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_off".into(),
+        "ผูกกับที่อยู่ที่ไม่ใช่ loopback: ปิดการเขียนไฟล์ เทอร์มินัล และการเรียกใช้คำสั่ง".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_only".into(),
+        "ปฏิเสธ: การกระทำนี้ต้องผูกกับ loopback เท่านั้น".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_auth_invalid".into(),
+        "ค่า --auth ไม่ถูกต้อง ต้องเป็น user:pass".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_origin".into(),
+        "ปฏิเสธคำขอข้ามต้นทาง".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_not_found".into(),
+        "ไม่พบ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_request".into(),
+        "คำขอไม่ถูกต้อง: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_path_outside".into(),
+        "พาธอยู่นอกโฟลเดอร์ทำงาน".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_too_large".into(),
+        "ไฟล์ใหญ่เกินไปสำหรับเว็บเอดิเตอร์".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_write_failed".into(),
+        "เขียนไม่สำเร็จ: {}".into(),
+    );
+    m.insert("cmd.serve.services_row_nsheet".into(), "  nsheet        เว็บสเปรดชีต: เปิด/สร้าง CSV/TSV/JSON/XLSX/XLS (แก้ไขต้องใช้ --allow-write)".into());
+    m.insert("cmd.serve.nsheet_no_auth".into(), "`serve nsheet` ไม่รับ --auth".into());
+    m.insert("cmd.serve.nsheet_serving".into(), "เซิร์ฟเวอร์สเปรดชีตที่ {} ({})".into());
+    m.insert("cmd.serve.nsheet_title".into(), "สเปรดชีต (เว็บ UI)".into());
+    m.insert("cmd.serve.nsheet_usage".into(), "serve nsheet [ไดเรกทอรี] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.nsheet_no_dir".into(), "ไม่พบไดเรกทอรี '{}'".into());
+    m.insert("cmd.serve.example_nsheet_default".into(), "  serve nsheet              สเปรดชีตบนพอร์ตเริ่มต้นของ nsheet".into());
+    m.insert("cmd.serve.example_nsheet_port".into(), "  serve nsheet --port 9000  สเปรดชีตบนพอร์ต 9000".into());
+    m.insert("cmd.serve.example_nsheet_dir".into(), "  serve nsheet ./data       เปิดชีตจาก ./data".into());
+    m.insert("cmd.serve.nsheet_help_allow_write".into(), "  --allow-write         อนุญาตสร้าง แก้ไข และบันทึกไฟล์ CSV/TSV/JSON/XLSX/XLS (ปิดโดยค่าเริ่มต้น)".into());
+    m.insert("cmd.serve.example_nsheet_write".into(), "  serve nsheet --allow-write  อนุญาตสร้าง/แก้ไขและบันทึก CSV, TSV, JSON, XLSX และ XLS".into());
+    m.insert("cmd.serve.services_row_ndoc".into(), "  ndoc          เว็บเอกสาร: เปิด/สร้าง DOCX/DOC/HTML/Markdown/TXT, แก้ไขและบันทึก (แก้ไขต้องใช้ --allow-write)".into());
+    m.insert("cmd.serve.services_row_nppt".into(), "  nppt          เว็บดูสไลด์ PowerPoint: เปิด PPTX, ภาพย่อ และนำเสนอ (อ่านอย่างเดียว)".into());
+    m.insert("cmd.serve.ndoc_no_auth".into(), "`serve ndoc` ไม่รับ --auth".into());
+    m.insert("cmd.serve.ndoc_serving".into(), "เซิร์ฟเวอร์เอกสารที่ {}".into());
+    m.insert("cmd.serve.ndoc_title".into(), "ตัวแก้ไขเอกสาร (เว็บ UI)".into());
+    m.insert("cmd.serve.ndoc_usage".into(), "serve ndoc [ไดเรกทอรี] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.ndoc_no_dir".into(), "ไม่พบไดเรกทอรี '{}'".into());
+    m.insert("cmd.serve.example_ndoc_default".into(), "  serve ndoc              ตัวแก้ไขเอกสารบนพอร์ตเริ่มต้นของ ndoc".into());
+    m.insert("cmd.serve.example_ndoc_port".into(), "  serve ndoc --port 9000  ตัวแก้ไขเอกสารบนพอร์ต 9000".into());
+    m.insert("cmd.serve.example_ndoc_dir".into(), "  serve ndoc ./docs        เปิดเอกสารจาก ./docs".into());
+    m.insert("cmd.serve.nppt_no_auth".into(), "`serve nppt` ไม่รับ --auth".into());
+    m.insert("cmd.serve.nppt_help_allow_write".into(), "  --allow-write         อนุญาตให้แก้ไขสไลด์และบันทึกกลับไปยังไฟล์ PPTX (ปิดโดยค่าเริ่มต้น)".into());
+    m.insert("cmd.serve.nppt_serving".into(), "เซิร์ฟเวอร์งานนำเสนอที่ {}".into());
+    m.insert("cmd.serve.nppt_title".into(), "ตัวดูงานนำเสนอ (เว็บ UI)".into());
+    m.insert("cmd.serve.nppt_usage".into(), "serve nppt [ไดเรกทอรี] [--port 8000] [options]".into());
+    m.insert("cmd.serve.nppt_no_dir".into(), "ไม่พบไดเรกทอรี '{}'".into());
+    m.insert("cmd.serve.example_nppt_default".into(), "  serve nppt              ตัวดูงานนำเสนอบนพอร์ตเริ่มต้นของ nppt".into());
+    m.insert("cmd.serve.example_nppt_port".into(), "  serve nppt --port 9000  ตัวดูงานนำเสนอบนพอร์ต 9000".into());
+    m.insert("cmd.serve.example_nppt_dir".into(), "  serve nppt ./slides      เปิดงานนำเสนอจาก ./slides".into());
+    m.insert("cmd.serve.ndoc_help_allow_write".into(), "  --allow-write         อนุญาตสร้าง แก้ไข และบันทึกไฟล์ DOCX/HTML/Markdown/TXT (ปิดโดยค่าเริ่มต้น)".into());
+    m.insert("cmd.serve.example_ndoc_write".into(), "  serve ndoc --allow-write  อนุญาตสร้าง/แก้ไขและบันทึก DOCX, HTML, Markdown และ TXT".into());
+    m.insert("cmd.serve.ndoc_msg_path_required".into(), "ต้องระบุพาธ".into());
+    m.insert("cmd.serve.ndoc_msg_path_not_allowed".into(), "ไม่อนุญาตพาธนี้".into());
+    m.insert("cmd.serve.ndoc_msg_not_found".into(), "ไม่พบไฟล์นั้นในโฟลเดอร์ที่ให้บริการ".into());
+    m.insert("cmd.serve.ndoc_msg_open_only".into(), "เปิดได้เฉพาะไฟล์ DOCX, DOC, HTML, Markdown หรือ TXT เท่านั้น".into());
+    m.insert("cmd.serve.ndoc_msg_create_disabled".into(), "การสร้างไฟล์ถูกปิดอยู่ เริ่ม `serve ndoc` ใหม่ด้วย --allow-write เพื่อสร้างเอกสาร".into());
+    m.insert("cmd.serve.ndoc_msg_bad_json".into(), "เนื้อหา JSON ไม่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_name_required".into(), "ต้องระบุชื่อไฟล์".into());
+    m.insert("cmd.serve.ndoc_msg_name_not_allowed".into(), "ไม่อนุญาตชื่อไฟล์นี้".into());
+    m.insert("cmd.serve.ndoc_msg_create_only".into(), "สร้างได้เฉพาะไฟล์ DOCX, DOC, HTML, Markdown หรือ TXT เท่านั้น".into());
+    m.insert("cmd.serve.ndoc_msg_exists".into(), "มีไฟล์ชื่อนี้อยู่แล้ว".into());
+    m.insert("cmd.serve.ndoc_msg_save_disabled".into(), "การบันทึกถูกปิดอยู่ เริ่ม `serve ndoc` ใหม่ด้วย --allow-write เพื่อบันทึกการเปลี่ยนแปลง".into());
+    m.insert("cmd.serve.ndoc_msg_save_only".into(), "บันทึกได้เฉพาะไฟล์ DOCX, HTML, Markdown และ TXT เท่านั้น".into());
+    m.insert("cmd.serve.ndoc_msg_doc_required".into(), "ต้องระบุ doc".into());
+    m.insert("cmd.serve.ndoc_msg_invalid_doc".into(), "ข้อมูลเอกสารไม่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_payload_too_large".into(), "ข้อมูลมีขนาดใหญ่เกินไป".into());
+    m.insert("cmd.serve.ndoc_msg_bad_request".into(), "คำขอไม่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_unknown_endpoint".into(), "ไม่พบปลายทาง ndoc นี้".into());
+    m.insert("cmd.serve.ndoc_msg_write_failed".into(), "เขียนไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_read_failed".into(), "อ่านไฟล์ไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_asset_unsupported".into(), "รูปภาพ '{}' มีชนิด '{}' ที่ไม่รองรับ ใช้ได้เฉพาะ PNG, JPEG หรือ GIF เท่านั้น".into());
+    m.insert("cmd.serve.ndoc_msg_asset_no_data".into(), "รูปภาพ '{}' ไม่มีข้อมูลภาพ".into());
+    m.insert("cmd.serve.ndoc_msg_asset_too_large".into(), "รูปภาพ '{}' มีขนาดใหญ่กว่า 10 MB".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_base64".into(), "รูปภาพ '{}' มีข้อมูล base64 ไม่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_data".into(), "รูปภาพ '{}' ไม่ใช่ข้อมูล PNG, JPEG หรือ GIF ที่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_assets_total".into(), "รูปภาพในเอกสารมีขนาดรวมเกินขีดจำกัด 64 MB".into());
+    m.insert("cmd.serve.ndoc_msg_docx_open_failed".into(), "เปิด DOCX ไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_invalid".into(), "ไฟล์ DOCX ไม่ถูกต้อง: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_document".into(), "ไฟล์ DOCX ไม่ถูกต้อง: ไม่พบ word/document.xml".into());
+    m.insert("cmd.serve.ndoc_msg_docx_bad_xml".into(), "XML ของเอกสาร DOCX ไม่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_body".into(), "ไฟล์ DOCX ไม่ถูกต้อง: ไม่พบเนื้อหาเอกสาร".into());
+    m.insert("cmd.serve.ndoc_msg_docx_xml_parse".into(), "ข้อผิดพลาดในการแยกวิเคราะห์ XML: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_write".into(), "เขียน ZIP ไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_finish".into(), "ปิด ZIP ไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_warn_image_format".into(), "รูปภาพ '{}' เป็นรูปแบบที่ไม่รองรับ (ใช้ PNG, JPEG หรือ GIF) และถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_image_size".into(), "รูปภาพ '{}' มีขนาดใหญ่กว่า 10 MB และถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_image_invalid".into(), "รูปภาพ '{}' ไม่ใช่ข้อมูล PNG, JPEG หรือ GIF ที่ถูกต้อง และถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_docx_features".into(), "ฟีเจอร์ Word บางอย่าง (ส่วนหัว ส่วนท้าย ความคิดเห็น การติดตามการแก้ไข ฟิลด์ หรือออบเจกต์) ไม่ถูกแสดงและจะถูกละทิ้งเมื่อบันทึก".into());
+    m.insert("cmd.serve.ndoc_warn_image_no_asset".into(), "รูปภาพ '{}' ไม่มีข้อมูลแอสเซ็ตที่ใช้ได้ และถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_html_missing_image".into(), "รูปภาพ '{}' หายไปและถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_html_invalid_image".into(), "รูปภาพฝังตัวไม่ถูกต้อง ใหญ่กว่า 10 MB หรือไม่ใช่ PNG/JPEG/GIF และถูกข้าม".into());
+    m.insert("cmd.serve.ndoc_warn_external_image".into(), "ไม่โหลด URL รูปภาพภายนอก รองรับเฉพาะรูปภาพแบบฝังข้อมูลเท่านั้น".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_family".into(), "Markdown ตัดฟอนต์ทิ้ง ไม่ได้บันทึก".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_size".into(), "Markdown ตัดขนาดตัวอักษรทิ้ง ไม่ได้บันทึก".into());
+    m.insert("cmd.serve.ndoc_warn_md_color".into(), "Markdown ตัดสีข้อความและไฮไลต์ทิ้ง ไม่ได้บันทึก".into());
+    m.insert("cmd.serve.ndoc_warn_md_underline".into(), "Markdown ตัดรูปแบบขีดเส้นใต้/ขีดฆ่าทิ้ง".into());
+    m.insert("cmd.serve.ndoc_warn_md_align".into(), "Markdown ตัดการจัดตำแหน่งย่อหน้าทิ้ง ไม่ได้บันทึก".into());
+    m.insert("cmd.serve.ndoc_warn_md_images".into(), "Markdown ตัดรูปภาพทิ้ง เพิ่มรูปภาพใหม่หลังบันทึกเป็น DOCX หรือ HTML".into());
+    m.insert("cmd.serve.ndoc_warn_md_external_image".into(), "รูปภาพ Markdown ต้องเป็น data URL ที่ฝังข้อมูล ไม่โหลดลิงก์รูปภาพภายนอก".into());
+    m.insert("cmd.serve.ndoc_warn_txt_plain".into(), "TXT บันทึกเฉพาะข้อความธรรมดา รูปแบบ รายการ ตาราง และรูปภาพจะถูกย่อหรือตัดทิ้ง".into());
+    m.insert("cmd.serve.ndoc_ui_loading".into(), "กำลังโหลด {}…".into());
+    m.insert("cmd.serve.ndoc_ui_loaded".into(), "โหลด {} แล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_load_failed".into(), "โหลดไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving".into(), "กำลังบันทึก…".into());
+    m.insert("cmd.serve.ndoc_ui_saved".into(), "บันทึก {} แล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_save_failed".into(), "บันทึกไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving_needs_write".into(), "การบันทึกต้องใช้ --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_created".into(), "สร้าง {} แล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_create_failed".into(), "สร้างไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_read_only_new".into(), "อ่านอย่างเดียว: เริ่ม serve ndoc ใหม่ด้วย --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_name_required".into(), "กรอกชื่อไฟล์ก่อน".into());
+    m.insert("cmd.serve.ndoc_ui_no_files".into(), "ไม่มีไฟล์ DOCX, DOC, HTML, Markdown หรือ TXT ในโฟลเดอร์นี้".into());
+    m.insert("cmd.serve.ndoc_ui_list_failed".into(), "แสดงรายการไฟล์ไม่สำเร็จ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_folder".into(), "โฟลเดอร์: {}".into());
+    m.insert("cmd.serve.ndoc_ui_image_type_only".into(), "ใช้ได้เฉพาะรูปภาพ PNG, JPEG หรือ GIF".into());
+    m.insert("cmd.serve.ndoc_ui_image_too_large".into(), "รูปภาพมีขนาดใหญ่กว่า 10 MB".into());
+    m.insert("cmd.serve.ndoc_ui_images_total_limit".into(), "รูปภาพในเอกสารจะเกินขีดจำกัดรวม 64 MB".into());
+    m.insert("cmd.serve.ndoc_ui_image_read_failed".into(), "อ่านรูปภาพไม่สำเร็จ".into());
+    m.insert("cmd.serve.ndoc_ui_image_invalid".into(), "ไม่ใช่รูปภาพ PNG, JPEG หรือ GIF ที่ถูกต้อง".into());
+    m.insert("cmd.serve.ndoc_ui_image_load_failed".into(), "โหลดรูปภาพไม่สำเร็จ".into());
+    m.insert("cmd.serve.ndoc_ui_image_file_read_failed".into(), "อ่านไฟล์รูปภาพไม่สำเร็จ".into());
+    m.insert("cmd.serve.ndoc_ui_image_inserted".into(), "แทรกรูปภาพแล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_image_replaced".into(), "แทนที่รูปภาพแล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_image_updated".into(), "อัปเดตรูปภาพแล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_unsaved_confirm".into(), "มีการเปลี่ยนแปลงที่ยังไม่บันทึก เปิดเอกสารอื่นหรือไม่?".into());
+    m.insert("cmd.serve.ndoc_ui_click_in_document".into(), "คลิกในเอกสารก่อน".into());
+    m.insert("cmd.serve.ndoc_ui_place_cursor".into(), "วางเคอร์เซอร์ในย่อหน้าก่อน".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_undo".into(), "ไม่มีอะไรให้เลิกทำ".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_redo".into(), "ไม่มีอะไรให้ทำซ้ำ".into());
+    m.insert("cmd.serve.ndoc_ui_undo".into(), "เลิกทำ".into());
+    m.insert("cmd.serve.ndoc_ui_redo".into(), "ทำซ้ำ".into());
+    m.insert("cmd.serve.ndoc_ui_page_layout_updated".into(), "อัปเดตเลย์เอาต์หน้าแล้ว".into());
+    m.insert("cmd.serve.ndoc_ui_column_width_updated".into(), "อัปเดตความกว้างคอลัมน์แล้ว".into());
+    m.insert("cmd.serve.ndoc_warn_doc_legacy".into(), ".doc รุ่นเก่า: อ่านเฉพาะข้อความและรูปแบบพื้นฐาน คุณสมบัติ Word ที่ซับซ้อนจะถูกตัดทิ้ง".into());
+    m.insert("cmd.serve.ndoc_warn_doc_images".into(), "การบันทึกเป็น .doc รุ่นเก่าจะตัดรูปภาพที่ฝังไว้ออก".into());
 }

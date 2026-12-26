@@ -756,4 +756,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.config.watch.trigger_label".into(),
         "ນາມແທນຕົວກະຕຸ້ນ:".into(),
     );
+    m.insert("cmd.config.backup.usage".into(), "ການໃຊ້: config backup [-f|--force]".into());
+    m.insert("cmd.config.backup.missing".into(), "ບໍ່ພົບໄຟລ໌ config: {}".into());
+    m.insert("cmd.config.backup.created".into(), "ສ້າງສຳຮອງ config ແລ້ວ: {}".into());
+    m.insert("cmd.config.backup.failed".into(), "ສຳຮອງລົ້ມເຫຼວ: {}".into());
+    m.insert("cmd.config.editor.title".into(), "ການຕັ້ງຄ່າແອດິໂຕຣ (editor.toml)".into());
+    m.insert("cmd.config.editor.usage".into(), "ການໃຊ້: config editor [key [value]] | config editor reset".into());
+    m.insert("cmd.config.editor.path".into(), "ໄຟລ໌: {}".into());
+    m.insert("cmd.config.editor.current".into(), "ຄ່າປັດຈຸບັນ:".into());
+    m.insert("cmd.config.editor.unset".into(), "(ບໍ່ໄດ້ຕັ້ງ)".into());
+    m.insert("cmd.config.editor.saved".into(), "editor.{} = {}".into());
+    m.insert("cmd.config.editor.reset_done".into(), "ຣີເຊັດການຕັ້ງຄ່າແອດິໂຕຣເປັນຄ່າເລີ່ມຕົ້ນແລ້ວ.".into());
+    m.insert("cmd.config.editor.invalid_value".into(), "ຄ່າບໍ່ຖືກຕ້ອງສຳລັບ {}: '{}'".into());
+    m.insert("cmd.config.editor.out_of_range".into(), "{} ຕ້ອງຢູ່ລະຫວ່າງ {} ແລະ {}".into());
+    m.insert("cmd.config.editor.unknown_key".into(), "ບໍ່ຮູ້ຄີແອດິໂຕຣ: {}".into());
 }

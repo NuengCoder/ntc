@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.spec.example1".into(),
         "spec ## Show system specifications".into(),
     );
+    m.insert("help.spec.note".into(), "Sections: CPU, GPU, RAM, storage, OS, serial.".into());
 }

@@ -698,4 +698,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.idle".into(),
         " idle|gt [on|off]  开关空提示符上的 ghost typing（别名：ghost_typing）".into(),
     );
+    m.insert("cmd.config.backup.usage".into(), "用法：config backup [-f|--force]".into());
+    m.insert("cmd.config.backup.missing".into(), "未找到配置文件：{}".into());
+    m.insert("cmd.config.backup.created".into(), "已创建配置备份：{}".into());
+    m.insert("cmd.config.backup.failed".into(), "备份失败：{}".into());
+    m.insert("cmd.config.editor.title".into(), "编辑器配置（editor.toml）".into());
+    m.insert("cmd.config.editor.usage".into(), "用法：config editor [键 [值]] | config editor reset".into());
+    m.insert("cmd.config.editor.path".into(), "文件：{}".into());
+    m.insert("cmd.config.editor.current".into(), "当前值：".into());
+    m.insert("cmd.config.editor.unset".into(), "（未设置）".into());
+    m.insert("cmd.config.editor.saved".into(), "editor.{} = {}".into());
+    m.insert("cmd.config.editor.reset_done".into(), "编辑器配置已重置为默认值。".into());
+    m.insert("cmd.config.editor.invalid_value".into(), "{} 的值无效：'{}'".into());
+    m.insert("cmd.config.editor.out_of_range".into(), "{} 必须在 {} 到 {} 之间".into());
+    m.insert("cmd.config.editor.unknown_key".into(), "未知的编辑器键：{}".into());
 }

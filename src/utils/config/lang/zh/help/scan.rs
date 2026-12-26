@@ -113,4 +113,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## 列出本机进程".into(),
     );
 
+    m.insert("help.scan.example11".into(), "scan port 192.168.1.1 --ports 22,80,443 --json ## 扫描所选端口，JSON".into());
+    m.insert("help.scan.example12".into(), "scan pid --filter chrome --min-memory 100MB ## 过滤过程".into());
+    m.insert("help.scan.example13".into(), "scan ext rs c -d 2 -s --care ## 更深入的扫描，包括被忽略的文件".into());
 }

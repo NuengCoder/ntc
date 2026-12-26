@@ -47,4 +47,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tl.title".into(),
         "คำสั่งนับบรรทัดรวม (TOTAL LINE):".into(),
     );
+    m.insert("help.tl.example5".into(), "tl ext .rs -s -l ## แสดงรายการไฟล์ .rs เรียงจากเล็กไปใหญ่".into());
+    m.insert("help.tl.example6".into(), "tl dir src -s -r ## จัดเรียงโฟลเดอร์ขนาดใหญ่ไปเล็ก".into());
 }

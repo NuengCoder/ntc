@@ -165,4 +165,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.view.example12".into(),
         "view @docs/readme.md ## Display a teleport savepoint file".into(),
     );
+    m.insert("help.view.example13".into(), "view -ext rs,toml -if \"*.min.js\" ## Show only Rust and TOML sources".into());
 }

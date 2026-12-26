@@ -42,4 +42,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.qr.title".into(), "คำสั่ง QR CODE:".into());
+    m.insert("help.qr.note".into(), "qr encode <text> แสดงหรือบันทึกข้อความ; qr encode <image> จัดเก็บ URI ของรูปภาพ; qr decode อ่านรูปภาพ QR.".into());
 }

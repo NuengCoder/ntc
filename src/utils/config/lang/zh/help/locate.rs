@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.locate.example1".into(),
         "locate README ## 搜索文件与目录中的 'README'".into(),
     );
+    m.insert("help.locate.example2".into(), "locate main -d 5 ## 搜索深度可达 5 级".into());
+    m.insert("help.locate.example3".into(), "locate main --no-fuzzy ## 仅精确/部分".into());
 }

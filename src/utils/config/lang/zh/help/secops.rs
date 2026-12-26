@@ -79,4 +79,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.compact.secops".into(),
         "安全运维外壳：防火墙、加固、端口、用户、扫描、报告".into(),
     );
+    m.insert("help.secops.note2".into(), "修改防火墙需要 admin/root 权限；Linux 在 Ubuntu 上优先使用 ufw，在其他发行版上优先使用 firewalld。".into());
+    m.insert("help.secops.example4".into(), "secops > overview ## 系统安全概述".into());
+    m.insert("help.secops.example5".into(), "secops > hardening ## OS强化检查".into());
+    m.insert("help.secops.example6".into(), "secops > ports ## 本地监听端口".into());
+    m.insert("help.secops.example7".into(), "secops > users ## 账户及权限审核".into());
+    m.insert("help.secops.example8".into(), "secops > firewall status ## 防火墙状态".into());
+    m.insert("help.secops.example9".into(), "secops > firewall rules ## 列出防火墙规则".into());
+    m.insert("help.secops.example10".into(), "secops > audit 20 ## 显示最近 20 条审核条目".into());
+    m.insert("help.secops.example11".into(), "secops > report markdown ## 在这里写一个 Markdown 报告".into());
+    m.insert("help.secops.example12".into(), "secops > scan 192.168.1.1 --top 100 ## 主机扫描".into());
 }

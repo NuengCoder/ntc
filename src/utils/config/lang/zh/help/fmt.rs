@@ -1,15 +1,6 @@
 use std::collections::HashMap;
 
 pub fn fill(m: &mut HashMap<String, String>) {
-    m.insert(
-        "help.fmt.example1".into(),
-        "fmt json config.json to yaml ## 将 JSON 转换为 YAML".into(),
-    );
-
-    m.insert(
-        "help.fmt.example2".into(),
-        "fmt toml Cargo.toml to json -o output.json ## 将 TOML 转换为 JSON".into(),
-    );
 
     m.insert(
         "help.fmt.json".into(),

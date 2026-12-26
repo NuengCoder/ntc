@@ -68,4 +68,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## ข้ามไฟล์และ subtree ของโฟลเดอร์ที่ตรงเงื่อนไข; -i ยังเป็น alias ของ pager เดิม ให้ใช้ --ignore; -c จะค้นรายการที่ถูกเพิกเฉยด้วย".into(),
     );
 
+    m.insert("help.gs.example8".into(), "gs TODO -p \"src/*.rs\" -s line -l 20 ## Path glob เรียงตามบรรทัด จำกัด 20".into());
+    m.insert("help.gs.example9".into(), "gs TODO -d 2 -c ## ความลึก 2 รวมถึงรายการที่ถูกละเว้นตามปกติ".into());
+    m.insert("help.gs.example10".into(), "gs TODO -if \"*.min.js,Makefile\" -ie log -id \"build/\" ## ข้ามไฟล์และโฟลเดอร์".into());
+    m.insert("help.gs.example11".into(), "gs TODO --ignore \"dist/\" ## ละเลยทั่วไป; ต่อท้าย / ทำเครื่องหมายไดเร็กทอรี".into());
 }

@@ -43,7 +43,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.interface_usage".into(),
-        "ການໃຊ້: interface <file.db>  (ຫຼື 'view' ເພື່ອສະດງານຂໍູ້ນ)".into(),
+        "ການໃຊ້: interface <file.db | url>  (ຫຼື 'view' ເພື່ອສະດງານຂໍູ້ນ)".into(),
     );
 
     m.insert(
@@ -84,7 +84,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.no_args".into(),
-        "ານໃ້: ndb   (ເປີດ ndb database shell)".into(),
+        "ານໃ້: ndb [spec]   (spec: ໄຟລ໌ .db ຫຼື URL ເທິງ localhost; ເປີດ ndb shell)".into(),
     );
 
     m.insert("ndb.null".into(), "NULL".into());
@@ -137,7 +137,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_root_interface".into(),
-        "interface <file.db>       ເປີດຖານໍູ້ນ (prompt ກາຍເປັນ ndb [file.db]>)".into(),
+        "interface <file.db | url> ເປີດໄຟລ໌ .db ຫຼືເຊີບເວີ localhost (ອ່ານເທົ່ານັ້ນ; prompt ກາຍເປັນ ndb [ຊື່]>)".into(),
     );
 
     m.insert(
@@ -232,7 +232,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_db_interface".into(),
-        "interface <file.db>       ປ່ຽນໄປຖານຂໍ້ມູນອ່ນ".into(),
+        "interface <file.db | url> ປ່ຽນໄປໄຟລ໌ .db ຫຼືເຊີບເວີ localhost ອື່ນ".into(),
     );
 
     m.insert("ndb.info_title".into(), "ຂໍ້ມູນຖານຂໍ້ມູນ: {}".into());
@@ -246,6 +246,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.info_size".into(), "ຂະໜາດ".into());
 
     m.insert("ndb.info_sqlite".into(), "SQLite".into());
+
+    m.insert("ndb.info_engine".into(), "ເອນຈິນ".into());
+
+    m.insert(
+        "ndb.help_connect".into(),
+        "connect <url>             ເປີດ MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) ຫຼື Db2 (50000) ເທິງ localhost; ຊື່ຖານຂໍ້ມູນ/ບໍລິການບໍ່ບັງຄັບ".into(),
+    );
 
     m.insert("ndb.info_page".into(), "ຂະໜາດໜ້າ".into());
 
@@ -453,7 +460,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_note".into(),
-        "ທຸຖານໍູ້ນປີແບອ່ານເົ່າັ້ນ; ndb ບໍ່ແກ້ໄຂໄຟລ໌ຂອງທານ".into(),
+        "ຖານຂໍ້ມູນໃນເຄື່ອງເປີດແບບອ່ານເທົ່ານັ້ນ (edit on ເປີດການຂຽນ); ການເຊື່ອມຕໍ່ທາງໄກເປັນອ່ານເທົ່ານັ້ນສະເໝີ.".into(),
     );
 
     m.insert(

@@ -70,6 +70,17 @@
   .file-card:hover:not(:disabled) { border-color: var(--accent-2); }
   .fname { font-weight: 600; color: var(--accent); }
   .fmeta { color: var(--muted); font-size: 12px; }
+  #connect-form { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  #connect-form input, #connect-form select {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+  }
+  #connect-form input { min-width: 90px; }
+  #connect-form input.wide { min-width: 150px; }
   .layout {
     display: grid;
     grid-template-columns: 250px minmax(0, 1fr);
@@ -238,9 +249,26 @@
     </div>
     <div class="cards" id="file-list"></div>
     <p class="hint hidden" id="picker-empty">
-      No SQLite databases in this folder. Only .db, .sqlite and .sqlite3 files are
-      listed; copy one in and press Refresh.
+      No databases found. Copy a .db, .sqlite or .sqlite3 file here, or connect
+      to a local server below (MySQL 3306, SQL Server 1433, Oracle 1521,
+      PostgreSQL 5432, Db2 50000).
     </p>
+    <h2 style="margin-top:18px">Connect to localhost</h2>
+    <form id="connect-form" autocomplete="off">
+      <select id="c-engine">
+        <option value="mysql">MySQL (3306)</option>
+        <option value="postgres">PostgreSQL (5432)</option>
+        <option value="mssql">SQL Server (1433)</option>
+        <option value="oracle">Oracle (1521)</option>
+        <option value="db2">Db2 (50000)</option>
+      </select>
+      <input id="c-host" value="localhost" placeholder="host" required>
+      <input id="c-port" value="3306" placeholder="port" size="6" required>
+      <input id="c-user" placeholder="user" required>
+      <input id="c-pass" type="password" placeholder="password">
+      <input id="c-db" class="wide" placeholder="database / service (optional)">
+      <button type="submit" class="primary">Connect</button>
+    </form>
   </section>
 
   <div class="layout hidden" id="db-view">
@@ -435,7 +463,11 @@
       name.textContent = f.name;
       var meta = document.createElement("span");
       meta.className = "fmeta";
-      meta.textContent = fmtSize(f.size) + " - " + f.tables + " tables - " + fmtTime(f.modified);
+      if (f.remote) {
+        meta.textContent = (f.engine || "Remote") + " - " + f.host + " - " + f.database + " - remote (read-only)";
+      } else {
+        meta.textContent = fmtSize(f.size) + " - " + f.tables + " tables - " + fmtTime(f.modified);
+      }
       card.appendChild(name);
       card.appendChild(meta);
       card.addEventListener("click", function () { openDatabase(f.name); });
@@ -447,14 +479,16 @@
     $("dbname").textContent = info.file;
     $("dbpath").textContent = info.path;
     $("db-file").textContent = info.file;
-    $("stats").textContent = [
+    var statParts = [
       info.tables + " tables",
       info.views + " views",
       info.indexes + " indexes",
-      info.triggers + " triggers",
-      fmtSize(info.size),
-      "SQLite " + info.sqlite_version
-    ].join(" - ");
+      info.triggers + " triggers"
+    ];
+    if (!info.remote) statParts.push(fmtSize(info.size));
+    statParts.push((info.engine || "SQLite") + " " + info.sqlite_version);
+    if (info.remote) statParts.push("remote (read-only)");
+    $("stats").textContent = statParts.join(" - ");
   }
 
   function renderTables() {
@@ -741,6 +775,27 @@
     });
   }
 
+  var enginePorts = { mysql: "3306", postgres: "5432", mssql: "1433", oracle: "1521", db2: "50000" };
+  $("c-engine").addEventListener("change", function () {
+    $("c-port").value = enginePorts[$("c-engine").value] || "";
+  });
+  $("connect-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var engine = $("c-engine").value;
+    var host = $("c-host").value.trim() || "localhost";
+    var port = $("c-port").value.trim();
+    var user = encodeURIComponent($("c-user").value.trim());
+    var pass = encodeURIComponent($("c-pass").value);
+    var db = encodeURIComponent($("c-db").value.trim());
+    var spec = engine + "://" + user + ":" + pass + "@" + host + ":" + port + "/" + db;
+    api("/api/connect", {
+      method: "POST",
+      body: JSON.stringify({ spec: spec })
+    }).then(function (data) {
+      $("c-pass").value = "";
+      return loadFiles().then(function () { openDatabase(data.name); });
+    }).catch(function (e) { showError(e.message); });
+  });
   $("refresh").addEventListener("click", function () {
     loadFiles().catch(function (e) { showError(e.message); });
   });

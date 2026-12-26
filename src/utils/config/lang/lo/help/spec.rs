@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.spec.example1".into(),
         "spec ## ສະແດງສະເປັກຂອງລະບົບ".into(),
     );
+    m.insert("help.spec.note".into(), "ພາກສ່ວນ: CPU, GPU, RAM, ການເກັບຮັກສາ, OS, serial.".into());
 }

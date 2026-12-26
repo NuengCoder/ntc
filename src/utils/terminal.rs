@@ -72,6 +72,112 @@ pub fn vt_enabled() -> bool {
     }
 }
 
+/// How `navigator::clear_screen()` should clear the terminal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClearMethod {
+    /// ANSI VT escape sequences; works on Windows 10/11 and all
+    /// non-Windows terminals.
+    Ansi,
+    /// Win32 console API clear (space fill + cursor home), the legacy `cls`
+    /// method for Windows 7 / 8 / 8.1 conhost where VT is absent.
+    LegacyWin32,
+}
+
+/// Whether a Windows major version is a pre-Windows-10 release.
+///
+/// `sysinfo::System::os_version()` reports major `0` on Windows 7 / 8 / 8.1
+/// (`CurrentMajorVersionNumber` only exists from Windows 10 onward), `10` on
+/// Windows 10 and `11` on Windows 11.
+pub fn is_legacy_windows_major(major: Option<u32>) -> bool {
+    matches!(major, Some(m) if m < 10)
+}
+
+/// Pure selector so tests can cover every OS/version combination.
+pub fn clear_method_for(windows: bool, windows_major: Option<u32>) -> ClearMethod {
+    if windows && is_legacy_windows_major(windows_major) {
+        ClearMethod::LegacyWin32
+    } else {
+        ClearMethod::Ansi
+    }
+}
+
+#[cfg(windows)]
+fn current_windows_major() -> Option<u32> {
+    sysinfo::System::os_version().and_then(|v| {
+        v.split_whitespace()
+            .next()
+            .and_then(|m| m.parse::<u32>().ok())
+    })
+}
+
+#[cfg(not(windows))]
+fn current_windows_major() -> Option<u32> {
+    None
+}
+
+/// True on Windows 7 / 8 / 8.1 only; false on Windows 10/11 and all
+/// non-Windows targets.
+///
+/// Used to refuse the TUI editor/explorer on legacy conhost and to pick the
+/// legacy Win32 clear path. Never touches non-Windows behaviour.
+pub fn legacy_windows_os() -> bool {
+    #[cfg(test)]
+    if let Some(forced) = legacy_override::get() {
+        return forced;
+    }
+    clear_method_for(cfg!(windows), current_windows_major()) == ClearMethod::LegacyWin32
+}
+
+/// Clear method for the current process.
+pub fn clear_method() -> ClearMethod {
+    if legacy_windows_os() {
+        ClearMethod::LegacyWin32
+    } else {
+        ClearMethod::Ansi
+    }
+}
+
+#[cfg(test)]
+mod legacy_override {
+    use std::sync::atomic::{AtomicI8, Ordering};
+    static STATE: AtomicI8 = AtomicI8::new(-1);
+    pub(super) fn get() -> Option<bool> {
+        match STATE.load(Ordering::SeqCst) {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        }
+    }
+    pub(super) fn set(value: Option<bool>) {
+        STATE.store(
+            match value {
+                Some(false) => 0,
+                Some(true) => 1,
+                None => -1,
+            },
+            Ordering::SeqCst,
+        );
+    }
+}
+
+#[cfg(test)]
+pub(crate) struct LegacyWindowsGuard;
+
+#[cfg(test)]
+impl Drop for LegacyWindowsGuard {
+    fn drop(&mut self) {
+        legacy_override::set(None);
+    }
+}
+
+/// Test-only override for `legacy_windows_os()`. Hold
+/// `utils::test_support::lock_globals()` while it is alive.
+#[cfg(test)]
+pub(crate) fn legacy_windows_guard(value: bool) -> LegacyWindowsGuard {
+    legacy_override::set(Some(value));
+    LegacyWindowsGuard
+}
+
 /// Attempt to enable Virtual Terminal processing on Windows stdout/stderr.
 ///
 /// Must be called at the very start of `main()`, before any colored output.
@@ -264,6 +370,45 @@ fn asciify_text(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_windows_major_matches_pre_win10_only() {
+        // Windows 7 (6.1), 8 (6.2), 8.1 (6.3) and the registry-absent
+        // `CurrentMajorVersionNumber` (reported as 0) are legacy.
+        assert!(is_legacy_windows_major(Some(0)));
+        assert!(is_legacy_windows_major(Some(6)));
+        // Windows 10 / 11 and unknown versions keep the ANSI path.
+        assert!(!is_legacy_windows_major(Some(10)));
+        assert!(!is_legacy_windows_major(Some(11)));
+        assert!(!is_legacy_windows_major(None));
+    }
+
+    #[test]
+    fn clear_method_uses_legacy_only_on_old_windows() {
+        assert_eq!(clear_method_for(false, Some(6)), ClearMethod::Ansi);
+        assert_eq!(clear_method_for(false, None), ClearMethod::Ansi);
+        assert_eq!(clear_method_for(true, Some(0)), ClearMethod::LegacyWin32);
+        assert_eq!(clear_method_for(true, Some(6)), ClearMethod::LegacyWin32);
+        assert_eq!(clear_method_for(true, Some(10)), ClearMethod::Ansi);
+        assert_eq!(clear_method_for(true, Some(11)), ClearMethod::Ansi);
+        assert_eq!(clear_method_for(true, None), ClearMethod::Ansi);
+    }
+
+    #[test]
+    fn legacy_override_drives_clear_method_and_restores() {
+        let _g = crate::utils::test_support::lock_globals();
+        let _guard = super::legacy_windows_guard(true);
+        assert!(legacy_windows_os());
+        assert_eq!(clear_method(), ClearMethod::LegacyWin32);
+        drop(_guard);
+        // Back to whatever this host really is (ANSI on Win10/11 and every
+        // non-Windows host).
+        assert_eq!(
+            legacy_windows_os(),
+            clear_method_for(cfg!(windows), current_windows_major())
+                == ClearMethod::LegacyWin32
+        );
+    }
 
     #[test]
     fn normal_ui_converts_tree_box_and_spinner_chars() {

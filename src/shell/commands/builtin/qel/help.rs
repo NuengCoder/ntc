@@ -7,7 +7,9 @@ use crate::t;
 pub(crate) fn print_qel_help_section() {
     print_section(
         "help.qel.title",
-        &["help.qel.usage"],
+        &[
+            "help.qel.usage",
+        ],
         &[
             "help.qel.section.syntax",
             "help.qel.section.model",
@@ -28,6 +30,7 @@ pub(crate) fn print_qel_help_section() {
             "help.qel.example6",
             "help.qel.example7",
             "help.qel.example8",
+            "help.qel.example9",
         ],
     );
 }

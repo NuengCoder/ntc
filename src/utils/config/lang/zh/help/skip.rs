@@ -27,4 +27,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skip.example2".into(),
         "gs TODO | skip -x 2,5,8 ## 跳过搜索结果中的第 2、5、8 行".into(),
     );
+    m.insert("help.skip.example3".into(), "skip app.log ## 跳过前 10 行".into());
+    m.insert("help.skip.example4".into(), "skip -x 2 5 8 app.log ## 带有空格的相同列表".into());
 }

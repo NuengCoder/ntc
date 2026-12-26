@@ -117,4 +117,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fake.types_search".into(),
         "fake types -s <รูปแบบ> ## ค้นหาชนิดแบบคลุมเครือ".into(),
     );
+    m.insert("help.fake.example5".into(), "fake types ## แสดงรายการทุกประเภทที่รองรับ".into());
+    m.insert("help.fake.example6".into(), "fake types -s date ## ชื่อประเภทการค้นหาแบบคลุมเครือ".into());
+    m.insert("help.fake.example7".into(), "fake locales ## แสดงรายการรหัสสถานที่".into());
+    m.insert("help.fake.example8".into(), "fake gen name,email,city -l th_TH -n 3 ## ใช้พูลสถานที่".into());
+    m.insert("help.fake.example9".into(), "fake gen name,email -u -n 5 ## แถวที่ไม่ซ้ำ".into());
+    m.insert("help.fake.example10".into(), "fake group ls u* ## รายชื่อกลุ่มตาม glob".into());
+    m.insert("help.fake.example11".into(), "fake group info users ## แสดงคอลัมน์ของกลุ่ม".into());
+    m.insert("help.fake.example12".into(), "fake group export --all -o team.ntc_fake ## ส่งออกทุกกลุ่ม".into());
+    m.insert("help.fake.example13".into(), "fake group import team.ntc_fake ## นำเข้ากลุ่มบนเครื่องอื่น".into());
+    m.insert("help.fake.example14".into(), "fake group rm old_group ## ลบกลุ่ม".into());
 }

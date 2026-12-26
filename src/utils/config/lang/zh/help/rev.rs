@@ -17,4 +17,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.rev.example2".into(),
         "rev -u notes.txt ## 上下翻转：最后一行变第一行，第一行变最后一行".into(),
     );
+    m.insert("help.rev.example3".into(), "gs TODO | rev ## 反转每条管道".into());
 }

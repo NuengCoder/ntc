@@ -16,7 +16,13 @@ pub(crate) fn print_views_help_section() {
             "help.views.ignore_dir",
             "help.views.ignore",
         ],
-        &["help.views.note"],
-        &["help.views.example1", "help.views.example2"],
+        &[
+            "help.views.note",
+        ],
+        &[
+            "help.views.example1",
+            "help.views.example2",
+            "help.views.example3",
+        ],
     );
 }

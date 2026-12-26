@@ -632,6 +632,11 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
         // Build the prompt. Host modes keep ntc's line editor in charge while
         // a foreign shell executes the lines.
         let tutorial_prefix = crate::shell::commands::builtin::tutorial::tutorial::prompt_prefix();
+        let datetime_suffix = if crate::config::Config::global_get_datetime_enabled() {
+            format!(" [{}]", chrono::Local::now().format("%Y-%m-%d %H:%M"))
+        } else {
+            String::new()
+        };
         let prompt = match mode {
             ForeignMode::Ps => host_prompt("ps", &host_dir, &display_path),
             ForeignMode::Bash => host_prompt(
@@ -640,17 +645,30 @@ pub fn run_classic_shell(mut nav: Navigator) -> Result<()> {
                 &display_path,
             ),
             ForeignMode::Zsh => host_prompt("zsh", &host_dir, &display_path),
-            ForeignMode::None if venv_prefix.is_empty() => {
-                format!(
-                    "{tutorial_prefix}ntc [{}{}{}]> ",
-                    display_path, watcher_suffix, git_suffix
-                )
-            }
             ForeignMode::None => {
-                format!(
-                    "{}{tutorial_prefix}ntc [{}{}{}]> ",
-                    venv_prefix, display_path, watcher_suffix, git_suffix
+                let prefix = if venv_prefix.is_empty() {
+                    tutorial_prefix.clone()
+                } else {
+                    format!("{}{tutorial_prefix}", venv_prefix)
+                };
+                let symbol = crate::config::Config::curzor_symbol_char(
+                    crate::config::Config::global_get_curzor_symbol(),
                 )
+                .unwrap_or(">");
+                if script_input {
+                    format!(
+                        "{prefix}ntc [{}{}{}]{} ",
+                        display_path, watcher_suffix, git_suffix, symbol
+                    )
+                } else {
+                    // Two-line prompt: `ntc [dir ~ (git)] [YYYY-MM-DD HH:MM]`
+                    // on the first line, `{symbol} ` on the input line.
+                    println!(
+                        "{prefix}ntc [{}{}{}]{}",
+                        display_path, watcher_suffix, git_suffix, datetime_suffix
+                    );
+                    format!("{} ", symbol)
+                }
             }
         };
 

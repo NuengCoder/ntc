@@ -44,4 +44,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.mode.windows_only".into(),
         "mode ແມ່ນຄຸນສົມບັດສະເພາະ Windows ເທົ່ານັ້ນ.".into(),
     );
+    m.insert("cmd.mode.hp_enabled".into(), "ເປີດໂໝດປະສິດທິພາບສູງແລ້ວ (ປິດ git integration ແລະ ວັນທີເວລາໃນ prompt ຊົ່ວຄາວ ບໍ່ແກ້ config.toml)".into());
 }

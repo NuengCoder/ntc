@@ -47,4 +47,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.image.title".into(), "图像命令：".into());
+    m.insert("help.image.example3".into(), "image ## 在当前文件夹中选择一个图像并显示它".into());
+    m.insert("help.image.example4".into(), "image add *.png ## 在此处复制匹配的图像".into());
+    m.insert("help.image.example5".into(), "image add @web/logo.png ## 从保存点复制".into());
 }

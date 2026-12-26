@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.godrive.example2".into(),
         "godrive c ## ไปที่ไดรฟ์ C: บน Windows หรือ /mnt/c บน Linux".into(),
     );
+    m.insert("help.godrive.note".into(), "ยอมรับ c, C: หรือ /mnt/c; โดยไม่มีข้อโต้แย้ง ระบบจะแสดงตัวเลือกที่มีหมายเลขกำกับ".into());
+    m.insert("help.godrive.example3".into(), "godrive 2 ## เลือกไดรฟ์หมายเลข 2 จากรายการ".into());
 }

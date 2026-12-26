@@ -33,4 +33,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ignore dir .release* ## เพิกเฉยโฟลเดอร์ .release* ใหม่ต่อไป".into(),
     );
 
+    m.insert("help.ignore.show".into(), "ignore show [dir|ext|file] ## แสดงเฉพาะรายการ ignore (ส่วนกลางและในเครื่อง)".into());
+    m.insert("help.ignore.example4".into(), "ignore show ## แสดงรายการละเว้นทั้งสองรายการ".into());
+    m.insert("help.ignore.example5".into(), "ignore file Makefile,*.bak ## ละเว้นสองรูปแบบไฟล์".into());
 }

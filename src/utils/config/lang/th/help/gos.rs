@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gos.example1".into(),
         "gos ## เลือกไดเรกทอรีย่อยแบบโต้ตอบ".into(),
     );
+    m.insert("help.gos.note".into(), "ป้อนตัวเลขเพื่อเข้าสู่โฟลเดอร์นั้น 0 ยังคงอยู่ในไดเร็กทอรีปัจจุบัน".into());
 }

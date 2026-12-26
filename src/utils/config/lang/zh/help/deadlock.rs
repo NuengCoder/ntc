@@ -62,4 +62,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deadlock.title".into(),
         "DEADLOCK - 加密密码保险库:".into(),
     );
+    m.insert("help.deadlock.example3".into(), "deadlock > ls ## 列出每个存储的 pass-env".into());
+    m.insert("help.deadlock.example4".into(), "deadlock > add prod_pass \"my secret\" ## 存储或更新一个秘密".into());
+    m.insert("help.deadlock.example5".into(), "deadlock > rmpw prod_pass ## 删除一个秘密".into());
+    m.insert("help.deadlock.example6".into(), "deadlock > master-pass ## 更改主密码".into());
+    m.insert("help.deadlock.example7".into(), "deadlock > forget ## 从 OS 存储中删除主密码".into());
 }

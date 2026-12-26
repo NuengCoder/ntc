@@ -200,8 +200,8 @@ pub fn build_map() -> HashMap<String, String> {
     help::ping::fill(&mut m);
     help::pipe::fill(&mut m);
     help::plugin::fill(&mut m);
-    help::py_activate::fill(&mut m);
-    help::py_deactivate::fill(&mut m);
+    help::py_venv::fill(&mut m);
+    help::py_devenv::fill(&mut m);
     help::qel::fill(&mut m);
     help::qr::fill(&mut m);
     help::qsc::fill(&mut m);

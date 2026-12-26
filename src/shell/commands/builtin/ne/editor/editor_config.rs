@@ -123,6 +123,11 @@ impl EditorConfig {
         dirs::config_dir().map(|d| d.join("ntc").join("editor.toml"))
     }
 
+    /// Public path of `editor.toml` (for `config editor`).
+    pub fn config_file_path() -> Option<PathBuf> {
+        Self::config_path()
+    }
+
     /// Load from disk, or return defaults if file doesn't exist.
     pub fn load() -> Self {
         if let Some(path) = Self::config_path() {

@@ -266,13 +266,53 @@ impl Config {
     }
 
     pub fn global_get_git_integration_enabled() -> bool {
+        // High-performance mode suppresses git integration at runtime without
+        // touching the stored config, the same way idle hints are suppressed.
         Self::read_global().git_integration_enabled
+            && !crate::utils::performance::high_performance()
     }
     pub fn global_set_git_integration_enabled(enabled: bool) {
         let mut cfg = Self::write_global();
         cfg.git_integration_enabled = enabled;
         cfg.save();
         crate::utils::git::invalidate();
+    }
+
+    /// Whether the prompt shows the `[YYYY-MM-DD HH:MM]` timestamp line.
+    pub fn global_get_datetime_enabled() -> bool {
+        // High-performance mode hides the timestamp at runtime only.
+        Self::read_global().datetime_enabled
+            && !crate::utils::performance::high_performance()
+    }
+
+    pub fn global_set_datetime_enabled(enabled: bool) {
+        let mut cfg = Self::write_global();
+        cfg.datetime_enabled = enabled;
+        cfg.save();
+    }
+
+    /// Prompt symbol selector (1-6), see `Config::curzor_symbol_char`.
+    pub fn global_get_curzor_symbol() -> u8 {
+        Self::read_global().curzor_symbol
+    }
+
+    pub fn global_set_curzor_symbol(symbol: u8) {
+        let mut cfg = Self::write_global();
+        cfg.curzor_symbol = symbol;
+        cfg.save();
+    }
+
+    /// Map the `config curzor_symbol` selector (1-6) to the prompt symbol.
+    pub fn curzor_symbol_char(n: u8) -> Option<&'static str> {
+        match n {
+            1 => Some(">"),
+            2 => Some("$"),
+            3 => Some("%"),
+            4 => Some("#"),
+            5 => Some(":!"),
+            6 => Some("@"),
+            _ => None,
+        }
     }
 
     pub fn global_get_debug_enabled() -> bool {

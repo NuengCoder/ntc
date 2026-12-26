@@ -22,6 +22,10 @@ pub(crate) fn print_gs_help_section() {
             "help.gs.example5",
             "help.gs.example6",
             "help.gs.example7",
+            "help.gs.example8",
+            "help.gs.example9",
+            "help.gs.example10",
+            "help.gs.example11",
         ],
     );
 }

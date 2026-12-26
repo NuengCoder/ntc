@@ -93,4 +93,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "目标可以设置 os = [\"windows\"]（windows、linux、mac、android、termux、wsl），或用 os = [\"linux@arch\"] 指定某个发行版；其他平台的目标或依赖会被跳过。".into(),
     );
 
+    m.insert("help.ran.example4".into(), "ran build --dry-run ## 显示命令而不运行它们".into());
+    m.insert("help.ran.example5".into(), "ran add test -c \"cargo test\" -m \"Run unit tests\" ## 添加目标".into());
+    m.insert("help.ran.example6".into(), "ran edit test -c \"cargo test --all\" ## 仅更改命令".into());
+    m.insert("help.ran.example7".into(), "ran init ## 创建NTCRANFILE.toml".into());
+    m.insert("help.ran.example8".into(), "ran info build ## 显示依赖关系、命令和运行顺序".into());
+    m.insert("help.ran.example9".into(), "ran check ## 验证NTCRANFILE.toml".into());
+    m.insert("help.ran.example10".into(), "ran fmt json -o NTCRANFILE.json ## 转换为JSON".into());
 }

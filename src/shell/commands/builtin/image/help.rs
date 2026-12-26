@@ -17,4 +17,7 @@ pub(crate) fn print_image_help_section() {
     outln!("{}", t!("help.examples_header").green());
     example_row("help.image.example1");
     example_row("help.image.example2");
+    example_row("help.image.example3");
+    example_row("help.image.example4");
+    example_row("help.image.example5");
 }

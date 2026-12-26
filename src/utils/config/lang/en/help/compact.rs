@@ -260,12 +260,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.compact.py_activate".into(),
+        "help.compact.py_venv".into(),
         "Activate a Python venv".into(),
     );
 
     m.insert(
-        "help.compact.py_deactivate".into(),
+        "help.compact.py_devenv".into(),
         "Deactivate the Python venv".into(),
     );
 

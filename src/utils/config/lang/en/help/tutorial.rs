@@ -13,4 +13,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tutorial.example1".into(),
         "tutorial ## Start interactive tutorial".into(),
     );
+    m.insert("help.tutorial.example2".into(), "tutorial list ## List every lesson and its token".into());
+    m.insert("help.tutorial.example3".into(), "tutorial <lesson> ## Start one lesson by token".into());
 }

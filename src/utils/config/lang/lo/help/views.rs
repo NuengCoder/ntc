@@ -66,4 +66,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.ignore_file".into(),
         "views -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
     );
+    m.insert("help.views.example3".into(), "views -n --trim src/ ## ຫນຶ່ງລາຍການຕໍ່ແຖວ, ເຊື່ອງຄໍານໍາຫນ້າ src/".into());
 }

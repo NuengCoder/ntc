@@ -55,4 +55,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "fmt.help_example9".into(),
         "  fmt report.txt to docx -o report.docx".into(),
     );
+    m.insert("fmt.help_example11".into(), "  fmt data.tsv to xlsx -o data.xlsx   # TSV เป็น Excel".into());
+    m.insert("fmt.help_example12".into(), "  fmt config.yaml to toml -o config.toml   # YAML ถึง TOML".into());
 }

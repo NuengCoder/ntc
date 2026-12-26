@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.showcg.example1".into(),
         "showcg ## ສະແດງພາບລວມການຕັ້ງຄ່າປັດຈຸບັນ".into(),
     );
+    m.insert("help.showcg.note".into(), "ຄືກັນກັບ config show.".into());
 }

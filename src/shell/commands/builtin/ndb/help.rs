@@ -12,6 +12,7 @@ pub(crate) fn print_ndb_help_section() {
     usage("help.ndb.root_help");
     usage("help.ndb.root_view");
     usage("help.ndb.root_interface");
+    usage("help.ndb.connect");
     usage("help.ndb.root_sql");
     usage("help.ndb.root_exit");
     usage("help.ndb.db_viewf");
@@ -31,4 +32,16 @@ pub(crate) fn print_ndb_help_section() {
     outln!("{}", t!("help.examples_header").green());
     example_row("help.ndb.example1");
     example_row("help.ndb.example2");
+    example_row("help.ndb.example3");
+    example_row("help.ndb.example4");
+    example_row("help.ndb.example5");
+    example_row("help.ndb.example6");
+    example_row("help.ndb.example7");
+    example_row("help.ndb.example8");
+    example_row("help.ndb.example9");
+    example_row("help.ndb.example10");
+    example_row("help.ndb.example11");
+    example_row("help.ndb.example12");
+    example_row("help.ndb.example13");
+    example_row("help.ndb.example14");
 }

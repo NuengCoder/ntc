@@ -43,4 +43,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tl.title".into(), "代码行数统计命令：".into());
+    m.insert("help.tl.example5".into(), "tl ext .rs -s -l ## 列出从小到大排序的 .rs 文件".into());
+    m.insert("help.tl.example6".into(), "tl dir src -s -r ## 将文件夹从大到小排序".into());
 }

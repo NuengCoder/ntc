@@ -62,4 +62,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deadlock.title".into(),
         "DEADLOCK - vault รหัสผ่านที่เข้ารหัส:".into(),
     );
+    m.insert("help.deadlock.example3".into(), "deadlock > ls ## แสดงรายการ pass-env ที่เก็บไว้ทุกรายการ".into());
+    m.insert("help.deadlock.example4".into(), "deadlock > add prod_pass \"my secret\" ## จัดเก็บหรืออัปเดตข้อมูลลับหนึ่งรายการ".into());
+    m.insert("help.deadlock.example5".into(), "deadlock > rmpw prod_pass ## ลบความลับหนึ่งรายการ".into());
+    m.insert("help.deadlock.example6".into(), "deadlock > master-pass ## เปลี่ยนรหัสผ่านหลัก".into());
+    m.insert("help.deadlock.example7".into(), "deadlock > forget ## ลบรหัสผ่านหลักออกจากร้านค้า OS".into());
 }

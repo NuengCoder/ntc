@@ -42,4 +42,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.git.title".into(), "ຄຳສັ່ງ GIT INTEGRATION:".into());
+    m.insert("help.git.note".into(), "git status, git branch ແລະ git log ແບບບໍ່ມີອາກິວເມັນໃຊ້ຮູບແບບທີ່ອ່ານງ່າຍ; ແຟລັກຈະຖືກສົ່ງຕໍ່ໄປຫາ git ຕົວຈິງ.".into());
+    m.insert("help.git.example4".into(), "git diff ## ສະແດງໃຫ້ເຫັນຄວາມແຕກຕ່າງຂອງຕົ້ນໄມ້ທີ່ເຮັດວຽກ".into());
+    m.insert("help.git.example5".into(), "git log --oneline -5 ## ຜ່ານທຸງຜ່ານໄປຫາ git".into());
+    m.insert("help.git.example6".into(), "git stash ## ຄໍາສັ່ງຍ່ອຍ git ອື່ນແລ່ນເປັນ git ປົກກະຕິ".into());
 }

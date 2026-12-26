@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.opencg.example1".into(),
         "opencg ## แก้ไข config.toml ในตัวแก้ไข".into(),
     );
+    m.insert("help.opencg.note".into(), "เหมือนกับ config open".into());
 }

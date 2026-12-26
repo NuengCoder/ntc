@@ -40,4 +40,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.care.title".into(),
         "care \u{2014} จัดการรายการที่ต้องการ (ไม่ถูกละเว้น)".into(),
     );
+    m.insert("cmd.care.show_desc".into(), "show [dir|ext|file]    แสดงรายการ care (ส่วนกลางและในเครื่อง)".into());
 }

@@ -33,6 +33,14 @@ pub(crate) fn print_ral_help_section() {
             "help.ral.example4",
             "help.ral.example5",
             "help.ral.example6",
+            "help.ral.example7",
+            "help.ral.example8",
+            "help.ral.example9",
+            "help.ral.example10",
+            "help.ral.example11",
+            "help.ral.example12",
+            "help.ral.example13",
+            "help.ral.example14",
         ],
     );
 }

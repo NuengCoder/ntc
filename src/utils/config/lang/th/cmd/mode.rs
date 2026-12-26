@@ -47,4 +47,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.mode.windows_only".into(),
         "mode เป็นคุณสมบัติเฉพาะของ Windows.".into(),
     );
+    m.insert("cmd.mode.hp_enabled".into(), "เปิดโหมดประสิทธิภาพสูงแล้ว (ระงับ git integration และวันที่เวลาในพรอมป์ชั่วคราวโดยไม่แก้ config.toml)".into());
 }

@@ -1,6 +1,6 @@
 [package]
 name = "ntc"
-version = "2.5.2"
+version = "2.5.3"
 edition = "2021"
 description = "Navigate, Toolkit, Center - A Combine of Navigation , Project Toolkit Center hub"
 authors = ["NuengCoder"]
@@ -76,7 +76,14 @@ zip = "2"
 tar = "0.4"
 flate2 = "1"
 xz2 = "0.1"
-network-interface = "2.0.5"
+# Read-only remote database drivers for `ndb` and `serve ndb`:
+# MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432), Db2 (50000).
+mysql = { version = "28", default-features = false, features = ["minimal-rust"] }
+postgres = "0.19"
+tiberius = { version = "0.13", default-features = false, features = ["tds80", "tokio", "rustls", "sql-browser-tokio"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+oracle-rs = "0.1.7"
+justybase-db2 = "0.1.0-alpha.3"
 comrak = "0.56.0"
 quick-xml = "0.42.0"
 scraper = "0.27.0"
@@ -127,6 +134,7 @@ arboard = { version = "3.4", features = ["wayland-data-control"] }
 printpdf = "0.5"
 docx-rs = "0.4"
 rust_xlsxwriter = "0.95"
+network-interface = "2.0.5"
 
 # Android/Termux specific
 [target.'cfg(target_os = "android")'.dependencies]
@@ -154,6 +162,12 @@ bindgen = { version = "0.69", default-features = false, features = ["runtime"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winres = "0.1"
+
+# `bindgen` below is declared only so its `runtime` feature unifies with
+# `pam-sys`'s build script. Nothing references it from build.rs, so Cargo 1.100+
+# reports it as an unused build-dependency; keep it and allow that lint here.
+[lints.cargo]
+unused_dependencies = "allow"
 
 [package.metadata.deb]
 maintainer = "Nueng <thilaphonneung@gmail.com>"

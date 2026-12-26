@@ -28,4 +28,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "care dir .release4 ## 为单个名称覆盖忽略规则".into(),
     );
 
+    m.insert("help.care.show".into(), "care show [dir|ext|file] ## 仅显示关照列表（全局与本地）".into());
+    m.insert("help.care.example3".into(), "care show ## 显示两个护理列表".into());
+    m.insert("help.care.example4".into(), "care ext log,tmp ## 将 .log 和 .tmp 视为受支持".into());
+    m.insert("help.care.example5".into(), "care file Makefile ## 始终包含 Makefile".into());
 }

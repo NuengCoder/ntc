@@ -59,4 +59,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("fmt.help_usage".into(), "Usage:".into());
+    m.insert("fmt.help_example11".into(), "  fmt data.tsv to xlsx -o data.xlsx   # TSV to Excel".into());
+    m.insert("fmt.help_example12".into(), "  fmt config.yaml to toml -o config.toml   # YAML to TOML".into());
 }

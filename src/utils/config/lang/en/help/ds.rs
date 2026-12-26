@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ds.example1".into(),
         "ds src ## Find directories named 'src'".into(),
     );
+    m.insert("help.ds.example2".into(), "ds src -d 3 ## Search up to 3 levels deep".into());
+    m.insert("help.ds.example3".into(), "ds test ## Partial match: test_utils etc.".into());
+    m.insert("help.ds.example4".into(), "ds test --no-fuzzy ## Exact/partial only".into());
 }

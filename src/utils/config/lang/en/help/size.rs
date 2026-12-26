@@ -66,4 +66,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.size.title".into(), "SIZE COMMAND:".into());
+    m.insert("help.size.example5".into(), "size -ie log,tmp -id node_modules,build/ ## Hide extensions and folders".into());
 }

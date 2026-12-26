@@ -52,4 +52,9 @@ pub(crate) fn fill(m: &mut HashMap<String, String>) {
         "user supow <username> on|off ## Add or remove administrator group membership".into(),
     );
     m.insert("help.user.title".into(), "USER:".into());
+    m.insert("help.user.example3".into(), "user login alice ## Verify a password with the OS".into());
+    m.insert("help.user.example4".into(), "user delete alice --purge ## Delete the account and home folder".into());
+    m.insert("help.user.example5".into(), "user supow alice on ## Add alice to administrators".into());
+    m.insert("help.user.example6".into(), "user lock alice on ## Disable logon for alice".into());
+    m.insert("help.user.example7".into(), "user migrate --dry-run ## Preview migration from users.toml".into());
 }

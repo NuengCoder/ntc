@@ -29,4 +29,7 @@ pub(crate) fn print_skill_help_section() {
     example_row("help.skill.example8");
     example_row("help.skill.example9");
     example_row("help.skill.example10");
+    example_row("help.skill.example11");
+    example_row("help.skill.example12");
+    example_row("help.skill.example13");
 }

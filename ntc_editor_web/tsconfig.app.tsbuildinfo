@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/modecontroller.ts","./src/api.ts","./src/main.tsx","./src/monacosetup.ts","./src/theme.ts","./src/types.ts","./src/vite-env.d.ts","./src/components/dialogs.tsx","./src/components/editorpane.tsx","./src/components/explorer.tsx","./src/components/tabs.tsx","./src/components/terminalpanel.tsx","./src/components/panels.tsx"],"version":"5.7.3"}

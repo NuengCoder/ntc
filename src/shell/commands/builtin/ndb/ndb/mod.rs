@@ -16,6 +16,7 @@ pub mod db;
 pub mod dbal;
 pub mod er;
 pub mod hinter;
+pub mod remote;
 pub mod render;
 
 use crate::navigator::{clear_screen, Navigator};
@@ -338,6 +339,32 @@ fn open_database(path: &Path) -> Option<Box<Database>> {
             None
         }
     }
+}
+
+/// Open a local `.db` file or a remote connection spec
+/// (`mysql://user:pass@localhost:3306/`, `user:pass@localhost:5432/`,
+/// ...). The port picks the engine when no scheme is given; an empty
+/// database/service path uses the engine default where one exists.
+fn open_target(spec: &str, cwd: &Path) -> Option<Box<Database>> {
+    let trimmed = spec.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let looks_remote = trimmed.contains("://")
+        || (trimmed.contains('@') && trimmed.contains(':'))
+        || trimmed.starts_with("localhost")
+        || trimmed.starts_with("127.")
+        || trimmed.starts_with("[::1]");
+    if looks_remote {
+        return match remote::parse_spec(trimmed).and_then(Database::open_remote) {
+            Ok(db) => Some(Box::new(db)),
+            Err(e) => {
+                print_error(&format!("{}: {}", trimmed, e));
+                None
+            }
+        };
+    }
+    resolve_db_spec(trimmed, cwd).and_then(|path| open_database(&path))
 }
 
 /// Show the table tree of a freshly opened database.
@@ -727,7 +754,7 @@ fn show_table_rows(db: &Database, table: &str, limit: usize) -> Option<LastQuery
         print_error(&t!("ndb.table_not_found", table));
         return None;
     }
-    let base = format!("SELECT * FROM {}", db::quote_ident(table));
+    let base = format!("SELECT * FROM {}", db.quote_ident(table));
     println!("{}", t!("ndb.showing_table", table).dimmed());
     run_sql(db, &base, limit)
 }
@@ -762,7 +789,10 @@ fn show_db_info(db: &Database) {
     let rows: Vec<Vec<Option<String>>> = vec![
         (t!("ndb.info_file"), db.path.display().to_string()),
         (t!("ndb.info_size"), size),
-        (t!("ndb.info_sqlite"), info.sqlite_version),
+        (
+            t!("ndb.info_engine"),
+            format!("{} {}", db.engine_label(), info.sqlite_version),
+        ),
         (t!("ndb.info_page"), info.page_size.to_string()),
         (t!("ndb.info_pages"), info.page_count.to_string()),
         (t!("ndb.info_tables"), info.tables.to_string()),
@@ -963,6 +993,7 @@ fn print_root_help() {
         "ndb.help_root_help",
         "ndb.help_root_view",
         "ndb.help_root_interface",
+        "ndb.help_connect",
         "ndb.help_root_sql",
         "ndb.help_root_er",
         "ndb.help_dbal",
@@ -996,6 +1027,7 @@ fn print_db_help() {
         "ndb.help_db_er",
         "ndb.help_dbal",
         "ndb.help_db_interface",
+        "ndb.help_connect",
         "ndb.help_db_clear",
         "ndb.help_db_exit",
     ] {
@@ -1018,12 +1050,12 @@ fn handle_root(command: &NdbCommand, cwd: &Path) -> Action {
             list_databases(cwd);
             Action::Stay
         }
-        "interface" | "use" | "open" | "in" | "i" => {
+        "interface" | "use" | "open" | "in" | "i" | "connect" => {
             let target = match command.arg() {
-                Some(spec) => resolve_db_spec(&spec, cwd),
-                None => pick_db_file(cwd),
+                Some(spec) => open_target(&spec, cwd),
+                None => pick_db_file(cwd).and_then(|path| open_database(&path)),
             };
-            match target.and_then(|path| open_database(&path)) {
+            match target {
                 Some(db) => {
                     print_db_overview(&db);
                     Action::Opened(db)
@@ -1156,12 +1188,12 @@ fn handle_db(
             cmd_generate_er(db, cwd);
             Action::Stay
         }
-        "interface" | "use" | "open" | "in" | "i" => {
+        "interface" | "use" | "open" | "in" | "i" | "connect" => {
             let target = match command.arg() {
-                Some(spec) => resolve_db_spec(&spec, cwd),
-                None => pick_db_file(cwd),
+                Some(spec) => open_target(&spec, cwd),
+                None => pick_db_file(cwd).and_then(|path| open_database(&path)),
             };
-            match target.and_then(|path| open_database(&path)) {
+            match target {
                 Some(next) => {
                     print_db_overview(&next);
                     Action::Opened(next)
@@ -1284,6 +1316,21 @@ fn read_multiline_sql(rl: &mut Editor<NdbHelper, FileHistory>) -> Option<String>
 
 /// Run the interactive `ndb` shell until the user exits it.
 pub fn run_ndb_shell(nav: &mut Navigator) -> Result<()> {
+    run_ndb_shell_with(nav, None)
+}
+
+/// Launch `ndb` with a local `.db` file or a remote loopback connection
+/// (`ntc ndb mysql://user:pass@localhost:3306/`).
+pub fn run_ndb_shell_spec(nav: &mut Navigator, spec: &str) -> Result<()> {
+    let cwd = nav.current_path().to_path_buf();
+    let initial = open_target(spec, &cwd);
+    if let Some(db) = &initial {
+        print_db_overview(db);
+    }
+    run_ndb_shell_with(nav, initial)
+}
+
+fn run_ndb_shell_with(nav: &mut Navigator, initial: Option<Box<Database>>) -> Result<()> {
     let cwd = nav.current_path().to_path_buf();
     let dir_label = nav.current_dir_name();
 
@@ -1316,7 +1363,10 @@ pub fn run_ndb_shell(nav: &mut Navigator) -> Result<()> {
     list_databases(&cwd);
     println!("{}", t!("ndb.start_hint").dimmed());
 
-    let mut state = NdbState::Root;
+    let mut state = match initial {
+        Some(db) => NdbState::Db(db),
+        None => NdbState::Root,
+    };
     let mut page: Option<LastQuery> = None;
     sync_hinter_context(&ctx, &cwd, &state);
     loop {

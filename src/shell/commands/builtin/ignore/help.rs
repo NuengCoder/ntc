@@ -8,12 +8,19 @@ use crate::shell::help::print_cr;
 pub(crate) fn print_ignore_help_section() {
     print_section(
         "help.ignore.title",
-        &["help.ignore.dir", "help.ignore.ext", "help.ignore.file"],
+        &[
+            "help.ignore.dir",
+            "help.ignore.ext",
+            "help.ignore.file",
+            "help.ignore.show",
+        ],
         &[],
         &[
             "help.ignore.example1",
             "help.ignore.example2",
             "help.ignore.example3",
+            "help.ignore.example4",
+            "help.ignore.example5",
         ],
     );
 }
@@ -31,6 +38,7 @@ pub(crate) fn print_ignore_care_help(parts: &[&str], lowers: &[String]) -> bool 
             "dir" => outln!("{} dir <name|pattern>", root),
             "ext" => outln!("{} ext <ext|pattern>", root),
             "file" => outln!("{} file <name|pattern>", root),
+            "show" => outln!("{} show [dir|ext|file]", root),
             _ => {
                 // Unknown subcommand: re-list valid choices (corrective).
                 for s in crate::shell::hinter::subcommands_for(&[parts[0]]) {

@@ -17,6 +17,8 @@ pub(crate) fn print_usrpath_help_section() {
             "help.usrpath.example1",
             "help.usrpath.example2",
             "help.usrpath.example3",
+            "help.usrpath.example4",
+            "help.usrpath.example5",
         ],
     );
 }

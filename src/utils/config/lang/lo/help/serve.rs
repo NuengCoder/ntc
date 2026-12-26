@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.xo".into(),
+        "serve xo [--online] ## XO ຫົວຂໍ້ອະວະກາດ: Simple/Complex/SComplex, bot, ຫ້ອງອອນລາຍ 2-4 ຄົນ".into(),
+    );
+
+    m.insert(
         "help.serve.git".into(),
         "serve git [ໂຟນເດີ] ## Git GUI: status, diff, stage, commit, branch, tag, stash, push/pull"
             .into(),
@@ -31,7 +36,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## ເບິ່ງ SQLite: ເລືອກຖານຂໍ້ມູນໃນໂຟນເດີນີ້, ເບິ່ງໂຄງສ້າງ/ຂໍ້ມູນ, ແຜນວາດ ER, ເລືອກ --write"
+        "serve ndb ## ເບິ່ງ SQLite ແລະຖານຂໍ້ມູນ localhost: ເລືອກຖານຂໍ້ມູນໃນໂຟນເດີນີ້ ຫຼື --connect ທາງໄກ, ເບິ່ງໂຄງສ້າງ/ຂໍ້ມູນ, ແຜນວາດ ER, ເລືອກ --write"
             .into(),
     );
 
@@ -111,6 +116,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.editor".into(),
+        "serve editor [dir] ## ເວັບແອດິໂຕຣ: ຕົວສຳຫຼວດ nfe, ແທັບ, ເທີມິນັລ, Monaco ແລະ ທຸກໂໝດ".into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
         "serve files --share ## ໄດຣຟ໌ເທິງ port ເລີ່ມຕົ້ນ ພ້ອມ QR ໃນ LAN".into(),
     );
@@ -129,4 +139,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.serve.example4".into(),
         "serve config ## ການຕັ້ງຄ່າ ແລະ port/bind ຂອງແຕ່ລະບໍລິການ".into(),
     );
+    m.insert("help.serve.nsheet".into(), "serve nsheet [ໄດເຣກະທໍລີ] [--allow-write] ## ເວັບສະເປຣດຊີດ: ເປີດ/ສ້າງ CSV/TSV/JSON/XLSX/XLS, ແກ້ໄຂ/ຈັດລຳດັບ/ກອງ/ສົ່ງອອກ (ແກ້ໄຂຕ້ອງໃຊ້ --allow-write)".into());
+    m.insert("help.serve.ndoc".into(), "serve ndoc [ໄດເຣກະທໍລີ] [--allow-write] ## ເວັບຕົວແກ້ໄຂເອກະສານ: ເປີດ/ສ້າງ DOCX/DOC/HTML/Markdown/TXT, ຈັດຮູບແບບຂໍ້ຄວາມ, ລາຍການ, ຕາຕະລາງ ແລະ ຮູບພາບ (ແກ້ໄຂຕ້ອງໃຊ້ --allow-write)".into());
+    m.insert("help.serve.nppt".into(), "serve nppt [ໄດເຣກະທໍລີ] ## ເວັບຕົວເບິ່ງການສະແດງ: ເປີດ PPTX ພ້ອມຮູບຍ່ອຍ, ຊູມ ແລະ ການສະແດງ (ອ່ານຢ່າງດຽວ)".into());
+    m.insert("help.serve.example5".into(), "serve http-server ./dist ## ເຄື່ອງແມ່ຂ່າຍໄຟລ໌ຄົງທີ່ສໍາລັບ dist".into());
+    m.insert("help.serve.example6".into(), "serve nsheet . --allow-write ## ສະເປຣດຊີດທີ່ສາມາດແກ້ໄຂໄດ້ UI".into());
+    m.insert("help.serve.example7".into(), "serve ndoc . --allow-write ## ບັນນາທິການເອກະສານ UI".into());
+    m.insert("help.serve.example8".into(), "serve ndb --write ## ຕົວທ່ອງເວັບຖານຂໍ້ມູນທີ່ມີການຂຽນ".into());
+    m.insert("help.serve.example9".into(), "serve editor . ## ບັນນາທິການເວັບສໍາລັບໂຟນເດີນີ້".into());
+    m.insert("help.serve.example10".into(), "serve mdview docs ## ຕົວເບິ່ງ Markdown".into());
+    m.insert("help.serve.example11".into(), "serve theme ## ຕົວຢ່າງຫົວຂໍ້ ແລະບັນນາທິການ".into());
+    m.insert("help.serve.example12".into(), "serve arc ## ຕົວທ່ອງແຟ້ມຈັດເກັບ".into());
+    m.insert("help.serve.example13".into(), "serve nppt . ## ຜູ້ຊົມການນໍາສະເຫນີ".into());
+    m.insert("help.serve.example14".into(), "serve <service> help ## ທຸງເຕັມແລະຕົວຢ່າງສໍາລັບການບໍລິການຫນຶ່ງ".into());
 }

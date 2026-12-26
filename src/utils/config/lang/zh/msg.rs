@@ -287,6 +287,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.showcg.label_serve_chess".into(),
         "Serve 象棋服务：".into(),
     );
+    m.insert("msg.showcg.label_serve_xo".into(), "Serve xo:".into());
+    m.insert("msg.showcg.label_serve_ndoc".into(), "Serve ndoc：".into());
+    m.insert("msg.showcg.label_serve_nppt".into(), "Serve nppt：".into());
 
     m.insert("msg.showcg.label_serve_git".into(), "Serve git：".into());
 
@@ -555,4 +558,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.showcg.label_serve_network".into(),
         "服务 network：".into(),
     );
+
+    m.insert(
+        "msg.showcg.label_serve_editor".into(),
+        "服务 editor：".into(),
+    );
+    m.insert("msg.setDT.status".into(), "提示符日期时间为：{}".into());
+    m.insert("msg.setDT.on".into(), "已启用提示符日期时间。".into());
+    m.insert("msg.setDT.off".into(), "已关闭提示符日期时间。".into());
+    m.insert("msg.setDT.error".into(), "用法：config datetime ON|OFF".into());
+    m.insert("msg.setCS.status".into(), "提示符光标符号：{}（{}）".into());
+    m.insert("msg.setCS.set".into(), "已设置提示符光标符号：{}（{}）".into());
+    m.insert("msg.setCS.error".into(), "用法：config curzor_symbol <1-6>（1=> 2=$ 3=% 4=# 5=:! 6=@）".into());
 }

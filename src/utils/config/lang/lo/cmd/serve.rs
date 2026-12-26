@@ -248,6 +248,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "cmd.serve.services_row_xo".into(),
+        "  xo            XO ຫົວຂໍ້ອະວະກາດ (ຕິກແຕັກໂຕ): Simple/Complex/SComplex, bot, ຫ້ອງອອນລາຍ 2-4 ຄົນ".into(),
+    );
+
+    m.insert(
         "cmd.serve.services_row_git".into(),
         "  git           Git GUI: status, diff, stage, commit, branch, tag, stash, push/pull"
             .into(),
@@ -290,7 +295,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_example_ndb".into(),
-        "  serve ndb --write".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/".into(),
     );
 
     m.insert(
@@ -366,6 +371,38 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.example_chess_online".into(),
         "  serve chess --online -b 0.0.0.0 --share  ໝາກຮຸກອອນລາຍຜ່ານ LAN ພ້ອມ QR".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_no_auth".into(),
+        "`serve xo` ບໍ່ຮັບ --auth (ເຊີເວີເກມບໍ່ມີການເຂົ້າສູ່ລະບົບ)".into(),
+    );
+
+    m.insert("cmd.serve.xo_serving".into(), "ເຊີເວີ XO ຢູ່".into());
+
+    m.insert(
+        "cmd.serve.xo_title".into(),
+        "XO (Simple / Complex / SComplex)".into(),
+    );
+
+    m.insert(
+        "cmd.serve.xo_usage".into(),
+        "serve xo [--port 8000] [--online] [options]".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_default".into(),
+        "  serve xo              XO ຢູ່ພອດເລີ່ມຕົ້ນຂອງ xo".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_port".into(),
+        "  serve xo --port 9000  XO ຢູ່ພອດ 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.example_xo_online".into(),
+        "  serve xo --online -b 0.0.0.0 --share  XO ອອນລາຍຜ່ານ LAN ພ້ອມ QR".into(),
     );
 
     m.insert(
@@ -472,14 +509,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.services_row_ndb".into(),
-        "  ndb           ເບິ່ງ SQLite: ເລືອກຖານຂໍ້ມູນໃນໂຟນເດີ, ເບິ່ງໂຄງສ້າງ, ເລືອກ --write".into(),
+        "  ndb           ເບິ່ງ SQLite ແລະຖານຂໍ້ມູນ localhost: ເບິ່ງໂຟນເດີນີ້ ແລະເຊື່ອມຕໍ່ດ້ວຍ --connect, ເລືອກ --write".into(),
     );
 
     m.insert("cmd.serve.ndb_title".into(), "ເບິ່ງຖານຂໍ້ມູນ".into());
 
     m.insert(
         "cmd.serve.ndb_usage".into(),
-        "serve ndb [--port 8000] [--bind ທີ່ຢູ່] [--auth user:pass] [--write]".into(),
+        "serve ndb [--port 8000] [--bind ທີ່ຢູ່] [--auth user:pass] [--write] [--connect <url>]".into(),
     );
 
     m.insert(
@@ -495,6 +532,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_help_write".into(),
         "  --write               ອະນຸຍາດ INSERT/UPDATE/DELETE/REPLACE; ຈະສ້າງສຳເນົາ <ຊື່>.bak.<ເວລາ> ກ່ອນການຂຽນຄັ້ງທຳອິດ".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_help_connect".into(),
+        "  --connect <url>       ເພີ່ມຖານຂໍ້ມູນ localhost ແບບອ່ານເທົ່ານັ້ນ: mysql://root:123456@localhost:3306/ (ພອດ 3306/1433/1521/5432/50000; ຊື່ຖານຂໍ້ມູນ/ບໍລິການບໍ່ບັງຄັບ; ໃຊ້ຊ້ຳໄດ້)".into(),
     );
 
     m.insert(
@@ -519,7 +561,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "cmd.serve.ndb_no_db".into(),
-        "ບໍ່ພົບຖານຂໍ້ມູນ SQLite ທີ່ອ່ານໄດ້ໃນ {} - ຄັດລອກໄຟລ໌ .db, .sqlite ຫຼື .sqlite3 ໄປໄວ້ທີ່ນັ້ນ".into(),
+        "ບໍ່ພົບຖານຂໍ້ມູນ SQLite ທີ່ອ່ານໄດ້ໃນ {} - ຄັດລອກໄຟລ໌ .db, .sqlite ຫຼື .sqlite3 ໄປໄວ້ທີ່ນັ້ນ ຫຼືເພີ່ມການເຊື່ອມຕໍ່ທາງໄກດ້ວຍ --connect".into(),
     );
 
     m.insert(
@@ -535,6 +577,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "cmd.serve.ndb_example".into(),
         "  serve ndb --port 9000  ສະແດງຖານຂໍ້ມູນໃນໂຟນເດີນີ້ທີ່ພອດ 9000".into(),
+    );
+
+    m.insert(
+        "cmd.serve.ndb_example_connect".into(),
+        "  serve ndb --connect mysql://root:123456@localhost:3306/  ເພີ່ມຖານຂໍ້ມູນ MySQL ເທິງ localhost ແບບອ່ານເທົ່ານັ້ນ".into(),
     );
 
     m.insert(
@@ -1415,4 +1462,189 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.serve.services_row_ran".into(),
         "  ran           ແດຊບອດວຽກ: ເບິ່ງເປົ້າໝາຍ NTCRANFILE, ການຂຶ້ນກັບ ແລະ ແຜນ dry-run".into(),
     );
+
+    m.insert(
+        "cmd.serve.services_row_editor".into(),
+        "  editor        ເວັບແອດິໂຕຣ: ຕົວສຳຫຼວດ nfe, ແທັບ, ເທີມິນັລ, Monaco ແລະ ທຸກໂໝດ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_title".into(),
+        "ເວັບແອດິໂຕຣ (React + Monaco + ເທີມິນັລ)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_usage".into(),
+        "serve editor [workspace] [--port 48765] [--bind 127.0.0.1] [--auth user:pass]".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_port".into(),
+        "  --port, -p <port>     ພອດທີ່ຟັງ (ຄ່າເລີ່ມຕົ້ນ: 48765)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_bind".into(),
+        "  --bind, -b <addr>     ທີ່ຢູ່ຜູກ (ຄ່າເລີ່ມຕົ້ນ: 127.0.0.1)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_help_auth".into(),
+        "  --auth <user:pass>    ຕ້ອງເຂົ້າລະບົບ (Basic + ຄຸກກີເຊສຊັນ)".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_example".into(),
+        "  serve editor            ເປີດເວັບແອດິໂຕຣໃນໂຟນເດີປັດຈຸບັນ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_serving".into(),
+        "ເວັບແອດິໂຕຣຢູ່ທີ່ {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_off".into(),
+        "ຜູກກັບທີ່ຢູ່ທີ່ບໍ່ແມ່ນ loopback: ປິດການຂຽນໄຟລ໌, ເທີມິນັລ ແລະການຮັນຄຳສັ່ງ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_local_only".into(),
+        "ປະຕິເສດ: ການກະທຳນີ້ຕ້ອງໃຊ້ loopback ເທົ່ານັ້ນ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_auth_invalid".into(),
+        "ຄ່າ --auth ບໍ່ຖືກຕ້ອງ ຕ້ອງເປັນ user:pass".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_origin".into(),
+        "ປະຕິເສດຄຳຂໍຂ້າມຕົ້ນທາງ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_not_found".into(),
+        "ບໍ່ພົບ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_bad_request".into(),
+        "ຄຳຂໍບໍ່ຖືກຕ້ອງ: {}".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_path_outside".into(),
+        "ເສັ້ນທາງຢູ່ນອກໂຟນເດີເຮັດວຽກ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_too_large".into(),
+        "ໄຟລ໌ໃຫຍ່ເກີນໄປສຳລັບເວັບແອດິໂຕຣ".into(),
+    );
+    m.insert(
+        "cmd.serve.editor_write_failed".into(),
+        "ຂຽນບໍ່ສຳເລັດ: {}".into(),
+    );
+    m.insert("cmd.serve.services_row_nsheet".into(), "  nsheet        ເວັບສະເປຣດຊີດ: ເປີດ/ສ້າງ CSV/TSV/JSON/XLSX/XLS (ແກ້ໄຂຕ້ອງໃຊ້ --allow-write)".into());
+    m.insert("cmd.serve.nsheet_no_auth".into(), "`serve nsheet` ບໍ່ຮັບ --auth".into());
+    m.insert("cmd.serve.nsheet_serving".into(), "ເຊີເວີສະເປຣດຊີດຢູ່ {} ({})".into());
+    m.insert("cmd.serve.nsheet_title".into(), "ສະເປຣດຊີດ (ເວັບ UI)".into());
+    m.insert("cmd.serve.nsheet_usage".into(), "serve nsheet [ໄດເຣກະທໍລີ] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.nsheet_no_dir".into(), "ບໍ່ພົບໄດເຣກະທໍລີ '{}'".into());
+    m.insert("cmd.serve.example_nsheet_default".into(), "  serve nsheet              ສະເປຣດຊີດຢູ່ພອດເລີ່ມຕົ້ນຂອງ nsheet".into());
+    m.insert("cmd.serve.example_nsheet_port".into(), "  serve nsheet --port 9000  ສະເປຣດຊີດຢູ່ພອດ 9000".into());
+    m.insert("cmd.serve.example_nsheet_dir".into(), "  serve nsheet ./data       ເປີດຊີດຈາກ ./data".into());
+    m.insert("cmd.serve.nsheet_help_allow_write".into(), "  --allow-write         ອະນຸຍາດສ້າງ, ແກ້ໄຂ ແລະ ບັນທຶກໄຟລ໌ CSV/TSV/JSON/XLSX/XLS (ປິດໂດຍຄ່າເລີ່ມຕົ້ນ)".into());
+    m.insert("cmd.serve.example_nsheet_write".into(), "  serve nsheet --allow-write  ອະນຸຍາດສ້າງ/ແກ້ໄຂ ແລະ ບັນທຶກ CSV, TSV, JSON, XLSX ແລະ XLS".into());
+    m.insert("cmd.serve.services_row_ndoc".into(), "  ndoc          ເວັບເອກະສານ: ເປີດ/ສ້າງ DOCX/DOC/HTML/Markdown/TXT, ແກ້ໄຂ ແລະ ບັນທຶກ (ແກ້ໄຂຕ້ອງໃຊ້ --allow-write)".into());
+    m.insert("cmd.serve.services_row_nppt".into(), "  nppt          ເວັບເບິ່ງສະໄລ PowerPoint: ເປີດ PPTX, ຮູບຍ່ອຍ ແລະ ການສະແດງ (ອ່ານຢ່າງດຽວ)".into());
+    m.insert("cmd.serve.ndoc_no_auth".into(), "`serve ndoc` ບໍ່ຮັບ --auth".into());
+    m.insert("cmd.serve.ndoc_serving".into(), "ເຊີເວີເອກະສານຢູ່ {}".into());
+    m.insert("cmd.serve.ndoc_title".into(), "ຕົວແກ້ໄຂເອກະສານ (ເວັບ UI)".into());
+    m.insert("cmd.serve.ndoc_usage".into(), "serve ndoc [ໄດເຣກະທໍລີ] [--port 8000] [--allow-write] [options]".into());
+    m.insert("cmd.serve.ndoc_no_dir".into(), "ບໍ່ພົບໄດເຣກະທໍລີ '{}'".into());
+    m.insert("cmd.serve.example_ndoc_default".into(), "  serve ndoc              ຕົວແກ້ໄຂເອກະສານຢູ່ພອດເລີ່ມຕົ້ນຂອງ ndoc".into());
+    m.insert("cmd.serve.example_ndoc_port".into(), "  serve ndoc --port 9000  ຕົວແກ້ໄຂເອກະສານຢູ່ພອດ 9000".into());
+    m.insert("cmd.serve.example_ndoc_dir".into(), "  serve ndoc ./docs        ເປີດເອກະສານຈາກ ./docs".into());
+    m.insert("cmd.serve.nppt_no_auth".into(), "`serve nppt` ບໍ່ຮັບ --auth".into());
+    m.insert("cmd.serve.nppt_help_allow_write".into(), "  --allow-write         ອະນຸຍາດແກ້ໄຂສະໄລ ແລະ ບັນທຶກກັບໄປຍັງໄຟລ໌ PPTX (ປິດເປັນຄ່າເລີ່ມຕົ້ນ)".into());
+    m.insert("cmd.serve.nppt_serving".into(), "ເຊີເວີການສະແດງຢູ່ {}".into());
+    m.insert("cmd.serve.nppt_title".into(), "ຕົວເບິ່ງການສະແດງ (ເວັບ UI)".into());
+    m.insert("cmd.serve.nppt_usage".into(), "serve nppt [ໄດເຣກະທໍລີ] [--port 8000] [options]".into());
+    m.insert("cmd.serve.nppt_no_dir".into(), "ບໍ່ພົບໄດເຣກະທໍລີ '{}'".into());
+    m.insert("cmd.serve.example_nppt_default".into(), "  serve nppt              ຕົວເບິ່ງການສະແດງຢູ່ພອດເລີ່ມຕົ້ນຂອງ nppt".into());
+    m.insert("cmd.serve.example_nppt_port".into(), "  serve nppt --port 9000  ຕົວເບິ່ງການສະແດງຢູ່ພອດ 9000".into());
+    m.insert("cmd.serve.example_nppt_dir".into(), "  serve nppt ./slides      ເປີດການສະແດງຈາກ ./slides".into());
+    m.insert("cmd.serve.ndoc_help_allow_write".into(), "  --allow-write         ອະນຸຍາດສ້າງ, ແກ້ໄຂ ແລະ ບັນທຶກໄຟລ໌ DOCX/HTML/Markdown/TXT (ປິດໂດຍຄ່າເລີ່ມຕົ້ນ)".into());
+    m.insert("cmd.serve.example_ndoc_write".into(), "  serve ndoc --allow-write  ອະນຸຍາດສ້າງ/ແກ້ໄຂ ແລະ ບັນທຶກ DOCX, HTML, Markdown ແລະ TXT".into());
+    m.insert("cmd.serve.ndoc_msg_path_required".into(), "ຕ້ອງລະບຸເສັ້ນທາງ".into());
+    m.insert("cmd.serve.ndoc_msg_path_not_allowed".into(), "ບໍ່ອະນຸຍາດເສັ້ນທາງນີ້".into());
+    m.insert("cmd.serve.ndoc_msg_not_found".into(), "ບໍ່ພົບໄຟລ໌ນັ້ນໃນໂຟນເດີທີ່ໃຫ້ບໍລິການ".into());
+    m.insert("cmd.serve.ndoc_msg_open_only".into(), "ເປີດໄດ້ສະເພາະໄຟລ໌ DOCX, DOC, HTML, Markdown ຫຼື TXT ເທົ່ານັ້ນ".into());
+    m.insert("cmd.serve.ndoc_msg_create_disabled".into(), "ການສ້າງໄຟລ໌ຖືກປິດ ເລີ່ມ `serve ndoc` ໃໝ່ດ້ວຍ --allow-write ເພື່ອສ້າງເອກະສານ".into());
+    m.insert("cmd.serve.ndoc_msg_bad_json".into(), "ເນື້ອຫາ JSON ບໍ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_name_required".into(), "ຕ້ອງລະບຸຊື່ໄຟລ໌".into());
+    m.insert("cmd.serve.ndoc_msg_name_not_allowed".into(), "ບໍ່ອະນຸຍາດຊື່ໄຟລ໌ນີ້".into());
+    m.insert("cmd.serve.ndoc_msg_create_only".into(), "ສ້າງໄດ້ສະເພາະໄຟລ໌ DOCX, DOC, HTML, Markdown ຫຼື TXT ເທົ່ານັ້ນ".into());
+    m.insert("cmd.serve.ndoc_msg_exists".into(), "ມີໄຟລ໌ຊື່ນີ້ແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_msg_save_disabled".into(), "ການບັນທຶກຖືກປິດ ເລີ່ມ `serve ndoc` ໃໝ່ດ້ວຍ --allow-write ເພື່ອບັນທຶກການປ່ຽນແປງ".into());
+    m.insert("cmd.serve.ndoc_msg_save_only".into(), "ບັນທຶກໄດ້ສະເພາະໄຟລ໌ DOCX, HTML, Markdown ແລະ TXT ເທົ່ານັ້ນ".into());
+    m.insert("cmd.serve.ndoc_msg_doc_required".into(), "ຕ້ອງລະບຸ doc".into());
+    m.insert("cmd.serve.ndoc_msg_invalid_doc".into(), "ຂໍ້ມູນເອກະສານບໍ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_payload_too_large".into(), "ຂໍ້ມູນມີຂະໜາດໃຫຍ່ເກີນໄປ".into());
+    m.insert("cmd.serve.ndoc_msg_bad_request".into(), "ຄຳຂໍບໍ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_unknown_endpoint".into(), "ບໍ່ພົບປາຍທາງ ndoc ນີ້".into());
+    m.insert("cmd.serve.ndoc_msg_write_failed".into(), "ຂຽນບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_read_failed".into(), "ອ່ານໄຟລ໌ບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_asset_unsupported".into(), "ຮູບພາບ '{}' ມີຊະນິດ '{}' ທີ່ບໍ່ຮອງຮັບ ໃຊ້ໄດ້ສະເພາະ PNG, JPEG ຫຼື GIF ເທົ່ານັ້ນ".into());
+    m.insert("cmd.serve.ndoc_msg_asset_no_data".into(), "ຮູບພາບ '{}' ບໍ່ມີຂໍ້ມູນຮູບ".into());
+    m.insert("cmd.serve.ndoc_msg_asset_too_large".into(), "ຮູບພາບ '{}' ມີຂະໜາດໃຫຍ່ກວ່າ 10 MB".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_base64".into(), "ຮູບພາບ '{}' ມີຂໍ້ມູນ base64 ບໍ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_asset_bad_data".into(), "ຮູບພາບ '{}' ບໍ່ແມ່ນຂໍ້ມູນ PNG, JPEG ຫຼື GIF ທີ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_assets_total".into(), "ຮູບພາບໃນເອກະສານມີຂະໜາດລວມເກີນຂີດຈຳກັດ 64 MB".into());
+    m.insert("cmd.serve.ndoc_msg_docx_open_failed".into(), "ເປີດ DOCX ບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_invalid".into(), "ໄຟລ໌ DOCX ບໍ່ຖືກຕ້ອງ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_document".into(), "ໄຟລ໌ DOCX ບໍ່ຖືກຕ້ອງ: ບໍ່ພົບ word/document.xml".into());
+    m.insert("cmd.serve.ndoc_msg_docx_bad_xml".into(), "XML ເອກະສານ DOCX ບໍ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_msg_docx_missing_body".into(), "ໄຟລ໌ DOCX ບໍ່ຖືກຕ້ອງ: ບໍ່ພົບເນື້ອຫາເອກະສານ".into());
+    m.insert("cmd.serve.ndoc_msg_docx_xml_parse".into(), "ຂໍ້ຜິດພາດການແຍກວິເຄາະ XML: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_write".into(), "ຂຽນ ZIP ບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_msg_docx_zip_finish".into(), "ປິດ ZIP ບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_warn_image_format".into(), "ຮູບພາບ '{}' ເປັນຮູບແບບທີ່ບໍ່ຮອງຮັບ (ໃຊ້ PNG, JPEG ຫຼື GIF) ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_image_size".into(), "ຮູບພາບ '{}' ມີຂະໜາດໃຫຍ່ກວ່າ 10 MB ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_image_invalid".into(), "ຮູບພາບ '{}' ບໍ່ແມ່ນຂໍ້ມູນ PNG, JPEG ຫຼື GIF ທີ່ຖືກຕ້ອງ ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_docx_features".into(), "ຄຸນສົມບັດ Word ບາງຢ່າງ (ສ່ວນຫົວ ສ່ວນທ້າຍ ຄຳເຫັນ ການຕິດຕາມການແກ້ໄຂ ຟິນ ຫຼື ອອບເຈັກ) ບໍ່ຖືກສະແດງ ແລະ ຈະຖືກລະຖິ້ມເມື່ອບັນທຶກ".into());
+    m.insert("cmd.serve.ndoc_warn_image_no_asset".into(), "ຮູບພາບ '{}' ບໍ່ມີຂໍ້ມູນແອດເຊັດທີ່ໃຊ້ໄດ້ ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_html_missing_image".into(), "ຮູບພາບ '{}' ຫາຍໄປ ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_html_invalid_image".into(), "ຮູບພາບຝັງຕົວບໍ່ຖືກຕ້ອງ ໃຫຍ່ກວ່າ 10 MB ຫຼື ບໍ່ແມ່ນ PNG/JPEG/GIF ແລະ ຖືກຂ້າມ".into());
+    m.insert("cmd.serve.ndoc_warn_external_image".into(), "ບໍ່ໂຫຼດ URL ຮູບພາບພາຍນອກ ຮອງຮັບສະເພາະຮູບພາບແບບຝັງຂໍ້ມູນເທົ່ານັ້ນ".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_family".into(), "Markdown ຕັດຟອນອອກ ບໍ່ໄດ້ບັນທຶກ".into());
+    m.insert("cmd.serve.ndoc_warn_md_font_size".into(), "Markdown ຕັດຂະໜາດຕົວອັກສອນອອກ ບໍ່ໄດ້ບັນທຶກ".into());
+    m.insert("cmd.serve.ndoc_warn_md_color".into(), "Markdown ຕັດສີຂໍ້ຄວາມ ແລະ ໄຮລາຍອອກ ບໍ່ໄດ້ບັນທຶກ".into());
+    m.insert("cmd.serve.ndoc_warn_md_underline".into(), "Markdown ຕັດຮູບແບບຂີດກົ້ນ/ຂີດຂ້າອອກ".into());
+    m.insert("cmd.serve.ndoc_warn_md_align".into(), "Markdown ຕັດການຈັດວາງຍໍ່ໜ້າອອກ ບໍ່ໄດ້ບັນທຶກ".into());
+    m.insert("cmd.serve.ndoc_warn_md_images".into(), "Markdown ຕັດຮູບພາບອອກ ເພີ່ມຮູບພາບຄືນຫຼັງບັນທຶກເປັນ DOCX ຫຼື HTML".into());
+    m.insert("cmd.serve.ndoc_warn_md_external_image".into(), "ຮູບພາບ Markdown ຕ້ອງເປັນ data URL ທີ່ຝັງຂໍ້ມູນ ບໍ່ໂຫຼດລິ້ງຮູບພາບພາຍນອກ".into());
+    m.insert("cmd.serve.ndoc_warn_txt_plain".into(), "TXT ບັນທຶກສະເພາະຂໍ້ຄວາມທຳມະດາ ຮູບແບບ ລາຍການ ຕາຕະລາງ ແລະ ຮູບພາບຈະຖືກຫຍໍ້ ຫຼື ຕັດອອກ".into());
+    m.insert("cmd.serve.ndoc_ui_loading".into(), "ກຳລັງໂຫຼດ {}…".into());
+    m.insert("cmd.serve.ndoc_ui_loaded".into(), "ໂຫຼດ {} ແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_load_failed".into(), "ໂຫຼດບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving".into(), "ກຳລັງບັນທຶກ…".into());
+    m.insert("cmd.serve.ndoc_ui_saved".into(), "ບັນທຶກ {} ແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_save_failed".into(), "ບັນທຶກບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_saving_needs_write".into(), "ການບັນທຶກຕ້ອງໃຊ້ --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_created".into(), "ສ້າງ {} ແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_create_failed".into(), "ສ້າງບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_read_only_new".into(), "ອ່ານເທົ່ານັ້ນ: ເລີ່ມ serve ndoc ໃໝ່ດ້ວຍ --allow-write".into());
+    m.insert("cmd.serve.ndoc_ui_name_required".into(), "ປ້ອນຊື່ໄຟລ໌ກ່ອນ".into());
+    m.insert("cmd.serve.ndoc_ui_no_files".into(), "ບໍ່ມີໄຟລ໌ DOCX, DOC, HTML, Markdown ຫຼື TXT ໃນໂຟນເດີນີ້".into());
+    m.insert("cmd.serve.ndoc_ui_list_failed".into(), "ສະແດງລາຍການໄຟລ໌ບໍ່ສຳເລັດ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_folder".into(), "ໂຟນເດີ: {}".into());
+    m.insert("cmd.serve.ndoc_ui_image_type_only".into(), "ໃຊ້ໄດ້ສະເພາະຮູບພາບ PNG, JPEG ຫຼື GIF".into());
+    m.insert("cmd.serve.ndoc_ui_image_too_large".into(), "ຮູບພາບມີຂະໜາດໃຫຍ່ກວ່າ 10 MB".into());
+    m.insert("cmd.serve.ndoc_ui_images_total_limit".into(), "ຮູບພາບໃນເອກະສານຈະເກີນຂີດຈຳກັດລວມ 64 MB".into());
+    m.insert("cmd.serve.ndoc_ui_image_read_failed".into(), "ອ່ານຮູບພາບບໍ່ສຳເລັດ".into());
+    m.insert("cmd.serve.ndoc_ui_image_invalid".into(), "ບໍ່ແມ່ນຮູບພາບ PNG, JPEG ຫຼື GIF ທີ່ຖືກຕ້ອງ".into());
+    m.insert("cmd.serve.ndoc_ui_image_load_failed".into(), "ໂຫຼດຮູບພາບບໍ່ສຳເລັດ".into());
+    m.insert("cmd.serve.ndoc_ui_image_file_read_failed".into(), "ອ່ານໄຟລ໌ຮູບພາບບໍ່ສຳເລັດ".into());
+    m.insert("cmd.serve.ndoc_ui_image_inserted".into(), "ແຊກຮູບພາບແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_image_replaced".into(), "ປ່ຽນຮູບພາບແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_image_updated".into(), "ອັບເດດຮູບພາບແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_unsaved_confirm".into(), "ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ ເປີດເອກະສານອື່ນບໍ?".into());
+    m.insert("cmd.serve.ndoc_ui_click_in_document".into(), "ຄລິກໃນເອກະສານກ່ອນ".into());
+    m.insert("cmd.serve.ndoc_ui_place_cursor".into(), "ວາງເຄີເຊີໃນຍໍ່ໜ້າກ່ອນ".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_undo".into(), "ບໍ່ມີຫຍັງໃຫ້ຍົກເລີກ".into());
+    m.insert("cmd.serve.ndoc_ui_nothing_redo".into(), "ບໍ່ມີຫຍັງໃຫ້ເຮັດຊ້ຳ".into());
+    m.insert("cmd.serve.ndoc_ui_undo".into(), "ຍົກເລີກ".into());
+    m.insert("cmd.serve.ndoc_ui_redo".into(), "ເຮັດຊ້ຳ".into());
+    m.insert("cmd.serve.ndoc_ui_page_layout_updated".into(), "ອັບເດດຮູບແບບໜ້າແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_ui_column_width_updated".into(), "ອັບເດດຄວາມກວ້າງຄໍລຳແລ້ວ".into());
+    m.insert("cmd.serve.ndoc_warn_doc_legacy".into(), ".doc ແບບເກົ່າ: ອ່ານພຽງຂໍ້ຄວາມ ແລະ ຮູບແບບພື້ນຖານ; ຄຸນສົມບັດ Word ທີ່ຊັບຊ້ອນຈະຖືກຕັດຖິ້ມ".into());
+    m.insert("cmd.serve.ndoc_warn_doc_images".into(), "ການບັນທຶກເປັນ .doc ແບບເກົ່າຈະຕັດຮູບພາບທີ່ຝັງໄວ້ອອກ".into());
 }

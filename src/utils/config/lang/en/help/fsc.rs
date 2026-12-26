@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fsc.example1".into(),
         "fsc config ## Find a matching file and display it".into(),
     );
+    m.insert("help.fsc.example2".into(), "fsc main.rs -d 3 ## Search and display a match".into());
+    m.insert("help.fsc.example3".into(), "fsc main --no-fuzzy ## Exact/partial only".into());
 }

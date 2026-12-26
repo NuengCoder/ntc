@@ -27,4 +27,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.care.example2".into(),
         "care dir .release4 ## ຂ້າມກົດການ ignore ສຳລັບຊື່ໜຶ່ງ".into(),
     );
+    m.insert("help.care.show".into(), "care show [dir|ext|file] ## ສະແດງສະເພາະລາຍການ care (ສ່ວນກາງ ແລະ ໃນເຄື່ອງ)".into());
+    m.insert("help.care.example3".into(), "care show ## ສະແດງລາຍການການດູແລທັງສອງ".into());
+    m.insert("help.care.example4".into(), "care ext log,tmp ## ປະຕິບັດ .log ແລະ .tmp ຕາມທີ່ຮອງຮັບ".into());
+    m.insert("help.care.example5".into(), "care file Makefile ## ສະເຫມີປະກອບມີ Makefile".into());
 }

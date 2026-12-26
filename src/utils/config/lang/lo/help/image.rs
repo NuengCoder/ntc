@@ -47,4 +47,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.image.title".into(), "ຄຳສັ່ງ IMAGE:".into());
+    m.insert("help.image.example3".into(), "image ## ເລືອກຮູບໃນໂຟນເດີປັດຈຸບັນແລະສະແດງມັນ".into());
+    m.insert("help.image.example4".into(), "image add *.png ## ສຳເນົາຮູບພາບທີ່ກົງກັນຢູ່ທີ່ນີ້".into());
+    m.insert("help.image.example5".into(), "image add @web/logo.png ## ສຳເນົາຈາກຈຸດບັນທຶກ".into());
 }

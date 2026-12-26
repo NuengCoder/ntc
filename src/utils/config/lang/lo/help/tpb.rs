@@ -19,4 +19,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tpb.example1".into(), "tpb ## ກັບໄປຕຳແໜ່ງກ່ອນໜ້າ".into());
+    m.insert("help.tpb.note".into(), "tp jump, cd to ແລະການກະໂດດດ້ວຍ @name ທັງໝົດຈະຖືກເພີ່ມໃສ່ປະຫວັດນີ້.".into());
+    m.insert("help.tpb.example2".into(), "tpb history ## ສະແດງປະຫວັດການນໍາທາງ teleport".into());
+    m.insert("help.tpb.example3".into(), "tpb clear ## ລ້າງປະຫວັດ teleport".into());
 }

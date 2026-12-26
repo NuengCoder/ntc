@@ -225,4 +225,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off แสดงบรรทัด [n] Executing: หรือไม่".into(),
     );
+    m.insert("scr.exec_interp".into(), "{} กำลังรัน {}".into());
+    m.insert("scr.exec_exit".into(), "{} ออกด้วยรหัส {}".into());
+    m.insert("scr.unsupported_platform".into(), "scr: {} รันได้เฉพาะบน Windows".into());
+    m.insert("scr.unsupported_type".into(), "scr: ปฏิเสธการรัน '{}' (รองรับเฉพาะ .ntc, .sh, .zsh, .cmd และ .ps1)".into());
+    m.insert("scr.interpreter_missing".into(), "scr: ไม่พบตัวแปล '{}'".into());
+    m.insert("scr.help_run".into(), "scr [-c|--continue] <file.ntc|file.sh|file.zsh|file.cmd|file.ps1> [args...] ## รันสคริปต์ ntc หรือส่ง .sh/.zsh/.cmd/.ps1 ให้ bash/zsh/cmd/PowerShell".into());
 }

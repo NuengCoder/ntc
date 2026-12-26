@@ -65,4 +65,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.plugin.example4".into(),
         "gs TODO | plugin com.example.hello filter ## ຄຳສັ່ງປລັກອິນອ່ານຂໍ້ຄວາມຈາກທໍ່ໄດ້".into(),
     );
+    m.insert("help.plugin.example5".into(), "plugin list ## ສະແດງປລັກອິນທີ່ຕິດຕັ້ງ ແລະສະຖານະ".into());
+    m.insert("help.plugin.example6".into(), "plugin info com.example.hello ## ສະແດງ manifest, ເສັ້ນທາງ ແລະສະຖານະຄວາມໄວ້ວາງໃຈ".into());
+    m.insert("help.plugin.example7".into(), "plugin install https://example.com/plugin.git --sha256 <hash> ## ຢືນຢັນ hash".into());
+    m.insert("help.plugin.example8".into(), "plugin enable com.example.hello ## ເປີດໃຊ້ປລັກອິນທີ່ເຊື່ອຖືໄດ້".into());
+    m.insert("help.plugin.example9".into(), "plugin disable com.example.hello ## ປິດການໃຊ້ງານໂດຍບໍ່ລືມຄວາມໄວ້ວາງໃຈ".into());
+    m.insert("help.plugin.example10".into(), "plugin untrust com.example.hello ## ລືມຄວາມໄວ້ວາງໃຈແລະປິດການໃຊ້ງານ".into());
+    m.insert("help.plugin.example11".into(), "plugin remove com.example.hello ## ລຶບ plugin ແລະບັນທຶກຄວາມໄວ້ວາງໃຈ".into());
 }

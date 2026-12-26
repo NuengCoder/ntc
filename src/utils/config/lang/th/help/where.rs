@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.where.example2".into(),
         "where git ## แสดง git ตัวแรกใน PATH (-a แสดงทั้งหมด)".into(),
     );
+    m.insert("help.where.example3".into(), "where ## แสดงเส้นทางปฏิบัติการ ntc".into());
+    m.insert("help.where.example4".into(), "where -a git ## แสดงทุกการจับคู่คอมไพล์บน PATH".into());
 }

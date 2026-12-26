@@ -94,11 +94,16 @@ if not "%ARM64RSP: =%"=="%ARM64RSP%" (
 >> "%ARM64RSP%" echo /LIBPATH:"%WindowsSdkDir%lib\%WindowsSDKVersion%ucrt\arm64"
 >> "%ARM64RSP%" echo /LIBPATH:"%WindowsSdkDir%lib\%WindowsSDKVersion%um\arm64"
 
-rem Pin the C compiler to the selected toolset's ARM64 cl: cc would
-rem otherwise pick the
-rem newest toolset (no ARM64 compiler there) and silently emit x64 objects
-rem ("machine type x64 conflicts with arm64" at link).
-set "CC_aarch64_win7_windows_msvc=%VCToolsInstallDir%bin\HostX64\ARM64\cl.exe"
+rem Use clang-cl, not the toolset's cl.exe: cc would otherwise pick the
+rem newest toolset (no ARM64 compiler there) and emit x64 objects, while cl.exe
+rem itself ignores the .S sources aws-lc-sys needs for ARM64 (missing objects
+rem make llvm-ar fail). clang-cl handles both C and ARM64 assembly, and takes
+rem the headers/libs from the vcvars toolset pinned above.
+set "CC_aarch64_win7_windows_msvc=%CLANG_DIR%clang-cl.exe"
+if not exist "%CC_aarch64_win7_windows_msvc%" (
+  echo ERROR: clang-cl.exe not found next to clang.exe ^(%CLANG_DIR%^).
+  exit /b 1
+)
 
 rem Nightly toolchain: the custom target JSON plus -Zbuild-std need it
 rem (prebuilt std does not exist for this triple). -Zunstable-options

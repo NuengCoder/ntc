@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deinit.example1".into(),
         "deinit ran ## ลบ NTCRANFILE.toml".into(),
     );
+    m.insert("help.deinit.note".into(), "การลบทุกครั้งจะขอการยืนยัน".into());
+    m.insert("help.deinit.example2".into(), "deinit local ## ลบ ntconfig.toml".into());
+    m.insert("help.deinit.example3".into(), "deinit opencode ## ลบ .opencode/".into());
 }

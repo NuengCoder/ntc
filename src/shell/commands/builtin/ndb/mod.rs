@@ -21,12 +21,15 @@ pub fn cmd_ndb(args: &str, nav: &mut Navigator) -> Result<bool> {
         return Ok(false);
     }
 
-    if !args.is_empty() {
+    if args.starts_with('-') {
         crate::output::print_error(&t!("ndb.no_args"));
         return Ok(false);
     }
-
-    crate::shell::commands::builtin::ndb::ndb::run_ndb_shell(nav)?;
+    if args.is_empty() {
+        crate::shell::commands::builtin::ndb::ndb::run_ndb_shell(nav)?;
+    } else {
+        crate::shell::commands::builtin::ndb::ndb::run_ndb_shell_spec(nav, args)?;
+    }
     Ok(false)
 }
 

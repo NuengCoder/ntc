@@ -17,4 +17,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.count.example2".into(),
         "gs TODO | count -l ## 统计管道输出的总行数".into(),
     );
+    m.insert("help.count.note".into(), "-l需要管道或重定向；第二个参数是文字文本，而不是文件名。".into());
+    m.insert("help.count.example3".into(), "count target \"the target is nice and the target is good\" ## 打印2".into());
+    m.insert("help.count.example4".into(), "count -l < app.log ## 计算重定向输入的行数".into());
 }

@@ -189,4 +189,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.example4".into(),
         "config threads 8 ## Set thread count to 8".into(),
     );
+    m.insert("help.config.datetime".into(), "config datetime|dt [ON|OFF] ## Show or hide the [YYYY-MM-DD HH:MM] timestamp on the first prompt line".into());
+    m.insert("help.config.editor".into(), "config editor|ed [key [value]|reset] ## Show/edit ntcEditor's editor.toml settings".into());
+    m.insert("help.config.backup".into(), "config backup|bk [-f|--force] ## Copy config.toml to config.toml.bak (or config_N.toml.bak)".into());
+    m.insert("help.config.show".into(), "config show ## Show the current configuration (same as showcg)".into());
+    m.insert("help.config.open".into(), "config open ## Open config.toml in the editor (same as opencg)".into());
+    m.insert("help.config.reset".into(), "config reset ## Reset config.toml to defaults (same as old resetcg)".into());
+    m.insert("help.config.restore".into(), "config restore ## Restore config.toml from a backup (same as old restorecg)".into());
+    m.insert("help.config.curzor_symbol".into(), "config curzor_symbol|cs [1-6] ## Prompt cursor symbol (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
+    m.insert("help.config.note".into(), "config <sub> with no value shows the current value where supported. Env stores: default, -g global, -l local, -os session.".into());
+    m.insert("help.config.example5".into(), "config env API_URL https://example.com ## Set an NTC env var (default store)".into());
+    m.insert("help.config.example6".into(), "config env API_URL https://example.com -l ## Set in local ntconfig.toml".into());
+    m.insert("help.config.example7".into(), "config env API_URL -os ## Set for this session only".into());
+    m.insert("help.config.example8".into(), "config rmenv API_URL -l ## Remove the local env var".into());
+    m.insert("help.config.example9".into(), "config serve files --port-default 8080 --bind-default 0.0.0.0 ## Serve defaults".into());
+    m.insert("help.config.example10".into(), "config nfe layout wide thumb 32 ## nfe browser defaults".into());
+    m.insert("help.config.example11".into(), "config todo format md ## Store tasks in Markdown".into());
+    m.insert("help.config.example12".into(), "config backup ## Copy config.toml to a backup".into());
+    m.insert("help.config.example13".into(), "config reset ## Reset config.toml to defaults".into());
 }

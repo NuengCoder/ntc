@@ -717,4 +717,18 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "cmd.config.env.store_local".into(),
         "ท้องถิ่น (ntconfig.toml)".into(),
     );
+    m.insert("cmd.config.backup.usage".into(), "วิธีใช้: config backup [-f|--force]".into());
+    m.insert("cmd.config.backup.missing".into(), "ไม่พบไฟล์ config: {}".into());
+    m.insert("cmd.config.backup.created".into(), "สร้างสำรอง config แล้ว: {}".into());
+    m.insert("cmd.config.backup.failed".into(), "สำรองล้มเหลว: {}".into());
+    m.insert("cmd.config.editor.title".into(), "การตั้งค่าเอดิเตอร์ (editor.toml)".into());
+    m.insert("cmd.config.editor.usage".into(), "วิธีใช้: config editor [key [value]] | config editor reset".into());
+    m.insert("cmd.config.editor.path".into(), "ไฟล์: {}".into());
+    m.insert("cmd.config.editor.current".into(), "ค่าปัจจุบัน:".into());
+    m.insert("cmd.config.editor.unset".into(), "(ไม่ได้ตั้ง)".into());
+    m.insert("cmd.config.editor.saved".into(), "editor.{} = {}".into());
+    m.insert("cmd.config.editor.reset_done".into(), "รีเซ็ตการตั้งค่าเอดิเตอร์เป็นค่าเริ่มต้นแล้ว".into());
+    m.insert("cmd.config.editor.invalid_value".into(), "ค่าไม่ถูกต้องสำหรับ {}: '{}'".into());
+    m.insert("cmd.config.editor.out_of_range".into(), "{} ต้องอยู่ระหว่าง {} ถึง {}".into());
+    m.insert("cmd.config.editor.unknown_key".into(), "ไม่รู้จักคีย์เอดิเตอร์: {}".into());
 }

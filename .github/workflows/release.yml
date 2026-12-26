@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (e.g. v2.5.2). Only used for manual runs.'
+        description: 'Version to publish (e.g. v2.5.3). Only used for manual runs.'
         required: false
         default: ''
 
@@ -44,12 +44,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: ntc_web/package-lock.json
+          cache-dependency-path: |
+            ntc_web/package-lock.json
+            ntc_chess_web/package-lock.json
+            ntc_editor_web/package-lock.json
       - name: Build frontend (required by build.rs)
         run: |
           cd ntc_web && npm ci && npm run build
           ls dist/index.html
           cd ../ntc_chess_web && npm ci && npm run build
+          ls dist/index.html
+          cd ../ntc_editor_web && npm ci && npm run build
           ls dist/index.html
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -134,11 +139,15 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: ntc_web/package-lock.json
+          cache-dependency-path: |
+            ntc_web/package-lock.json
+            ntc_chess_web/package-lock.json
+            ntc_editor_web/package-lock.json
       - name: Build frontend (required by build.rs)
         run: |
           cd ntc_web && npm ci && npm run build
           cd ../ntc_chess_web && npm ci && npm run build
+          cd ../ntc_editor_web && npm ci && npm run build
       - uses: PyO3/maturin-action@v1
         with:
           command: build

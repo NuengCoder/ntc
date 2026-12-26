@@ -1,7 +1,5 @@
 //! `restorecg` — restore the global config from a timestamped backup.
 
-pub(crate) mod help;
-
 use crate::config::Config;
 use crate::navigator::Navigator;
 use crate::output::{print_error, print_info, print_success};
@@ -11,7 +9,6 @@ use anyhow::Result;
 use std::io::{self, Write};
 use std::path::PathBuf;
 
-use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 
 pub(crate) fn cmd_restorecg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     let config_dir = dirs::config_dir()
@@ -23,7 +20,9 @@ pub(crate) fn cmd_restorecg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
         for entry in entries.flatten() {
             let path = entry.path();
             if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-                if name.starts_with("config_") && name.ends_with(".toml.bak") {
+                if name == "config.toml.bak"
+                    || (name.starts_with("config_") && name.ends_with(".toml.bak"))
+                {
                     backups.push(path);
                 }
             }
@@ -117,16 +116,3 @@ pub(crate) fn cmd_restorecg(_args: &str, _nav: &mut Navigator) -> Result<bool> {
     }
     Ok(false)
 }
-
-pub(crate) static SPEC: CommandSpec = CommandSpec {
-    name: "restorecg",
-    aliases: &["restore-config"],
-    help_topic: Some("restorecg"),
-    flags: FlagPolicy::HelpIsHelp,
-    contextual: false,
-    non_contextual_aliases: &[],
-    complete: &crate::shell::commands::core::completion::EMPTY,
-    subcommand_highlight: false,
-    source: CommandSource::Builtin,
-    run: Handler::Legacy(cmd_restorecg),
-};

@@ -62,6 +62,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.example3".into(),
+        "ntc ndb mysql://user:pass@localhost:3306/ ## Open a local MySQL database read-only".into(),
+    );
+
+    m.insert(
+        "help.ndb.example4".into(),
+        "ndb ## then: connect postgres://user:pass@localhost:5432/".into(),
+    );
+
+    m.insert(
         "help.ndb.indexes".into(),
         "indexes [table] ## List indexes (inside ndb)".into(),
     );
@@ -73,7 +83,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.launch".into(),
-        "ndb ## Open the ndb database shell (.db browser) in the current directory".into(),
+        "ndb [spec] ## Open the ndb shell; spec is a .db file or localhost URL (mysql://user:pass@localhost:3306/)".into(),
     );
 
     m.insert(
@@ -98,7 +108,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.root_interface".into(),
-        "interface <file.db> ## Open a database: prompt becomes ndb [file.db]>".into(),
+        "interface <file.db | url> ## Open a .db file or localhost server: prompt becomes ndb [name]>".into(),
+    );
+
+    m.insert(
+        "help.ndb.connect".into(),
+        "connect <url> ## Open localhost MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) or Db2 (50000), read-only; database/service is optional (e.g. postgres://user:pass@localhost:5432/)".into(),
     );
 
     m.insert(
@@ -112,4 +127,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ndb.title".into(), "NDB (DATABASE) COMMANDS:".into());
+    m.insert("help.ndb.example5".into(), "ntc ndb users.db ## Open a SQLite file directly".into());
+    m.insert("help.ndb.example6".into(), "tables ## List tables and views".into());
+    m.insert("help.ndb.example7".into(), "schema users ## Show CREATE TABLE SQL and columns".into());
+    m.insert("help.ndb.example8".into(), "tablef users --all ## Show every row".into());
+    m.insert("help.ndb.example9".into(), "sql \"SELECT * FROM users\" -l 20 ## Limit rows".into());
+    m.insert("help.ndb.example10".into(), "indexes users ## List indexes on one table".into());
+    m.insert("help.ndb.example11".into(), "edit on ## Allow writes for this session".into());
+    m.insert("help.ndb.example12".into(), "write YES \"UPDATE users SET active=1 WHERE id=5\" ## Run one write".into());
+    m.insert("help.ndb.example13".into(), "dbal add recent \"SELECT * FROM users LIMIT 5\" ## Save a query".into());
+    m.insert("help.ndb.example14".into(), "dbal run recent ## Run a saved query".into());
 }

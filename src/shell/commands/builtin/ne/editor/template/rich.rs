@@ -4,6 +4,55 @@ use anyhow::Result;
 
 pub fn generate_super_template(ext: &str) -> &'static str {
     match ext {
+        "ntc" => {
+            r#"# super.ntc — richer ntc automation script
+# Run with: scr super.ntc [args...]   or just: super.ntc
+# Each line is a command: ntc builtin, run alias, or system command.
+
+set-pipe = on
+set-showexc = on
+
+# ── variables & expressions ──────────────────────────────────────────────
+set name = "ntc"
+set count = 3
+set total = $count * 2 + 1
+
+# ── functions ────────────────────────────────────────────────────────────
+func greet(who)
+  say "Hello $who from $name (total=$total)"
+  return $total
+end
+
+call greet "world"
+
+# ── conditionals ─────────────────────────────────────────────────────────
+if $count >= 3
+  say "count is big enough"
+else
+  say "count is small"
+end
+
+# ── loops ────────────────────────────────────────────────────────────────
+for item in alpha beta gamma
+  say "item: $item"
+end
+
+set i = 0
+while $i < 3
+  set i = $i + 1
+  say "tick $i"
+end
+
+# ── arguments & interpolation ────────────────────────────────────────────
+say "first arg: $1  all args: $@"
+
+# system command fallback
+echo done
+
+# force a system command (bypasses ntc builtins)
+@ echo forced system command
+"#
+        }
         "c" => {
             "\
 #include <stdio.h>

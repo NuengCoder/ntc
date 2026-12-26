@@ -22,4 +22,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.local.example1".into(),
         "local init ## 在当前目录创建 ntconfig.toml 模板".into(),
     );
+    m.insert("help.local.note".into(), "本地 ntconfig.toml 会覆盖当前文件夹的全局设置。".into());
+    m.insert("help.local.example2".into(), "local help ## 显示本地命令用法".into());
+    m.insert("help.local.example3".into(), "local deinit ## 删除ntconfig.toml".into());
 }

@@ -214,12 +214,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
-        "help.compact.py_activate".into(),
+        "help.compact.py_venv".into(),
         "激活Python虚拟环境（自动检测）".into(),
     );
 
     m.insert(
-        "help.compact.py_deactivate".into(),
+        "help.compact.py_devenv".into(),
         "停用当前虚拟环境".into(),
     );
     m.insert(

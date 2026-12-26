@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.igcared.example1".into(),
         "igcared ## แสดงการตั้งค่า ignore/care ทั้งหมด".into(),
     );
+    m.insert("help.igcared.note".into(), "แสดงรายการ ignore และ care ทั้งคู่; ใช้ ignore show หรือ care show สำหรับรายการเดียว".into());
 }

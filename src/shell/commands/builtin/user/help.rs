@@ -15,10 +15,13 @@ pub(crate) fn print_user_help_section() {
     usage("help.user.lock");
     usage("help.user.migrate");
     usage("help.user.help");
-    outln!();
-    outln!("{}", t!("help.user.note").dimmed());
-    outln!();
+    note_lines("help.user.note");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.user.example1");
     example_row("help.user.example2");
+    example_row("help.user.example3");
+    example_row("help.user.example4");
+    example_row("help.user.example5");
+    example_row("help.user.example6");
+    example_row("help.user.example7");
 }

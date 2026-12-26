@@ -69,4 +69,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.example2".into(),
         "views src --size 1KB --sort size ## Entries >= 1KB, largest first, sizes shown".into(),
     );
+    m.insert("help.views.example3".into(), "views -n --trim src/ ## One entry per line, hide the src/ prefix".into());
 }

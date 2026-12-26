@@ -34,6 +34,65 @@ fn contextual_help_handles_issue_examples() {
     assert!(!print_contextual_help("definitely_not_a_cmd_xyz"));
 }
 
+#[test]
+fn row_renderers_do_not_emit_blank_lines() {
+    let ((), out) = capture_help(|| {
+        format::usage("help.arc.create");
+        format::usage("help.arc.extract");
+        outln!("{}", crate::t!("help.examples_header"));
+        format::example_row("help.arc.example1");
+        format::example_row("help.arc.example2");
+        format::usable_note("help.qel.section.syntax");
+        format::usable_note("help.qel.section.model");
+    });
+    let visible = crate::shell::pipeline::strip_ansi_text(&out).replace("\r\n", "\n");
+    assert!(
+        visible.lines().all(|line| !line.trim().is_empty()),
+        "a row renderer emitted a blank separator:\n{visible}"
+    );
+}
+
+#[test]
+fn note_blank_lines_are_not_rendered() {
+    let mut pack = crate::utils::config::lang::en::build_map();
+    pack.insert(
+        "help.user.note".into(),
+        "\n\nFirst paragraph.\n\nSecond paragraph.\n\n".into(),
+    );
+
+    let ((), note_out) =
+        capture_help_with_pack(pack.clone(), || format::usable_note("help.user.note"));
+    let note_visible = crate::shell::pipeline::strip_ansi_text(&note_out).replace("\r\n", "\n");
+    assert!(
+        note_visible.lines().all(|line| !line.trim().is_empty()),
+        "note renderer emitted a blank line:\n{note_visible}"
+    );
+    assert!(
+        note_visible.contains("First paragraph."),
+        "first paragraph was not rendered:\n{note_visible}"
+    );
+    assert!(
+        note_visible.contains("Second paragraph."),
+        "second paragraph was not rendered:\n{note_visible}"
+    );
+
+    let (handled, out) = capture_help_with_pack(pack, || print_topic_help("user"));
+    assert!(handled);
+    let visible = crate::shell::pipeline::strip_ansi_text(&out).replace("\r\n", "\n");
+    assert!(
+        visible.lines().all(|line| !line.trim().is_empty()),
+        "note prose emitted a blank line:\n{visible}"
+    );
+    assert!(
+        visible.contains("First paragraph."),
+        "first paragraph was not rendered:\n{visible}"
+    );
+    assert!(
+        visible.contains("Second paragraph."),
+        "second paragraph was not rendered:\n{visible}"
+    );
+}
+
 #[cfg(test)]
 mod golden_tests {
     use super::*;
@@ -104,8 +163,8 @@ mod golden_tests {
         "pathcp",
         "ping",
         "pipe",
-        "py_activate",
-        "py_deactivate",
+        "py_venv",
+        "py_devenv",
         "qel",
         "qr",
         "qsc",
@@ -113,8 +172,6 @@ mod golden_tests {
         "ral",
         "ran",
         "report",
-        "resetcg",
-        "restorecg",
         "rev",
         "rmd",
         "rmf",
@@ -204,6 +261,76 @@ mod golden_tests {
         text.replace("\r\n", "\n")
     }
 
+    fn blank_line_runs(text: &str) -> Vec<usize> {
+        let mut runs = Vec::new();
+        let mut run = 0;
+        for line in text.lines() {
+            if line.trim().is_empty() {
+                run += 1;
+            } else if run > 0 {
+                runs.push(run);
+                run = 0;
+            }
+        }
+        if run > 0 {
+            runs.push(run);
+        }
+        runs
+    }
+
+    fn expected_full_help_gaps() -> Vec<usize> {
+        let mut runs = vec![1]; // one line after the title box
+        runs.extend(
+            std::iter::repeat(2).take(crate::shell::commands::builtin::HELP_ORDER.len() - 1),
+        );
+        runs
+    }
+
+    #[test]
+    fn full_help_layout_matches_in_every_builtin_language() {
+        let packs = [
+            ("english", crate::utils::config::lang::en::build_map()),
+            ("thai", crate::utils::config::lang::th::build_map()),
+            ("chinese", crate::utils::config::lang::zh::build_map()),
+            ("lao", crate::utils::config::lang::lo::build_map()),
+        ];
+
+        for (name, pack) in packs {
+            let title = pack
+                .get("help.autoup.title")
+                .expect("bundle is missing its autoup title")
+                .clone();
+            let ((), out) = capture_help_with_pack(pack, print_interactive_help);
+            let text = normalized(out);
+
+            assert!(
+                text.contains(&title),
+                "{name}: full help did not render with its language pack"
+            );
+            assert_eq!(
+                blank_line_runs(&text),
+                expected_full_help_gaps(),
+                "{name}: compact section gaps changed"
+            );
+            assert!(
+                text.ends_with('\n') && !text.ends_with("\n\n"),
+                "{name}: full help ended with a blank line"
+            );
+        }
+    }
+
+    #[test]
+    fn full_help_uses_two_blank_lines_between_sections() {
+        let ((), out) = capture_help(print_interactive_help);
+        let text = normalized(out);
+        assert_eq!(blank_line_runs(&text), expected_full_help_gaps());
+        assert!(
+            text.ends_with('\n') && !text.ends_with("\n\n"),
+            "full help ended with a blank line: {:?}",
+            &text[text.len().saturating_sub(4)..]
+        );
+    }
+
     fn assert_golden(name: &str, actual: &str) {
         let path = golden_path(name);
         if std::env::var_os("NTC_UPDATE_HELP_GOLDEN").is_some() {
@@ -259,7 +386,10 @@ mod golden_tests {
     #[test]
     fn help_topics_match_golden() {
         let mut actual = String::new();
-        for topic in TOPICS {
+        for (index, topic) in TOPICS.iter().enumerate() {
+            if index > 0 {
+                actual.push('\n');
+            }
             actual.push_str(&format!("=== {topic} ===\n"));
             let (handled, out) = capture_help(|| print_topic_help(topic));
             assert!(handled, "unknown help topic: {topic}");
@@ -296,8 +426,6 @@ mod golden_tests {
             ("ntceditor", "ne"),
             ("nfe", "explorer"),
             ("editcfg", "opencg"),
-            ("reset-config", "resetcg"),
-            ("restore-config", "restorecg"),
             ("r", "run"),
             ("download", "dl"),
             ("upload", "up"),

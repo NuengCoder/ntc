@@ -41,4 +41,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "Use '-g' / '--global' to target the global config (inside a folder with ntconfig.toml)."
             .into(),
     );
+    m.insert("cmd.care.show_desc".into(), "show [dir|ext|file]    Show the care lists (global and local)".into());
 }

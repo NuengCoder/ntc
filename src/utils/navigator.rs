@@ -262,10 +262,62 @@ pub fn subdirectory_names(root: &str) -> Vec<String> {
     names
 }
 
-/// Clear the terminal screen using ANSI escape codes.
+/// Clear the terminal screen.
+///
+/// Windows 7 / 8 / 8.1 conhost has no VT processing, so emit the legacy Win32
+/// console clear (space fill + cursor home, same as `cls`). Every other OS and
+/// Windows 10/11 keep the ANSI path unchanged.
 pub fn clear_screen() {
+    if crate::utils::terminal::clear_method() == crate::utils::terminal::ClearMethod::LegacyWin32 {
+        #[cfg(windows)]
+        {
+            use std::io::IsTerminal;
+            if std::io::stdout().is_terminal() && legacy_win32_clear().is_ok() {
+                return;
+            }
+        }
+    }
     print!("\x1B[2J\x1B[3J\x1B[1;1H");
     let _ = std::io::Write::flush(&mut std::io::stdout());
+}
+
+/// Legacy `cls`: fill the console screen buffer with spaces using the current
+/// attribute, then home the cursor (the Win32 equivalent of `cls`).
+#[cfg(windows)]
+fn legacy_win32_clear() -> std::io::Result<()> {
+    use windows_sys::Win32::Foundation::{HANDLE, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Console::{
+        FillConsoleOutputAttribute, FillConsoleOutputCharacterW, GetConsoleScreenBufferInfo,
+        GetStdHandle, SetConsoleCursorPosition, COORD, CONSOLE_SCREEN_BUFFER_INFO,
+        STD_OUTPUT_HANDLE,
+    };
+
+    unsafe {
+        let handle: HANDLE = GetStdHandle(STD_OUTPUT_HANDLE);
+        if handle.is_null() || handle == INVALID_HANDLE_VALUE {
+            return Err(std::io::Error::last_os_error());
+        }
+        let mut info: CONSOLE_SCREEN_BUFFER_INFO = std::mem::zeroed();
+        if GetConsoleScreenBufferInfo(handle, &mut info) == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let cells = (info.dwSize.X.max(0) as u32).saturating_mul(info.dwSize.Y.max(0) as u32);
+        if cells == 0 {
+            return Ok(());
+        }
+        let origin = COORD { X: 0, Y: 0 };
+        let mut written: u32 = 0;
+        if FillConsoleOutputCharacterW(handle, b' ' as u16, cells, origin, &mut written) == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        if FillConsoleOutputAttribute(handle, info.wAttributes, cells, origin, &mut written) == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        if SetConsoleCursorPosition(handle, origin) == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        Ok(())
+    }
 }
 
 /// Clear the screen only when `config auto_clear_screen` (`cfg acs`) is ON.

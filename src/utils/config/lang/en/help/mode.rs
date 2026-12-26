@@ -29,4 +29,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.mode.title".into(), "MODE:".into());
+    m.insert("help.mode.note".into(), "hp is runtime-only; stored git/datetime settings return on normal. admin re-launches ntc elevated on Windows.".into());
+    m.insert("help.mode.example3".into(), "mode normal ## Return to normal mode".into());
 }

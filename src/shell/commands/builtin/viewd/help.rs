@@ -21,6 +21,7 @@ pub(crate) fn print_viewd_help_section() {
             "help.viewd.example2",
             "help.viewd.example3",
             "help.viewd.example4",
+            "help.viewd.example5",
         ],
     );
 }

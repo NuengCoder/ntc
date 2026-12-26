@@ -55,4 +55,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.autoup.title".into(),
         "STARTUP MANAGER (Windows):".into(),
     );
+    m.insert("help.autoup.note".into(), "list shows CU (HKCU), LM (HKLM) and SF (Startup Folder) sources; disable uses StartupApproved; add writes to HKCU.".into());
+    m.insert("help.autoup.example5".into(), "autoup enable ntc ## Re-enable a disabled entry".into());
 }

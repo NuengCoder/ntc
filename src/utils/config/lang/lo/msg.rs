@@ -293,6 +293,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.showcg.label_serve_http".into(), "Serve http:".into());
 
     m.insert("msg.showcg.label_serve_chess".into(), "Serve chess:".into());
+    m.insert("msg.showcg.label_serve_xo".into(), "ເຊີບ xo:".into());
+    m.insert("msg.showcg.label_serve_ndoc".into(), "ເຊີບ ndoc:".into());
+    m.insert("msg.showcg.label_serve_nppt".into(), "ເຊີບ nppt:".into());
 
     m.insert("msg.showcg.label_serve_git".into(), "Serve git:".into());
 
@@ -574,6 +577,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "ເຊີບ network:".into(),
     );
 
+    m.insert(
+        "msg.showcg.label_serve_editor".into(),
+        "ເຊີບ editor:".into(),
+    );
+
     m.insert("msg.setA.off".into(), "ແນະນຳອັດຕະໂນມັດ: ປິດ".into());
     m.insert("msg.setA.on".into(), "ແນະນຳອັດຕະໂນມັດ: ເປີດ".into());
     m.insert(
@@ -644,4 +652,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
     m.insert("msg.watch.status".into(), "ຕົວເຝົ້າໄຟລ໌: {}".into());
     m.insert("msg.where.executable".into(), "ໄຟລ໌ ntc: {}".into());
+    m.insert("msg.setDT.status".into(), "ວັນທີເວລາໃນ prompt ແມ່ນ: {}".into());
+    m.insert("msg.setDT.on".into(), "ເປີດໃຊ້ວັນທີເວລາໃນ prompt ແລ້ວ".into());
+    m.insert("msg.setDT.off".into(), "ປິດວັນທີເວລາໃນ prompt ແລ້ວ".into());
+    m.insert("msg.setDT.error".into(), "ການໃຊ້: config datetime ON|OFF".into());
+    m.insert("msg.setCS.status".into(), "ສັນຍາລັກ cursor ຂອງ prompt: {} ({})".into());
+    m.insert("msg.setCS.set".into(), "ຕັ້ງສັນຍາລັກ cursor ຂອງ prompt ແລ້ວ: {} ({})".into());
+    m.insert("msg.setCS.error".into(), "ການໃຊ້: config curzor_symbol <1-6> (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
 }

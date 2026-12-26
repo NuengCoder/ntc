@@ -47,13 +47,40 @@ fn capture_help<T>(f: impl FnOnce() -> T) -> (T, String) {
     capture_help_pinned(f)
 }
 
-/// The capture itself; the caller already holds [`lock_help_captures`].
+/// Capture with an explicitly chosen language pack, restoring whatever pack
+/// was active before (and the terminal state) afterwards.
+#[cfg(test)]
+fn capture_help_with_pack<T>(
+    map: std::collections::HashMap<String, String>,
+    f: impl FnOnce() -> T,
+) -> (T, String) {
+    let _guard = lock_help_captures();
+    let previous = crate::utils::config::lang::snapshot();
+    // The first styled row initializes global Config, which loads the
+    // configured language pack. Do that before installing the capture pack.
+    let _ = crate::utils::config::Config::global_get_color_enabled();
+    crate::utils::config::lang::set_map(map);
+    let captured = capture_help_current(f);
+    crate::utils::config::lang::set_map(previous);
+    captured
+}
+
+/// Pin the built-in English pack for a capture; the caller holds the lock.
 #[cfg(test)]
 fn capture_help_pinned<T>(f: impl FnOnce() -> T) -> (T, String) {
     let previous = crate::utils::config::lang::snapshot();
+    let _ = crate::utils::config::Config::global_get_color_enabled();
+    crate::utils::config::lang::set_map(crate::utils::config::lang::en::build_map());
+    let captured = capture_help_current(f);
+    crate::utils::config::lang::set_map(previous);
+    captured
+}
+
+/// Capture the currently installed language pack and restore terminal state.
+#[cfg(test)]
+fn capture_help_current<T>(f: impl FnOnce() -> T) -> (T, String) {
     let previous_ascii = crate::utils::terminal::is_ascii_mode();
     let previous_modern = crate::utils::terminal::is_ui_modern();
-    crate::utils::config::lang::set_map(crate::utils::config::lang::en::build_map());
     // Goldens pin the full box-drawing (modern) UI: another test loading
     // config in a non-TTY test process can toggle the auto ASCII fallback
     // globally, and `ui normal` (the default) is simple ASCII.
@@ -64,7 +91,6 @@ fn capture_help_pinned<T>(f: impl FnOnce() -> T) -> (T, String) {
     let out = HELP_SINK.with(|sink| sink.borrow_mut().take().unwrap_or_default());
     crate::utils::terminal::set_ascii_mode(previous_ascii);
     crate::utils::terminal::set_ui_modern(previous_modern);
-    crate::utils::config::lang::set_map(previous);
     (result, out)
 }
 

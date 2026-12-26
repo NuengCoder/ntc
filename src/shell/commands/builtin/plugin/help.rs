@@ -16,12 +16,22 @@ pub(crate) fn print_plugin_help_section() {
             "help.plugin.usage8",
             "help.plugin.usage9",
         ],
-        &["help.plugin.note1", "help.plugin.note2"],
+        &[
+            "help.plugin.note1",
+            "help.plugin.note2",
+        ],
         &[
             "help.plugin.example1",
             "help.plugin.example2",
             "help.plugin.example3",
             "help.plugin.example4",
+            "help.plugin.example5",
+            "help.plugin.example6",
+            "help.plugin.example7",
+            "help.plugin.example8",
+            "help.plugin.example9",
+            "help.plugin.example10",
+            "help.plugin.example11",
         ],
     );
 }

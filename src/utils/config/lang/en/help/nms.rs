@@ -23,4 +23,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.nms.title".into(), "NMS COMMANDS (NTC Music):".into());
+    m.insert("help.nms.example1".into(), "nms scan ## List audio and video in the current folder".into());
+    m.insert("help.nms.example2".into(), "nms scan -d 3 ## Limit depth to 3".into());
+    m.insert("help.nms.example5".into(), "nms scan --care ## Include ignored folders".into());
+    m.insert("help.nms.note".into(), "Aliases scan, ls and list all run the scan subcommand.".into());
 }

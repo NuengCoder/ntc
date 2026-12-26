@@ -12,12 +12,15 @@ pub(crate) fn print_ne_help_section() {
             "help.ne.init",
             "help.ne.super",
         ],
-        &[],
+        &[
+            "help.ne.note",
+        ],
         &[
             "help.ne.example1",
             "help.ne.example2",
             "help.ne.example3",
             "help.ne.example4",
+            "help.ne.example5",
         ],
     );
 }

@@ -62,4 +62,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deadlock.title".into(),
         "DEADLOCK - ຕູ້ເກັບລະຫັດຜ່ານທີ່ເຂົ້າລະຫັດ:".into(),
     );
+    m.insert("help.deadlock.example3".into(), "deadlock > ls ## ບອກທຸກ pass-env".into());
+    m.insert("help.deadlock.example4".into(), "deadlock > add prod_pass \"my secret\" ## ເກັບຮັກສາຫຼືປັບປຸງຄວາມລັບອັນຫນຶ່ງ".into());
+    m.insert("help.deadlock.example5".into(), "deadlock > rmpw prod_pass ## ລຶບຄວາມລັບອັນໜຶ່ງອອກ".into());
+    m.insert("help.deadlock.example6".into(), "deadlock > master-pass ## ປ່ຽນລະຫັດຜ່ານຫຼັກ".into());
+    m.insert("help.deadlock.example7".into(), "deadlock > forget ## ເອົາລະຫັດຜ່ານຕົ້ນສະບັບອອກຈາກຮ້ານ OS".into());
 }

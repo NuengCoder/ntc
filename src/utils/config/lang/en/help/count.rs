@@ -18,4 +18,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.count.example2".into(),
         "gs TODO | count -l ## Count the total lines of piped output".into(),
     );
+    m.insert("help.count.note".into(), "-l needs a pipe or redirect; the second argument is literal text, not a file name.".into());
+    m.insert("help.count.example3".into(), "count target \"the target is nice and the target is good\" ## Print 2".into());
+    m.insert("help.count.example4".into(), "count -l < app.log ## Count lines from redirected input".into());
 }

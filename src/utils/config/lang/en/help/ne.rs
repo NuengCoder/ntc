@@ -48,4 +48,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ne.example4".into(),
         "ne --super run.sh run.ps1 run.bat -I run.sh ## Create script starter files".into(),
     );
+    m.insert("help.ne.note".into(), "-I <file> opens one of the created templates.".into());
+    m.insert("help.ne.example5".into(), "ne ## Open the welcome screen".into());
 }

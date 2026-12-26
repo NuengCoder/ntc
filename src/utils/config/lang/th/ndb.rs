@@ -52,7 +52,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.interface_usage".into(),
-        "การใช้งาน: interface <file.db>  (หรือ 'view' เพื่อแสดงฐานข้อมูล)".into(),
+        "การใช้งาน: interface <file.db | url>  (หรือ 'view' เพื่อแสดงฐานข้อมูล)".into(),
     );
 
     m.insert(
@@ -96,7 +96,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.no_args".into(),
-        "การใช้งาน: ndb   (เปิด ndb database shell)".into(),
+        "การใช้งาน: ndb [spec]   (spec: ไฟล์ .db หรือ URL บน localhost; เปิด ndb shell)".into(),
     );
 
     m.insert("ndb.null".into(), "NULL".into());
@@ -149,7 +149,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_root_interface".into(),
-        "interface <file.db>       เปิดฐานข้อมูล (พรอมป์กลายเป็น ndb [file.db]>)".into(),
+        "interface <file.db | url> เปิดไฟล์ .db หรือเซิร์ฟเวอร์ localhost (อ่านอย่างเดียว; พรอมป์กลายเป็น ndb [ชื่อ]>)".into(),
     );
 
     m.insert(
@@ -244,7 +244,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_db_interface".into(),
-        "interface <file.db>       เปลี่ยนไปฐานข้อมูลอื่น".into(),
+        "interface <file.db | url> เปลี่ยนไปไฟล์ .db หรือเซิร์ฟเวอร์ localhost อื่น".into(),
     );
 
     m.insert("ndb.info_title".into(), "ข้อมูลฐานข้อมูล: {}".into());
@@ -258,6 +258,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("ndb.info_size".into(), "ขนาด".into());
 
     m.insert("ndb.info_sqlite".into(), "SQLite".into());
+
+    m.insert("ndb.info_engine".into(), "เอนจิน".into());
+
+    m.insert(
+        "ndb.help_connect".into(),
+        "connect <url>             เปิด MySQL (3306), SQL Server (1433), Oracle (1521), PostgreSQL (5432) หรือ Db2 (50000) บน localhost; ชื่อฐานข้อมูล/บริการไม่บังคับ".into(),
+    );
 
     m.insert("ndb.info_page".into(), "ขนาดหน้า".into());
 
@@ -471,7 +478,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "ndb.help_note".into(),
-        "ทุกฐานข้อมูลเปิดแบบอ่านอย่างเดียว; ndb ไม่แก้ไขไฟล์ของคุณ".into(),
+        "ฐานข้อมูลในเครื่องเปิดแบบอ่านอย่างเดียว (edit on เปิดการเขียน); การเชื่อมต่อระยะไกลเป็นอ่านอย่างเดียวเสมอ".into(),
     );
 
     m.insert(

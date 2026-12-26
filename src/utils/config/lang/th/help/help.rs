@@ -21,4 +21,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.help.all".into(),
         "help --all ## พิมพ์คำอธิบายของทุกคำสั่ง".into(),
     );
+    m.insert("help.help.example2".into(), "help --category ## แสดงคำสั่งที่จัดกลุ่มตามหมวดหมู่".into());
+    m.insert("help.help.example3".into(), "help --all ## พิมพ์ทุกส่วนคำสั่ง".into());
+    m.insert("help.help.example4".into(), "help --all > help.txt ## บันทึกการอ้างอิงแบบเต็มลงในไฟล์".into());
 }

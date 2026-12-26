@@ -339,6 +339,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
     m.insert("msg.showcg.label_serve_http".into(), "Serve http:".into());
 
     m.insert("msg.showcg.label_serve_chess".into(), "Serve chess:".into());
+    m.insert("msg.showcg.label_serve_xo".into(), "Serve xo:".into());
+    m.insert("msg.showcg.label_serve_ndoc".into(), "Serve ndoc:".into());
+    m.insert("msg.showcg.label_serve_nppt".into(), "Serve nppt:".into());
 
     m.insert("msg.showcg.label_serve_git".into(), "Serve git:".into());
 
@@ -642,4 +645,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "msg.showcg.label_serve_network".into(),
         "Serve network:".into(),
     );
+
+    m.insert(
+        "msg.showcg.label_serve_editor".into(),
+        "Serve editor:".into(),
+    );
+    m.insert("msg.setDT.status".into(), "Prompt datetime is: {}".into());
+    m.insert("msg.setDT.on".into(), "Prompt datetime enabled.".into());
+    m.insert("msg.setDT.off".into(), "Prompt datetime disabled.".into());
+    m.insert("msg.setDT.error".into(), "Usage: config datetime ON|OFF".into());
+    m.insert("msg.setCS.status".into(), "Prompt cursor symbol: {} ({})".into());
+    m.insert("msg.setCS.set".into(), "Prompt cursor symbol set: {} ({})".into());
+    m.insert("msg.setCS.error".into(), "Usage: config curzor_symbol <1-6> (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
 }

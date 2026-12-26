@@ -102,4 +102,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.theme.install".into(),
         "theme install ## 从 ntc GitHub 目录安装主题".into(),
     );
+    m.insert("help.theme.check".into(), "theme check <file> ## 验证 .ntc_theme 文件".into());
+    m.insert("help.theme.example5".into(), "theme info aura ## 显示元数据和颜色计数".into());
+    m.insert("help.theme.example6".into(), "theme where ## 显示主题文件夹".into());
+    m.insert("help.theme.example7".into(), "theme make mytheme ## 在此创建主题模板".into());
+    m.insert("help.theme.example8".into(), "theme edit aura ## 编辑现有主题".into());
+    m.insert("help.theme.example9".into(), "theme export aura ## 导出为 .ntc_theme".into());
+    m.insert("help.theme.example10".into(), "theme import aura.ntc_theme ## 导入主题文件".into());
+    m.insert("help.theme.example11".into(), "theme install ## 从目录安装主题".into());
+    m.insert("help.theme.example12".into(), "theme rnm aura to aurora ## 重命名主题".into());
+    m.insert("help.theme.example13".into(), "theme rm oldtheme -f ## 未经确认即删除".into());
+    m.insert("help.theme.example14".into(), "theme reload ## 从磁盘重新加载主题".into());
+    m.insert("help.theme.example15".into(), "theme update aura ## 添加现有主题中缺少的字段".into());
+    m.insert("help.theme.example16".into(), "theme check mytheme.ntc_theme ## 验证主题文件".into());
 }

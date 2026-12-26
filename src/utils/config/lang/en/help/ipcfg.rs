@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ipcfg.example1".into(),
         "ipcfg ## Show network adapters".into(),
     );
+    m.insert("help.ipcfg.note".into(), "The name filter is case-insensitive and matches part of the adapter name.".into());
+    m.insert("help.ipcfg.example2".into(), "ipcfg Wi-Fi ## Show adapters whose name contains Wi-Fi".into());
 }

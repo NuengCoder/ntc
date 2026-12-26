@@ -42,4 +42,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.syspath.example3".into(),
         "syspath move 3 1 ## Move entry to position 1".into(),
     );
+    m.insert("help.syspath.example4".into(), "syspath add --cwd ## Add the current folder to system PATH".into());
+    m.insert("help.syspath.example5".into(), "syspath rm 2 ## Remove system PATH entry 2".into());
 }

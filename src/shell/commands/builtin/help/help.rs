@@ -12,6 +12,11 @@ pub(crate) fn print_help_help_section() {
             "help.help.all",
         ],
         &[],
-        &["help.help.example1"],
+        &[
+            "help.help.example1",
+            "help.help.example2",
+            "help.help.example3",
+            "help.help.example4",
+        ],
     );
 }

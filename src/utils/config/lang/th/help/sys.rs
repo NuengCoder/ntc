@@ -45,4 +45,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.sys.example3".into(),
         "sys -ld 5 ## เหมือน 'sys -l -d 5': -l/--log เปิดการบันทึก, -d/--delay กำหนดวินาที".into(),
     );
+    m.insert("help.sys.example4".into(), "sys --no-tui ## พิมพ์ CPU%, MEM%, SWAP% และการใช้งานดิสก์หนึ่งครั้ง".into());
+    m.insert("help.sys.example5".into(), "sys --no-tui --json ## พิมพ์รายงานเดียวกันกับ JSON".into());
 }

@@ -69,8 +69,8 @@ pub(crate) mod pathcp;
 pub(crate) mod ping;
 pub(crate) mod pipe;
 pub(crate) mod plugin;
-pub(crate) mod py_activate;
-pub(crate) mod py_deactivate;
+pub(crate) mod py_venv;
+pub(crate) mod py_devenv;
 pub(crate) mod qel;
 pub(crate) mod qr;
 pub(crate) mod qsc;
@@ -268,4 +268,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.expansion.substitution".into(),
         "$(cmd) ## ລັນຄຳສັ່ງ ແລະ ແຊກຜົນລັບເຂົ້າໃນແຖວ".into(),
     );
+    m.insert("help.expansion.hints".into(), "ຢູ່ prompt ຫວ່າງ [TAB] ວົນໄປ ghost hint ຕໍ່ໄປ ແລະ [SHIFT+TAB] ກັບຄືນ; Right / End / Ctrl+E ຍອມຮັບ hint.".into());
 }

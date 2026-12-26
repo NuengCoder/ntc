@@ -44,8 +44,13 @@ pub(crate) fn print_interactive_help() {
         ))
     );
     outln!("{}", a("╚══════════════════════════════════════════════════════════════════╝"));
+    outln!();
 
-    for section in crate::shell::commands::core::help::topics_in_order() {
+    let mut sections = crate::shell::commands::core::help::topics_in_order().peekable();
+    while let Some(section) = sections.next() {
         (section.render)();
+        if sections.peek().is_some() {
+            crate::shell::help::format::section_gap();
+        }
     }
 }

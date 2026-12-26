@@ -22,4 +22,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.showenv.example1".into(),
         "showenv --all ## แสดงทุกรายการ PATH".into(),
     );
+    m.insert("help.showenv.example2".into(), "showenv ## แสดงรายการ PATH 5 รายการแรก".into());
+    m.insert("help.showenv.example3".into(), "showenv -d 3 ## แสดงรายการ PATH 3 รายการแรก".into());
 }

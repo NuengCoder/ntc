@@ -17,4 +17,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.rev.example2".into(),
         "rev -u notes.txt ## ສະຫຼັບລຸ່ມຂຶ້ນເທິງ: ແຖວສຸດທ້າຍຂຶ້ນກ່ອນ, ແຖວທຳອິດໄປທ້າຍ".into(),
     );
+    m.insert("help.rev.example3".into(), "gs TODO | rev ## ປີ້ນກັບແຕ່ລະສາຍທໍ່".into());
 }

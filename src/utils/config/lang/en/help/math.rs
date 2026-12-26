@@ -23,7 +23,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.math.example4".into(),
-        "math fun add myfn \"x+1\" ## Add custom function".into(),
+        "math fun add myfn(x) = x+1 ## Define a function (must contain '=')".into(),
     );
 
     m.insert(
@@ -52,4 +52,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.math.title".into(), "MATH COMMANDS:".into());
+    m.insert("help.math.check".into(), "math check [file] ## Validate a math file".into());
+    m.insert("help.math.example7".into(), "math timer ## Lap timer (no seconds)".into());
+    m.insert("help.math.example8".into(), "math fun edit myfn = x+2 ## Update a function".into());
+    m.insert("help.math.example9".into(), "math fun info myfn ## Show one function".into());
+    m.insert("help.math.example10".into(), "math fun rm myfn ## Remove a function".into());
+    m.insert("help.math.example11".into(), "math check calc.ntc.math ## Validate a math file".into());
 }

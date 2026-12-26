@@ -31,12 +31,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: ntc_web/package-lock.json
+          cache-dependency-path: |
+            ntc_web/package-lock.json
+            ntc_chess_web/package-lock.json
+            ntc_editor_web/package-lock.json
       - name: Build frontend (required by build.rs)
         run: |
           cd ntc_web && npm ci && npm run build
           ls dist/index.html
           cd ../ntc_chess_web && npm ci && npm run build
+          ls dist/index.html
+          cd ../ntc_editor_web && npm ci && npm run build
           ls dist/index.html
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -70,12 +75,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: ntc_web/package-lock.json
+          cache-dependency-path: |
+            ntc_web/package-lock.json
+            ntc_chess_web/package-lock.json
+            ntc_editor_web/package-lock.json
       - name: Build frontend (required by build.rs)
         run: |
           cd ntc_web && npm ci && npm run build
           ls dist/index.html
           cd ../ntc_chess_web && npm ci && npm run build
+          ls dist/index.html
+          cd ../ntc_editor_web && npm ci && npm run build
           ls dist/index.html
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -96,12 +106,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: ntc_web/package-lock.json
+          cache-dependency-path: |
+            ntc_web/package-lock.json
+            ntc_chess_web/package-lock.json
+            ntc_editor_web/package-lock.json
       - name: Build frontend (required by build.rs)
         run: |
           cd ntc_web && npm ci && npm run build
           ls dist/index.html
           cd ../ntc_chess_web && npm ci && npm run build
+          ls dist/index.html
+          cd ../ntc_editor_web && npm ci && npm run build
           ls dist/index.html
         shell: bash
       - uses: dtolnay/rust-toolchain@stable

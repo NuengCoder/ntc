@@ -59,4 +59,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.size.ignore_file".into(),
         "size -if, --ignore-file <name|glob,...> ## 按名称或 glob 隐藏文件（*.log、Makefile）".into(),
     );
+    m.insert("help.size.example5".into(), "size -ie log,tmp -id node_modules,build/ ## 隐藏扩展程序和文件夹".into());
 }

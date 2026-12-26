@@ -4,6 +4,7 @@ pub(crate) mod completion;
 pub(crate) mod help;
 
 mod env;
+mod manage;
 mod runtime;
 mod serve;
 mod settings;
@@ -15,11 +16,13 @@ use anyhow::Result;
 
 use super::super::core::spec::{CommandSource, CommandSpec, FlagPolicy, Handler};
 use env::{config_env, config_rmenv};
+use manage::{config_backup, config_editor, config_open, config_reset, config_restore, config_show};
 use runtime::{config_history, config_lang, config_qsc, config_threads, config_watch};
 use serve::config_serve;
 use settings::{
     config_auto_clear_screen, config_autosuggest, config_code_tools, config_color, config_debug,
-    config_depth, config_dir_view, config_exec_info, config_file_view, config_git,
+    config_curzor_symbol, config_datetime, config_depth, config_dir_view, config_exec_info,
+    config_file_view, config_git,
     config_idle_hint, config_integration_shell, config_intro_view, config_linenumbers, config_nfe,
     config_output, config_size, config_snip_name, config_todo, config_update_check,
 };
@@ -48,6 +51,14 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
         "history" | "h" => config_history(subargs),
         "watch" | "w" => config_watch(subargs),
         "git" => config_git(subargs),
+        "datetime" | "date_time" | "dt" => config_datetime(subargs),
+        "curzor_symbol" | "cursor_symbol" | "cs" => config_curzor_symbol(subargs),
+        "editor" | "ed" => config_editor(subargs),
+        "backup" | "bk" => config_backup(subargs),
+        "reset" => config_reset(_nav),
+        "restore" | "pull" => config_restore(_nav),
+        "open" => config_open(_nav),
+        "show" => config_show(_nav),
         "debug" | "dbg" => config_debug(subargs),
         "info" => config_exec_info(subargs),
         "dir_view" | "dv" => config_dir_view(subargs),
@@ -77,6 +88,10 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
             println!("  {}", t!("help.config.autosuggest"));
             println!("  {}", t!("help.config.idle"));
             println!("  {}", t!("help.config.git"));
+            println!("  {}", t!("help.config.datetime"));
+            println!("  {}", t!("help.config.curzor_symbol"));
+            println!("  {}", t!("help.config.editor"));
+            println!("  {}", t!("help.config.backup"));
             println!("  {}", t!("help.config.debug"));
             println!("  {}", t!("help.config.info"));
             println!("  {}", t!("help.config.dir_view"));
@@ -101,10 +116,10 @@ pub fn cmd_config(args: &str, _nav: &mut Navigator) -> Result<bool> {
             println!("  {}", t!("help.config.lang"));
             println!();
             println!("{}", t!("cmd.config.mgmt_header").yellow());
-            println!("  {}", t!("help.showcg.usage"));
-            println!("  {}", t!("help.opencg.usage"));
-            println!("  {}", t!("help.resetcg.usage"));
-            println!("  {}", t!("help.restorecg.usage"));
+            println!("  {}", t!("help.config.show"));
+            println!("  {}", t!("help.config.open"));
+            println!("  {}", t!("help.config.reset"));
+            println!("  {}", t!("help.config.restore"));
             println!("  {}", t!("help.local.init"));
             println!("  {}", t!("help.local.deinit"));
             println!("  {}", t!("help.local.help"));

@@ -52,4 +52,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.encode.example2".into(),
         "encode hex file.bin ## Hex 编码文件".into(),
     );
+    m.insert("help.encode.note".into(), "如果目标命名一个现有文件，则其字节被编码；否则文本本身就会被编码。 -o 将输出写入文件。".into());
+    m.insert("help.encode.example3".into(), "encode url \"foo bar\" ## URL 百分比编码".into());
+    m.insert("help.encode.example4".into(), "encode b2 \"AB\" ## 二进制编码字节".into());
+    m.insert("help.encode.example5".into(), "encode b10 \"AB\" ## 十进制编码字节".into());
+    m.insert("help.encode.example6".into(), "encode utf8 \"café\" ## UTF-8 转义字节".into());
+    m.insert("help.encode.example7".into(), "encode utf16 \"hi\" ## Unicode 转义".into());
+    m.insert("help.encode.example8".into(), "encode ascii \"plain\" ## ASCII文字".into());
+    m.insert("help.encode.example9".into(), "echo hello | encode b64 ## 对管道输入进行编码".into());
+    m.insert("help.encode.example10".into(), "encode b64 file.bin -o file.b64 ## 将输出写入文件".into());
 }

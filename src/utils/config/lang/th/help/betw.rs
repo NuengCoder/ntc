@@ -17,4 +17,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.betw.example2".into(),
         "betw f:10p app.log ## บรรทัดแรกถึง 10% ของไฟล์".into(),
     );
+    m.insert("help.betw.example3".into(), "betw 10 app.log ## พิมพ์เฉพาะบรรทัดที่ 10".into());
+    m.insert("help.betw.example4".into(), "betw 25p:75p app.log ## ครึ่งกลางของไฟล์".into());
+    m.insert("help.betw.example5".into(), "betw m:l app.log ## จุดกึ่งกลางถึงบรรทัดสุดท้าย".into());
+    m.insert("help.betw.example6".into(), "gs error | betw 1:5 ## ท่อ 5 เส้นแรก".into());
 }

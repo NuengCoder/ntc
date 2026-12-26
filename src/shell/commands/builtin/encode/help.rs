@@ -15,7 +15,20 @@ pub(crate) fn print_encode_help_section() {
             "help.encode.utf16",
             "help.encode.ascii",
         ],
-        &[],
-        &["help.encode.example1", "help.encode.example2"],
+        &[
+            "help.encode.note",
+        ],
+        &[
+            "help.encode.example1",
+            "help.encode.example2",
+            "help.encode.example3",
+            "help.encode.example4",
+            "help.encode.example5",
+            "help.encode.example6",
+            "help.encode.example7",
+            "help.encode.example8",
+            "help.encode.example9",
+            "help.encode.example10",
+        ],
     );
 }

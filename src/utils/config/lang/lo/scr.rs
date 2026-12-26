@@ -213,4 +213,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off ສະແດງແຖວ [n] Executing: ຫຼືບໍ່".into(),
     );
+    m.insert("scr.exec_interp".into(), "{} ກຳລັງລັນ {}".into());
+    m.insert("scr.exec_exit".into(), "{} ອອກດ້ວຍລະຫັດ {}".into());
+    m.insert("scr.unsupported_platform".into(), "scr: {} ລັນໄດ້ສະເພາະ Windows".into());
+    m.insert("scr.unsupported_type".into(), "scr: ປະຕິເສດການລັນ '{}' (ຮອງຮັບສະເພາະ .ntc, .sh, .zsh, .cmd ແລະ .ps1)".into());
+    m.insert("scr.interpreter_missing".into(), "scr: ບໍ່ພົບຕົວແປ '{}'".into());
+    m.insert("scr.help_run".into(), "scr [-c|--continue] <file.ntc|file.sh|file.zsh|file.cmd|file.ps1> [args...] ## ລັນສະຄຣິບ ntc ຫຼື ສົ່ງ .sh/.zsh/.cmd/.ps1 ໃຫ້ bash/zsh/cmd/PowerShell".into());
 }

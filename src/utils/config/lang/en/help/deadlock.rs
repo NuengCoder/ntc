@@ -63,4 +63,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deadlock.title".into(),
         "DEADLOCK - encrypted password vault:".into(),
     );
+    m.insert("help.deadlock.example3".into(), "deadlock > ls ## List every stored pass-env".into());
+    m.insert("help.deadlock.example4".into(), "deadlock > add prod_pass \"my secret\" ## Store or update one secret".into());
+    m.insert("help.deadlock.example5".into(), "deadlock > rmpw prod_pass ## Delete one secret".into());
+    m.insert("help.deadlock.example6".into(), "deadlock > master-pass ## Change the master password".into());
+    m.insert("help.deadlock.example7".into(), "deadlock > forget ## Remove the master password from the OS store".into());
 }

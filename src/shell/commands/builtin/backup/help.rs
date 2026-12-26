@@ -19,9 +19,16 @@ pub(crate) fn print_backup_help_section() {
     usage("help.backup.clear_force");
     usage("help.backup.recreate");
     usage("help.backup.diff");
+    usable_note("help.backup.note");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.backup.example1");
     example_row("help.backup.example2");
     example_row("help.backup.example3");
     example_row("help.backup.example4");
+    example_row("help.backup.example5");
+    example_row("help.backup.example6");
+    example_row("help.backup.example7");
+    example_row("help.backup.example8");
+    example_row("help.backup.example9");
+    example_row("help.backup.example10");
 }

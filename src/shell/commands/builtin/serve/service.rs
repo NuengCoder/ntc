@@ -6,8 +6,8 @@
 //! module, its lang keys and its `ServeService` variant.
 
 use super::{
-    arc, backup, calmath, chess, config, deadlock, fake, files, git, http_server, igcare, mdview,
-    mycom, ndb, network, ral, ran, theme, tutorial,
+    arc, backup, calmath, chess, config, deadlock, editor, fake, files, git, http_server, igcare,
+    mdview, mycom, ndb, ndoc, network, nppt, nsheet, ral, ran, theme, tutorial, xo,
 };
 use crate::config::ServeService;
 use crate::navigator::Navigator;
@@ -47,6 +47,34 @@ pub(crate) static SERVICES: &[ServeServiceSpec] = &[
         row_key: "cmd.serve.services_row_chess",
         label_key: "msg.showcg.label_serve_chess",
         run: chess::cmd_serve_chess,
+    },
+    ServeServiceSpec {
+        id: "xo",
+        service: ServeService::Xo,
+        row_key: "cmd.serve.services_row_xo",
+        label_key: "msg.showcg.label_serve_xo",
+        run: xo::cmd_serve_xo,
+    },
+    ServeServiceSpec {
+        id: "nsheet",
+        service: ServeService::Nsheet,
+        row_key: "cmd.serve.services_row_nsheet",
+        label_key: "msg.showcg.label_serve_nsheet",
+        run: nsheet::cmd_serve_nsheet,
+    },
+    ServeServiceSpec {
+        id: "ndoc",
+        service: ServeService::Ndoc,
+        row_key: "cmd.serve.services_row_ndoc",
+        label_key: "msg.showcg.label_serve_ndoc",
+        run: ndoc::cmd_serve_ndoc,
+    },
+    ServeServiceSpec {
+        id: "nppt",
+        service: ServeService::Nppt,
+        row_key: "cmd.serve.services_row_nppt",
+        label_key: "msg.showcg.label_serve_nppt",
+        run: nppt::cmd_serve_nppt,
     },
     ServeServiceSpec {
         id: "git",
@@ -160,6 +188,13 @@ pub(crate) static SERVICES: &[ServeServiceSpec] = &[
         label_key: "msg.showcg.label_serve_network",
         run: network::cmd_serve_network,
     },
+    ServeServiceSpec {
+        id: "editor",
+        service: ServeService::Editor,
+        row_key: "cmd.serve.services_row_editor",
+        label_key: "msg.showcg.label_serve_editor",
+        run: editor::cmd_serve_editor,
+    },
 ];
 
 /// Look up a service by its dispatch token.
@@ -202,6 +237,11 @@ mod tests {
             ServeService::Deadlock,
             ServeService::Tutorial,
             ServeService::Network,
+            ServeService::Editor,
+            ServeService::Xo,
+            ServeService::Nsheet,
+            ServeService::Ndoc,
+            ServeService::Nppt,
         ];
         for svc in all {
             assert!(

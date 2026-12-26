@@ -485,7 +485,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert("misc.wi.start_error".into(), "wi: cannot watch: {}".into());
 
-    m.insert("misc.wi.usage".into(), "Usage: wi [path]".into());
+    m.insert("misc.wi.usage".into(), "Usage: wi [path] [-c|--cmd <cmd>] [-d|--delay <seconds>] [-l|--log]".into());
 
     m.insert(
         "misc.locate.example1".into(),
@@ -1214,4 +1214,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "misc.show_env.os_masked".into(),
         "*** (use 'showenv --all' to reveal)".into(),
     );
+
+    m.insert(
+        "misc.ne.legacy_windows_unsupported".into(),
+        "The editor is not supported on Windows 7/8/8.1. Use `serve editor` (web editor) or `serve http-server` instead."
+            .into(),
+    );
+
+    m.insert(
+        "misc.nfe.legacy_windows_unsupported".into(),
+        "The explorer is not supported on Windows 7/8/8.1. Use `serve editor` or `serve http-server` instead."
+            .into(),
+    );
+    m.insert("misc.clear.type_help".into(), "Type 'help' for available commands, 'exit' to quit.\nTAB cycles ghost hints forward, right to accept\nSHIFT+TAB cycles them back.".into());
+    m.insert("misc.wi.usage".into(), "Usage: wi [path] [-c|--cmd <cmd>] [-d|--delay <seconds>] [-l|--log]".into());
+    m.insert("misc.wi.missing_cmd".into(), "wi: -c/--cmd needs a command".into());
+    m.insert("misc.wi.invalid_delay".into(), "wi: invalid delay '{}' (expected a positive number of seconds)".into());
+    m.insert("misc.wi.cmd_forbidden".into(), "wi: refusing to run '{}' (wi itself and TUI commands are not allowed)".into());
+    m.insert("misc.nsheet.legacy_windows_unsupported".into(), "The spreadsheet viewer is not supported on Windows 7/8/8.1. Use `serve nsheet` (web spreadsheet) instead.".into());
 }

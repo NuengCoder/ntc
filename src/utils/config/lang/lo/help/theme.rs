@@ -102,4 +102,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.theme.install".into(),
         "theme install ## ຕິດຕັ້ງທີມຈາກແຄັດຕາລັອກ GitHub ຂອງ ntc".into(),
     );
+    m.insert("help.theme.check".into(), "theme check <file> ## ກວດສອບໄຟລ໌ .ntc_theme".into());
+    m.insert("help.theme.example5".into(), "theme info aura ## ສະແດງ metadata ແລະນັບສີ".into());
+    m.insert("help.theme.example6".into(), "theme where ## ສະແດງໂຟນເດີຮູບແບບ".into());
+    m.insert("help.theme.example7".into(), "theme make mytheme ## ສ້າງແມ່ແບບຮູບແບບສີສັນຢູ່ທີ່ນີ້".into());
+    m.insert("help.theme.example8".into(), "theme edit aura ## ແກ້ໄຂຮູບແບບສີສັນທີ່ມີຢູ່ແລ້ວ".into());
+    m.insert("help.theme.example9".into(), "theme export aura ## ສົ່ງອອກເປັນ .ntc_theme".into());
+    m.insert("help.theme.example10".into(), "theme import aura.ntc_theme ## ນໍາເຂົ້າໄຟລ໌ຫົວຂໍ້".into());
+    m.insert("help.theme.example11".into(), "theme install ## ຕິດຕັ້ງຮູບແບບສີສັນຈາກລາຍການ".into());
+    m.insert("help.theme.example12".into(), "theme rnm aura to aurora ## ປ່ຽນຊື່ຫົວຂໍ້".into());
+    m.insert("help.theme.example13".into(), "theme rm oldtheme -f ## ເອົາອອກໂດຍບໍ່ມີການຢືນຢັນ".into());
+    m.insert("help.theme.example14".into(), "theme reload ## ໂຫຼດຮູບແບບສີສັນຄືນໃໝ່ຈາກດິສກ໌".into());
+    m.insert("help.theme.example15".into(), "theme update aura ## ເພີ່ມຊ່ອງຂໍ້ມູນທີ່ຂາດຫາຍໄປຈາກຮູບແບບສີສັນທີ່ມີຢູ່ແລ້ວ".into());
+    m.insert("help.theme.example16".into(), "theme check mytheme.ntc_theme ## ກວດສອບໄຟລ໌ຮູບແບບສີສັນ".into());
 }

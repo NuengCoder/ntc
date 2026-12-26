@@ -31,4 +31,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "entry.watch_trigger".into(),
         "ตัวกระตุ้น watch: {}".into(),
     );
+    m.insert("entry.startup_hint".into(), "พิมพ์ 'help' สำหรับคำสั่งที่มี 'exit' เพื่อออก\nTAB วน ghost hint ถัดไป, right เพื่อยอมรับ\nSHIFT+TAB ย้อนกลับ".into());
 }

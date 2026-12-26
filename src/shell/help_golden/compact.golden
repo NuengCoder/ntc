@@ -1,5 +1,5 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                   ntc 2.5.2 - Command overview                   ║
+║                   ntc 2.5.3 - Command overview                   ║
 ╚══════════════════════════════════════════════════════════════════╝
   - arc            Create and extract archives
   - autoup         Manage startup programs [Windows Only]
@@ -67,8 +67,8 @@
   - ping           Ping a host
   - pipe           Pipes, redirects and filters [NON-COMMAND]
   - plugin         Install, trust and run plugins
-  - py_activate    Activate a Python venv
-  - py_deactivate  Deactivate the Python venv
+  - py_venv        Activate a Python venv
+  - py_devenv      Deactivate the Python venv
   - qel            Query Eco Line: awk-style records and fields
   - qr             Make and read QR codes
   - qsc            Quick command listener
@@ -76,8 +76,6 @@
   - ral            Run aliases
   - ran            Run tasks from NTCRANFILE.toml
   - report         Project reports (report project)
-  - resetcg        Reset config to defaults
-  - restorecg      Restore config from backup
   - rev            Reverse each line
   - rmd            Delete directories
   - rmf            Delete files

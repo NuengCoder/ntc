@@ -43,4 +43,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.tl.title".into(), "ຄຳສັ່ງ TOTAL LINE:".into());
+    m.insert("help.tl.example5".into(), "tl ext .rs -s -l ## ລາຍຊື່ໄຟລ໌ .rs ຈັດຮຽງຂະໜາດນ້ອຍຫາໃຫຍ່".into());
+    m.insert("help.tl.example6".into(), "tl dir src -s -r ## ຈັດຮຽງໂຟນເດີໃຫຍ່ຫານ້ອຍ".into());
 }

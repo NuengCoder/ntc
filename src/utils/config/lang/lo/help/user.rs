@@ -46,4 +46,9 @@ pub(crate) fn fill(m: &mut HashMap<String, String>) {
         "user supow <username> on|off ## ເພີ່ມ ຫຼື ຖອດສະມາຊິກກຸ່ມຜູ້ດູແລລະບົບ".into(),
     );
     m.insert("help.user.title".into(), "USER:".into());
+    m.insert("help.user.example3".into(), "user login alice ## ຢືນຢັນລະຫັດຜ່ານດ້ວຍ OS".into());
+    m.insert("help.user.example4".into(), "user delete alice --purge ## ລຶບບັນຊີ ແລະໂຟນເດີຫຼັກ".into());
+    m.insert("help.user.example5".into(), "user supow alice on ## ເພີ່ມ alice ກັບຜູ້ບໍລິຫານ".into());
+    m.insert("help.user.example6".into(), "user lock alice on ## ປິດການເຂົ້າສູ່ລະບົບສໍາລັບ alice".into());
+    m.insert("help.user.example7".into(), "user migrate --dry-run ## ເບິ່ງຕົວຢ່າງການເຄື່ອນຍ້າຍຈາກ users.toml".into());
 }

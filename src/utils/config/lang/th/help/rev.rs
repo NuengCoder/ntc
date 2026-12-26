@@ -17,4 +17,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.rev.example2".into(),
         "rev -u notes.txt ## พลิกบนลงล่าง: บรรทัดสุดท้ายขึ้นก่อน บรรทัดแรกไปท้าย".into(),
     );
+    m.insert("help.rev.example3".into(), "gs TODO | rev ## ย้อนกลับแต่ละบรรทัดไปป์".into());
 }

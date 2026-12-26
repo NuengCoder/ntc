@@ -103,4 +103,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.context.qel.run".into(),
         "qel: add input files, or pipe text in; use --help for the full reference.".into(),
     );
+    m.insert("help.qel.example9".into(), "qel -F , '{ print $2 }' data.csv ## Custom field separator".into());
 }

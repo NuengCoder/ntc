@@ -62,6 +62,16 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.ndb.example3".into(),
+        "ntc ndb mysql://user:pass@localhost:3306/ ## 以只读方式打开本机 MySQL 数据库".into(),
+    );
+
+    m.insert(
+        "help.ndb.example4".into(),
+        "ndb ## 然后：connect postgres://user:pass@localhost:5432/".into(),
+    );
+
+    m.insert(
         "help.ndb.indexes".into(),
         "indexes [表] ## 列出索引（在 ndb 内）".into(),
     );
@@ -73,7 +83,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.launch".into(),
-        "ndb ## 在当前目录打开 ndb 数据库外壳（.db 浏览器）".into(),
+        "ndb [spec] ## 打开 ndb 外壳；spec 为 .db 文件或本机 URL（mysql://user:pass@localhost:3306/）".into(),
     );
 
     m.insert(
@@ -95,7 +105,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.ndb.root_interface".into(),
-        "interface <文件.db> ## 打开数据库：提示符变为 ndb [文件.db]>".into(),
+        "interface <文件.db | url> ## 打开 .db 文件或本机服务器：提示符变为 ndb [名称]>".into(),
+    );
+
+    m.insert(
+        "help.ndb.connect".into(),
+        "connect <url> ## 以只读方式打开本机 MySQL (3306)、SQL Server (1433)、Oracle (1521)、PostgreSQL (5432) 或 Db2 (50000)；数据库/服务名可选（如 postgres://user:pass@localhost:5432/）".into(),
     );
 
     m.insert(
@@ -109,4 +124,14 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.ndb.title".into(), "NDB（数据库）命令：".into());
+    m.insert("help.ndb.example5".into(), "ntc ndb users.db ## 直接打开 SQLite 文件".into());
+    m.insert("help.ndb.example6".into(), "tables ## 列出表和视图".into());
+    m.insert("help.ndb.example7".into(), "schema users ## 显示 CREATE TABLE SQL 和列".into());
+    m.insert("help.ndb.example8".into(), "tablef users --all ## 显示每一行".into());
+    m.insert("help.ndb.example9".into(), "sql \"SELECT * FROM users\" -l 20 ## 限制行数".into());
+    m.insert("help.ndb.example10".into(), "indexes users ## 列出一张表上的索引".into());
+    m.insert("help.ndb.example11".into(), "edit on ## 允许此会话写入".into());
+    m.insert("help.ndb.example12".into(), "write YES \"UPDATE users SET active=1 WHERE id=5\" ## 运行一次写入".into());
+    m.insert("help.ndb.example13".into(), "dbal add recent \"SELECT * FROM users LIMIT 5\" ## 保存查询".into());
+    m.insert("help.ndb.example14".into(), "dbal run recent ## 运行已保存的查询".into());
 }

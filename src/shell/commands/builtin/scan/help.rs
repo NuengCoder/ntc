@@ -30,6 +30,9 @@ pub(crate) fn print_scan_help_section() {
     example_row("help.scan.example8");
     example_row("help.scan.example9");
     example_row("help.scan.example10");
+    example_row("help.scan.example11");
+    example_row("help.scan.example12");
+    example_row("help.scan.example13");
 }
 
 pub(crate) fn print_scan_context_help(parts: &[&str], lowers: &[String]) -> bool {

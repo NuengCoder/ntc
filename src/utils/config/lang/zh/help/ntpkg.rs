@@ -90,4 +90,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ntpkg.example8".into(),
         "ntpkg help ## 显示 ntpkg 用法".into(),
     );
+    m.insert("help.ntpkg.example9".into(), "ntpkg uninstall node 18 ## 删除节点 18".into());
+    m.insert("help.ntpkg.example10".into(), "ntpkg available python ## 列出可用的 Python 版本".into());
+    m.insert("help.ntpkg.example11".into(), "ntpkg install node 18 --force ## 重新安装节点 18".into());
 }

@@ -47,4 +47,9 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nsheet.view".into(),
         "nsheet view <文件> [选项] ## 打印表格（默认 50 行）".into(),
     );
+    m.insert("help.nsheet.example4".into(), "nsheet open data.tsv -d \";\" --header ## 打开分号 TSV".into());
+    m.insert("help.nsheet.example5".into(), "nsheet view users.csv --limit 20 ## 仅打印 20 行".into());
+    m.insert("help.nsheet.example6".into(), "nsheet view users.csv --sort age --desc ## 从老到年轻排序".into());
+    m.insert("help.nsheet.example7".into(), "nsheet view users.csv --filter \"city~york\" ## 子串过滤器".into());
+    m.insert("help.nsheet.example8".into(), "nsheet view users.csv --export json -o users.json ## 出口JSON".into());
 }

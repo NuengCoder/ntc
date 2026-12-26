@@ -47,4 +47,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.scr.title".into(), "ຄຳສັ່ງ SCR / ສະຄຣິບອັດຕະໂນມັດ:".into());
+    m.insert("help.scr.check".into(), "scr check <file.ntc> ## ກວດສອບສະຄຣິບໂດຍບໍ່ຕ້ອງແລ່ນມັນ".into());
+    m.insert("help.scr.example4".into(), "scr init deploy ## ສ້າງແບບຈໍາລອງສະຄຣິບນຳໃຊ້".into());
+    m.insert("help.scr.example5".into(), "scr ls ## ລາຍຊື່ສະຄຣິບຢູ່ໃນໂຟນເດີປັດຈຸບັນ".into());
+    m.insert("help.scr.example6".into(), "scr check deploy.ntc ## ກວດສອບ deploy.ntc".into());
 }

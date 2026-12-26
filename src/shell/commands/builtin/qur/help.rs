@@ -8,9 +8,26 @@ use crate::t;
 pub(crate) fn print_qur_help_section() {
     print_section(
         "help.qur.title",
-        &["help.qur.usage"],
-        &[],
-        &["help.qur.example1"],
+        &[
+            "help.qur.usage",
+            "help.qur.usage_list",
+            "help.qur.usage_summary",
+            "help.qur.usage_detail",
+            "help.qur.usage_replace",
+        ],
+        &[
+            "help.qur.note",
+        ],
+        &[
+            "help.qur.example1",
+            "help.qur.example2",
+            "help.qur.example3",
+            "help.qur.example4",
+            "help.qur.example5",
+            "help.qur.example6",
+            "help.qur.example7",
+            "help.qur.example8",
+        ],
     );
 }
 

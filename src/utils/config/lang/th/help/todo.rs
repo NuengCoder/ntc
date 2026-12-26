@@ -78,4 +78,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.todo.undo".into(),
         "todo undo <N> ## เปิดงาน N ใหม่".into(),
     );
+    m.insert("help.todo.note".into(), "บันทึกไว้ใน future_todo.<fmt> ในไดเร็กทอรีปัจจุบัน; รูปแบบมาจาก config todo format".into());
+    m.insert("help.todo.example6".into(), "todo info 2 ## แสดงรายละเอียดของภารกิจที่ 2".into());
+    m.insert("help.todo.example7".into(), "todo done 2 ## ทำเครื่องหมายงานที่ 2 เสร็จสิ้น".into());
+    m.insert("help.todo.example8".into(), "todo undo 2 ## เปิดภารกิจที่ 2 อีกครั้ง".into());
+    m.insert("help.todo.example9".into(), "todo edit 3 \"New name\" ## เปลี่ยนชื่องาน".into());
+    m.insert("help.todo.example10".into(), "todo append 1 \"with a note\" ## เพิ่มข้อความในงานที่มีอยู่".into());
 }

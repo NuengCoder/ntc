@@ -27,4 +27,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.txtf.example4".into(),
         "txtf src ## ເລືອກໄຟລ໌ທີ່ຮອງຮັບຈາກ directory src ເພື່ອສະແດງ".into(),
     );
+    m.insert("help.txtf.example5".into(), "txtf main.rs --no-line ## ສະແດງໄຟລ໌ໂດຍບໍ່ມີຕົວເລກແຖວ".into());
 }

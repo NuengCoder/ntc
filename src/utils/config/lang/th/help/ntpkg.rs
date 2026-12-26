@@ -90,4 +90,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ntpkg.example8".into(),
         "ntpkg help ## แสดงการใช้งาน ntpkg".into(),
     );
+    m.insert("help.ntpkg.example9".into(), "ntpkg uninstall node 18 ## ลบโหนด 18".into());
+    m.insert("help.ntpkg.example10".into(), "ntpkg available python ## แสดงรายการเวอร์ชัน Python ที่พร้อมใช้งาน".into());
+    m.insert("help.ntpkg.example11".into(), "ntpkg install node 18 --force ## ติดตั้งโหนด 18 อีกครั้ง".into());
 }

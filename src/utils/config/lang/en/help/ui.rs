@@ -18,4 +18,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ui.example2".into(),
         "ui modern ## Switch to the full box-drawing UI".into(),
     );
+    m.insert("help.ui.example3".into(), "ui ## Show the current UI mode".into());
 }

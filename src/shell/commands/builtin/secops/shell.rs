@@ -391,8 +391,7 @@ fn print_sections(sections: Vec<Section>) {
 }
 
 fn clear_screen() {
-    print!("\x1b[2J\x1b[H");
-    let _ = std::io::Write::flush(&mut std::io::stdout());
+    crate::navigator::clear_screen();
 }
 
 /// Split a line into tokens, honouring single and double quotes.

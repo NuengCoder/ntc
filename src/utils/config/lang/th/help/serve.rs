@@ -19,6 +19,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.xo".into(),
+        "serve xo [--online] ## XO ธีมอวกาศ: Simple/Complex/SComplex, บอท, ห้องออนไลน์ 2-4 คน".into(),
+    );
+
+    m.insert(
         "help.serve.git".into(),
         "serve git [โฟลเดอร์] ## Git GUI: สถานะ, diff, stage, commit, branch, tag, stash, push/pull"
             .into(),
@@ -31,7 +36,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.serve.ndb".into(),
-        "serve ndb ## เรียกดู SQLite: เลือกฐานข้อมูลในโฟลเดอร์นี้, ดูโครงสร้าง/ข้อมูล, แผนภาพ ER, เลือกใช้ --write".into(),
+        "serve ndb ## เรียกดู SQLite และฐานข้อมูล localhost: เลือกฐานข้อมูลในโฟลเดอร์นี้หรือ --connect ระยะไกล, ดูโครงสร้าง/ข้อมูล, แผนภาพ ER, เลือกใช้ --write".into(),
     );
 
     m.insert(
@@ -111,6 +116,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert(
+        "help.serve.editor".into(),
+        "serve editor [dir] ## เว็บเอดิเตอร์: ตัวสำรวจ nfe, แท็บ, เทอร์มินัล, Monaco และทุกโหมด"
+            .into(),
+    );
+
+    m.insert(
         "help.serve.example1".into(),
         "serve files --share ## ไดรฟ์ไฟล์บนพอร์ตเริ่มต้น พร้อม QR ใน LAN".into(),
     );
@@ -139,4 +150,17 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.serve.ran".into(),
         "serve ran ## ดูเป้าหมาย NTCRANFILE, การพึ่งพา และแผน dry-run".into(),
     );
+    m.insert("help.serve.nsheet".into(), "serve nsheet [ไดเรกทอรี] [--allow-write] ## เว็บสเปรดชีต: เปิด/สร้าง CSV/TSV/JSON/XLSX/XLS, แก้ไข/เรียง/กรอง/ส่งออก (แก้ไขต้องใช้ --allow-write)".into());
+    m.insert("help.serve.ndoc".into(), "serve ndoc [ไดเรกทอรี] [--allow-write] ## เว็บตัวแก้ไขเอกสาร: เปิด/สร้าง DOCX/DOC/HTML/Markdown/TXT, จัดรูปแบบข้อความ, รายการ, ตาราง และรูปภาพ (แก้ไขต้องใช้ --allow-write)".into());
+    m.insert("help.serve.nppt".into(), "serve nppt [ไดเรกทอรี] ## เว็บตัวดูงานนำเสนอ: เปิด PPTX พร้อมภาพย่อ ซูม และนำเสนอ (อ่านอย่างเดียว)".into());
+    m.insert("help.serve.example5".into(), "serve http-server ./dist ## เซิร์ฟเวอร์ไฟล์แบบคงที่สำหรับ dist".into());
+    m.insert("help.serve.example6".into(), "serve nsheet . --allow-write ## สเปรดชีตที่แก้ไขได้ UI".into());
+    m.insert("help.serve.example7".into(), "serve ndoc . --allow-write ## โปรแกรมแก้ไขเอกสาร UI".into());
+    m.insert("help.serve.example8".into(), "serve ndb --write ## เบราว์เซอร์ฐานข้อมูลพร้อมการเขียน".into());
+    m.insert("help.serve.example9".into(), "serve editor . ## โปรแกรมแก้ไขเว็บสำหรับโฟลเดอร์นี้".into());
+    m.insert("help.serve.example10".into(), "serve mdview docs ## โปรแกรมดูมาร์กดาวน์".into());
+    m.insert("help.serve.example11".into(), "serve theme ## ดูตัวอย่างและแก้ไขธีม".into());
+    m.insert("help.serve.example12".into(), "serve arc ## ตัวเรียกดูไฟล์เก็บถาวร".into());
+    m.insert("help.serve.example13".into(), "serve nppt . ## ผู้ดูการนำเสนอ".into());
+    m.insert("help.serve.example14".into(), "serve <service> help ## แฟล็กและตัวอย่างแบบเต็มสำหรับบริการเดียว".into());
 }

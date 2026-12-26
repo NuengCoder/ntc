@@ -22,4 +22,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.local.example1".into(),
         "local init ## สร้างเทมเพลต ntconfig.toml ที่นี่".into(),
     );
+    m.insert("help.local.note".into(), "ntconfig.toml ในเครื่องจะแทนที่การตั้งค่าส่วนกลางสำหรับโฟลเดอร์ปัจจุบัน".into());
+    m.insert("help.local.example2".into(), "local help ## แสดงการใช้คำสั่งในเครื่อง".into());
+    m.insert("help.local.example3".into(), "local deinit ## ลบ ntconfig.toml".into());
 }

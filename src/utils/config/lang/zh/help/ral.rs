@@ -119,4 +119,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ral.install".into(),
         "ral install ## 从 ntc GitHub 目录安装运行别名".into(),
     );
+    m.insert("help.ral.example7".into(), "ral edit build \"cargo build --release\" ## 更新别名".into());
+    m.insert("help.ral.example8".into(), "ral rnm build to b ## 重命名别名".into());
+    m.insert("help.ral.example9".into(), "ral rm build,test ## 删除两个别名".into());
+    m.insert("help.ral.example10".into(), "ral info build ## 显示详情".into());
+    m.insert("help.ral.example11".into(), "ral import team.ntc.ral ## 导入别名".into());
+    m.insert("help.ral.example12".into(), "ral make deploy ## 创建别名模板".into());
+    m.insert("help.ral.example13".into(), "ral install ## 从目录安装别名".into());
+    m.insert("help.ral.example14".into(), "ral hintn add port [8080,5050] ## --hint-n 的命名列表".into());
 }

@@ -125,7 +125,21 @@ fn parse_ne_action(args: &str) -> NeAction {
     NeAction::Open { path, line }
 }
 
+/// Refuse to open the TUI editor on Windows 7 / 8 / 8.1 and point at the web
+/// alternatives. Returns `true` when the caller must stop before opening.
+pub(crate) fn refuse_legacy_editor() -> bool {
+    if crate::utils::terminal::legacy_windows_os() {
+        print_error(&t!("misc.ne.legacy_windows_unsupported"));
+        true
+    } else {
+        false
+    }
+}
+
 pub(crate) fn launch_ne_editor(raw_path: PathBuf, line: Option<usize>) {
+    if refuse_legacy_editor() {
+        return;
+    }
     if let Some(line) = line {
         crate::shell::commands::builtin::ne::editor::GOTO_LINE
             .store(line, std::sync::atomic::Ordering::SeqCst);
@@ -158,6 +172,9 @@ pub(crate) fn cmd_ne(args: &str, _nav: &mut Navigator) -> Result<bool> {
     }
     match parse_ne_action(args) {
         NeAction::Welcome => {
+            if refuse_legacy_editor() {
+                return Ok(false);
+            }
             let welcome = crate::shell::commands::builtin::ne::editor::welcome_file_path();
             // Rewritten on every `ne` so updated help text always lands.
             let _ = crate::shell::commands::builtin::ne::editor::refresh_welcome_file(&welcome);
@@ -166,6 +183,9 @@ pub(crate) fn cmd_ne(args: &str, _nav: &mut Navigator) -> Result<bool> {
             launch_ne_editor(welcome, None);
         }
         NeAction::Open { path, line } => {
+            if refuse_legacy_editor() {
+                return Ok(false);
+            }
             if !path.exists() {
                 print_error(&t!("misc.ne.file_missing", path.display()));
                 return Ok(false);
@@ -328,5 +348,64 @@ mod tests {
         std::env::remove_var("NTC_IN_EDITOR");
         assert!(result.is_ok());
         assert!(!result.unwrap());
+    }
+
+    #[test]
+    fn legacy_windows_creates_templates_but_skips_editor_open() {
+        let _g = crate::utils::test_support::lock_globals();
+        let _legacy = crate::utils::terminal::legacy_windows_guard(true);
+        assert!(refuse_legacy_editor());
+
+        let dir = std::env::temp_dir();
+        let pid = std::process::id();
+        let plain = dir.join(format!("ntc_legacy_plain_{pid}.py"));
+        let with_open = dir.join(format!("ntc_legacy_open_{pid}.py"));
+        let super_file = dir.join(format!("ntc_legacy_super_{pid}.py"));
+        let _ = std::fs::remove_file(&plain);
+        let _ = std::fs::remove_file(&with_open);
+        let _ = std::fs::remove_file(&super_file);
+
+        let mut nav = Navigator::new().expect("nav");
+        assert!(!cmd_ne(&format!("--init \"{}\"", plain.display()), &mut nav).unwrap());
+        assert!(plain.exists());
+
+        // `-I` would normally open the editor after creating; on legacy
+        // Windows it must still create the file and skip the TUI launch.
+        assert!(
+            !cmd_ne(
+                &format!("--init \"{}\" -I \"{}\"", with_open.display(), with_open.display()),
+                &mut nav
+            )
+            .unwrap()
+        );
+        assert!(with_open.exists());
+
+        assert!(
+            !cmd_ne(
+                &format!("--super \"{}\"", super_file.display()),
+                &mut nav
+            )
+            .unwrap()
+        );
+        assert!(super_file.exists());
+
+        let _ = std::fs::remove_file(&plain);
+        let _ = std::fs::remove_file(&with_open);
+        let _ = std::fs::remove_file(&super_file);
+    }
+
+    #[test]
+    fn legacy_windows_refuses_edit_file_without_entering_tui() {
+        let _g = crate::utils::test_support::lock_globals();
+        let _legacy = crate::utils::terminal::legacy_windows_guard(true);
+        let target = std::env::temp_dir().join(format!(
+            "ntc_legacy_edit_{}.txt",
+            std::process::id()
+        ));
+        let (opened, session) =
+            crate::shell::commands::builtin::ne::editor::edit_file_with_session(&target, None)
+                .expect("refused edit_file returns Ok");
+        assert!(!opened);
+        assert!(session.is_none());
     }
 }

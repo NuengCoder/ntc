@@ -20,4 +20,5 @@ pub(crate) fn print_size_help_section() {
     example_row("help.size.example2");
     example_row("help.size.example3");
     example_row("help.size.example4");
+    example_row("help.size.example5");
 }

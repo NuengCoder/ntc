@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.line.example1".into(),
         "gs main | line -A 'line' -B ':' ## 在每行前添加 line1: ...".into(),
     );
+    m.insert("help.line.example2".into(), "line notes.txt ## 默认为“1：行”的号码".into());
+    m.insert("help.line.example3".into(), "line -A \"line\" -B \":\" notes.txt ## 'line1：第一行'".into());
+    m.insert("help.line.example4".into(), "gs main | line -A \"L\" -B \")\" ## 为每个管道匹配添加前缀".into());
 }

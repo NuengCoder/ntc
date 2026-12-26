@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ds.example1".into(),
         "ds src ## 查找名为 'src' 的目录".into(),
     );
+    m.insert("help.ds.example2".into(), "ds src -d 3 ## 搜索深度可达 3 级".into());
+    m.insert("help.ds.example3".into(), "ds test ## 部分匹配：test_utils 等".into());
+    m.insert("help.ds.example4".into(), "ds test --no-fuzzy ## 仅精确/部分".into());
 }

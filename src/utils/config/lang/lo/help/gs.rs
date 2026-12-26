@@ -67,4 +67,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gs.ignore".into(),
         "gs <pattern> -if <files> -ie <exts> -id <dirs> [--ignore <files|dir/>] [-c|--care] ## ຂ້າມໄຟລ໌ ແລະ ໂຟນເດີທີ່ກົງກັນ; -i ຍັງເປັນຊື່ເກົ່າຂອງ pager, ດັ່ງນັ້ນໃຊ້ --ignore; -c ຄົ້ນຫາໃນລາຍການທີ່ຖືກຂ້າມດ້ວຍ".into(),
     );
+    m.insert("help.gs.example8".into(), "gs TODO -p \"src/*.rs\" -s line -l 20 ## ເສັ້ນທາງໂລກ, ຈັດລຽງຕາມເສັ້ນ, ຈໍາກັດ 20".into());
+    m.insert("help.gs.example9".into(), "gs TODO -d 2 -c ## ຄວາມເລິກ 2, ລວມທັງລາຍການທີ່ຖືກລະເລີຍຕາມປົກກະຕິ".into());
+    m.insert("help.gs.example10".into(), "gs TODO -if \"*.min.js,Makefile\" -ie log -id \"build/\" ## ຂ້າມໄຟລ໌ ແລະໂຟນເດີ້ຕ່າງໆ".into());
+    m.insert("help.gs.example11".into(), "gs TODO --ignore \"dist/\" ## ບໍ່ສົນໃຈທົ່ວໄປ; trailing / marks a directory".into());
 }

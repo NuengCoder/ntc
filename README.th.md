@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.5.2-blue.svg" alt="Version 2.5.2"/>
+  <img src="https://img.shields.io/badge/version-2.5.3-blue.svg" alt="Version 2.5.3"/>
 </p>
 
-<h1 align="center">ntc 2.5.2</h1>
+<h1 align="center">ntc 2.5.3</h1>
 
 <p align="center">
   <b>Navigate · Toolkit · Center</b><br>
@@ -30,7 +30,7 @@
 
 ## ntc คืออะไร?
 
-เครื่องมือ CLI หลากหลายรวมไว้ใน CLI เดียว พร้อมคำสั่งนำทางที่ใช้งานง่าย
+**ntc** คือเชลล์และชุดเครื่องมือแบบไบนารีเดียวสำหรับทั้ง workspace — *Navigate, Toolkit, Center* รวมเชลล์อัจฉริยะพร้อมจุดเทเลพอร์ต, ตัวสำรวจไฟล์และมุมมองไดเรกทอรี, เอดิเตอร์ในตัว, อะลิอัสแบบมีพารามิเตอร์และตัวรันงาน, สคริปต์ `.ntc`, ตัวจัดการแพ็กเกจ, ข้อมูลและมอนิเตอร์ระบบ และบริการเว็บในเครื่อง (ไฟล์, เอดิเตอร์, สเปรดชีต, XO และหมากรุก, สนามทดสอบเครือข่าย, ตู้รหัสผ่าน และอื่น ๆ) รองรับ Windows, Linux, macOS และ Termux สี่ภาษา ทำงานออฟไลน์ได้เต็มที่
 
 | คำสั่ง | สิ่งที่ทำ |
 | ------ | --------- |
@@ -52,6 +52,10 @@
 | `serve deadlock` | ตู้รหัสผ่านแบบเข้ารหัส ปลดล็อกด้วยรหัสหลัก |
 | `serve tutorial` | บทเรียนแบบแนะนำในเบราว์เซอร์; `--full` รันแต่ละขั้นได้ใน lab บนหน้าเว็บ |
 | `serve network` | ตัวสร้างคำขอ: HTTP, ค้นหา DNS และสแกนพอร์ตในเบราว์เซอร์ |
+| `serve editor` | เว็บเอดิเตอร์: ตัวสำรวจ, แท็บ, Monaco, เทอร์มินัล และทุกโหมดของเอดิเตอร์ |
+| `serve xo` | เกม XO ธีมอวกาศ: Simple / Complex / SComplex, บอท, ห้องออนไลน์ 2–4 คน |
+| `serve nsheet` | เว็บสเปรดชีต (ธีมมืดแบบ Office): เปิด CSV/TSV/JSON/XLSX/XLS, เรียง, กรอง, ส่งออก; บันทึกต้องใช้ `--allow-write` |
+| `serve ndoc` | เว็บตัวแก้ไขเอกสาร (ธีมมืดแบบ Office): เปิด/สร้าง DOCX/DOC/HTML/Markdown/TXT, จัดรูปแบบข้อความ, รายการ, ตาราง และรูปภาพ; บันทึกต้องใช้ `--allow-write` |
 
 …และอื่น ๆ อีกมากมาย
 
@@ -93,58 +97,54 @@ cp report.{md,pdf} backup/    # คำสั่ง cp สองคำสั่�
 
 ## มีอะไรใหม่
 
-- `open <path>` เปิดโฟลเดอร์ใน file manager เปิดหน้าเว็บ รูป วิดีโอ เอกสาร
-  ไฟล์บีบอัด และโปรแกรมด้วยโปรแกรมดีฟอลต์ของระบบ และเปิดไฟล์อื่น ทั้งไฟล์ข้อความ
-  ซอร์สโค้ด หรือนามสกุลที่ไม่รู้จัก ด้วย editor ของ ntc และ `open -e` (`--edit`)
-  บังคับให้เปิดทุกไฟล์ด้วย editor พิมพ์ `index.html`, `src/` หรือ `"my notes.md"`
-  ตรง ๆ ก็ได้ บน Windows ตัวติดตั้งจะเพิ่ม ntc ไว้ในรายการ **Open with** ของ Explorer
-- target ของ `ran` กำหนด `os = ["windows"]` หรือ `os = ["linux@arch"]` ได้
-  ทำให้ `NTCRANFILE` ไฟล์เดียวปล่อยงานได้ทุกแพลตฟอร์ม target ที่ไม่ตรงกับเครื่องนี้
-  จะถูกปฏิเสธ dependency ที่ไม่เกี่ยวข้องจะถูกข้ามทั้ง subtree และ `ran check`
-  รายงานชื่อแพลตฟอร์มหรือดิสโทรที่พิมพ์ผิด
-- `rmf *` ถามสองครั้ง: ยืนยันการลบไฟล์ที่แสดงไว้ แล้วถามอีกครั้งว่า "แน่ใจหรือไม่"
-  ส่วนการระบุไฟล์เดียวชื่อยังลบได้โดยไม่ถาม
-- `rnmf` และ `rnmd` รองรับชื่อที่มีช่องว่าง: ใช้ `*` หลายตัวและชุดนามสกุล
-  `{mp3,mp4}` ได้ทั้งสองฝั่ง และ `rnmf -s " " -rp "_" -e "{mp3,mp4}"`
-  เขียนชื่อใหม่ในที่ได้เลย
-- `ndb er` สร้าง ER diagram แบบไฟล์เดียว `<db>.er.html` ไว้ข้างฐานข้อมูล
-  (ลากการ์ดได้ ไฮไลต์ foreign key) ส่วน `serve ndb` แสดง diagram เดียวกัน
-  ในเบราว์เซอร์โดยไม่ต้องเขียนไฟล์
-- `serve` แต่ละบริการมี**พอร์ตดีฟอลต์ของตัวเอง**และผูกกับ `127.0.0.1`
-  (files 5555, http-server 5080, git 7124, igcare 9730, …)
-  จะเข้าถึงจาก LAN ได้เมื่อใส่ `--bind` เท่านั้น
-- `serve files` พิมพ์ log พร้อม IP ของไคลเอนต์ทุกครั้งที่ถ่ายโอนหรือจัดการไฟล์
-  `--quiet` / `--no-log` ปิดได้
-- `serve <service> help` แสดงแฟล็กและตัวอย่างของบริการนั้น และ hinter เติม `help`
-  หลังชื่อบริการทุกตัว
-- `ntpkg` ติดตั้ง **Docker Desktop** ในชื่อ `docker` (แพ็กเกจ CLI แบบเดิมเปลี่ยนเป็น
-  `docker-cli`) และเพิ่ม `postman` เข้าในรายการ
-- hinter ของ `git` เติมแฟล็กให้ `branch`, `switch`, `log`, `reset` และ `remote`
-  และ `git log <flags>` เรียก git จริงแล้ว
-- `serve` มีบริการใหม่หลายตัว: `mycom` (แดชบอร์ดเครื่อง), `network` (สนามทดสอบแบบ
-  Postman), `tutorial --full` (เทอร์มินัลจริงในหน้าเว็บ), `deadlock` (ตู้รหัสผ่านใน
-  เบราว์เซอร์), `igcare` (ตัวแก้ไขรายการ ignore/care) และ `calmath` (คำนวณและแปลงรูปแบบ)
-- `ran add <target> -c "cmd"` สร้าง target และอัปเดตเฉพาะ flag ที่ส่งมา
-  (`-d`, `-os`, `-g`, `-b`) และ `ran edit <target>` ทำเหมือนกันกับ target
-  ที่มีอยู่แล้ว ความคิดเห็นใน ranfile แบบ TOML ยังอยู่
-- `todo append <n> "text"` ต่อข้อความท้ายงาน N และ `!` หรือ `!!` ท้ายข้อความ
-  จะตั้งลำดับความสำคัญของงาน
-- `enhash` เพิ่ม `crc` (CRC-32 เป็น hex 8 ตัว) และ `ck` (POSIX `cksum`)
-  ส่วน `fake` เพิ่มชนิด `hash_ck`
-- นอก ntc shell `ntc tp` พิมพ์เฉพาะพาธที่เลือก ส่วน `ntc gos` / `ntc gosc`
-  พิมพ์พาธหลังเมนูและไม่แสดง tree ดังนั้น `cd "$(ntc tp work)"` ใช้ได้
-  เมื่อ clipboard ใช้ไม่ได้ `ntc pathcp` จะพิมพ์พาธ
-- การบันทึก config ปลอดภัยขึ้น: เขียนล้มเหลวไม่ทำให้ `config.toml` ขาด
-  ไฟล์ที่เสียถูกเก็บเป็น `config.toml.corrupt-<stamp>` และ `ntconfig.toml`
-  ที่เสียจะไม่ถูกแทนที่
-- `help --category` (`help -c`) จัดกลุ่มคำสั่งตามหมวด — เครือข่าย, การนำทาง,
-  ไฟล์, รัน/alias, พาธ/config, ค้นหา, ข้อความ และอื่น ๆ — ส่วน `help` ยังเป็น
-  รายการสั้นและ `help --all` ยังเป็นคู่มือฉบับเต็ม หัวข้อหมวดแปลครบทั้งสี่ภาษา
-- `txtf`, `txtc`, `view` และ `viewf` รับ `--betw A[:B]` ด้วยรูปแบบเดียวกับ
-  `betw` (บรรทัดเดียว, `f/s/h`, `l/g/e`, `m`, `fm/mf`, `ml/lm`, `10p`, …)
-  และ `txtc` รับ `--head` กับ `--tail` ด้วย
-- `ui normal|modern` สลับอักขระ UI: `ui normal` (ดีฟอลต์) ใช้ ASCII อย่างง่าย
-  (`|--`, `+`, `=`, `|`, spinner `|/-\`) ส่วน `ui modern` ใช้อักขระวาดกรอบเต็มรูปแบบ
+- `clear` ใช้งานได้แล้วบน Windows 7/8/8.1: คอนโซลรุ่นเก่าถูกล้างด้วย Win32 console
+  API (เติมช่องว่างทั้ง screen buffer แล้วย้ายเคอร์เซอร์กลับจุดเริ่มต้นเหมือน `cls`)
+  แทน VT escape sequence ที่ conhost รุ่นเก่าประมวลผลไม่ได้ ส่วน Windows 10/11
+  และแพลตฟอร์มอื่นยังใช้ ANSI เหมือนเดิม
+- `serve editor` เปิด editor TUI ในเบราว์เซอร์: `ntceditor` แบบ web UI
+  พร้อม explorer sidebar, แท็บ Monaco, terminal xterm.js ที่รัน ntc shell
+  ฝังตัว และโหมด Normal/Insert/Visual/Query/Command ใช้ธีม ntc ที่เปิดอยู่
+  ผูกกับ `127.0.0.1:48765` โดยดีฟอลต์ ปฏิเสธการเขียน terminal และการรันคำสั่ง
+  เมื่อผูกกับที่อยู่ที่ไม่ใช่ loopback และรับ `--auth user:pass` บน Windows 7/8/8.1
+  ที่เปิด editor TUI ไม่ได้ `ne`/`nfe` จะแนะนำให้ใช้ `serve editor` หรือ `serve http-server`
+- `serve xo` เพิ่มบริการเกม XO ธีมอวกาศ: Simple XO (3×3, 3 เรียงติด),
+  Complex XO (กระดาน 5×5 ที่ขยายเมื่อเล่นช่องขอบ, 5 เรียงติด) และ SComplex XO
+  (มีดาวเคราะห์ 3–5 ชั้นสีและหลุมดำที่สร้างจาก seed เป็นสิ่งกีดขวาง วางหมากไม่ได้ และตัดแนวเรียง) รองรับ PvP
+  ในเครื่อง, บอท (Easy/Medium/Hard, Bot vs Bot), ห้องออนไลน์ 2–4 คน
+  (O/X/W/Z: Simple 2P=3; Complex/SComplex 2P=5, 3P=4, 4P=3), ตั้งค่าใน `xo.db`
+  และเสียง `fill.wav` / `win.wav` / `lose.wav`
+- `serve nsheet` เปิด สร้าง และบันทึก CSV/TSV/JSON/XLSX/XLS ในเว็บสเปรดชีตธีมมืด
+  แบบ Word/Excel พร้อมกริดสีขาวสไตล์ Excel (แถว 1 เป็นหัวตาราง แสดงแถว 1..20 และคอลัมน์
+  A..J ล่วงหน้า, แท็บ Home/Help เท่านั้น; เรียง, ค้นหา, เพิ่ม/ลบแถวและคอลัมน์, ส่งออก
+  CSV/JSON/Markdown);
+  ค่าเริ่มต้นเป็นอ่านอย่างเดียว ต้องใส่ `--allow-write` เพื่อสร้างเวิร์กบุ๊กและบันทึก
+  ทั้งห้ารูปแบบกลับที่เดิม (ได้ไฟล์ XLSX/XLS จริง); `nsheet` ในเทอร์มินัลจะปฏิเสธบน
+  Windows 7/8/8.1 และแนะนำ `serve nsheet`
+- `serve nsheet --allow-write` เพิ่มการแก้ไขสไตล์ Excel: เลือกช่วงด้วยคลิก,
+  Shift+คลิก หรือลาก พร้อมขอบช่วงที่ชัดเจนและจุดลากสีเขียว; ลากเติมชุดตัวเลข, วันที่,
+  ข้อความ+ตัวเลข และตัวอักษร (`a, b` → `c, d … x, y, z`); เติมลง/ขวา
+  (`Ctrl+D`/`Ctrl+R`); คัดลอก/ตัด/วางพร้อมปรับสูตรอ้างอิง; undo/redo; สูตรคำนวณ
+  อัตโนมัติ (`SUM`, `AVERAGE`, `COUNTIF`, `SUMIF`, `IF`, `IFERROR`, `ROUND`,
+  ฟังก์ชันข้อความและคณิตศาสตร์, `Σ Sum` และ `ƒx Function…`); ขนาดฟอนต์,
+  ตัวหนา/เอียง/ขีดเส้นใต้, สีตัวอักษร/สีพื้น, การจัดแนว, Format as Table,
+  สลับ gridlines และสถิติการเลือก (Sum/Avg/Min/Max/Count) XLSX บันทึกสูตรและ
+  รูปแบบเซลล์; CSV, TSV และ JSON บันทึกสูตรที่คำนวณใหม่ใน nsheet
+- `serve ndoc` เพิ่มเว็บตัวแก้ไขเอกสารธีมมืดแบบ Word (พอร์ตเริ่มต้น 38536): เปิด สร้าง และบันทึก DOCX/DOC (Word รุ่นเก่า/RTF)/HTML/Markdown/TXT พร้อมฟอนต์ ขนาดตัวอักษร ตัวหนา/เอียง/ขีดเส้นใต้/ขีดฆ่า สีตัวอักษรและไฮไลต์ การจัดแนว รูปแบบย่อหน้า รายการสัญลักษณ์/ตัวเลขพร้อมการย่อหน้า ตาราง (เพิ่ม/ลบแถวและคอลัมน์, สลับหัวตาราง) รูปภาพ PNG/JPEG/GIF ฝังในเอกสาร (ปรับขนาด ข้อความแทน และการจัดแนว) undo/redo ตัวแบ่งหน้า และเลย์เอาต์หน้ากระดาษ A4/Letter ค่าเริ่มต้นเป็นอ่านอย่างเดียว ต้องใส่ `--allow-write` เพื่อสร้างและบันทึกกลับที่เดิม; DOCX และ HTML เก็บรูปแบบครบ ส่วน Markdown และ TXT จะแจ้งคุณสมบัติที่ถูกตัดทิ้ง ไฟล์ `.doc` แบบไบนารีรุ่นเก่าแสดงผลเหมือน Word: การสืบทอดสไตล์ชีต (ฟอนต์ ขนาดตัวอักษรแบบทศนิยม สี RGB ระดับหัวเรื่อง), ระยะห่างและย่อหน้าของย่อหน้า, ตารางที่มีรูปแบบ, รูปภาพตามขนาด PICF, ฟิลด์สารบัญ/ไฮเปอร์ลิงก์/PAGEREF, ส่วนและหัว/ท้ายกระดาษ, เลขหน้า และการแบ่งหน้าอัตโนมัติเป็นแผ่นแยกกัน
+- พรอมป์สองบรรทัดใหม่: `ntc [dir ~ (git)] [YYYY-MM-DD HH:MM]` แล้วสัญลักษณ์เคอร์เซอร์
+  ที่ตั้งได้ (ค่าเริ่มต้น `> `); `config datetime ON|OFF` เปิด/ปิดเวลา (ค่าเริ่มต้นเปิด)
+  และ `config curzor_symbol <1-6>` (`1=>` `2=$` `3=%` `4=#` `5=:!` `6=@`)
+  `mode highperformance` ระงับ git และ datetime ชั่วคราวโดยไม่แก้ `config.toml`;
+  `mode normal` ล้างการระงับ
+- จัดการ config: `config reset` / `config restore` แทน `resetcg` / `restorecg`;
+  `config backup [-f|--force]` สร้าง `config.toml.bak` (หรือ `config_N.toml.bak`);
+  `config editor [key [value]|reset]` ดู/แก้ `editor.toml`; `config open` และ
+  `config show` เทียบเท่า `opencg` / `showcg`; `help config` แสดงครบพร้อม prefix `config`
+- อัปเดตคำสั่ง: เทมเพลต `ne --init|--super file.ntc`; `scr` รัน `.sh`/`.zsh` ผ่าน
+  bash/zsh และ `.cmd`/`.ps1` บน Windows ผ่าน cmd/PowerShell โดยปฏิเสธไฟล์อื่นที่ไม่ใช่
+  `.ntc`; `arc zip` / `arc unzip`; `ignore show` / `care show`; เปลี่ยนชื่อ
+  `py_activate` → `py_venv`, `py_deactivate` → `py_devenv`; `wi -c <cmd> [-d <วินาที>] [-l]`
+  ทำงานเหมือน `watch` (รันทุก N วินาที ค่าเริ่มต้น 2, `-l` เขียน `wi.log`, รักษา
+  แถบเลื่อนของเทอร์มินัลหลังออก) ส่วน `wi` ธรรมดายังเฝ้าไฟล์; คำใบ้เริ่มต้นเป็นสามบรรทัดและอธิบาย `TAB` / `SHIFT+TAB`
 
 ---
 
@@ -182,8 +182,8 @@ cp report.{md,pdf} backup/    # คำสั่ง cp สองคำสั่�
 
 <p align="center">
   <img src="assets/serve_chess.png" alt="serve chess" width="32%">
-  <img src="assets/serve_git.png" alt="serve git" width="32%">
-  <img src="assets/serve_arc.png" alt="serve arc" width="32%">
+  <img src="assets/serve_editor.png" alt="serve editor" width="32%">
+  <img src="assets/serve_xo.png" alt="serve xo" width="32%">
 </p>
 
 <p align="center">
@@ -250,10 +250,10 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 
 # 2. ตรวจสอบแหล่งที่มา
 cosign verify-blob \
-  --bundle ntc-v2.5.2-linux-x86_64.tar.gz.bundle \
+  --bundle ntc-v2.5.3-linux-x86_64.tar.gz.bundle \
   --certificate-identity-regexp 'https://github.com/NuengCoder/ntc/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ntc-v2.5.2-linux-x86_64.tar.gz
+  ntc-v2.5.3-linux-x86_64.tar.gz
 ```
 
 **macOS:** ไฟล์ Mach-O ไม่ได้ลงนาม เพราะไม่มี Apple Developer ID หรือ notarization แบบฟรี ดาวน์โหลดผ่าน npm และ curl จะไม่ตั้งค่า quarantine ผู้ใช้ส่วนใหญ่จึงไม่เห็น Gatekeeper สำหรับการดาวน์โหลดผ่านเบราว์เซอร์ ให้ใช้ **System Settings → Privacy & Security → Open Anyway** (macOS 15+ ได้ยกเลิกวิธีกดคลิกขวาแล้ว)

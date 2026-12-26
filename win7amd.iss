@@ -17,7 +17,7 @@
 ;
 ; The shared setup body lives in packaging\ntc_install.issi.
 
-#define AppVer "2.5.2"
+#define AppVer "2.5.3"
 
 #ifdef USERINSTALL
   #define OutputSuffix "-user"

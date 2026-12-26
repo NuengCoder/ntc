@@ -21,4 +21,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.help.all".into(),
         "help --all ## 打印所有命令的说明".into(),
     );
+    m.insert("help.help.example2".into(), "help --category ## 显示按类别分组的命令".into());
+    m.insert("help.help.example3".into(), "help --all ## 打印每个命令部分".into());
+    m.insert("help.help.example4".into(), "help --all > help.txt ## 保存对文件的完整引用".into());
 }

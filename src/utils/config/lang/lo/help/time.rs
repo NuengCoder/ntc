@@ -55,4 +55,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.time.title".into(),
         "ຄຳສັ່ງ TIME - ຈັບເວລາ, ປຽບທຽບ ແລະ ນັບຖອຍຫຼັງ:".into(),
     );
+    m.insert("help.time.example5".into(), "time --bench 3 \"gs TODO | count -l\" ## Benchmark ຄໍາສັ່ງ ntc ທໍ່".into());
 }

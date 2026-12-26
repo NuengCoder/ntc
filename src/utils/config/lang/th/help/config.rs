@@ -192,4 +192,22 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.config.example4".into(),
         "config threads 8 ## ตั้งจำนวนเธรดเป็น 8".into(),
     );
+    m.insert("help.config.datetime".into(), "config datetime|dt [ON|OFF] ## แสดง/ซ่อนเวลา [YYYY-MM-DD HH:MM] บนบรรทัดแรกของพรอมป์".into());
+    m.insert("help.config.editor".into(), "config editor|ed [key [value]|reset] ## ดู/แก้ไขการตั้งค่า editor.toml ของ ntcEditor".into());
+    m.insert("help.config.backup".into(), "config backup|bk [-f|--force] ## คัดลอก config.toml เป็น config.toml.bak (หรือ config_N.toml.bak)".into());
+    m.insert("help.config.show".into(), "config show ## แสดงการตั้งค่าปัจจุบัน (เหมือน showcg)".into());
+    m.insert("help.config.open".into(), "config open ## เปิด config.toml ในเอดิเตอร์ (เหมือน opencg)".into());
+    m.insert("help.config.reset".into(), "config reset ## รีเซ็ต config.toml เป็นค่าเริ่มต้น (เหมือน resetcg เดิม)".into());
+    m.insert("help.config.restore".into(), "config restore ## กู้ config.toml จากสำรอง (เหมือน restorecg เดิม)".into());
+    m.insert("help.config.curzor_symbol".into(), "config curzor_symbol|cs [1-6] ## สัญลักษณ์เคอร์เซอร์พรอมป์ (1=> 2=$ 3=% 4=# 5=:! 6=@)".into());
+    m.insert("help.config.note".into(), "config <sub> ที่ไม่มีค่าจะแสดงค่าปัจจุบันเมื่อรองรับ ที่เก็บ env: default, -g ส่วนกลาง, -l ท้องถิ่น, -os เซสชัน.".into());
+    m.insert("help.config.example5".into(), "config env API_URL https://example.com ## ตั้งค่า NTC env var (ร้านค้าเริ่มต้น)".into());
+    m.insert("help.config.example6".into(), "config env API_URL https://example.com -l ## ตั้งอยู่ใน ntconfig.toml โลคัล".into());
+    m.insert("help.config.example7".into(), "config env API_URL -os ## กำหนดไว้เฉพาะเซสชันนี้เท่านั้น".into());
+    m.insert("help.config.example8".into(), "config rmenv API_URL -l ## ลบ var env ภายในเครื่อง".into());
+    m.insert("help.config.example9".into(), "config serve files --port-default 8080 --bind-default 0.0.0.0 ## ให้บริการเป็นค่าเริ่มต้น".into());
+    m.insert("help.config.example10".into(), "config nfe layout wide thumb 32 ## ค่าเริ่มต้นของเบราว์เซอร์ nfe".into());
+    m.insert("help.config.example11".into(), "config todo format md ## จัดเก็บงานใน Markdown".into());
+    m.insert("help.config.example12".into(), "config backup ## คัดลอก config.toml ไปยังข้อมูลสำรอง".into());
+    m.insert("help.config.example13".into(), "config reset ## รีเซ็ต config.toml เป็นค่าเริ่มต้น".into());
 }

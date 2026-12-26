@@ -216,4 +216,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off 是否显示 [n] Executing: 提示".into(),
     );
+    m.insert("scr.exec_interp".into(), "{} 正在执行 {}".into());
+    m.insert("scr.exec_exit".into(), "{} 退出，代码 {}".into());
+    m.insert("scr.unsupported_platform".into(), "scr: {} 只能在 Windows 上运行".into());
+    m.insert("scr.unsupported_type".into(), "scr: 拒绝运行 '{}'（仅支持 .ntc、.sh、.zsh、.cmd 和 .ps1 脚本）".into());
+    m.insert("scr.interpreter_missing".into(), "scr: 未找到解释器 '{}'".into());
+    m.insert("scr.help_run".into(), "scr [-c|--continue] <file.ntc|file.sh|file.zsh|file.cmd|file.ps1> [参数...] ## 运行 ntc 脚本，或将 .sh/.zsh/.cmd/.ps1 交给 bash/zsh/cmd/PowerShell".into());
 }

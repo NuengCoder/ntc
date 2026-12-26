@@ -79,4 +79,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tp.example5".into(),
         "@web ## Quick teleport shortcut".into(),
     );
+    m.insert("help.tp.example6".into(), "tp info web ## Show savepoint details".into());
+    m.insert("help.tp.example7".into(), "tp rm web ## Remove one savepoint".into());
+    m.insert("help.tp.example8".into(), "tp rnm web to site ## Rename a savepoint".into());
 }

@@ -23,12 +23,12 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "help.math.example4".into(),
-        "math fun add myfn \"x+1\" ## เพิ่มฟังก์ชันแบบกำหนดเอง".into(),
+        "math fun add myfn(x) = x+1 ## กำหนดฟังก์ชัน (ต้องมี '=')".into(),
     );
 
     m.insert(
         "help.math.example5".into(),
-        "math fun ls ## แสดงฟังก์ชันแบบกำหนดเอง".into(),
+        "math fun ls ## List custom functions".into(),
     );
 
     m.insert(
@@ -52,4 +52,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.math.title".into(), "คำสั่งคณิตศาสตร์ (MATH):".into());
+    m.insert("help.math.check".into(), "math check [file] ## ตรวจสอบไฟล์คณิตศาสตร์".into());
+    m.insert("help.math.example7".into(), "math timer ## ตัวจับเวลาต่อรอบ (ไม่มีวินาที)".into());
+    m.insert("help.math.example8".into(), "math fun edit myfn = x+2 ## อัปเดตฟังก์ชัน".into());
+    m.insert("help.math.example9".into(), "math fun info myfn ## แสดงหนึ่งฟังก์ชัน".into());
+    m.insert("help.math.example10".into(), "math fun rm myfn ## ลบฟังก์ชัน".into());
+    m.insert("help.math.example11".into(), "math check calc.ntc.math ## ตรวจสอบไฟล์คณิตศาสตร์".into());
 }

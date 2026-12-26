@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.txtc.example1".into(),
         "txtc main.rs ## 将 main.rs 复制到剪贴板".into(),
     );
+    m.insert("help.txtc.example2".into(), "txtc main.rs --head 30 ## 复制前 30 行".into());
+    m.insert("help.txtc.example3".into(), "txtc --betw 10:20 main.rs ## 复制第 10-20 行".into());
+    m.insert("help.txtc.example4".into(), "txtc main.rs --no-line ## 复制不带行号".into());
 }

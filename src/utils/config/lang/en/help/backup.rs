@@ -82,4 +82,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.backup.undo_force".into(),
         "backup undo --force ## Clear undo history (no confirmation)".into(),
     );
+    m.insert("help.backup.note".into(), "restore [num] uses the latest backup when no number is given; undo walks back through restores; --force skips confirmation; recreate starts clean.".into());
+    m.insert("help.backup.example5".into(), "backup restore --choose ## Pick a backup from a menu".into());
+    m.insert("help.backup.example6".into(), "backup restore --deleted ## Restore only deleted files".into());
+    m.insert("help.backup.example7".into(), "backup undo ## Undo the last restore".into());
+    m.insert("help.backup.example8".into(), "backup undo --cls ## Clear undo history (asks confirmation)".into());
+    m.insert("help.backup.example9".into(), "backup clear --force ## Delete all backups without asking".into());
+    m.insert("help.backup.example10".into(), "backup recreate ## Clear backups, clear undo, create a fresh backup".into());
 }

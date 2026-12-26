@@ -22,4 +22,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.cd.example2".into(),
         "cd to web ## Teleport to 'web' savepoint".into(),
     );
+    m.insert("help.cd.usage_home".into(), "cd ## Go to the home directory".into());
+    m.insert("help.cd.usage_prev".into(), "cd - ## Toggle back to the previous directory".into());
+    m.insert("help.cd.note".into(), "cd remembers the previous directory for cd - and adds the old directory to teleport history".into());
+    m.insert("help.cd.example3".into(), "cd ## Go to the home directory".into());
+    m.insert("help.cd.example4".into(), "cd src/main.rs ## Go to src, the parent of the file".into());
+    m.insert("help.cd.example5".into(), "cd - ## Return to the previous directory".into());
+    m.insert("help.cd.example6".into(), "cd src ; cd - ## Go to src, then back".into());
 }

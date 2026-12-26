@@ -82,4 +82,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.backup.undo_force".into(),
         "backup undo --force ## ล้างประวัติการเลิกทำ (ไม่ถาม)".into(),
     );
+    m.insert("help.backup.note".into(), "restore [num] ใช้การสำรองข้อมูลล่าสุดเมื่อไม่ระบุหมายเลข; undo ย้อนกลับผ่านการกู้คืน; --force ข้ามการยืนยัน; recreate เริ่มต้นใหม่แบบสะอาด.".into());
+    m.insert("help.backup.example5".into(), "backup restore --choose ## เลือกข้อมูลสำรองจากเมนู".into());
+    m.insert("help.backup.example6".into(), "backup restore --deleted ## กู้คืนเฉพาะไฟล์ที่ถูกลบ".into());
+    m.insert("help.backup.example7".into(), "backup undo ## เลิกทำการคืนค่าครั้งล่าสุด".into());
+    m.insert("help.backup.example8".into(), "backup undo --cls ## ล้างประวัติการเลิกทำ (ขอการยืนยัน)".into());
+    m.insert("help.backup.example9".into(), "backup clear --force ## ลบข้อมูลสำรองทั้งหมดโดยไม่ต้องถาม".into());
+    m.insert("help.backup.example10".into(), "backup recreate ## ล้างข้อมูลสำรอง ล้างข้อมูลเลิกทำ สร้างข้อมูลสำรองใหม่".into());
 }

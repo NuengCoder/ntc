@@ -95,11 +95,16 @@ rem Target-specific RUSTFLAGS *replace* .cargo\config.toml's target flags
 rem instead of merging, so the lld flavor has to be repeated here.
 set "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_RUSTFLAGS=-Clinker-flavor=lld-link -Clink-arg=@%ARM64RSP%"
 
-rem Pin the C compiler to the selected toolset's ARM64 cl: cc would
-rem otherwise pick the
-rem newest toolset (no ARM64 compiler there) and silently emit x64 objects
-rem ("machine type x64 conflicts with arm64" at link).
-set "CC_aarch64_pc_windows_msvc=%VCToolsInstallDir%bin\HostX64\ARM64\cl.exe"
+rem Use clang-cl, not the toolset's cl.exe: cc would otherwise pick the
+rem newest toolset (no ARM64 compiler there) and emit x64 objects, while cl.exe
+rem itself ignores the .S sources aws-lc-sys needs for ARM64 (missing objects
+rem make llvm-ar fail). clang-cl handles both C and ARM64 assembly, and takes
+rem the headers/libs from the vcvars toolset pinned above.
+set "CC_aarch64_pc_windows_msvc=%CLANG_DIR%clang-cl.exe"
+if not exist "%CC_aarch64_pc_windows_msvc%" (
+  echo ERROR: clang-cl.exe not found next to clang.exe ^(%CLANG_DIR%^).
+  exit /b 1
+)
 
 cargo build --release --target aarch64-pc-windows-msvc
 if %errorlevel% neq 0 exit /b %errorlevel%

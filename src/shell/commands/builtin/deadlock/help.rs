@@ -16,8 +16,13 @@ pub(crate) fn print_deadlock_help_section() {
     usage("help.deadlock.forget");
     usage("help.deadlock.destroy");
     usage("help.deadlock.exit");
-    outln!("{}", t!("help.deadlock.note").dimmed());
+    note_lines("help.deadlock.note");
     outln!("{}", t!("help.examples_header").green());
     example_row("help.deadlock.example1");
     example_row("help.deadlock.example2");
+    example_row("help.deadlock.example3");
+    example_row("help.deadlock.example4");
+    example_row("help.deadlock.example5");
+    example_row("help.deadlock.example6");
+    example_row("help.deadlock.example7");
 }

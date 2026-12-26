@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.back.example1".into(),
         "back ## Go back to parent directory".into(),
     );
+    m.insert("help.back.usage_n".into(), "back <n> ## Go up n directory levels".into());
+    m.insert("help.back.note".into(), "back moves to filesystem parent directories; tpb returns to the previous teleport location".into());
+    m.insert("help.back.example2".into(), "back 2 ## Go up two directory levels".into());
 }

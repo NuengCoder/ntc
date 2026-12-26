@@ -65,4 +65,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.views.ignore_file".into(),
         "views -if, --ignore-file <name|glob,...> ## ซ่อนไฟล์ตามชื่อหรือ glob (*.log, Makefile)".into(),
     );
+    m.insert("help.views.example3".into(), "views -n --trim src/ ## หนึ่งรายการต่อบรรทัด ซ่อนคำนำหน้า src/".into());
 }

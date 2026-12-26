@@ -42,4 +42,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.git.title".into(), "GIT INTEGRATION COMMANDS:".into());
+    m.insert("help.git.note".into(), "Bare git status, git branch and git log use the pretty forms; flags pass through to real git.".into());
+    m.insert("help.git.example4".into(), "git diff ## Show the working tree diff".into());
+    m.insert("help.git.example5".into(), "git log --oneline -5 ## Pass flags through to git".into());
+    m.insert("help.git.example6".into(), "git stash ## Any other git subcommand runs as normal git".into());
 }

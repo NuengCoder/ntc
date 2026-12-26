@@ -4,7 +4,8 @@
 //! mutator. On top of `SQLITE_OPEN_READ_ONLY`, `sql` additionally rejects any
 //! statement whose first keyword is not a read-only one (defence in depth).
 
-use anyhow::{Context, Result};
+use super::remote::RemoteDb;
+use anyhow::{bail, Context, Result};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags};
 use std::path::{Path, PathBuf};
@@ -265,6 +266,9 @@ pub struct Database {
     pub name: String,
     conn: Connection,
     writable: bool,
+    /// Set for remote (MySQL/PostgreSQL/SQL Server/Oracle/Db2) handles.
+    /// The local `conn` is an empty in-memory placeholder in that case.
+    remote: Option<RemoteDb>,
     /// Session write gate (`edit on`). Fresh handles start locked.
     pub(crate) edit_on: bool,
     /// Whether the auto-backup copy was already taken for this handle.
@@ -290,9 +294,53 @@ impl Database {
             name,
             conn,
             writable: false,
+            remote: None,
             edit_on: false,
             backed_up: false,
         })
+    }
+
+    /// Open a read-only remote database on localhost (MySQL, PostgreSQL, SQL
+    /// Server, Oracle or Db2). See [`super::remote::parse_spec`] for the URL
+    /// forms.
+    pub fn open_remote(spec: super::remote::RemoteSpec) -> Result<Self> {
+        let remote = RemoteDb::open(spec)?;
+        let name = remote.spec.id();
+        let path = PathBuf::from(format!(
+            "{}:{}/{}",
+            remote.spec.host, remote.spec.port, remote.spec.database
+        ));
+        let conn = Connection::open_in_memory().context("failed to create placeholder connection")?;
+        Ok(Self {
+            path,
+            name,
+            conn,
+            writable: false,
+            remote: Some(remote),
+            edit_on: false,
+            backed_up: false,
+        })
+    }
+
+    /// True when this handle points at a remote database server.
+    pub fn is_remote(&self) -> bool {
+        self.remote.is_some()
+    }
+
+    /// Engine label for display (`SQLite`, `MySQL`, `PostgreSQL`, ...).
+    pub fn engine_label(&self) -> &'static str {
+        self.remote
+            .as_ref()
+            .map(|r| r.spec.engine.label())
+            .unwrap_or("SQLite")
+    }
+
+    /// Quote an identifier using the open database's SQL dialect.
+    pub fn quote_ident(&self, name: &str) -> String {
+        match &self.remote {
+            Some(r) => r.spec.engine.quote_ident(name),
+            None => quote_ident(name),
+        }
     }
 
     /// Whether this handle was reopened for writes (`edit on`).
@@ -304,6 +352,9 @@ impl Database {
     /// Reopen the database read-write in place (no `CREATE`: the file must
     /// already exist and be a valid SQLite database).
     pub fn make_writable(&mut self) -> Result<()> {
+        if self.remote.is_some() {
+            bail!("remote databases are read-only");
+        }
         if self.writable {
             return Ok(());
         }
@@ -329,6 +380,9 @@ impl Database {
     /// Execute one row-level write (`INSERT/UPDATE/DELETE/REPLACE`) inside
     /// an explicit transaction. Returns affected rows.
     pub fn exec_write(&self, sql: &str) -> Result<u64> {
+        if self.remote.is_some() {
+            bail!("remote databases are read-only");
+        }
         if !self.writable {
             anyhow::bail!("writes are disabled: run `edit on` first");
         }
@@ -358,6 +412,9 @@ impl Database {
 
     /// Tables and views, sorted by name (case-insensitive).
     pub fn tables(&self) -> Result<Vec<TableInfo>> {
+        if let Some(remote) = &self.remote {
+            return remote.tables();
+        }
         let mut stmt = self.conn.prepare(
             "SELECT name, type FROM sqlite_master \
              WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' \
@@ -382,6 +439,9 @@ impl Database {
 
     /// Column metadata for `table` (or a view).
     pub fn columns(&self, table: &str) -> Result<Vec<ColumnInfo>> {
+        if let Some(remote) = &self.remote {
+            return remote.columns(table);
+        }
         let sql = format!("PRAGMA table_info({})", quote_ident(table));
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt.query_map([], |r| {
@@ -397,6 +457,9 @@ impl Database {
 
     /// Number of rows in `table`.
     pub fn row_count(&self, table: &str) -> Result<usize> {
+        if let Some(remote) = &self.remote {
+            return remote.row_count(table);
+        }
         let sql = format!("SELECT COUNT(*) FROM {}", quote_ident(table));
         let n: i64 = self.conn.query_row(&sql, [], |r| r.get(0))?;
         Ok(n.max(0) as usize)
@@ -404,6 +467,9 @@ impl Database {
 
     /// `CREATE TABLE`/`CREATE VIEW` SQL for `name`, when available.
     pub fn create_sql(&self, name: &str) -> Option<String> {
+        if let Some(remote) = &self.remote {
+            return remote.create_sql(name);
+        }
         self.conn
             .query_row(
                 "SELECT sql FROM sqlite_master WHERE name = ?1 AND type IN ('table', 'view')",
@@ -417,6 +483,9 @@ impl Database {
     /// Run a read-only query, collecting at most `limit` rows.
     /// `limit == usize::MAX` collects every row.
     pub fn query(&self, sql: &str, limit: usize) -> Result<QueryResult> {
+        if let Some(remote) = &self.remote {
+            return remote.query(sql, limit);
+        }
         let started = std::time::Instant::now();
         let mut stmt = self.conn.prepare(sql)?;
         let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
@@ -486,6 +555,9 @@ impl Database {
 
     /// Summary counts for the `info` command.
     pub fn info(&self) -> DbInfo {
+        if let Some(remote) = &self.remote {
+            return remote.info();
+        }
         DbInfo {
             tables: self.table_count(),
             views: self.view_count(),
@@ -502,6 +574,9 @@ impl Database {
 
     /// Indexes on `table` (`PRAGMA index_list` joined with `sqlite_master`).
     pub fn indexes(&self, table: &str) -> Result<Vec<IndexInfo>> {
+        if let Some(remote) = &self.remote {
+            return remote.indexes(table);
+        }
         let sql = format!("PRAGMA index_list({})", quote_ident(table));
         let mut stmt = self.conn.prepare(&sql)?;
         let names: Vec<(String, bool)> = stmt
@@ -533,6 +608,9 @@ impl Database {
 
     /// Every index in the database, grouped query-free via `sqlite_master`.
     pub fn all_indexes(&self) -> Result<Vec<IndexInfo>> {
+        if let Some(remote) = &self.remote {
+            return remote.all_indexes();
+        }
         let mut stmt = self.conn.prepare(
             "SELECT name, tbl_name, sql FROM sqlite_master \
              WHERE type = 'index' AND name NOT LIKE 'sqlite_%' \
@@ -565,6 +643,9 @@ impl Database {
 
     /// Foreign-key clauses of `table` (`PRAGMA foreign_key_list`).
     pub fn foreign_keys(&self, table: &str) -> Result<Vec<ForeignKeyInfo>> {
+        if let Some(remote) = &self.remote {
+            return remote.foreign_keys(table);
+        }
         let sql = format!("PRAGMA foreign_key_list({})", quote_ident(table));
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt.query_map([], |r| {
@@ -581,6 +662,9 @@ impl Database {
 
     /// `CREATE TRIGGER` SQL for triggers on `table`.
     pub fn triggers(&self, table: &str) -> Vec<String> {
+        if let Some(remote) = &self.remote {
+            return remote.triggers(table);
+        }
         let mut stmt = match self.conn.prepare(
             "SELECT sql FROM sqlite_master \
              WHERE type = 'trigger' AND tbl_name = ?1 ORDER BY name COLLATE NOCASE",

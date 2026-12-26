@@ -11,7 +11,14 @@ pub(crate) fn print_clip_help_section() {
             "help.clip.select",
             "help.clip.clear",
         ],
-        &[],
-        &["help.clip.example1", "help.clip.example2"],
+        &[
+            "help.clip.note",
+        ],
+        &[
+            "help.clip.example1",
+            "help.clip.example2",
+            "help.clip.example3",
+            "help.clip.example4",
+        ],
     );
 }

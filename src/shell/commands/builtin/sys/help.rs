@@ -11,11 +11,15 @@ pub(crate) fn print_sys_help_section() {
             "help.sys.json",
             "help.sys.passthrough",
         ],
-        &["help.sys.native"],
+        &[
+            "help.sys.native",
+        ],
         &[
             "help.sys.example1",
             "help.sys.example2",
             "help.sys.example3",
+            "help.sys.example4",
+            "help.sys.example5",
         ],
     );
 }

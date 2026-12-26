@@ -3,12 +3,12 @@ use std::collections::HashMap;
 pub fn fill(m: &mut HashMap<String, String>) {
     m.insert(
         "help.nms.example1".into(),
-        "nms play -sf 30 song.mp3 ## ເລີ່ມຫຼິ້ນໄຟລ໌ສຽງທີ່ 0:30".into(),
+        "nms scan ## ລາຍຊື່ສຽງ ແລະວິດີໂອຢູ່ໃນໂຟນເດີປັດຈຸບັນ".into(),
     );
 
     m.insert(
         "help.nms.example2".into(),
-        "nms play movie.mp4 ## ຫຼິ້ນສຽງຈາກວິດີໂອ".into(),
+        "nms scan -d 3 ## ຈຳກັດຄວາມເລິກເຖິງ 3".into(),
     );
 
     m.insert(
@@ -44,4 +44,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.nms.title".into(), "ຄຳສັ່ງ NMS (NTC Music):".into());
+    m.insert("help.nms.example5".into(), "nms scan --care ## ລວມເອົາໂຟນເດີທີ່ຖືກລະເລີຍ".into());
+    m.insert("help.nms.note".into(), "ນາມແຝງ scan, ls ແລະ list ລ້ວນຮັນຄຳສັ່ງຍ່ອຍ scan.".into());
 }

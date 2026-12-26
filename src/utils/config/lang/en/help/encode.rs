@@ -52,4 +52,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.encode.example2".into(),
         "encode hex file.bin ## Hex encode a file".into(),
     );
+    m.insert("help.encode.note".into(), "If the target names an existing file, its bytes are encoded; else the text itself is encoded. -o writes output to a file.".into());
+    m.insert("help.encode.example3".into(), "encode url \"foo bar\" ## URL percent-encode".into());
+    m.insert("help.encode.example4".into(), "encode b2 \"AB\" ## Binary encode bytes".into());
+    m.insert("help.encode.example5".into(), "encode b10 \"AB\" ## Decimal encode bytes".into());
+    m.insert("help.encode.example6".into(), "encode utf8 \"café\" ## UTF-8 escaped bytes".into());
+    m.insert("help.encode.example7".into(), "encode utf16 \"hi\" ## Unicode escapes".into());
+    m.insert("help.encode.example8".into(), "encode ascii \"plain\" ## ASCII text".into());
+    m.insert("help.encode.example9".into(), "echo hello | encode b64 ## Encode piped input".into());
+    m.insert("help.encode.example10".into(), "encode b64 file.bin -o file.b64 ## Write output to a file".into());
 }

@@ -57,4 +57,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.open.example4".into(),
         "open -e index.html ## แก้ไขหน้าในเอดิเตอร์ ntc".into(),
     );
+    m.insert("help.open.example5".into(), "open report.pdf ## เปิดด้วยโปรแกรมเริ่มต้น OS".into());
+    m.insert("help.open.example6".into(), "open data.bin ## ไฟล์ไบนารีเปิดขึ้นด้วยโปรแกรม OS".into());
+    m.insert("help.open.example7".into(), "index.html ## เส้นทางเปล่าทำงานโดยไม่ต้อง 'เปิด'".into());
 }

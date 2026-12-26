@@ -42,4 +42,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.qr.title".into(), "ຄຳສັ່ງ QR CODE:".into());
+    m.insert("help.qr.note".into(), "qr encode <text> ສະແດງ ຫຼື ບັນທຶກຂໍ້ຄວາມ; qr encode <image> ເກັບ URI ຂອງຮູບພາບ; qr decode ອ່ານຮູບພາບ QR.".into());
 }

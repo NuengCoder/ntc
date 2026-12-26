@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.spec.example1".into(),
         "spec ## แสดงสเปกของระบบ".into(),
     );
+    m.insert("help.spec.note".into(), "ส่วน: CPU, GPU, RAM, อุปกรณ์จัดเก็บข้อมูล, OS, อนุกรม".into());
 }

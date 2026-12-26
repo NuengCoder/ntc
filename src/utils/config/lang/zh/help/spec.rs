@@ -9,4 +9,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.spec.example1".into(), "spec ## 显示系统规格".into());
+    m.insert("help.spec.note".into(), "部分：CPU、GPU、RAM、存储、OS、串行。".into());
 }

@@ -374,8 +374,7 @@ fn print_shell_help() {
 /// `clear` / `cls` inside the vault shell: wipe the terminal and put the
 /// cursor back at the top-left, never touching the vault.
 fn clear_screen() {
-    print!("\x1b[2J\x1b[H");
-    let _ = std::io::Write::flush(&mut std::io::stdout());
+    crate::navigator::clear_screen();
 }
 
 fn list_entries(vault: &Vault) {

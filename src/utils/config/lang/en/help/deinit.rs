@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deinit.example1".into(),
         "deinit ran ## Remove NTCRANFILE.toml".into(),
     );
+    m.insert("help.deinit.note".into(), "Every removal asks for confirmation.".into());
+    m.insert("help.deinit.example2".into(), "deinit local ## Remove ntconfig.toml".into());
+    m.insert("help.deinit.example3".into(), "deinit opencode ## Remove .opencode/".into());
 }

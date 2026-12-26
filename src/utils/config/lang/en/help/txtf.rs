@@ -27,4 +27,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.txtf.example4".into(),
         "txtf src ## Pick a supported file from src to display".into(),
     );
+    m.insert("help.txtf.example5".into(), "txtf main.rs --no-line ## Show the file without line numbers".into());
 }

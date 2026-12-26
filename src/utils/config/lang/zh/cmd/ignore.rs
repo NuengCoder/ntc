@@ -87,4 +87,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("cmd.ignore.scope_target".into(), "目标：{}".into());
+    m.insert("cmd.ignore.show_desc".into(), "show [dir|ext|file]    显示忽略列表（全局与本地）".into());
 }

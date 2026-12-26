@@ -11,6 +11,10 @@ pub(crate) fn print_showenv_help_section() {
             "help.showenv.depth",
         ],
         &[],
-        &["help.showenv.example1"],
+        &[
+            "help.showenv.example1",
+            "help.showenv.example2",
+            "help.showenv.example3",
+        ],
     );
 }

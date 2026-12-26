@@ -86,6 +86,12 @@ struct VtePerformer {
     /// believed it had drawn, so its later cursor moves and `CSI K` erases
     /// landed on the wrong rows and stale rule rows survived on screen.
     pending_wrap: bool,
+    /// Bytes the emulator must write back to the PTY (cursor-position
+    /// reports, device attributes, …). Windows ConPTY forwards these
+    /// queries from the child to the host terminal instead of answering
+    /// them itself, so an embedded terminal that stays silent makes the
+    /// child block forever (e.g. the shell's startup `CSI 6 n`).
+    responses: Vec<u8>,
 }
 
 impl Default for VtePerformer {
@@ -106,6 +112,7 @@ impl Default for VtePerformer {
             scrollback: Vec::new(),
             busy: false,
             pending_wrap: false,
+            responses: Vec::new(),
         }
     }
 }
@@ -248,6 +255,35 @@ impl vte::Perform for VtePerformer {
         // Any CSI (cursor motion, erase, SGR) ends a deferred autowrap.
         self.pending_wrap = false;
         match action {
+            // Device Status Report (`CSI 5 n` / `CSI 6 n`): the child
+            // (rustyline / crossterm) blocks until the terminal answers.
+            'n' => match pv.first().copied().unwrap_or(0) {
+                5 => self.responses.extend_from_slice(b"\x1b[0n"),
+                6 => {
+                    let row = self.cursor_y + 1;
+                    let col = self.cursor_x + 1;
+                    self.responses
+                        .extend_from_slice(format!("\x1b[{};{}R", row, col).as_bytes());
+                }
+                _ => {}
+            },
+            // Primary / secondary Device Attributes.
+            'c' => {
+                if intermediates == [b'>'] {
+                    self.responses.extend_from_slice(b"\x1b[>0;0;0c");
+                } else if intermediates.is_empty() {
+                    self.responses.extend_from_slice(b"\x1b[?1;2c");
+                }
+            }
+            // Window size report in characters (`CSI 18 t`).
+            't' => {
+                if pv.first() == Some(&18) {
+                    let rows = self.height;
+                    let cols = self.width;
+                    self.responses
+                        .extend_from_slice(format!("\x1b[8;{};{}t", rows, cols).as_bytes());
+                }
+            }
             'A' => {
                 let n = pv.first().copied().unwrap_or(1) as usize;
                 self.cursor_y = self.cursor_y.saturating_sub(n);
@@ -682,6 +718,12 @@ impl TerminalState {
             }
             self.dirty = true;
         }
+        // Answer terminal queries (DSR / DA / size) so a child waiting on
+        // them can continue drawing.
+        if !self.performer.responses.is_empty() {
+            let resp = std::mem::take(&mut self.performer.responses);
+            self.send_input(&resp);
+        }
     }
 
     /// True while a fullscreen app owns the alternate screen.
@@ -1006,6 +1048,17 @@ mod tests {
         feed(&mut p, &mut parser, b"\x1b]1337;ntc-busy\x07");
         feed(&mut p, &mut parser, b"\x1b]0;some title\x07");
         assert!(p.busy);
+    }
+
+    #[test]
+    fn dsr_cursor_position_queues_reply() {
+        let mut p = VtePerformer::default();
+        let mut parser = vte::Parser::new();
+        feed(&mut p, &mut parser, b"ab\x1b[3;4H\x1b[6n");
+        assert_eq!(p.responses, b"\x1b[3;4R".to_vec());
+        p.responses.clear();
+        feed(&mut p, &mut parser, b"\x1b[5n");
+        assert_eq!(p.responses, b"\x1b[0n".to_vec());
     }
 
     #[test]

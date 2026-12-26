@@ -52,4 +52,13 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.encode.example2".into(),
         "encode hex file.bin ## Hex encode ໄຟລ໌".into(),
     );
+    m.insert("help.encode.note".into(), "ຖ້າເປົ້າຫມາຍຕັ້ງຊື່ໄຟລ໌ທີ່ມີຢູ່ແລ້ວ, bytes ຂອງມັນຖືກເຂົ້າລະຫັດ; ອື່ນ, ຂໍ້ຄວາມຕົວມັນເອງຖືກເຂົ້າລະຫັດ. -o ຂຽນຜົນໄດ້ຮັບໃສ່ໄຟລ໌.".into());
+    m.insert("help.encode.example3".into(), "encode url \"foo bar\" ## URL ເປີເຊັນການເຂົ້າລະຫັດ".into());
+    m.insert("help.encode.example4".into(), "encode b2 \"AB\" ## ໄບຕ໌ເຂົ້າລະຫັດຖານສອງ".into());
+    m.insert("help.encode.example5".into(), "encode b10 \"AB\" ## ໄບຕ໌ເຂົ້າລະຫັດທົດສະນິຍົມ".into());
+    m.insert("help.encode.example6".into(), "encode utf8 \"café\" ## ໄບຕ໌ທີ່ escape ແບບ UTF-8".into());
+    m.insert("help.encode.example7".into(), "encode utf16 \"hi\" ## Unicode ຫນີ".into());
+    m.insert("help.encode.example8".into(), "encode ascii \"plain\" ## ຂໍ້ຄວາມ ASCII".into());
+    m.insert("help.encode.example9".into(), "echo hello | encode b64 ## ເຂົ້າລະຫັດການປ້ອນຂໍ້ມູນທໍ່".into());
+    m.insert("help.encode.example10".into(), "encode b64 file.bin -o file.b64 ## ຂຽນຜົນໄດ້ຮັບໃສ່ໄຟລ໌".into());
 }

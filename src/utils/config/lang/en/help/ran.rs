@@ -96,4 +96,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ran.title".into(),
         "RAN / TASK RUNNER COMMANDS:".into(),
     );
+    m.insert("help.ran.example4".into(), "ran build --dry-run ## Show the commands without running them".into());
+    m.insert("help.ran.example5".into(), "ran add test -c \"cargo test\" -m \"Run unit tests\" ## Add a target".into());
+    m.insert("help.ran.example6".into(), "ran edit test -c \"cargo test --all\" ## Change only the command".into());
+    m.insert("help.ran.example7".into(), "ran init ## Create NTCRANFILE.toml".into());
+    m.insert("help.ran.example8".into(), "ran info build ## Show dependencies, command and run order".into());
+    m.insert("help.ran.example9".into(), "ran check ## Validate NTCRANFILE.toml".into());
+    m.insert("help.ran.example10".into(), "ran fmt json -o NTCRANFILE.json ## Convert to JSON".into());
 }

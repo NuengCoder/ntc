@@ -27,4 +27,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.skip.example2".into(),
         "gs TODO | skip -x 2,5,8 ## ຂ້າມແຖວທີ 2, 5 ແລະ 8 ຂອງຜົນຄົ້ນຫາ".into(),
     );
+    m.insert("help.skip.example3".into(), "skip app.log ## ຂ້າມ 10 ແຖວທໍາອິດ".into());
+    m.insert("help.skip.example4".into(), "skip -x 2 5 8 app.log ## ບັນຊີລາຍຊື່ດຽວກັນກັບຊ່ອງຫວ່າງ".into());
 }

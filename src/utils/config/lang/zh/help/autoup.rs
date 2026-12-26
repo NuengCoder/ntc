@@ -52,4 +52,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.autoup.title".into(), "启动管理器（Windows）：".into());
+    m.insert("help.autoup.note".into(), "list 显示 CU (HKCU)、LM (HKLM) 和 SF（启动文件夹）来源；disable 使用 StartupApproved；add 写入 HKCU。".into());
+    m.insert("help.autoup.example5".into(), "autoup enable ntc ## 重新启用已禁用的条目".into());
 }

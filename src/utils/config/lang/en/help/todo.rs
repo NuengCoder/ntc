@@ -82,4 +82,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.todo.undo".into(),
         "todo undo <N> ## Reopen task N".into(),
     );
+    m.insert("help.todo.note".into(), "Stored in future_todo.<fmt> in the current directory; the format comes from config todo format.".into());
+    m.insert("help.todo.example6".into(), "todo info 2 ## Show details of task 2".into());
+    m.insert("help.todo.example7".into(), "todo done 2 ## Mark task 2 done".into());
+    m.insert("help.todo.example8".into(), "todo undo 2 ## Reopen task 2".into());
+    m.insert("help.todo.example9".into(), "todo edit 3 \"New name\" ## Rename a task".into());
+    m.insert("help.todo.example10".into(), "todo append 1 \"with a note\" ## Add text to an existing task".into());
 }

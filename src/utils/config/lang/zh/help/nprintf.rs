@@ -57,4 +57,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.nprintf.example5".into(),
         r#"nprintf "no newline" ## 留在同一行"#.into(),
     );
+    m.insert("help.nprintf.example6".into(), "nprintf \"%c\\n\" \"hello\" ## 第一个字符".into());
+    m.insert("help.nprintf.example7".into(), "nprintf \"%q\\n\" \"two words\" ## shell 引用的输出".into());
+    m.insert("help.nprintf.example8".into(), "nprintf \"%*s|\\n\" 5 hi ## 参数的宽度".into());
 }

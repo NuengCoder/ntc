@@ -1157,6 +1157,7 @@ mod tests {
         "ndb.help_readonly",
         "ndb.help_root_clear",
         "ndb.help_root_er",
+        "ndb.help_connect",
         "ndb.help_root_exit",
         "ndb.help_root_help",
         "ndb.help_root_interface",
@@ -1243,8 +1244,11 @@ mod tests {
         "help.ndb.db_tables",
         "help.ndb.db_viewf",
         "help.ndb.dbal",
+        "help.ndb.connect",
         "help.ndb.example1",
         "help.ndb.example2",
+        "help.ndb.example3",
+        "help.ndb.example4",
         "help.ndb.indexes",
         "help.ndb.info",
         "help.ndb.launch",
@@ -2678,6 +2682,38 @@ mod tests {
         assert_keys_present(super::lo::build_map(), "lao", QEL_KEYS);
     }
 
+    // Windows 7 / 8 / 8.1 TUI-refusal messages for editor and explorer.
+    const LEGACY_WINDOWS_KEYS: &[&str] = &[
+        "misc.ne.legacy_windows_unsupported",
+        "misc.nfe.legacy_windows_unsupported",
+    ];
+
+    #[test]
+    fn legacy_windows_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", LEGACY_WINDOWS_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", LEGACY_WINDOWS_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", LEGACY_WINDOWS_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", LEGACY_WINDOWS_KEYS);
+    }
+
+    #[test]
+    fn legacy_windows_keys_are_translated_outside_english() {
+        let en = super::en::build_map();
+        assert_translated(super::zh::build_map(), &en, "chinese", LEGACY_WINDOWS_KEYS);
+        assert_translated(super::th::build_map(), &en, "thai", LEGACY_WINDOWS_KEYS);
+        assert_translated(super::lo::build_map(), &en, "lao", LEGACY_WINDOWS_KEYS);
+    }
+
+    #[test]
+    fn legacy_windows_messages_recommend_serve_alternatives() {
+        let en = super::en::build_map();
+        for key in LEGACY_WINDOWS_KEYS {
+            let msg = en.get(*key).expect("english message");
+            assert!(msg.contains("serve editor"), "{key}: {msg}");
+            assert!(msg.contains("serve http-server"), "{key}: {msg}");
+        }
+    }
+
     #[test]
     fn qel_keys_are_translated_outside_english() {
         let en = super::en::build_map();
@@ -2685,5 +2721,68 @@ mod tests {
         assert_translated(super::zh::build_map(), &en, "chinese", translated);
         assert_translated(super::th::build_map(), &en, "thai", translated);
         assert_translated(super::lo::build_map(), &en, "lao", translated);
+    }
+
+    // `serve editor`: command/help/registration strings.
+    const SERVE_EDITOR_KEYS: &[&str] = &[
+        "cmd.serve.services_row_editor",
+        "cmd.serve.editor_title",
+        "cmd.serve.editor_usage",
+        "cmd.serve.editor_help_port",
+        "cmd.serve.editor_help_bind",
+        "cmd.serve.editor_help_auth",
+        "cmd.serve.editor_example",
+        "cmd.serve.editor_serving",
+        "cmd.serve.editor_local_off",
+        "cmd.serve.editor_local_only",
+        "cmd.serve.editor_auth_invalid",
+        "cmd.serve.editor_bad_origin",
+        "cmd.serve.editor_not_found",
+        "cmd.serve.editor_bad_request",
+        "cmd.serve.editor_path_outside",
+        "cmd.serve.editor_too_large",
+        "cmd.serve.editor_write_failed",
+        "help.serve.editor",
+        "msg.showcg.label_serve_editor",
+    ];
+
+    #[test]
+    fn serve_editor_keys_exist_in_all_languages() {
+        assert_keys_present(super::en::build_map(), "english", SERVE_EDITOR_KEYS);
+        assert_keys_present(super::zh::build_map(), "chinese", SERVE_EDITOR_KEYS);
+        assert_keys_present(super::th::build_map(), "thai", SERVE_EDITOR_KEYS);
+        assert_keys_present(super::lo::build_map(), "lao", SERVE_EDITOR_KEYS);
+    }
+
+    #[test]
+    fn ndoc_messages_exist_and_are_translated_in_all_languages() {
+        let en = super::en::build_map();
+        let keys: Vec<String> = en
+            .keys()
+            .filter(|k| k.starts_with("cmd.serve.ndoc_"))
+            .cloned()
+            .collect();
+        assert!(
+            keys.iter().any(|k| k.starts_with("cmd.serve.ndoc_ui_")),
+            "ndoc UI keys missing"
+        );
+        for (lang, pack) in [
+            ("chinese", super::zh::build_map()),
+            ("thai", super::th::build_map()),
+            ("lao", super::lo::build_map()),
+        ] {
+            for key in &keys {
+                let expected = en.get(key).expect("english key");
+                let Some(actual) = pack.get(key) else {
+                    panic!("{lang} pack is missing ndoc key: {key}");
+                };
+                assert_ne!(actual, expected, "{lang} still shows English for {key}");
+                assert_eq!(
+                    actual.matches("{}").count(),
+                    expected.matches("{}").count(),
+                    "{lang} placeholder mismatch for {key}"
+                );
+            }
+        }
     }
 }

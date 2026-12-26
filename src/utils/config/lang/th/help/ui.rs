@@ -18,4 +18,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.ui.example2".into(),
         "ui modern ## เปลี่ยนเป็น UI แบบวาดกรอบเต็มรูปแบบ".into(),
     );
+    m.insert("help.ui.example3".into(), "ui ## แสดงโหมด UI ปัจจุบัน".into());
 }

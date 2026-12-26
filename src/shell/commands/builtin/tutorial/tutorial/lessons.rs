@@ -1262,7 +1262,7 @@ pub(crate) const LESSONS: &[Lesson] = &[
     Lesson {
         key: "python",
         title: "Python env",
-        summary: "showenv, py_activate, py_deactivate",
+        summary: "showenv, py_venv, py_devenv",
         steps: &[
             LessonStep {
                 goal: "Show the session environment variables.",
@@ -1273,10 +1273,10 @@ pub(crate) const LESSONS: &[Lesson] = &[
             },
             LessonStep {
                 goal: "Turn the current virtualenv off (nothing is active here).",
-                command: "py_deactivate",
-                hint: "`py_activate` is the one that turns a venv on.",
+                command: "py_devenv",
+                hint: "`py_venv` is the one that turns a venv on.",
                 also_try: "help python",
-                check: Check::TypedCmd("py_deactivate"),
+                check: Check::TypedCmd("py_devenv"),
             },
         ],
     },

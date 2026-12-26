@@ -52,4 +52,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.qsc.title".into(),
         "QSC (GLOBAL HOTKEY) COMMANDS:".into(),
     );
+    m.insert("help.qsc.note".into(), "Set the hotkey with config qsc.".into());
+    m.insert("help.qsc.example4".into(), "qsc stop ## Stop the QSC daemon".into());
+    m.insert("help.qsc.example5".into(), "qsc startup on ## Register as a startup app".into());
 }

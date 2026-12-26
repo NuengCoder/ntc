@@ -22,4 +22,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tpb.example1".into(),
         "tpb ## Return to the previous location".into(),
     );
+    m.insert("help.tpb.note".into(), "tp jump, cd to, and @name jumps all add to this history.".into());
+    m.insert("help.tpb.example2".into(), "tpb history ## Show teleport navigation history".into());
+    m.insert("help.tpb.example3".into(), "tpb clear ## Clear teleport history".into());
 }

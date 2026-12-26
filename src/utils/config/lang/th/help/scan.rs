@@ -112,4 +112,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.scan.pid".into(),
         "scan pid [localhost] [--sort memory|pid|name] [--filter <text>] [--min-memory <size>] [--max-memory <size>] [--offset <n>] [--limit <n>] ## แสดงโปรเซสของเครื่องนี้".into(),
     );
+    m.insert("help.scan.example11".into(), "scan port 192.168.1.1 --ports 22,80,443 --json ## สแกนพอร์ตที่เลือก JSON".into());
+    m.insert("help.scan.example12".into(), "scan pid --filter chrome --min-memory 100MB ## กระบวนการกรอง".into());
+    m.insert("help.scan.example13".into(), "scan ext rs c -d 2 -s --care ## การสแกนที่ลึกยิ่งขึ้นรวมถึงไฟล์ที่ถูกละเว้น".into());
 }

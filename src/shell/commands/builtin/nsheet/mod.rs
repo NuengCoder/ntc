@@ -99,6 +99,10 @@ fn print_usage() {
 }
 /// Dispatch an `nsheet` command line.
 pub fn cmd_nsheet(args: &str, nav: &mut Navigator) -> Result<bool> {
+    if crate::utils::terminal::legacy_windows_os() {
+        print_error(&t!("misc.nsheet.legacy_windows_unsupported"));
+        return Ok(false);
+    }
     let tokens = tokenize(args);
     if tokens.is_empty() {
         print_usage();

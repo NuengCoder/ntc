@@ -17,4 +17,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.godrive.example2".into(),
         "godrive c ## ໄປທີ່ drive C: ໃນ Windows ຫຼື /mnt/c ໃນ Linux".into(),
     );
+    m.insert("help.godrive.note".into(), "ຍອມຮັບ c, C: ຫຼື /mnt/c; ຖ້າບໍ່ມີອາກິວເມັນ ຈະສະແດງຕົວເລືອກແບບມີເລກ.".into());
+    m.insert("help.godrive.example3".into(), "godrive 2 ## ເລືອກໄດຣຟ໌ເລກ 2 ຈາກລາຍການ".into());
 }

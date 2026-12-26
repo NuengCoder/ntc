@@ -255,4 +255,10 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "scr.desc_showexc".into(),
         " set-showexc = on|off Show the [n] Executing: trace".into(),
     );
+    m.insert("scr.exec_interp".into(), "{} executing {}".into());
+    m.insert("scr.exec_exit".into(), "{} exited with code {}".into());
+    m.insert("scr.unsupported_platform".into(), "scr: {} can only run on Windows".into());
+    m.insert("scr.unsupported_type".into(), "scr: refusing to run '{}' (only .ntc, .sh, .zsh, .cmd and .ps1 scripts are supported)".into());
+    m.insert("scr.interpreter_missing".into(), "scr: interpreter '{}' not found".into());
+    m.insert("scr.help_run".into(), "scr [-c|--continue] <file.ntc|file.sh|file.zsh|file.cmd|file.ps1> [args...] ## Run an ntc script, or hand .sh/.zsh/.cmd/.ps1 to bash/zsh/cmd/PowerShell".into());
 }

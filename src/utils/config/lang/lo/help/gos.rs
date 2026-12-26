@@ -12,4 +12,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.gos.example1".into(),
         "gos ## ການເລືອກ subdirectory ແບບ interactive".into(),
     );
+    m.insert("help.gos.note".into(), "ໃສ່ຕົວເລກເພື່ອໃສ່ໂຟນເດີນັ້ນ; 0 ຢູ່ໃນໄດເຣັກທໍຣີປະຈຸບັນ.".into());
 }

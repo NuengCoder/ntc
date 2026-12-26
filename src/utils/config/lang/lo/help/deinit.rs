@@ -12,4 +12,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.deinit.example1".into(),
         "deinit ran ## ລຶບ NTCRANFILE.toml".into(),
     );
+    m.insert("help.deinit.note".into(), "ທຸກໆການໂຍກຍ້າຍຂໍໃຫ້ມີການຢືນຢັນ.".into());
+    m.insert("help.deinit.example2".into(), "deinit local ## ເອົາ ntconfig.toml ອອກ".into());
+    m.insert("help.deinit.example3".into(), "deinit opencode ## ເອົາ .opencode/".into());
 }

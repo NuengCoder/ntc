@@ -12,4 +12,6 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.fgo.example1".into(),
         "fgo *.rs ## ຄົ້ນຫາໄຟລ໌ Rust ແລ້ວໂດດໄປຫາ".into(),
     );
+    m.insert("help.fgo.example2".into(), "fgo notes.md -c ## ລວມເອົາລາຍການທີ່ຖືກລະເລີຍ".into());
+    m.insert("help.fgo.example3".into(), "fgo notes --no-fuzzy ## ສະເພາະ/ບາງສ່ວນເທົ່ານັ້ນ".into());
 }

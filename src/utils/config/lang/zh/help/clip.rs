@@ -26,4 +26,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.clip.example2".into(),
         "clip select 1 ## 将条目 #1 复制回剪贴板".into(),
     );
+    m.insert("help.clip.note".into(), "clip select N 将第 N 个条目复制回剪贴板。".into());
+    m.insert("help.clip.example3".into(), "clip list ## 显示剪贴板历史记录".into());
+    m.insert("help.clip.example4".into(), "clip clear ## 清除剪贴板历史记录".into());
 }

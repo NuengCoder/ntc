@@ -45,4 +45,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "http GET https://api.example.com/users -s | qur -s name ## 将原始响应体传给其他命令"
             .into(),
     );
+    m.insert("help.http.example6".into(), "http PUT https://api.example.com/users/1 --json '{\"name\":\"ada\"}' ## 用 PUT 发送 JSON".into());
+    m.insert("help.http.example7".into(), "http DELETE https://api.example.com/users/1 -a user:pass ## DELETE 带授权".into());
+    m.insert("help.http.example8".into(), "http GET https://api.example.com/users --json-out ## 机器可读的输出".into());
 }

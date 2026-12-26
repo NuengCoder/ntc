@@ -62,4 +62,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewd.ignore_dir".into(),
         "viewd -id, --ignore-dir <name|glob,...> ## 按名称或 glob 隐藏目录（node_*、build/）".into(),
     );
+    m.insert("help.viewd.example5".into(), "viewd -id node_modules,build/ ## 隐藏两个目录名".into());
 }

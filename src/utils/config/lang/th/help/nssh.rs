@@ -47,4 +47,11 @@ pub fn fill(m: &mut HashMap<String, String>) {
     );
 
     m.insert("help.nssh.title".into(), "คำสั่ง NSSH:".into());
+    m.insert("help.nssh.example4".into(), "nssh ssh prod ## เปิดเชลล์แบบโต้ตอบ".into());
+    m.insert("help.nssh.example5".into(), "nssh cp prod:/var/log/app.log ./app.log ## ดาวน์โหลดไฟล์".into());
+    m.insert("help.nssh.example6".into(), "nssh ls ## รายชื่อโปรไฟล์".into());
+    m.insert("help.nssh.example7".into(), "nssh info prod ## แสดงหนึ่งโปรไฟล์".into());
+    m.insert("help.nssh.example8".into(), "nssh edit prod --port 2222 ## เปลี่ยนโปรไฟล์".into());
+    m.insert("help.nssh.example9".into(), "nssh rm prod -y ## ลบโดยไม่ต้องแจ้ง".into());
+    m.insert("help.nssh.example10".into(), "nssh scan prod --top 50 --json ## สแกนพอร์ต 50 อันดับแรก".into());
 }

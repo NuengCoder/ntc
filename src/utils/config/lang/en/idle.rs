@@ -329,7 +329,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
 
     m.insert(
         "idle.python".into(),
-        "try: showenv   (session env vars) \u{b7} py_activate turns a venv on".into(),
+        "try: showenv   (session env vars) \u{b7} py_venv turns a venv on".into(),
     );
 
     m.insert(

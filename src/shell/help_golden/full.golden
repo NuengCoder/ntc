@@ -1,15 +1,23 @@
 ╔══════════════════════════════════════════════════════════════════╗
-║                     ntc 2.5.2 - Interactive Help                 ║
+║                     ntc 2.5.3 - Interactive Help                 ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 ARCHIVE COMMANDS:
-  - arc create <out.zip|tar.gz|tar> <files...> Create archive
-  - arc extract <file> [dest]            Extract archive
+  - arc create|zip <out.zip|tar.gz|tgz|tar> <files...>
+      Create an archive (alias: zip)
+  - arc extract|unzip <archive> [dest]   Extract an archive (alias: unzip)
   - arc list <file>                      List archive contents
+  Format comes from the output extension (.zip, .tar.gz/.tgz, .tar).
 Examples:
     - arc create backup.zip src Cargo.toml # Create zip
     - arc list backup.zip                  # List contents
     - arc extract backup.zip restored      # Extract
+    - arc create release.tar.gz dist/ README.md # Create tar.gz
+    - arc list release.tar.gz              # List contents
+    - arc extract release.tar.gz out/      # Extract into out/
+    - arc zip backup.zip src               # Alias of create
+    - arc unzip backup.zip                 # Alias of extract
+
 
 STARTUP MANAGER (Windows):
   - autoup list List all startup entries (CU/LM/SF sources)
@@ -18,16 +26,25 @@ STARTUP MANAGER (Windows):
   - autoup disable <name>                Disable entry (uses StartupApproved)
   - autoup enable <name>                 Re-enable a disabled entry
   - [CU]=HKCU [LM]=HKLM [SF]=Startup Folder
+  list shows CU (HKCU), LM (HKLM) and SF (Startup Folder) sources; disable
+  uses StartupApproved; add writes to HKCU.
 Examples:
     - autoup list                          # List startup entries
     - autoup add ntc "C:\ntc\ntc.exe"      # Add to startup
     - autoup rm ntc                        # Remove startup entry
     - autoup disable ntc                   # Disable startup entry
+    - autoup enable ntc                    # Re-enable a disabled entry
+
 
 BACK COMMAND:
   - back [n] Go back to parent directory (or n levels)
+  - back <n>                             Go up n directory levels
+  back moves to filesystem parent directories; tpb returns to the previous
+  teleport location
 Examples:
     - back                                 # Go back to parent directory
+    - back 2                               # Go up two directory levels
+
 
 BACKUP COMMANDS:
   - backup create                        Create a backup of current project
@@ -42,11 +59,20 @@ BACKUP COMMANDS:
   - backup clear --force                 Delete ALL backups (no confirmation)
   - backup recreate                      Clear all + undo + create fresh backup
   - backup diff [num]                    Diff current project against a backup
+  restore [num] uses the latest backup when no number is given; undo walks
+  back through restores; --force skips confirmation; recreate starts clean.
 Examples:
     - backup create                        # Create a new backup
     - backup list                          # List all backups
     - backup restore 1                     # Restore backup #1
     - backup diff 1                        # Diff against backup #1
+    - backup restore --choose              # Pick a backup from a menu
+    - backup restore --deleted             # Restore only deleted files
+    - backup undo                          # Undo the last restore
+    - backup undo --cls # Clear undo history (asks confirmation)
+    - backup clear --force                 # Delete all backups without asking
+    - backup recreate # Clear backups, clear undo, create a fresh backup
+
 
 BETW COMMAND:
   - betw A[:B] [file]
@@ -56,35 +82,59 @@ BETW COMMAND:
 Examples:
     - betw 10:20 app.log                   # Print lines 10-20 of app.log
     - betw f:10p app.log                   # First line through 10% of the file
+    - betw 10 app.log                      # Print only line 10
+    - betw 25p:75p app.log                 # Middle half of a file
+    - betw m:l app.log                     # Midpoint through the last line
+    - gs error | betw 1:5                  # First 5 lines of a pipe
+
 
 CARE COMMAND:
   - care dir <name|pattern>[, ...]       Stop ignoring directories
   - care ext <ext|pattern>[, ...]        Add extra supported extensions
   - care file <name|pattern>[, ...]      Add extra supported files
+  - care show [dir|ext|file] Show only the care lists (global and local)
 Examples:
     - care dir src                         # Un-ignore src directory
     - care dir .release4 # Override an ignore pattern for one name
+    - care show                            # Show both care lists
+    - care ext log,tmp                     # Treat .log and .tmp as supported
+    - care file Makefile                   # Always include Makefile
+
 
 CD COMMAND:
   - cd <path|file> Navigate to a directory (a file opens its parent)
   - cd to <tp_name>                      Teleport to a saved teleport point
+  - cd                                   Go to the home directory
+  - cd -                                 Toggle back to the previous directory
+  cd remembers the previous directory for cd - and adds the old directory to
+  teleport history
 Examples:
     - cd src                               # Navigate to the src directory
     - cd to web                            # Teleport to 'web' savepoint
+    - cd                                   # Go to the home directory
+    - cd src/main.rs                       # Go to src, the parent of the file
+    - cd -                                 # Return to the previous directory
+    - cd src ; cd -                        # Go to src, then back
+
 
 CLEAR COMMAND:
   - clear                                Clear screen
 Examples:
     - clear                                # Clear the screen
 
+
 CLIPBOARD COMMANDS:
   - clip                                 Show clipboard history
   - clip list                            Show clipboard history
   - clip select <N>                      Copy entry N back to clipboard
   - clip clear                           Clear clipboard history
+  clip select N copies entry N back to the clipboard.
 Examples:
     - clip                                 # Show clipboard history
     - clip select 1                        # Copy entry #1 back to clipboard
+    - clip list                            # Show clipboard history
+    - clip clear                           # Clear clipboard history
+
 
 CONFIGURATION COMMANDS:
   - config output [path]                 Show/set output path
@@ -96,6 +146,14 @@ CONFIGURATION COMMANDS:
   - config autosuggest ON|OFF            Show/set autosuggest (ghost text)
   - config idle ON|OFF                   Show/set the ghost typing idle hint
   - config git ON|OFF Enable/disable git integration (prompt + symbols)
+  - config datetime|dt [ON|OFF]
+      Show or hide the [YYYY-MM-DD HH:MM] timestamp on the first prompt line
+  - config curzor_symbol|cs [1-6]
+      Prompt cursor symbol (1=> 2=$ 3=% 4=# 5=:! 6=@)
+  - config editor|ed [key [value]|reset]
+      Show/edit ntcEditor's editor.toml settings
+  - config backup|bk [-f|--force]
+      Copy config.toml to config.toml.bak (or config_N.toml.bak)
   - config debug ON|OFF
       Print tree-render phase timings to stderr (also NTC_TREE_TIMING=1)
   - config info ON|OFF
@@ -136,30 +194,73 @@ CONFIGURATION COMMANDS:
       cargo, …) and their flags (alias: ct)
   - config nfe [layout half|wide|full] [thumb fill|16|24|32|48] [density auto|sextant|half] [hidden on|off] [sort name|size|date|type]
       nfe browser defaults (alias: nf)
+  - config show Show the current configuration (same as showcg)
+  - config open Open config.toml in the editor (same as opencg)
+  - config reset Reset config.toml to defaults (same as old resetcg)
+  - config restore Restore config.toml from a backup (same as old restorecg)
+  - config auto_clear_screen ON|OFF
+      Clear the screen on cd/tp/tpb/gos (alias: acs)
+  config <sub> with no value shows the current value where supported. Env
+  stores: default, -g global, -l local, -os session.
 Examples:
     - config output ~/Desktop              # Set output path to Desktop
     - config depth 3                       # Set max depth to 3
     - config color ON                      # Enable color output
     - config threads 8                     # Set thread count to 8
+    - config env API_URL https://example.com
+      # Set an NTC env var (default store)
+    - config env API_URL https://example.com -l # Set in local ntconfig.toml
+    - config env API_URL -os               # Set for this session only
+    - config rmenv API_URL -l              # Remove the local env var
+    - config serve files --port-default 8080 --bind-default 0.0.0.0
+      # Serve defaults
+    - config nfe layout wide thumb 32      # nfe browser defaults
+    - config todo format md                # Store tasks in Markdown
+    - config backup                        # Copy config.toml to a backup
+    - config reset                         # Reset config.toml to defaults
+
 
 COUNT COMMAND:
   - count <needle> [text] [-l|--line]
       Count <needle> occurrences; -l|--line counts piped lines
+  -l needs a pipe or redirect; the second argument is literal text, not a file
+  name.
 Examples:
     - gs TODO | count TODO                 # Count matches in piped text
     - gs TODO | count -l # Count the total lines of piped output
+    - count target "the target is nice and the target is good" # Print 2
+    - count -l < app.log                   # Count lines from redirected input
+
 
 CP COMMAND:
   - cp <src|@tp|pattern> <dst|@tp> [-f]
       Copy file or dir (pattern src needs a dir dst)
+  - cp <src> <existing_dir>/ [-f] Copy into a folder and keep the source name
+  - cp <pattern> <dir> [-f]
+      Copy matching files (files only; folder created if missing)
+  Both operands accept @tp paths. -f overwrites existing targets. A wildcard
+  source matches files only and needs a directory destination.
 Examples:
     - cp file.txt backup.txt               # Copy a file
+    - cp report.pdf docs/ # Copy one file into an existing folder
+    - cp src/ src-backup                   # Copy a folder and its contents
+    - cp *.py out/                         # Copy every .py file into out/
+    - cp @web/index.html @docs -f # Copy from a savepoint and overwrite
+
 
 CVCODE COMMAND:
   - cvcode <from> <data> to <to>         Convert between formats
+  Formats: b64, hex, url, b2, b10, utf8, utf16, plaintext. -o writes the
+  result to a file.
 Examples:
     - cvcode b64 "aGVsbG8=" to hex         # Convert between formats
     - cvcode b64 "aGVsbG8=" to plaintext   # Decode to readable text
+    - cvcode plaintext "hello" to b64      # Text to Base64
+    - cvcode hex "68656c6c6f" to b64       # Hex to Base64
+    - cvcode url "hello+world" to b2       # URL form to binary
+    - cvcode b2 "00101100" to b10          # Binary to decimal
+    - cvcode utf16 "\u0068\u0069" to utf8  # Unicode escapes to UTF-8
+
 
 DEADLOCK - encrypted password vault:
   - deadlock Open the vault (asks for the master password)
@@ -175,6 +276,12 @@ Secrets are encrypted with AES-256-GCM under an Argon2id key derived from the ma
 Examples:
     - deadlock
     - deadlock > add prod_pass CatLoveFish360@house
+    - deadlock > ls                        # List every stored pass-env
+    - deadlock > add prod_pass "my secret" # Store or update one secret
+    - deadlock > rmpw prod_pass            # Delete one secret
+    - deadlock > master-pass               # Change the master password
+    - deadlock > forget # Remove the master password from the OS store
+
 
 DECODE COMMAND:
   - decode b2 <target> [-o <file>]       Binary decode
@@ -185,35 +292,75 @@ DECODE COMMAND:
   - decode utf8 <target> [-o <file>]     Escaped bytes to UTF-8
   - decode utf16 <target> [-o <file>]    \uNNNN escapes to text
   - decode ascii <target> [-o <file>]    Escaped text to ASCII bytes
+  A target that names an existing file is read as a file; otherwise it is raw
+  text. -o writes output; '-' or no target reads a pipe.
 Examples:
     - decode b64 aGVsbG8=                  # Base64 decode
+    - echo aGVsbG8= | decode b64           # Decode Base64 from a pipe
+    - decode hex 68656c6c6f                # Decode hex to text
+    - decode url "hello%20world"           # URL percent-decode
+    - decode b2 01001000                   # Binary bits to bytes
+    - decode b10 "65 66"                   # Decimal bytes to text
+    - decode utf8 "\xc3\xa9"               # Escaped UTF-8 bytes to a character
+    - decode utf16 "\u00e9"                # Unicode escapes to text
+    - decode ascii "\x41\x42"              # Escaped text to ASCII bytes
+    - decode b64 aGVsbG8= -o hello.txt     # Save decoded bytes to a file
+
 
 DEINIT COMMAND:
   - deinit [ran|local|opencode]
       Remove project files (asks before each removal)
+  Every removal asks for confirmation.
 Examples:
     - deinit ran                           # Remove NTCRANFILE.toml
+    - deinit local                         # Remove ntconfig.toml
+    - deinit opencode                      # Remove .opencode/
+
 
 DL COMMAND:
-  - dl <url> Download file (--resume, --stop, --history, --cancel)
+  - dl <url> [-o <file>]                 Download a file with progress
+  - dl <url> --resume                    Start and resume a staged download
+  - dl --resume Pick an unfinished download to continue
+  - dl --stop                            Pick a running download and stop it
+  - dl --history                         Show the download history
+  - dl --cancel <number|url>             Remove a history record
 Examples:
     - dl https://example.com/file.zip      # Download with progress
+    - dl https://example.com/file.zip -o myfile.zip
+      # Download with a custom name
+    - dl https://example.com/big.iso --resume # Start a resumable download
+    - dl --resume                          # Continue an unfinished download
+    - dl --stop                            # Stop a running download
+    - dl --history                         # Show past downloads
+    - dl --cancel 2                        # Remove record number 2
+
 
 DNS COMMAND:
   - dns <host> DNS lookup (-t A, AAAA, MX, NS, CNAME, TXT, PTR, SOA, ALL)
 Examples:
     - dns example.com -t MX                # DNS MX record lookup
+    - dns example.com                      # A record (default)
+    - dns example.com -t AAAA              # IPv6 address
+    - dns example.com -t TXT               # TXT records
+    - dns example.com -t ALL               # Every supported record type
+    - dns example.com --json               # Machine-readable JSON output
+
 
 DOCTOR COMMANDS:
   - doctor Check config, PATH, ranfile and ntpkg for problems
 Examples:
     - doctor # Read-only report; nothing is changed
 
+
 DS COMMAND:
   - ds <pattern> [-d <n>] [--no-fuzzy]
       Search directories by name (exact/partial only with --no-fuzzy)
 Examples:
     - ds src                               # Find directories named 'src'
+    - ds src -d 3                          # Search up to 3 levels deep
+    - ds test                              # Partial match: test_utils etc.
+    - ds test --no-fuzzy                   # Exact/partial only
+
 
 ENCODE COMMAND:
   - encode b2 <target> [-o <file>]       Binary encode (0101...)
@@ -224,9 +371,20 @@ ENCODE COMMAND:
   - encode utf8 <target> [-o <file>]     UTF-8 as escaped bytes (\xc3\xa9)
   - encode utf16 <target> [-o <file>]    UTF-16 as \uNNNN escapes (\u00e9)
   - encode ascii <target> [-o <file>]    ASCII text (errors above U+007F)
+  If the target names an existing file, its bytes are encoded; else the text
+  itself is encoded. -o writes output to a file.
 Examples:
     - encode b64 "hello"                   # Base64 encode a string
     - encode hex file.bin                  # Hex encode a file
+    - encode url "foo bar"                 # URL percent-encode
+    - encode b2 "AB"                       # Binary encode bytes
+    - encode b10 "AB"                      # Decimal encode bytes
+    - encode utf8 "café"                   # UTF-8 escaped bytes
+    - encode utf16 "hi"                    # Unicode escapes
+    - encode ascii "plain"                 # ASCII text
+    - echo hello | encode b64              # Encode piped input
+    - encode b64 file.bin -o file.b64      # Write output to a file
+
 
 ENHASH COMMAND:
   - enhash <algo> <target> [-o <file>]
@@ -236,11 +394,17 @@ ENHASH COMMAND:
 Examples:
     - enhash sha256 file.txt               # SHA-256 of a file
     - gs error | enhash md5                # Hash piped input
+    - enhash md5 "hello"                   # MD5 of raw text
+    - gs error | enhash sha512             # Hash piped input
+    - enhash sha3-256 notes.txt -o notes.sha3 # Save the digest
+    - enhash ck archive.tar                # CRC + byte count
+
 
 EXIT COMMAND:
   - exit, quit                           Exit ntc
 Examples:
     - exit                                 # Leave ntc
+
 
 SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:
   - !!                                   Replace with the previous command
@@ -252,6 +416,7 @@ SHELL EXPANSIONS & SHORTCUTS [NON-COMMAND]:
   - !? Insert the previous command's last argument inline
   - $(cmd) Run a command and splice its output into the line
   - cd - Toggle between the last two directories
+  - On an empty prompt, [TAB] cycles to the next ghost hint and [SHIFT+TAB] cycles to the previous hint; Right / End / Ctrl+E accept the hint.
   Previews appear for !! and !? and for destructive brace-expanded commands
   Each brace alternative becomes its own command, joined with ' ; '
 Examples:
@@ -263,6 +428,7 @@ Examples:
     - cd $(where) # Go to the directory holding the ntc binary
     - say nice: $(spec | enhash sha256)    # nice: <hash of the spec table>
 
+
 FILE EXPLORER (NFE):
   - explorer, nfe [PATH] Launch the full-screen terminal file explorer
   - h=help, b=parent dir, f=find (hits show their paths)
@@ -273,6 +439,7 @@ FILE EXPLORER (NFE):
 Examples:
     - explorer # Launch file explorer in current dir
     - nfe ~/projects                       # Open explorer in ~/projects
+
 
 fake - generate fake/random data
   - fake gen <types> [-n N] [-f fmt] [-s seed] [-o file] Generate rows
@@ -299,12 +466,26 @@ Examples:
     - fake gen uuid,age -f json -o rows.json
     - fake group add users [username as name, year as age]
     - fake gen -g users -f sql -n 10       # INSERT INTO users ...
+    - fake types                           # List every supported type
+    - fake types -s date                   # Fuzzy-search type names
+    - fake locales                         # List locale codes
+    - fake gen name,email,city -l th_TH -n 3 # Use a locale pool
+    - fake gen name,email -u -n 5          # Unique rows
+    - fake group ls u*                     # List groups by glob
+    - fake group info users                # Show a group's columns
+    - fake group export --all -o team.ntc_fake # Export all groups
+    - fake group import team.ntc_fake      # Import groups on another machine
+    - fake group rm old_group              # Delete a group
+
 
 FGO COMMAND:
   - fgo <pattern> [-d <n>] [-c|--care] [--no-fuzzy]
       Find files, navigate to selected file's parent dir
 Examples:
     - fgo *.rs                             # Find Rust files and jump to one
+    - fgo notes.md -c                      # Include ignored entries
+    - fgo notes --no-fuzzy                 # Exact/partial only
+
 
 FORMAT CONVERTER:
   - Usage: fmt <file> [to json|yaml|toml|md|html|xml|docx|txt|pdf|csv|tsv|xlsx] [-o <output>]
@@ -318,18 +499,28 @@ Examples:
     -   fmt notes.txt to pdf -o notes.pdf   # text to PDF
     -   fmt report.txt to docx -o report.docx
     -   fmt data.csv to xlsx -o data.xlsx   # CSV to Excel
+    -   fmt data.tsv to xlsx -o data.xlsx   # TSV to Excel
+    -   fmt config.yaml to toml -o config.toml   # YAML to TOML
+
 
 FS COMMAND:
   - fs <pattern> [-d <n>] [--no-fuzzy]
       Search files by name (fuzzy fallback unless --no-fuzzy)
 Examples:
     - fs *.rs                              # Find .rs files
+    - fs main.c -d 5                       # Search up to 5 levels deep
+    - fs main                              # Partial match: main_helper.c etc.
+    - fs main --no-fuzzy                   # Exact/partial only
+
 
 FSC COMMAND:
   - fsc <pattern> [-d <n>] [-c|--care] [--no-fuzzy]
       Search files, pick one to display & optionally copy
 Examples:
     - fsc config # Find a matching file and display it
+    - fsc main.rs -d 3                     # Search and display a match
+    - fsc main --no-fuzzy                  # Exact/partial only
+
 
 GIT INTEGRATION COMMANDS:
   - git status | st                      Pretty-printed repo status
@@ -337,26 +528,39 @@ GIT INTEGRATION COMMANDS:
   - git log | l                          Colored recent commit log
   - git diff                             Show working tree diff
   - git <any>                            All other git subcommands pass through
+  Bare git status, git branch and git log use the pretty forms; flags pass
+  through to real git.
 Examples:
     - git status # Show branch + staged/unstaged/untracked
     - git branch -a                        # List all branches (passthrough)
     - git commit -am "msg"                 # Normal git flow (passthrough)
+    - git diff                             # Show the working tree diff
+    - git log --oneline -5                 # Pass flags through to git
+    - git stash # Any other git subcommand runs as normal git
+
 
 GODRIVE COMMAND:
   - godrive List and select drives (Windows) or /mnt mounts (Linux)
+  Accepts c, C: or /mnt/c; with no argument it shows a numbered picker.
 Examples:
     - godrive                              # Pick a drive or mount
     - godrive c # Jump to drive C: on Windows or /mnt/c on Linux
+    - godrive 2                            # Pick drive number 2 from the list
+
 
 GOS COMMAND:
   - gos                                  List subdirectories and pick one
+  Enter a number to enter that folder; 0 stays in the current directory.
 Examples:
     - gos                                  # Interactive subdirectory selection
 
+
 GOSC COMMAND:
   - gosc Continuous navigation (0 to exit, v/s/vs for view)
+  Keys: -1, -2 or n move back/next, v/s/vs switch view, 0 exits.
 Examples:
     - gosc # Navigate subdirectories continuously
+
 
 GS COMMAND:
   - gs <pattern> [-p <glob>] [-s [line|path|size]] [-d <n>] [-l <n>] [-A <n>] [-B <n>] [-I] [-x] [-h|-g|-w] [-z] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [--ignore <files|dir/>] [-c|--care]
@@ -381,11 +585,22 @@ Examples:
     - gs main -A 3 -B 2 # Match plus 3 lines after and 2 before
     - gs -w main                           # Only lines that are exactly 'main'
     - gs -z Main -h # Case-sensitive: lines starting with 'Main'
+    - gs TODO -p "src/*.rs" -s line -l 20  # Path glob, sort by line, limit 20
+    - gs TODO -d 2 -c # Depth 2, including normally ignored entries
+    - gs TODO -if "*.min.js,Makefile" -ie log -id "build/"
+      # Skip files and folders
+    - gs TODO --ignore "dist/" # Generic ignore; trailing / marks a directory
+
 
 HEAD COMMAND:
   - head [N] [file]                      Print the first N lines (default 10)
+  An explicit file argument wins over piped input; default is 10 lines.
 Examples:
     - head 20 app.log # First 20 lines of a file (or piped input)
+    - head app.log                         # First 10 lines of a file
+    - gs TODO | head 5                     # First 5 matches from a pipe
+    - head 3 < app.log # First 3 lines from redirected input
+
 
 HELP COMMAND:
   - help                                 Show this help
@@ -394,6 +609,10 @@ HELP COMMAND:
   - help --all                           Print every command section
 Examples:
     - help cd                              # Show one command's help
+    - help --category                      # Show commands grouped by category
+    - help --all                           # Print every command section
+    - help --all > help.txt                # Save the full reference to a file
+
 
 HTTP COMMAND:
   - http <method> <url> [options] Send a request (method defaults to GET)
@@ -413,6 +632,13 @@ Examples:
       # Basic auth, save body to a file
     - http GET https://api.example.com/users -s | qur -s name
       # Pipe the raw body into another command
+    - http PUT https://api.example.com/users/1 --json '{"name":"ada"}'
+      # PUT JSON
+    - http DELETE https://api.example.com/users/1 -a user:pass
+      # DELETE with auth
+    - http GET https://api.example.com/users --json-out
+      # Machine-readable output
+
 
 IGCARE COMMANDS:
   - igcare export --all <n> Export all settings to <name>.ntc.igcare
@@ -421,20 +647,31 @@ IGCARE COMMANDS:
   - igcare make [name]                   Create igcare template in CWD
 Examples:
     - igcare make                          # Create an igcare template
+    - igcare export --all rules # Export all settings to rules.ntc.igcare
+    - igcare export --select rules         # Choose categories to export
+    - igcare import rules.ntc.igcare       # Import settings
+    - igcare make rules                    # Create a template here
+
 
 IGCARED COMMAND:
   - igcared                              Show all ignore/care settings
+  Shows both ignore and care lists; use ignore show or care show for one list.
 Examples:
     - igcared                              # Show all ignore/care settings
+
 
 IGNORE COMMAND:
   - ignore dir <name|pattern>[, ...]     Ignore directories by name or glob
   - ignore ext <ext|pattern>[, ...]      Ignore file extensions
   - ignore file <name|pattern>[, ...]    Ignore specific files
+  - ignore show [dir|ext|file] Show only the ignore lists (global and local)
 Examples:
     - ignore dir node_modules              # Ignore node_modules
     - ignore ext .log                      # Ignore .log files
     - ignore dir .release*                 # Keep ignoring new .release* dirs
+    - ignore show                          # Show both ignore lists
+    - ignore file Makefile,*.bak           # Ignore two file patterns
+
 
 IMAGE COMMANDS:
   - image Pick an image from the current dir and show it inline
@@ -450,61 +687,104 @@ IMAGE COMMANDS:
 Examples:
     - image screenshot.png                 # Show an image inline
     - image display photo.jpg --sixel      # Force sixel rendering
+    - image # Pick an image in the current folder and show it
+    - image add *.png                      # Copy matching images here
+    - image add @web/logo.png              # Copy from a savepoint
+
 
 INIT COMMAND:
-  - init [all|ran|local|opencode|project] [-f|--force]
+  - init [ran|local|opencode|project] [-f|--force]
       Initialize project files (NTCRANFILE, ntconfig.toml, .opencode/, project
       scaffold)
 Examples:
     - init ran                             # Initialize NTCRANFILE.toml
     - init project my-app --no lc,oc,docker
       # Scaffold without LICENSE, OpenCode, Docker
+    - init local                           # Create ntconfig.toml
+    - init opencode                        # Scaffold .opencode/
+    - init project my-app --lang rust --license MIT --no docker,oc
+      # Full project options
+
 
 IPCFG COMMAND:
   - ipcfg [name]                         Show adapters like ipconfig/ifconfig
+  The name filter is case-insensitive and matches part of the adapter name.
 Examples:
     - ipcfg                                # Show network adapters
+    - ipcfg Wi-Fi # Show adapters whose name contains Wi-Fi
+
 
 LINE COMMAND:
   - line [-A <prefix>] [-B <separator>] [file]
       Number each line (default '1: line')
 Examples:
     - gs main | line -A 'line' -B ':'      # Prefix every line with line1: ...
+    - line notes.txt                       # Number with the default '1: line'
+    - line -A "line" -B ":" notes.txt      # 'line1: first line'
+    - gs main | line -A "L" -B ")"         # Prefix each piped match
+
 
 LOCAL COMMAND:
   - local init Create ntconfig.toml template (commented)
   - local help                           Show local command usage
   - local deinit Remove ntconfig.toml from current directory
+  A local ntconfig.toml overrides global settings for the current folder.
 Examples:
     - local init # Create an ntconfig.toml template here
+    - local help                           # Show local command usage
+    - local deinit                         # Remove ntconfig.toml
+
 
 LOCATE COMMAND:
   - locate <pattern> [-d <n>] [--no-fuzzy] Search both files and directories
 Examples:
     - locate README                        # Search files & dirs for 'README'
+    - locate main -d 5                     # Search up to 5 levels deep
+    - locate main --no-fuzzy               # Exact/partial only
+
 
 MATH COMMANDS:
   - math <expr>                          Evaluate a math expression
   - math timer [sec]                     Lap timer or countdown with alarm
   - math fun add/rm/edit/info/ls         Manage custom math functions
   - math file.ntc.math                   Compile and run a math file
+  - math check [file]                    Validate a math file
 Examples:
     - math 3+4*5                           # Evaluate arithmetic expression
     - math sin(PI/2)                       # Math with functions
     - math timer 30                        # Start 30-second countdown
-    - math fun add myfn "x+1"              # Add custom function
+    - math fun add myfn(x) = x+1 # Define a function (must contain '=')
     - math fun ls                          # List custom functions
     - math calc.ntc.math                   # Run math file
+    - math timer                           # Lap timer (no seconds)
+    - math fun edit myfn = x+2             # Update a function
+    - math fun info myfn                   # Show one function
+    - math fun rm myfn                     # Remove a function
+    - math check calc.ntc.math             # Validate a math file
+
 
 MKD COMMAND:
   - mkd <dir>[, ...]                     Create a new directory
+  Nested parent folders are created automatically; an existing directory is
+  accepted.
 Examples:
     - mkd src/components                   # Create directories
+    - mkd assets/images assets/icons       # Create several folders
+    - mkd @web/build                       # Create a folder in a savepoint
+    - mkd "my project" # Create a folder with spaces in its name
+
 
 MKF COMMAND:
   - mkf <file>[, ...]                    Create a new file
+  Items can be separated by commas or spaces; an existing file only prints a
+  warning.
 Examples:
     - mkf index.html                       # Create a new file
+    - mkf src/main.rs src/lib.rs           # Create several files
+    - mkf docs/notes/todo.md               # Create missing parent folders too
+    - mkf @web/todo.txt                    # Create a file in a savepoint
+    - mkf "my notes.txt" # Create a file with spaces in its name
+
 
 MODE:
   - mode hp
@@ -512,21 +792,42 @@ MODE:
   - mode admin Exit and re-launch ntc as Administrator
   - mode normal
       Disable high-performance mode (Windows: re-launch without elevation)
+  hp is runtime-only; stored git/datetime settings return on normal. admin
+  re-launches ntc elevated on Windows.
 Examples:
     - mode hp                              # Enable high-performance mode
     - mode admin                           # Relaunch as Administrator
+    - mode normal                          # Return to normal mode
+
 
 MV COMMAND:
   - mv <src|@tp|pattern> <dst|@tp> [-f]
       Move/rename file or dir (pattern src needs a dir dst)
+  - mv <src> <existing_dir>/ [-f] Move into a folder and keep the source name
+  - mv <pattern> <dir> [-f]
+      Move matching files (files only; folder created if missing)
+  Both operands accept @tp paths. -f overwrites existing targets. Cross-device
+  moves copy then delete.
 Examples:
     - mv old.txt new.txt                   # Rename a file
+    - mv report.pdf docs/                  # Move a file into a folder
+    - mv src/ archive/                     # Move a folder
+    - mv *.log logs/                       # Move every .log file into logs/
+    - mv @web/index.html @docs -f # Move from a savepoint and overwrite
+
 
 NDB (DATABASE) COMMANDS:
-  - ndb Open the ndb database shell (.db browser) in the current directory
+  - ndb [spec]
+      Open the ndb shell; spec is a .db file or localhost URL
+      (mysql://user:pass@localhost:3306/)
   - help                                 Show every ndb command (inside ndb)
   - view | ls                            List available .db files (inside ndb)
-  - interface <file.db> Open a database: prompt becomes ndb [file.db]>
+  - interface <file.db | url>
+      Open a .db file or localhost server: prompt becomes ndb [name]>
+  - connect <url>
+      Open localhost MySQL (3306), SQL Server (1433), Oracle (1521),
+      PostgreSQL (5432) or Db2 (50000), read-only; database/service is
+      optional (e.g. postgres://user:pass@localhost:5432/)
   - sql <query>
       Run a read-only query once a database is open (-l N rows, --all)
   - exit                                 Close the database, then leave ndb
@@ -547,6 +848,20 @@ NDB (DATABASE) COMMANDS:
 Examples:
     - ndb                                  # then: interface users.db
     - ndb                                  # then: tablef users --all
+    - ntc ndb mysql://user:pass@localhost:3306/
+      # Open a local MySQL database read-only
+    - ndb # then: connect postgres://user:pass@localhost:5432/
+    - ntc ndb users.db                     # Open a SQLite file directly
+    - tables                               # List tables and views
+    - schema users                         # Show CREATE TABLE SQL and columns
+    - tablef users --all                   # Show every row
+    - sql "SELECT * FROM users" -l 20      # Limit rows
+    - indexes users                        # List indexes on one table
+    - edit on                              # Allow writes for this session
+    - write YES "UPDATE users SET active=1 WHERE id=5" # Run one write
+    - dbal add recent "SELECT * FROM users LIMIT 5" # Save a query
+    - dbal run recent                      # Run a saved query
+
 
 EDITOR COMMANDS:
   - ne, ntceditor <file> Open an existing file in built-in text editor
@@ -556,20 +871,28 @@ EDITOR COMMANDS:
       Create template file(s); -I opens one
   - ne --super <file> [<file> ...] [-I <file>]
       Create super template file(s); -I opens one
+  -I <file> opens one of the created templates.
 Examples:
     - ne main.rs                           # Open main.rs in editor
     - ne src/main.rs:42                    # Open main.rs at line 42
     - ne --init a.py b.html -I a.py        # Create templates and open a.py
     - ne --super run.sh run.ps1 run.bat -I run.sh
       # Create script starter files
+    - ne                                   # Open the welcome screen
+
 
 NMS COMMANDS (NTC Music):
   - nms scan [-d <n>] [-s] [-l <dur>] [--care]
       List audio + video files (dur: 25s, 1mn, 1h)
   - nms scan -l <dur> Only list media longer than <dur> (e.g. 25s, 1mn, 1h)
+  Aliases scan, ls and list all run the scan subcommand.
 Examples:
+    - nms scan # List audio and video in the current folder
+    - nms scan -d 3                        # Limit depth to 3
     - nms scan -d 2 -s                     # List media with sizes
     - nms scan -l 1mn                      # List media longer than 1 minute
+    - nms scan --care                      # Include ignored folders
+
 
 NPRINTF COMMAND:
   - nprintf <format> [arguments...]      Bash-style formatted output
@@ -598,6 +921,10 @@ Examples:
     - nprintf "%-8s|%05d|%.2f\n" left 42 3.14159 # Left, zero-pad, precision
     - nprintf "%b\n" "a\tb" # %b applies escapes from the argument
     - nprintf "no newline"                 # Stays on the same line
+    - nprintf "%c\n" "hello"               # First character
+    - nprintf "%q\n" "two words"           # Shell-quoted output
+    - nprintf "%*s|\n" 5 hi                # Width from an argument
+
 
 NSHEET COMMANDS:
   - nsheet open <file> [options]         Fullscreen sheet viewer (CSV/TSV/JSON)
@@ -610,6 +937,12 @@ Examples:
     - nsheet open users.csv                # Browse the sheet
     - nsheet view data.json --filter "age>30" --sort age # Filter + sort
     - nsheet view a.csv --export md -o out.md # Export Markdown
+    - nsheet open data.tsv -d ";" --header # Open a semicolon TSV
+    - nsheet view users.csv --limit 20     # Print only 20 rows
+    - nsheet view users.csv --sort age --desc # Sort from old to young
+    - nsheet view users.csv --filter "city~york" # Substring filter
+    - nsheet view users.csv --export json -o users.json # Export JSON
+
 
 NSSH COMMANDS:
   - nssh add <name> --host <h>           Save an SSH profile
@@ -622,6 +955,14 @@ Examples:
     - nssh add prod --host 203.0.113.10 --user root # Save profile
     - nssh ssh prod --cmd "uptime"         # Run remote command
     - nssh cp ./app.tar.gz prod:/tmp/      # Upload file
+    - nssh ssh prod                        # Open an interactive shell
+    - nssh cp prod:/var/log/app.log ./app.log # Download a file
+    - nssh ls                              # List profiles
+    - nssh info prod                       # Show one profile
+    - nssh edit prod --port 2222           # Change a profile
+    - nssh rm prod -y                      # Delete without prompting
+    - nssh scan prod --top 50 --json       # Scan top 50 ports
+
 
 PACKAGE MANAGER (ntpkg) + ntpx:
   - ntpkg install <lang> [ver] [--force] Download & install a runtime
@@ -642,11 +983,18 @@ Examples:
     - ntpkg info node                      # Show Node.js package info
     - ntpkg available                      # List downloadable languages
     - ntpkg help                           # Show ntpkg usage
+    - ntpkg uninstall node 18              # Remove Node 18
+    - ntpkg available python               # List available Python versions
+    - ntpkg install node 18 --force        # Reinstall Node 18
+
 
 NTPX COMMAND:
   - ntpx <pkg> [bin] [args]              Run an installed package's binary
 Examples:
     - ntpx node npm init                   # Run npm via ntpx
+    - ntpx node --version # Run the package's own binary with args
+    - ntpx python pip list # Run another binary from the package
+
 
 OPEN COMMAND:
   - open [-e|--edit] <path>
@@ -662,23 +1010,38 @@ Examples:
     - open src/                            # Browse the folder in nfe
     - open notes.md                        # Edit notes.md in the ntc editor
     - open -e index.html                   # Edit the page in the ntc editor
+    - open report.pdf                      # Open with the OS default program
+    - open data.bin # Binary file opens with the OS program
+    - index.html                           # Bare paths work without 'open'
+
 
 OPENCG COMMAND:
   - opencg                               Open config.toml in editor
+  Same as config open.
 Examples:
     - opencg                               # Edit config.toml in the editor
 
+
 PATHCP COMMAND:
   - pathcp Copy current directory path to clipboard
+  Copies the current absolute directory path as text.
 Examples:
     - pathcp                               # Copy current directory path
+
 
 PING COMMAND:
   - ping <host>                          ICMP ping (-c count)
   - ping <host> [-c N] [--forever] [-w MS] [-s BYTES] [-t TTL] [-4|-6]
       ICMP echo with flags
+  Platform ping tools may ignore unsupported flags and print a warning.
 Examples:
     - ping google.com                      # Ping google.com
+    - ping 127.0.0.1 -c 4                  # Send 4 echo requests
+    - ping example.com --forever           # Ping until stopped
+    - ping example.com -6 -c 3             # Force IPv6
+    - ping example.com -s 64 -w 2000       # 64-byte payload, 2000 ms timeout
+    - ping example.com -q -c 2             # Quiet summary
+
 
 PIPES & REDIRECTION [NON-COMMAND]:
   - a | b                                Send a's output to b as input
@@ -706,6 +1069,7 @@ Examples:
       # Strip a pattern from piped text (inline: trim " ..." "nice ... bro
       ...")
 
+
 PLUGIN COMMAND:
   - plugin list List installed plugins, their version and state
   - plugin info <id> Show a plugin's manifest, path and trust state
@@ -728,18 +1092,31 @@ Examples:
     - plugin com.example.hello greet World # Run a command
     - gs TODO | plugin com.example.hello filter
       # Plugin commands read piped text
+    - plugin list                          # Show installed plugins and state
+    - plugin info com.example.hello # Show manifest, path and trust state
+    - plugin install https://example.com/plugin.git --sha256 <hash>
+      # Verify hash
+    - plugin enable com.example.hello      # Enable a trusted plugin
+    - plugin disable com.example.hello     # Disable without forgetting trust
+    - plugin untrust com.example.hello     # Forget trust and disable
+    - plugin remove com.example.hello      # Delete the plugin and trust record
+
 
 PYTHON COMMANDS:
-  - py_activate Activate Python virtual environment (auto-detect)
-  - py_activate <path>                   Activate specific venv path
+  - py_venv Activate Python virtual environment (auto-detect)
+  - py_venv <path>                       Activate specific venv path
+  Auto-detect looks for a virtual environment in the current folder; <path>
+  selects a specific one.
 Examples:
-    - py_activate                          # Auto-activate Python venv
-    - py_activate .venv                    # Activate specific venv
+    - py_venv                              # Auto-activate Python venv
+    - py_venv .venv                        # Activate specific venv
+
 
 PY_DEACTIVATE COMMAND:
-  - py_deactivate                        Deactivate current virtual environment
+  - py_devenv                            Deactivate current virtual environment
 Examples:
-    - py_deactivate                        # Deactivate venv
+    - py_devenv                            # Deactivate venv
+
 
 QEL COMMAND:
   - qel 'PATTERN { ACTION }' [file...]
@@ -803,18 +1180,23 @@ Examples:
     - qel -f report.qel sales.csv
       # Keep a larger program in a reusable file (BEGIN, rules, functions and
       END)
+    - qel -F , '{ print $2 }' data.csv     # Custom field separator
+
 
 QR CODE COMMANDS:
   - qr <text>                            Encode text and display QR in terminal
   - qr encode <text> -o <file>           Save QR as PNG image
   - qr encode <image> -o <file> Encode an image into a QR (scan to view image)
   - qr decode <image>                    Decode QR code from image
+  qr encode <text> shows or saves text; qr encode <image> stores an image URI;
+  qr decode reads a QR image.
 Examples:
     - qr "Hello World"                     # Display QR code in terminal
     - qr encode "Hello" -o hello.png       # Save QR as PNG
     - qr encode image.png -o imageqrcode.png
       # Encode image so scanning shows it
     - qr decode qr.png                     # Decode QR from image
+
 
 QSC (GLOBAL HOTKEY) COMMANDS:
   - config qsc "#c 0"                    Set hotkey (Ctrl+0)
@@ -824,18 +1206,36 @@ QSC (GLOBAL HOTKEY) COMMANDS:
   - qsc stop                             Stop QSC daemon
   - qsc status                           Check if QSC daemon is running
   - qsc startup on|off                   Register/unregister as startup app
+  Set the hotkey with config qsc.
 Examples:
     - config qsc "#c 0"                    # Set Ctrl+0 hotkey
     - qsc listen                           # Start QSC daemon
     - qsc status                           # Check daemon status
+    - qsc stop                             # Stop the QSC daemon
+    - qsc startup on                       # Register as a startup app
+
 
 QUR COMMAND:
   - qur [glob] [-s "pat"] [-rp "new"] [-dp] [-d <n>] [-x] [-z] [-h|-g|-w] [-if <files,...>] [-ie <exts,...>] [-id <dirs,...>] [-i <files|dir/>] [-c|--care]
       Query files (glob defaults to *.*), select content, replace, skip
       ignored names
+  - qur <glob> List matching files (one file prints its content)
+  - qur <glob> -s "<pat>"                Summary of matches per file
+  - qur <glob> -s "<pat>" -dp            Detailed matching lines
+  - qur <glob> -s "<old>" -rp "<new>"    Preview, confirm, replace in place
+  -s a|b matches either term; -x literal; -z case-sensitive; -h/-g/-w
+  start/end/whole; combined flags work (-sxzg). Piped input works with -s.
 Examples:
     - qur *.rs -sxzg "TODO|FIXME" -dp
       # Literal, case-sensitive, ends-with (combined flags)
+    - qur *.rs                             # List matching files
+    - qur *.rs -s "TODO|FIXME"             # Match summary per file
+    - qur *.rs -s "TODO|FIXME" -dp         # Detailed matching lines
+    - qur *.md -s "old" -rp "new"          # Preview, confirm, replace in place
+    - qur *.rs -s "TODO" -d 2 -l 20        # Limit depth and result count
+    - qur *.rs -s "TODO" -if "*.min.js" -ie "log" -id "build/" # Skip entries
+    - gs error | qur -s "timeout"          # Search piped text
+
 
 RUN ALIAS COMMANDS:
   - ral add <name> "<cmd>"               Create alias
@@ -866,6 +1266,15 @@ Examples:
     - ral list                             # Show all aliases
     - ral export --all myaliases           # Export aliases
     - ral hintn add port [8080,5050]       # Named list for #x --hint-n port
+    - ral edit build "cargo build --release" # Update an alias
+    - ral rnm build to b                   # Rename an alias
+    - ral rm build,test                    # Remove two aliases
+    - ral info build                       # Show details
+    - ral import team.ntc.ral              # Import aliases
+    - ral make deploy                      # Create an alias template
+    - ral install                          # Install aliases from the catalog
+    - ral hintn add port [8080,5050]       # Named list for --hint-n
+
 
 RAN / TASK RUNNER COMMANDS:
   - ntc ran                              Run the 'standalone' target (default)
@@ -893,25 +1302,29 @@ Examples:
     - ntc ran                              # Run default standalone target
     - ntc ran build                        # Run 'build' target
     - ntc ran list                         # List all targets
+    - ran build --dry-run # Show the commands without running them
+    - ran add test -c "cargo test" -m "Run unit tests" # Add a target
+    - ran edit test -c "cargo test --all"  # Change only the command
+    - ran init                             # Create NTCRANFILE.toml
+    - ran info build # Show dependencies, command and run order
+    - ran check                            # Validate NTCRANFILE.toml
+    - ran fmt json -o NTCRANFILE.json      # Convert to JSON
+
 
 REPORT COMMANDS:
   - report project <fmt> [path] --name <file>
       Project report saved under <file>
   - report clip <n>                      Show clipboard history entry in full
+  Formats: txt, json, md, html, pdf, docx, xlsx; supports ignore flags
+  (-if/-ie/-id/-i).
 Examples:
     - report project html . --name docs/project
       # HTML report with a collapsible tree saved as docs/project.html
     - report clip 1
+    - report project json . --name docs/project # JSON report
+    - report project md src --name reports/src # Markdown report
+    - report clip 2                        # Show clipboard entry 2 in full
 
-RESETCG COMMAND:
-  - resetcg Reset config to defaults (with backup option)
-Examples:
-    - resetcg                              # Reset config to defaults
-
-RESTORECG COMMAND:
-  - restorecg                            Restore config from backup
-Examples:
-    - restorecg                            # Restore config from a backup
 
 REV COMMAND:
   - rev [-u] [file]
@@ -919,33 +1332,62 @@ REV COMMAND:
 Examples:
     - rev notes.txt                        # Reverse characters on each line
     - rev -u notes.txt # Upside down: last line first, first line last
+    - gs TODO | rev                        # Reverse each piped line
+
 
 RMD COMMAND:
   - rmd <dir>[, ...]
       Delete directories; wildcards delete every match after confirmation
+  Only directories match; a wildcard asks before deleting anything.
 Examples:
     - rmd build                            # Delete the build directory
+    - rmd dist coverage                    # Delete several folders
+    - rmd old_* # List matching folders, then ask for confirmation
+    - rmd @web/cache                       # Delete a folder in a savepoint
+
 
 RMF COMMAND:
   - rmf <file|pattern>[, ...]            Delete files ('*' asks twice)
+  Only files match; use rmd for directories. A wildcard asks twice before
+  deleting.
 Examples:
     - rmf old.log                          # Delete a file
+    - rmf temp.csv notes.md                # Delete several files
+    - rmf *.log # List matches, then ask twice before deleting
+    - rmf "my notes.txt" # Delete a file with spaces in its name
+    - rmf @web/tmp.txt                     # Delete a file inside a savepoint
+
 
 RNMD COMMAND:
   - rnmd <old|pattern> <new|pattern> [-f] | rnmd -s " " -rp "_" [-e|--ext mp3,mp4]
       Rename one or many directories ('*' keeps the text it captured; the
       flags replace text in names)
+  - rnmd -s <text> -rp <text> [-f]       Replace text in matched folder names
+  -s is the search text, -rp the replacement, -f overwrites. A pattern rename
+  needs '*' in the new name.
 Examples:
     - rnmd src lib                         # Rename a directory
     - rnmd *.old *.new # Bulk rename directories with a pattern
+    - rnmd *.old *.new -f                  # Bulk rename and overwrite targets
+    - rnmd -s " " -rp "_"                  # Replace spaces in folder names
+    - rnmd @web/build @web/dist            # Rename a folder in a savepoint
+
 
 RNMF COMMAND:
   - rnmf <old|pattern> <new|pattern> [-f] | rnmf -s " " -rp "_" [-e|--ext mp3,mp4]
       Rename one or many files ('*' keeps the text it captured; the flags
       replace text in names)
+  - rnmf -s <text> -rp <text> [-e|--ext mp3,mp4] [-f]
+      Replace text in matched file names
+  -s is the search text, -rp the replacement, -e limits extensions, -f
+  overwrites. A pattern rename needs '*' in the new name.
 Examples:
     - rnmf a.txt b.txt                     # Rename a file
     - rnmf *.ntc.ral *.ntc_ral # Bulk rename: '*' keeps the same text
+    - rnmf a.txt b.txt -f                  # Overwrite an existing file
+    - rnmf -s " " -rp "_" -e mp3,mp4       # Replace spaces in media names
+    - rnmf *.old *.new -f                  # Bulk rename and overwrite targets
+
 
 RUN COMMAND:
   - run <command line>
@@ -967,10 +1409,17 @@ Examples:
     - run 'cd src && git status' # Builtins and OS commands in one line
     - run deploy.ntc prod                  # Run an ntc script directly
 
+
 SAY COMMAND:
   - say <text> [--loop N] [-n|-t]        Print text (no file redirect)
+  Default repeats go on separate lines; -t puts repeats on one line; --loop
+  maximum is 10000.
 Examples:
     - say "hello"                          # Print text
+    - say warning --loop 3                 # Print the line three times
+    - say ready --loop 3 -t # Repeat on one line: ready ready ready
+    - gs TODO | say                        # Echo piped input
+
 
 SCAN COMMANDS:
   - scan ext <ext...> List files by extension (no line counts)
@@ -1003,6 +1452,11 @@ Examples:
       # Show every response plus .php/.html variants
     - scan waep example.com/api -r -d 2 -c 32
       # Recurse two levels with 32 parallel probes
+    - scan port 192.168.1.1 --ports 22,80,443 --json
+      # Scan chosen ports, JSON
+    - scan pid --filter chrome --min-memory 100MB # Filter processes
+    - scan ext rs c -d 2 -s --care # Deeper scan including ignored files
+
 
 SCR / AUTOMATION SCRIPT COMMANDS:
   - scr <file.ntc> [args...]             Run an automation script
@@ -1011,10 +1465,15 @@ SCR / AUTOMATION SCRIPT COMMANDS:
   - scr init [name]                      Create a script template
   - scr ls List *.ntc scripts in the current directory
   - scr help                             Show scr usage
+  - scr check <file.ntc>                 Validate a script without running it
 Examples:
     - scr deploy.ntc                       # Run deploy.ntc
     - scr build.ntc dev prod               # Pass args $1=dev, $2=prod
     - scr -c setup.ntc                     # Run and continue after errors
+    - scr init deploy                      # Create a deploy script template
+    - scr ls                               # List scripts in the current folder
+    - scr check deploy.ntc                 # Validate deploy.ntc
+
 
 SECOPS - security operations shell:
   - secops                               Open the security operations shell
@@ -1036,10 +1495,22 @@ SECOPS - security operations shell:
   Ubuntu and firewalld first on Fedora/CentOS/Rocky/RHEL, with
   iptables/nftables as fallback. nmap is optional: install it with ntpkg
   install nmap.
+  Firewall changes need admin/root; Linux picks ufw first on Ubuntu and
+  firewalld first on other distros.
 Examples:
     - secops
     - secops > scan 192.168.1.1 --top 100
     - secops > firewall add 8080 tcp allow
+    - secops > overview                    # System security overview
+    - secops > hardening                   # OS hardening checks
+    - secops > ports                       # Local listening ports
+    - secops > users                       # Account and privilege audit
+    - secops > firewall status             # Firewall status
+    - secops > firewall rules              # List firewall rules
+    - secops > audit 20                    # Show the last 20 audit entries
+    - secops > report markdown             # Write a Markdown report here
+    - secops > scan 192.168.1.1 --top 100  # Host scan
+
 
 SERVE COMMAND:
   - serve <service> Pick a service (bare `serve` lists them)
@@ -1048,12 +1519,23 @@ SERVE COMMAND:
       File drive: browser upload/download, LAN URL + QR with --share
   - serve http-server [dir] Static server for a folder (CWD by default)
   - serve chess [--online] Hotseat/AI/coach chess UI (--online: lobby + rooms)
+  - serve xo [--online]
+      Space-themed XO: Simple/Complex/SComplex, bots, 2-4 player online rooms
+  - serve nsheet [dir] [--allow-write]
+      Spreadsheet web UI: open/create CSV/TSV/JSON/XLSX/XLS,
+      edit/sort/filter/export (editing needs --allow-write)
+  - serve ndoc [dir] [--allow-write]
+      Document editor web UI: open/create DOCX/DOC/HTML/Markdown/TXT, format
+      text, lists, tables and images (editing needs --allow-write)
+  - serve nppt [dir]
+      Presentation viewer web UI: open PPTX files with thumbnails, zoom and
+      slideshow (read-only)
   - serve git [dir]
       Git GUI: status, diff, stage, commit, branches, tags, stash, push/pull
   - serve arc [dir] Archive GUI: create, inspect and extract archives
   - serve ndb
-      SQLite browser: pick a database in this folder, browse schema/rows, ER
-      diagram, optional --write
+      SQLite and localhost database browser: pick a database in this folder or
+      --connect a remote, browse schema/rows, ER diagram, optional --write
   - serve theme Theme GUI: edit, preview, save and apply themes
   - serve fake Fake-data GUI: types or saved groups, preview txt/json/csv/sql
   - serve config
@@ -1070,16 +1552,31 @@ SERVE COMMAND:
   - serve deadlock Encrypted notes vault (unlock with your passphrase)
   - serve tutorial                       Interactive lesson catalogue and lab
   - serve network HTTP request workbench (tools, builder, mail, web)
+  - serve editor [dir]
+      Web editor: nfe explorer, tabs, terminal, Monaco and all modes
 Examples:
     - serve files --share # File drive on the files default port with LAN QR
     - serve backup .                       # Diff and restore this folder
     - serve git                            # Git GUI for the current repository
     - serve config # Settings and per-service ports/binds
+    - serve http-server ./dist             # Static file server for dist
+    - serve nsheet . --allow-write         # Editable spreadsheet UI
+    - serve ndoc . --allow-write           # Document editor UI
+    - serve ndb --write                    # Database browser with writes
+    - serve editor .                       # Web editor for this folder
+    - serve mdview docs                    # Markdown viewer
+    - serve theme                          # Theme preview and editor
+    - serve arc                            # Archive browser
+    - serve nppt .                         # Presentation viewer
+    - serve <service> help # Full flags and examples for one service
+
 
 SHOWCG COMMAND:
   - showcg                               Show current configuration overview
+  Same as config show.
 Examples:
     - showcg # Show current configuration overview
+
 
 SHOWENV COMMAND:
   - showenv Show environment variables (first 5 PATH entries)
@@ -1087,6 +1584,9 @@ SHOWENV COMMAND:
   - showenv -d <n>                       Show first n PATH entries
 Examples:
     - showenv --all                        # Show every PATH entry
+    - showenv                              # Show the first 5 PATH entries
+    - showenv -d 3                         # Show the first 3 PATH entries
+
 
 SIZE COMMAND:
   - size                                 Show current directory size
@@ -1107,6 +1607,8 @@ Examples:
     - size ../src                          # Show size of another directory
     - size Cargo.toml                      # Show size of a file
     - size @web --care -t # Care mode with elapsed time for a savepoint
+    - size -ie log,tmp -id node_modules,build/ # Hide extensions and folders
+
 
 skill - Install AI skills (SKILL.md) into AI harness folders
   - skill download <alias|owner/repo[/skill]|url> [--name <name>]
@@ -1139,6 +1641,10 @@ Examples:
     - skill sub superpowers ls # every skill inside the superpowers bundle
     - skill download --url <url> --name my-skill
       # install it under a different name
+    - skill delete old-skill # Remove a downloaded skill from the library
+    - skill edit superpowers               # Open SKILL.md in the editor
+    - skill list --all # Every installed skill, not only bundles
+
 
 SKIP COMMAND:
   - skip [N] [file] Print every line after the first N (default 10)
@@ -1148,23 +1654,55 @@ SKIP COMMAND:
 Examples:
     - skip 2 app.log                       # app.log without its first 2 lines
     - gs TODO | skip -x 2,5,8 # Drop lines 2, 5 and 8 of the search output
+    - skip app.log                         # Skip the first 10 lines
+    - skip -x 2 5 8 app.log                # Same list with spaces
+
 
 SMTP COMMAND:
   - smtp SMTP email client (--id, -i, -u, -pwd, -s, -b, -f, --to)
+  - smtp -i                              Create a profile interactively
+  - smtp -i <server> -p <port> -u <user> -pwd <password>
+      Create a profile directly
+  - smtp --id-ls                         List saved profiles
+  - smtp --id <id> --to <email> -s <subject> -b <body> Send mail
+  - smtp --id <id> --to <email> -f report.pdf,images/ Send with attachments
+  - smtp --id-info <id> [--deadlock] Show profile details or reveal password
+  - smtp --id-rm <id>                    Delete a profile
+  - smtp init [file]                     Create an SMTP config template
+  smtp --help prints the full flag reference; --deadlock can reveal or use the
+  stored password.
 Examples:
     - smtp --id 1                          # Open SMTP client profile 1
+    - smtp -i                              # Create a profile interactively
+    - smtp --id-ls                         # List profiles
+    - smtp --id 1 --to someone@example.com -s "Hello" -b "Body text"
+      # Send a message
+    - smtp --id 1 --to a@b.c -f report.pdf -s "Report" -b "See attached"
+      # Send with an attachment
+    - smtp --id-info 1                     # Show profile details
+    - smtp --id-rm 1                       # Delete profile 1
+
 
 SORT COMMAND:
   - sort [-r] [-n] [-u] [-f] [file]
       Sort lines (reverse/numeric/unique/ignore-case)
+  Reads an explicit file or piped/redirected input.
 Examples:
     - gs error | sort -u | head 10         # Unique sorted matches, first 10
+    - sort names.txt                       # Sort lines alphabetically
+    - sort -r names.txt                    # Reverse sort
+    - sort -n numbers.txt                  # Numeric sort
+    - sort -u names.txt                    # Remove duplicate lines
+    - sort -f names.txt                    # Ignore letter case
+
 
 SPEC COMMAND:
   - spec
       Show computer/system specifications (CPU, GPU, RAM, storage, OS, serial)
+  Sections: CPU, GPU, RAM, storage, OS, serial.
 Examples:
     - spec                                 # Show system specifications
+
 
 SYSTEM COMMANDS:
   - sys, top [-l|--log] [-d|--delay [seconds:-1]] [--no-tui] [--json]
@@ -1182,6 +1720,9 @@ Examples:
     - sys -ld 5
       # Same as 'sys -l -d 5': -l/--log switches logging on, -d/--delay takes
       the seconds
+    - sys --no-tui # Print CPU%, MEM%, SWAP% and disk usage once
+    - sys --no-tui --json                  # Print the same report as JSON
+
 
 SYSPATH COMMAND:
   - syspath show                         Show system-level PATH entries
@@ -1193,11 +1734,19 @@ Examples:
     - syspath show                         # Show system PATH entries
     - syspath add /usr/local/bin           # Add to system PATH
     - syspath move 3 1                     # Move entry to position 1
+    - syspath add --cwd # Add the current folder to system PATH
+    - syspath rm 2                         # Remove system PATH entry 2
+
 
 TAIL COMMAND:
   - tail [N] [file]                      Print the last N lines (default 10)
+  An explicit file argument wins over piped input; default is 10 lines.
 Examples:
     - tail 20 app.log                      # Last 20 lines of app.log
+    - tail app.log                         # Last 10 lines of a file
+    - gs error | tail 10                   # Last 10 matches from a pipe
+    - tail 5 < app.log                     # Last 5 lines from redirected input
+
 
 THEME COMMANDS:
   - theme                                Interactive theme manager (menu)
@@ -1215,11 +1764,26 @@ THEME COMMANDS:
   - theme rnm <old> to <new>             Rename a theme
   - theme reload                         Reload themes from disk
   - theme make [name]                    Create theme template in CWD
+  - theme update <name> Add fields missing from an existing theme
+  - theme check <file>                   Validate a .ntc_theme file
 Examples:
     - theme list                           # List all available themes
     - theme use aura                       # Switch to the 'aura' theme
     - theme current                        # Show current theme info
     - theme add mytheme                    # Create a new theme
+    - theme info aura                      # Show metadata and color counts
+    - theme where                          # Show the theme folder
+    - theme make mytheme                   # Create a theme template here
+    - theme edit aura                      # Edit an existing theme
+    - theme export aura                    # Export as .ntc_theme
+    - theme import aura.ntc_theme          # Import a theme file
+    - theme install                        # Install a theme from the catalog
+    - theme rnm aura to aurora             # Rename a theme
+    - theme rm oldtheme -f                 # Remove without confirmation
+    - theme reload                         # Reload themes from disk
+    - theme update aura # Add fields missing from an existing theme
+    - theme check mytheme.ntc_theme        # Validate a theme file
+
 
 TIME COMMAND - timing, comparison and countdowns:
   - time <command> Run a command and show how long it took
@@ -1236,6 +1800,8 @@ Examples:
     - time --bench 10 "cargo build"        # 10 runs, then min/max/mean/median
     - time "npm test" --compare "npm t"    # Compare two commands
     - time --count 25m                     # 25-minute countdown
+    - time --bench 3 "gs TODO | count -l"  # Benchmark a piped ntc command
+
 
 TOTAL LINE COMMANDS:
   - tl file <path>                       Count lines in a single file
@@ -1250,6 +1816,9 @@ Examples:
     - tl ext .rs                           # Count lines in all .rs files
     - tl dir .                             # Count lines in current directory
     - tl ext .rs -s -r # List .rs files sorted by lines, big to small
+    - tl ext .rs -s -l # List .rs files sorted small to large
+    - tl dir src -s -r                     # Sort folders large to small
+
 
 TEMPERATURE & WEATHER COMMANDS:
   - tmprt com [secs]
@@ -1264,6 +1833,10 @@ Examples:
     - tmprt weather Bangkok                # Weather for Bangkok
     - tmprt key 1234567890abcdef           # Save API key
     - tmprt city Bangkok                   # Set default city
+    - tmprt weather                        # Weather for the saved default city
+    - tmprt sensors status                 # Check the sensor backend
+    - tmprt sensors install                # Install the sensor backend
+
 
 TODO COMMANDS:
   - todo
@@ -1278,10 +1851,22 @@ TODO COMMANDS:
   - todo edit <N> "name"                 Rename task N
   - todo rm <N>                          Remove task N
   - todo clear                           Clear ALL tasks (with confirmation)
+  - todo move <N> <M> Move task N to position M (the rest shift)
+  - todo replace <N> <M>                 Swap the tasks at N and M
+  Stored in future_todo.<fmt> in the current directory; the format comes from
+  config todo format.
 Examples:
     - todo                                 # Show all tasks
     - todo add "Fix bug"                   # Add a new task
     - todo rm 1                            # Remove task #1
+    - todo mv 5 1                          # Move task #5 to the top
+    - todo rp 5 1                          # Swap task #5 with task #1
+    - todo info 2                          # Show details of task 2
+    - todo done 2                          # Mark task 2 done
+    - todo undo 2                          # Reopen task 2
+    - todo edit 3 "New name"               # Rename a task
+    - todo append 1 "with a note"          # Add text to an existing task
+
 
 TELEPORT COMMANDS:
   - tp                                   Interactive menu
@@ -1301,33 +1886,57 @@ Examples:
     - tp jump web                          # Teleport to 'web'
     - tp list                              # List all savepoints
     - @web                                 # Quick teleport shortcut
+    - tp info web                          # Show savepoint details
+    - tp rm web                            # Remove one savepoint
+    - tp rnm web to site                   # Rename a savepoint
+
 
 TPB COMMAND:
   - tpb Teleport back to previous location (undo tp)
   - tpb history                          Show teleport navigation history
   - tpb clear                            Clear teleport history
+  tp jump, cd to, and @name jumps all add to this history.
 Examples:
     - tpb                                  # Return to the previous location
+    - tpb history                          # Show teleport navigation history
+    - tpb clear                            # Clear teleport history
+
 
 TRACE COMMAND:
   - trace <host> [-m N] [-w MS]
       Hop-by-hop route (tracert/traceroute, TTL-walk fallback)
+  Uses tracert on Windows and traceroute/tracepath on Unix; falls back to a
+  TTL walk unless --no-fallback is given.
 Examples:
     - trace example.com                    # Trace the route to example.com
+    - trace 8.8.8.8 -m 15                  # Limit to 15 hops
+    - trace example.com -n                 # Do not resolve host names
+    - trace example.com --no-fallback      # Fail if no traceroute tool exists
+
 
 TRIM COMMAND:
   - trim <pattern> [text]
       Remove every occurrence of <pattern> (text or piped input)
+  Inline form: trim <pattern> <text>. Piped form: every argument is a pattern.
+  Matching is plain substring and case-sensitive; ANSI escapes are stripped
+  first.
 Examples:
     - echo nice ... bro ... | trim " ..."
       # Strip a pattern from piped text (inline: trim " ..." "nice ... bro
       ...")
+    - trim " (copy)" "report (copy).pdf"   # Remove text inline
+    - gs TODO | trim "- " "[ ]" # Piped mode: all arguments are patterns
+    - echo "[info] ready" | trim "[info] " # Strip a prefix from piped text
+
 
 TUTORIAL COMMAND:
   - tutorial [lesson]
       Guided hands-on lessons in a sandbox (tutorial list shows them all)
 Examples:
     - tutorial                             # Start interactive tutorial
+    - tutorial list                        # List every lesson and its token
+    - tutorial <lesson>                    # Start one lesson by token
+
 
 TXTC COMMAND:
   - txtc [--head N|--tail N|--betw A[:B]] [--line|--no-line] <file>
@@ -1335,6 +1944,10 @@ TXTC COMMAND:
       line numbers on/off)
 Examples:
     - txtc main.rs                         # Copy main.rs to the clipboard
+    - txtc main.rs --head 30               # Copy the first 30 lines
+    - txtc --betw 10:20 main.rs            # Copy lines 10-20
+    - txtc main.rs --no-line               # Copy without line numbers
+
 
 TXTF COMMAND:
   - txtf [--head N|--tail N|--betw A[:B]] [--line|--no-line] [file|dir|@tp/file|@tp/dir]
@@ -1345,6 +1958,8 @@ Examples:
     - txtf --betw 10:20 main.rs # Lines 10-20 of main.rs (or: --betw f:50p)
     - txtf @docs/notes.txt                 # Display a teleport savepoint file
     - txtf src # Pick a supported file from src to display
+    - txtf main.rs --no-line               # Show the file without line numbers
+
 
 UI COMMAND:
   - ui [normal|modern]
@@ -1353,17 +1968,28 @@ UI COMMAND:
 Examples:
     - ui normal                            # Switch to the simple ASCII UI
     - ui modern                            # Switch to the full box-drawing UI
+    - ui                                   # Show the current UI mode
+
 
 UP COMMAND:
   - up <file> <url>
       Upload file (multipart POST; --put, --raw, -a, --bearer, -F, -H, -d)
 Examples:
     - up ./file.zip https://example.com/upload # Upload a file
+    - up ./file.zip https://example.com/upload --put # Use PUT
+    - up ./file.zip https://example.com/upload --raw # Send raw file bytes
+    - up ./file.zip https://example.com/upload -a user:pass # Basic auth
+    - up ./file.zip https://example.com/upload --bearer TOKEN # Bearer token
+    - up ./file.zip https://example.com/upload -F key=value
+      # Add a form field
+
 
 UPTIMI COMMAND:
   - uptimi Show current time, system uptime and load average
+  Named uptimi so it does not clash with the system uptime command.
 Examples:
     - uptimi # Show how long the system has been running
+
 
 USER:
   - user create <username> [password]
@@ -1383,13 +2009,17 @@ USER:
   - user migrate [--dry-run]
       Create OS accounts from the legacy users.toml, then archive it
   - user help                            Show this help
-
 Real operating-system accounts - managing them requires root/Administrator; login needs no elevation.
-
 Examples:
     - user create alice # Create alice and enter her password at the prompts
     - user ls
       # Show every account with UID, last login, admin power and lock state
+    - user login alice                     # Verify a password with the OS
+    - user delete alice --purge            # Delete the account and home folder
+    - user supow alice on                  # Add alice to administrators
+    - user lock alice on                   # Disable logon for alice
+    - user migrate --dry-run               # Preview migration from users.toml
+
 
 PATH MANAGER:
   - usrpath show                         Show user-level PATH entries
@@ -1401,11 +2031,15 @@ Examples:
     - usrpath show                         # Show user PATH entries
     - usrpath add ~/bin                    # Add to user PATH
     - usrpath rm 2                         # Remove entry #2 from user PATH
+    - usrpath add --cwd # Add the current folder to user PATH
+    - usrpath move 3 1                     # Move entry 3 to position 1
+
 
 VERSION COMMAND:
   - version                              Show version
 Examples:
     - version                              # Show version info
+
 
 VIEW COMMAND:
   - view [<dir|file|@tp|@tp/file|@tp/dir/>] Show tree or file content
@@ -1449,6 +2083,8 @@ Examples:
     - view main.rs --tail 30               # Last 30 lines of main.rs
     - view main.rs --betw 10:20            # Lines 10-20 of main.rs
     - view @docs/readme.md                 # Display a teleport savepoint file
+    - view -ext rs,toml -if "*.min.js"     # Show only Rust and TOML sources
+
 
 VIEWD COMMAND (directories only):
   - viewd [<dir|@tp|@tp/dir/>] [-d N]    Show a directories-only tree
@@ -1465,6 +2101,8 @@ Examples:
     - viewd -d 2 --size # Two levels deep with directory sizes
     - viewd --sort size                    # Largest directories first
     - viewd @docs/ # Show a teleport savepoint's directories
+    - viewd -id node_modules,build/        # Hide two directory names
+
 
 VIEWF COMMAND (files only):
   - viewf [<dir|@tp|@tp/dir/>]           Show a files-only tree at depth 1
@@ -1486,6 +2124,8 @@ Examples:
     - viewf src                            # List files directly inside src
     - viewf -e rs,txt --sort size          # Files by extension, largest first
     - viewf @docs/readme.md --head 20      # Display a teleport file
+    - viewf -ie log,tmp                    # Hide two extensions
+
 
 VIEWS COMMAND (short, flat listing):
   - views [<dir|@tp|@tp/dir/>]           List one directory level, flat like ls
@@ -1510,6 +2150,8 @@ Examples:
     - views # Flat listing of the current directory
     - views src --size 1KB --sort size
       # Entries >= 1KB, largest first, sizes shown
+    - views -n --trim src/ # One entry per line, hide the src/ prefix
+
 
 WHERE COMMAND:
   - where [-a|--all] [<binary>]
@@ -1517,8 +2159,19 @@ WHERE COMMAND:
 Examples:
     - where -a # Show every ntc config, session, package and vault path
     - where git # Show the first git on PATH (-a lists every match)
+    - where                                # Show the ntc executable path
+    - where -a git                         # Show every git match on PATH
+
 
 WI COMMAND:
-  - wi [path]                            Live file-change feed (q=quit)
+  - wi [path] [-c|--cmd <cmd>] [-d|--delay <seconds>] [-l|--log]
+      Live file-change feed; with -c it acts like watch: run <cmd> every N
+      seconds (default 2), -l appends to wi.log
+  wi is observe-only; -c runs the command on each change batch after the
+  delay; -l appends output to wi.log.
 Examples:
-    - wi                                   # Watch file changes live
+    - wi -c df -h -d 2
+      # Like `watch -n 2 df -h`: refresh the command output every 2 seconds
+    - wi src                               # Watch the src folder
+    - wi -c "cargo test" -d 2 -l # Run tests after changes and log output
+    - wi -c "df -h" -d 2                   # Watch-style command refresh

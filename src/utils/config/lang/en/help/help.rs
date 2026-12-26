@@ -21,4 +21,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.help.all".into(),
         "help --all ## Print every command section".into(),
     );
+    m.insert("help.help.example2".into(), "help --category ## Show commands grouped by category".into());
+    m.insert("help.help.example3".into(), "help --all ## Print every command section".into());
+    m.insert("help.help.example4".into(), "help --all > help.txt ## Save the full reference to a file".into());
 }

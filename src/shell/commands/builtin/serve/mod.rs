@@ -12,6 +12,7 @@ pub(crate) mod calmath;
 pub(crate) mod chess;
 pub(crate) mod config;
 pub(crate) mod deadlock;
+pub(crate) mod editor;
 pub(crate) mod fake;
 pub(crate) mod files;
 pub(crate) mod git;
@@ -20,7 +21,9 @@ pub(crate) mod igcare;
 pub(crate) mod mdview;
 pub(crate) mod mycom;
 pub(crate) mod ndb;
+pub(crate) mod ndoc;
 pub(crate) mod network;
+pub(crate) mod nppt;
 pub(crate) mod ral;
 pub(crate) mod ran;
 pub(crate) mod service;
@@ -28,7 +31,9 @@ pub(crate) mod share;
 pub(crate) mod theme;
 pub(crate) mod tunnel;
 pub(crate) mod tutorial;
+pub(crate) mod nsheet;
 pub(crate) mod web;
+pub(crate) mod xo;
 
 pub(crate) mod completion;
 

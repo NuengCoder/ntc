@@ -27,4 +27,8 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.igcare.example1".into(),
         "igcare make ## ສ້າງ template igcare".into(),
     );
+    m.insert("help.igcare.example2".into(), "igcare export --all rules ## ສົ່ງອອກການຕັ້ງຄ່າທັງໝົດໄປຍັງ rules.ntc.igcare".into());
+    m.insert("help.igcare.example3".into(), "igcare export --select rules ## ເລືອກໝວດໝູ່ເພື່ອສົ່ງອອກ".into());
+    m.insert("help.igcare.example4".into(), "igcare import rules.ntc.igcare ## ນໍາເຂົ້າການຕັ້ງຄ່າ".into());
+    m.insert("help.igcare.example5".into(), "igcare make rules ## ສ້າງແມ່ແບບຢູ່ບ່ອນນີ້".into());
 }

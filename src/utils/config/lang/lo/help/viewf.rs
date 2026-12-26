@@ -72,4 +72,5 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.viewf.ignore_file".into(),
         "viewf -if, --ignore-file <name|glob,...> ## ເຊື່ອງໄຟລ໌ຕາມຊື່ ຫຼື glob (*.log, Makefile)".into(),
     );
+    m.insert("help.viewf.example5".into(), "viewf -ie log,tmp ## ເຊື່ອງສອງສ່ວນຂະຫຍາຍ".into());
 }

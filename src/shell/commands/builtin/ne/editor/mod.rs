@@ -5,6 +5,7 @@ pub(crate) mod complete;
 mod core;
 mod edit;
 mod editor_config;
+pub(crate) use editor_config::EditorConfig;
 mod helpers;
 pub(crate) mod hinter;
 mod modes;

@@ -47,4 +47,7 @@ pub fn fill(m: &mut HashMap<String, String>) {
         "help.tmprt.weather".into(),
         "tmprt weather [city] ## สภาพอากาศปัจจุบันผ่าน OpenWeather API".into(),
     );
+    m.insert("help.tmprt.example5".into(), "tmprt weather ## สภาพอากาศสำหรับเมืองเริ่มต้นที่บันทึกไว้".into());
+    m.insert("help.tmprt.example6".into(), "tmprt sensors status ## ตรวจสอบเซ็นเซอร์แบ็กเอนด์".into());
+    m.insert("help.tmprt.example7".into(), "tmprt sensors install ## ติดตั้งเซ็นเซอร์แบ็กเอนด์".into());
 }
